@@ -108,7 +108,7 @@ export type EntityType =
   | 'timelineBranch';
 
 export function normalizeEntityType(value: unknown): EntityType | null {
-  const raw = String(value ?? '').trim().toLowerCase();
+  const raw = typeof value === 'string' ? value.trim().toLowerCase() : '';
   if (!raw) return null;
   if (raw === 'character') return 'character';
   if (raw === 'location') return 'location';
@@ -659,10 +659,11 @@ export function buildFrontmatter(
     }
   }
   for (const field of WIKI_LINK_SCALAR_FIELDS) {
-    if (typeof output[field] === 'string') {
-      const value = String(output[field] ?? '').trim();
-      if (value !== '' && !value.startsWith('[[')) {
-        output[field] = `[[${value}]]`;
+    const value = output[field];
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (trimmed !== '' && !trimmed.startsWith('[[')) {
+        output[field] = `[[${trimmed}]]`;
       }
     }
   }

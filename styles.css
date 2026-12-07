@@ -16142,3 +16142,23 @@ img.storyteller-timeline-calendar-icon {
 .storyteller-legend-toggle-btn:hover {
   transform: scale(1.08);
 }
+
+/* Map Ink overlay surfaces.
+   The SVG overlays are positioned by Leaflet's pane transform, so they only need
+   to sit at the pane origin and stay out of the way of pointer events. These used
+   to be inline style attributes, which Obsidian's review rules disallow. */
+.ink-svg,
+.ink-preview {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 1px;
+	height: 1px;
+	overflow: visible;
+	pointer-events: none;
+}
+
+/* The pan tool grabs the whole map container while it is active. */
+.ink-pan-active {
+	cursor: grab;
+}

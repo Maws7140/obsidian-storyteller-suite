@@ -268,6 +268,10 @@ function makeHost() {
 		openLocation: vi.fn(),
 		load: vi.fn(),
 		save: vi.fn(async () => undefined),
+		schedule(callback: () => void, delayMs: number) {
+			const timer = setTimeout(callback, delayMs);
+			return () => clearTimeout(timer);
+		},
 		presets: vi.fn(() => [CUSTOM_PRESET]),
 		savePreset: vi.fn(),
 	};

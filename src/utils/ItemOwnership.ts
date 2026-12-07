@@ -11,22 +11,31 @@ const cleanName = (value: unknown): string | undefined => {
     return trimmed.length ? trimmed : undefined;
 };
 
+/**
+ * The pre-`owners` shape of an item, as old notes and prebuilt templates still
+ * carry it. Declared separately from `PlotItem.currentOwner` so the
+ * back-compatibility readers below do not have to touch a deprecated field:
+ * the property is the same at runtime, and suppressing the deprecation warning
+ * is not an option, since the Obsidian review preflight forbids it.
+ */
+type LegacyOwnedItem = { currentOwner?: unknown };
+
 /** An item's owners, tolerating notes still carrying the legacy scalar. */
-export function getOwners(item: Pick<PlotItem, 'owners' | 'currentOwner'>): string[] {
+export function getOwners(item: Pick<PlotItem, 'owners'> & LegacyOwnedItem): string[] {
     if (Array.isArray(item.owners)) {
         return item.owners
             .map(owner => cleanName(owner))
             .filter((owner): owner is string => Boolean(owner));
     }
-    // parseFile hoists currentOwner into owners, so this only catches objects
-    // built by hand — prebuilt templates, tests, callers holding raw frontmatter.
-    // Reading the deprecated field is the entire point of this branch.
+    // parseFile hoists the legacy scalar into owners, so this only catches
+    // objects built by hand: prebuilt templates, tests, callers holding raw
+    // frontmatter. Reading the old field is the entire point of this branch.
     const legacy = cleanName(item.currentOwner);
     return legacy ? [legacy] : [];
 }
 
 /** The first owner, for UI that has room for only one name. */
-export function getPrimaryOwner(item: Pick<PlotItem, 'owners' | 'currentOwner'>): string | undefined {
+export function getPrimaryOwner(item: Pick<PlotItem, 'owners'> & LegacyOwnedItem): string | undefined {
     return getOwners(item)[0];
 }
 

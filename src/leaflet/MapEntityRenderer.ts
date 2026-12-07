@@ -55,20 +55,8 @@ interface MapViewWithLoadMap {
     loadMap(mapId: string): Promise<void>;
 }
 
-interface MapViewWithRefreshEntities {
-    refreshEntities(): Promise<void>;
-}
-
 interface MapViewWithRefresh {
     refresh(): Promise<void>;
-}
-
-interface MapViewWithRendererParams {
-    leafletRenderer?: {
-        params?: {
-            mapId?: string;
-        };
-    };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -79,20 +67,8 @@ function hasLoadMap(view: unknown): view is MapViewWithLoadMap {
     return isRecord(view) && typeof view.loadMap === 'function';
 }
 
-function hasRefreshEntities(view: unknown): view is MapViewWithRefreshEntities {
-    return isRecord(view) && typeof view.refreshEntities === 'function';
-}
-
 function hasRefresh(view: unknown): view is MapViewWithRefresh {
     return isRecord(view) && typeof view.refresh === 'function';
-}
-
-function getMapViewMapId(view: unknown): string | undefined {
-    if (!isRecord(view)) {
-        return undefined;
-    }
-    const viewWithRenderer = view as MapViewWithRendererParams;
-    return viewWithRenderer.leafletRenderer?.params?.mapId;
 }
 
 function normalizeMapEntityType(entityType: string): string {
@@ -732,7 +708,7 @@ export class MapEntityRenderer {
 
         const mapRecord = (await this.plugin.listMaps()).find(m => (m.id || m.name) === this.mapId);
         const area = mapRecord?.placementGrid?.areas.find(a => a.locationId === location.id);
-        const tooltip = document.createElement('div');
+        const tooltip = activeDocument.createElement('div');
         tooltip.createEl('strong', { text: area?.label || location.name });
         if (location.locationType || location.type) tooltip.createDiv({ text: location.locationType || location.type });
         if (area?.cells.length) tooltip.createDiv({ text: `${area.cells.length} area cells` });
@@ -1694,13 +1670,7 @@ export class MapEntityRenderer {
         location: Location | null
     ): void {
         const menu = new Menu();
-        const entityId = entity.id || entity.name;
-        const locationId = location?.id || location?.name;
         const entityTypeName = entityRef.entityType.charAt(0).toUpperCase() + entityRef.entityType.slice(1);
-
-        // All entity types are now supported for removal uniformly
-        const supportedTypes = ['character', 'event', 'item', 'culture', 'economy', 'magicsystem', 'group', 'scene', 'reference'];
-        const isSupportedType = supportedTypes.includes(entityRef.entityType);
 
         menu.addItem(item => {
             item.setTitle(`Open ${entityTypeName} Note`)

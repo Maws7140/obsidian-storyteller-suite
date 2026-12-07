@@ -27,7 +27,7 @@ export interface ColorPickerOptions {
 	 * Called when the user picks a colour or moves the opacity slider. A null
 	 * argument means that value did not change.
 	 */
-	onChange(color: string | null, opacity: number | null): void;
+	onChange: (color: string | null, opacity: number | null) => void;
 }
 
 export interface ColorPickerValues {

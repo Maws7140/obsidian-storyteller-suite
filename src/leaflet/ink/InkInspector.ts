@@ -42,12 +42,6 @@ const FONT_OPTIONS: ReadonlyArray<{ value: string; name: string }> = [
 	{ value: 'mono', name: 'Monospace' },
 ];
 
-const ALIGN_OPTIONS: ReadonlyArray<{ value: string; name: string }> = [
-	{ value: 'start', name: 'Left' },
-	{ value: 'middle', name: 'Centre' },
-	{ value: 'end', name: 'Right' },
-];
-
 /** Fill patterns: the basic set, then one symbol pattern per nature symbol. */
 const FILL_PATTERN_OPTIONS: ReadonlyArray<{ value: string; name: string }> = [
 	{ value: 'none', name: 'None' },
@@ -600,7 +594,7 @@ export class InkInspector {
 			if (colour !== null) this.writeTextStyle({ halo: colour === 'none' ? '' : colour }, 'halo-colour');
 		});
 		const haloCaption = makeEl(this.doc, 'span', 'ink-unit');
-		haloCaption.textContent = 'halo';
+		haloCaption.textContent = 'Halo';
 		colourRow.appendChild(haloCaption);
 		this.number(colourRow, 'Halo width', WIDTH,
 			() => this.textShared('haloWidth'),

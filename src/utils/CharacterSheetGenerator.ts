@@ -2,7 +2,7 @@ import { App, normalizePath, TFile } from 'obsidian';
 import { Character, TypedRelationship } from '../types';
 import StorytellerSuitePlugin from '../main';
 import { BUILT_IN_SHEET_TEMPLATES, CustomSheetTemplate } from './CharacterSheetTemplates';
-import { getRelationshipTargetRef, firstString, toStringArray, resolveEntityRefName } from './EntityRefUtils';
+import { getRelationshipTargetRef, toStringArray, resolveEntityRefName } from './EntityRefUtils';
 import { getOwners } from './ItemOwnership';
 
 export interface SheetData {

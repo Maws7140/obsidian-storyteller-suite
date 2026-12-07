@@ -20,6 +20,10 @@ function fakeHost(initial: InkDoc = defaultInkDoc()) {
 		openLocation: () => undefined,
 		load: () => JSON.parse(JSON.stringify(initial)) as InkDoc,
 		save,
+		schedule(callback: () => void, delayMs: number) {
+			const timer = setTimeout(callback, delayMs);
+			return () => clearTimeout(timer);
+		},
 		presets: () => [],
 		savePreset: () => undefined,
 	};

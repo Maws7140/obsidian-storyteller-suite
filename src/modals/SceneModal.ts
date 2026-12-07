@@ -299,7 +299,6 @@ export class SceneModal extends ResponsiveModal {
                 .addSlider(sl => sl
                     .setLimits(-10, 10, 1)
                     .setValue(this.scene.intensity ?? 0)
-                    .setDynamicTooltip()
                     .onChange(v => {
                         this.scene.intensity = v;
                         sl.sliderEl.closest('.setting-item')?.querySelector('.setting-item-name')!

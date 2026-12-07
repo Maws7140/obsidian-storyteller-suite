@@ -1,3 +1,4 @@
+import { scalarText } from './utils/ScalarText';
 import { detachFromMaps } from './services/MapMembershipService';
 import { initializeTimelineAfterLayout } from './utils/TimelineStartup';
  
@@ -210,7 +211,7 @@ const FRONTMATTER_OBJECT_REFERENCE_FIELDS: FrontmatterObjectReferenceFieldConfig
         idKey: 'entityId',
         nameKey: 'entityName',
         entityType: (entry) => {
-            const rawType = String(entry?.entityType ?? '').trim().toLowerCase();
+            const rawType = (typeof entry?.entityType === 'string' ? entry.entityType : '').trim().toLowerCase();
             if (rawType === 'character') return 'character';
             if (rawType === 'location') return 'location';
             if (rawType === 'event') return 'event';
@@ -1784,7 +1785,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// );
 
 		// Add ribbon icon for quick access to dashboard
-		this.addRibbonIcon('book-open', 'Open storyteller dashboard', () => {
+		this.addRibbonIcon('book-open', 'Open Storyteller dashboard', () => {
 			void this.activateView();
 		}).addClass('storyteller-suite-ribbon-class');
 
@@ -2322,7 +2323,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 	private initStatusBar(): void {
 		this.statusBarWordCountEl = this.addStatusBarItem();
 		this.statusBarWordCountEl.addClass('storyteller-wordcount-bar');
-		this.statusBarWordCountEl.title = 'Storyteller suite — click to open writing analytics';
+		this.statusBarWordCountEl.title = 'Storyteller Suite: click to open writing analytics';
 		this.statusBarWordCountEl.setCssStyles({ cursor: 'pointer' });
 		this.statusBarWordCountEl.addEventListener('click', () => { void this.activateAnalyticsView(); });
 
@@ -4713,7 +4714,7 @@ export default class StorytellerSuitePlugin extends Plugin {
         const derivedBalance = isLedgerDerivedBalance(character);
         if (derivedBalance) delete rest.balance;
         // Runtime-only flag (see isLedgerDerivedBalance); never written to the note.
-        delete (rest as Record<string, unknown>).balanceAuto;
+        delete rest.balanceAuto;
         if (rest.sections) delete rest.sections;
 
 		// Handle renaming if filePath is present and name changed
@@ -4894,8 +4895,8 @@ export default class StorytellerSuitePlugin extends Plugin {
     private async cleanupEntityMapMembership(file: TFile, type: string): Promise<void> {
         const { parseFrontmatterFromContent } = await import('./yaml/EntitySections');
         const fm = parseFrontmatterFromContent(await this.app.vault.read(file));
-        const id = String(fm?.id || fm?.['storyteller-id'] || file.basename);
-        await detachFromMaps(this, type, id, String(fm?.name || file.basename));
+        const id = scalarText(fm?.id) || scalarText(fm?.['storyteller-id']) || file.basename;
+        await detachFromMaps(this, type, id, scalarText(fm?.name) || file.basename);
     }
 
 	async deleteCharacter(filePath: string): Promise<void> {
@@ -4979,7 +4980,7 @@ export default class StorytellerSuitePlugin extends Plugin {
         const derivedBalance = isLedgerDerivedBalance(location);
         if (derivedBalance) delete rest.balance;
         // Runtime-only flag (see isLedgerDerivedBalance); never written to the note.
-        delete (rest as Record<string, unknown>).balanceAuto;
+        delete rest.balanceAuto;
         if (rest.sections) delete rest.sections;
 
 		// Handle renaming if filePath is present and name changed
@@ -7461,7 +7462,7 @@ export default class StorytellerSuitePlugin extends Plugin {
         const derivedBalance = isLedgerDerivedBalance(culture);
         if (derivedBalance) delete rest.balance;
         // Runtime-only flag (see isLedgerDerivedBalance); never written to the note.
-        delete (rest as Record<string, unknown>).balanceAuto;
+        delete rest.balanceAuto;
         if (rest.sections) delete rest.sections;
 
         let finalFilePath = filePath;
@@ -9744,7 +9745,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 				// Legacy compatibility:
 				// - storyteller-type may be missing in older notes
 				// - id/story-id may be stored under older keys
-				const typeValue = String(fmr['storyteller-type'] ?? fmr['type'] ?? '').toLowerCase().trim();
+				const typeValue = (scalarText(fmr['storyteller-type'] ?? fmr['type']) ?? '').toLowerCase().trim();
 				const looksLikeGroup =
 					typeValue === 'group' ||
 					fmr['group-type'] !== undefined ||
@@ -9753,11 +9754,9 @@ export default class StorytellerSuitePlugin extends Plugin {
 					fmr['storyteller-story-id'] !== undefined;
 				if (!looksLikeGroup) continue;
 
-				let id: string = String(fmr['storyteller-id'] ?? fmr['id'] ?? '').trim();
-				const storyId: string = String(
-					fmr['storyteller-story-id'] ??
-					fmr['storyId'] ??
-					fmr['story-id'] ??
+				let id: string = (scalarText(fmr['storyteller-id'] ?? fmr['id']) ?? '').trim();
+				const storyId = (
+					scalarText(fmr['storyteller-story-id'] ?? fmr['storyId'] ?? fmr['story-id']) ??
 					this.inferStoryIdFromPath(file.path) ??
 					this.getActiveStory()?.id ??
 					''
@@ -9796,7 +9795,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 				};
 				const rawMembers = Array.isArray(fmr['members']) ? (fmr['members'] as unknown[]).map(m => m as Record<string, unknown>) : [];
 				const members = await Promise.all(rawMembers.map(async member => {
-					const typeValue = String(member?.['type'] ?? '').trim();
+					const typeValue = (scalarText(member?.['type']) ?? '').trim();
 					const memberType: EntityFolderType | null =
 						typeValue === 'compendiumEntry'
 							? 'compendiumEntry'
@@ -9818,7 +9817,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 				const groupRelationships = Array.isArray(fmr['group-relationships'])
 					? (fmr['group-relationships'] as unknown[]).map(r => {
 						const rel = r as Record<string, unknown>;
-						return { ...rel, groupName: stripScalar(rel['groupName']) ?? String(rel['groupName'] ?? '') };
+						return { ...rel, groupName: stripScalar(rel['groupName']) ?? scalarText(rel['groupName']) ?? '' };
 					})
 					: undefined;
 
@@ -10452,17 +10451,6 @@ export default class StorytellerSuitePlugin extends Plugin {
 
     openWhatsNewGuide(): void {
         new StorytellerGuideModal(this.app, this, 'whats-new').open();
-    }
-
-    openSettingsHelpTab(): void {
-        const setting = (this.app as any).setting;
-        if (!setting) return;
-        setting.open();
-        const tab = setting.openTabById ? setting.openTabById(this.manifest.id) : null;
-        if (tab && 'activeTab' in tab) {
-            tab.activeTab = 'help';
-            tab.display();
-        }
     }
 
     private scheduleDeferredStartupMaintenance(delayMs = 1200): void {

@@ -140,7 +140,7 @@ export class EditStoryModal extends Modal {
         if (!this.plugin.settings.enableCustomEntityFolders) {
             body.createEl('p', {
                 cls: 'setting-item-description',
-                text: 'Custom entity folders are off, so these overrides are saved but not applied. Turn on "Enable custom entity folders" in the Folders tab to use them.',
+                text: 'Custom entity folders are off, so these overrides are saved but not applied. To use them, enable custom entity folders in the folders tab.',
             });
         }
 

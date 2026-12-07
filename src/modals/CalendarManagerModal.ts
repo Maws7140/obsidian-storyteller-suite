@@ -208,7 +208,7 @@ class CalendarEditorModal extends Modal {
         const mode = rule?.cycleYears ? 'pattern' : rule?.everyYears ? 'periodic' : 'none';
         new Setting(this.contentEl).setName('Rule type').addDropdown(dropdown => dropdown
             .addOption('none', 'None')
-            .addOption('periodic', 'Every N years')
+            .addOption('periodic', 'Every n years')
             .addOption('pattern', 'Patterned cycle')
             .setValue(mode)
             .onChange(value => {
@@ -219,7 +219,7 @@ class CalendarEditorModal extends Modal {
             }));
         if (!rule) return;
         if (mode === 'periodic') {
-            new Setting(this.contentEl).setName('Every N years').addText(text => text.setValue(String(rule.everyYears || 4)).onChange(value => {
+            new Setting(this.contentEl).setName('Every n years').addText(text => text.setValue(String(rule.everyYears || 4)).onChange(value => {
                 rule.everyYears = positive(value, 1);
             }));
         } else {
@@ -235,7 +235,7 @@ class CalendarEditorModal extends Modal {
             rule.extraDays = positive(value, 1);
         }));
         new Setting(this.contentEl).setName('Month receiving extra days').addDropdown(dropdown => {
-            this.draft.months.forEach((month, index) => dropdown.addOption(String(index), month.name));
+            this.draft.months.forEach((month, index) => { dropdown.addOption(String(index), month.name); });
             dropdown.setValue(String(rule.monthIndex ?? Math.max(0, this.draft.months.length - 1))).onChange(value => {
                 rule.monthIndex = integer(value, 0);
             });
@@ -254,7 +254,7 @@ class CalendarEditorModal extends Modal {
                 }));
             row.addDropdown(dropdown => {
                 dropdown.addOption('-1', 'Before first month');
-                this.draft.months.forEach((base, baseIndex) => dropdown.addOption(String(baseIndex), `After ${base.name}`));
+                this.draft.months.forEach((base, baseIndex) => { dropdown.addOption(String(baseIndex), `After ${base.name}`); });
                 dropdown.setValue(String(month.afterMonth)).onChange(value => { month.afterMonth = integer(value, -1); });
             });
             new Setting(this.contentEl).setName(`${month.name} recurrence`)
@@ -276,7 +276,7 @@ class CalendarEditorModal extends Modal {
                 .addColorPicker(picker => picker.setValue(cycle.color || '#3b82f6').onChange(value => { cycle.color = value; }))
                 .addDropdown(dropdown => {
                     dropdown.addOption('', 'No parent');
-                    (this.draft.cycles || []).filter(other => other !== cycle).forEach(other => dropdown.addOption(other.name, `Inside ${other.name}`));
+                    (this.draft.cycles || []).filter(other => other !== cycle).forEach(other => { dropdown.addOption(other.name, `Inside ${other.name}`); });
                     dropdown.setValue(cycle.parentCycle || '').onChange(value => { cycle.parentCycle = value || undefined; });
                 })
                 .addExtraButton(button => button.setIcon('trash-2').setTooltip('Delete').onClick(() => {
@@ -307,7 +307,7 @@ class CalendarEditorModal extends Modal {
             new Setting(this.contentEl).setName(`Holiday ${index + 1}`)
                 .addText(text => text.setPlaceholder('Name').setValue(holiday.name).onChange(value => { holiday.name = value; }))
                 .addDropdown(dropdown => {
-                    this.draft.months.forEach((month, monthIndex) => dropdown.addOption(String(monthIndex), month.name));
+                    this.draft.months.forEach((month, monthIndex) => { dropdown.addOption(String(monthIndex), month.name); });
                     dropdown.setValue(String(holiday.month)).onChange(value => { holiday.month = integer(value, 0); });
                 })
                 .addText(text => text.setPlaceholder('Day').setValue(String(holiday.day)).onChange(value => { holiday.day = positive(value, 1); }))
@@ -328,7 +328,7 @@ class CalendarEditorModal extends Modal {
         this.section('Exceptional years');
         new Setting(this.contentEl)
             .setName('Year overrides')
-            .setDesc('One per line: YEAR | Month=days, Month=days. Replaces that year’s month layout.')
+            .setDesc('Enter one override per line, for example: 1450 | frost=30, thaw=32. This replaces the month layout for that year.')
             .addTextArea(text => {
                 text.setValue(formatOverrides(this.draft)).onChange(value => { this.draft.yearOverrides = parseOverrides(value); });
                 text.inputEl.rows = Math.max(3, Math.min(8, (this.draft.yearOverrides?.length || 0) + 2));

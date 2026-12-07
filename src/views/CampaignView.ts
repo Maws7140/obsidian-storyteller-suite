@@ -1505,7 +1505,7 @@ export class CampaignView extends ItemView {
         const add = body.createDiv('storyteller-campaign-combat-add');
         const input = add.createEl('input', {
             cls: 'storyteller-campaign-input is-small',
-            attr: { type: 'text', placeholder: 'Goblin x3 hp 7', 'aria-label': 'Add to the fight, like goblin x3 hp 7' },
+            attr: { type: 'text', placeholder: 'Goblin x3 HP 7', 'aria-label': 'Add to the fight, for example: goblin x3 HP 7' },
         });
         const addBtn = add.createEl('button', { text: 'Add', attr: { type: 'button' } });
         const submit = () => {
@@ -3524,9 +3524,9 @@ export class CampaignView extends ItemView {
         const ctrl = row.createDiv('storyteller-campaign-hp-controls');
         const input = ctrl.createEl('input', {
             cls: 'storyteller-campaign-input is-small',
-            attr: { type: 'number', placeholder: 'Max hp' },
+            attr: { type: 'number', placeholder: 'Max HP' },
         });
-        const setBtn = ctrl.createEl('button', { cls: 'storyteller-campaign-hp-btn', text: 'Set hp' });
+        const setBtn = ctrl.createEl('button', { cls: 'storyteller-campaign-hp-btn', text: 'Set HP' });
         setBtn.addEventListener('click', () => { void (async () => {
             const maxHp = parseInt(input.value);
             if (!maxHp) return;

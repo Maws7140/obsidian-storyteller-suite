@@ -991,7 +991,7 @@ export class MapView extends ItemView {
             const locationService = new LocationService(this.plugin);
 
             // Enable placement mode - user clicks map to place
-            this.enablePlacementMode('location', (coordinates) => { void (async () => {
+            await this.enablePlacementMode('location', (coordinates) => { void (async () => {
                 try {
                     await locationService.addMapBinding(
                         selectedLocation.id || selectedLocation.name,
@@ -1048,7 +1048,7 @@ export class MapView extends ItemView {
             }
 
             // Enable placement mode - user clicks map to place
-            this.enablePlacementMode('character', (coordinates) => { void (async () => {
+            await this.enablePlacementMode('character', (coordinates) => { void (async () => {
                 try {
                     if (characterLocation) {
                         // Character has existing location - place it at coordinates
@@ -1238,7 +1238,7 @@ export class MapView extends ItemView {
             }
 
             // Enable placement mode - user clicks map to place
-            this.enablePlacementMode('event', (coordinates) => { void (async () => {
+            await this.enablePlacementMode('event', (coordinates) => { void (async () => {
                 try {
                     // If event has a location, bind that location to the map at these coordinates
                     if (eventLocation) {
@@ -1428,7 +1428,7 @@ export class MapView extends ItemView {
             }
 
             // Enable placement mode - user clicks map to place
-            this.enablePlacementMode('item', (coordinates) => { void (async () => {
+            await this.enablePlacementMode('item', (coordinates) => { void (async () => {
                 try {
                     // If item has a location, bind that location to the map at these coordinates
                     if (itemLocation) {
@@ -1663,7 +1663,7 @@ export class MapView extends ItemView {
             if (!selectedEntity) return;
 
             // Enable placement mode - user clicks map to place
-            this.enablePlacementMode(entityType, (coordinates) => { void (async () => {
+            await this.enablePlacementMode(entityType, (coordinates) => { void (async () => {
                 try {
                     // Find or create location at coordinates
                     let targetLocation: Location | null = null;

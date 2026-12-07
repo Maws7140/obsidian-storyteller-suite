@@ -1,3 +1,4 @@
+import { scalarText } from './ScalarText';
 import type StorytellerSuitePlugin from '../main';
 import type { Character, Location, Event, PlotItem } from '../types';
 
@@ -8,13 +9,8 @@ import type { Character, Location, Event, PlotItem } from '../types';
  * (currentOwner as a list) — readers must tolerate both shapes.
  */
 export function toStringArray(value: unknown): string[] {
-    if (value === undefined || value === null) return [];
-    if (Array.isArray(value)) {
-        return value
-            .filter(entry => entry !== undefined && entry !== null && entry !== '')
-            .map(entry => String(entry));
-    }
-    return [String(value)];
+    const entries: unknown[] = Array.isArray(value) ? value : [value];
+    return entries.map(scalarText).filter((entry): entry is string => entry !== undefined && entry !== '');
 }
 
 /** First entry of a possibly-scalar, possibly-array value; undefined when empty. */
@@ -33,7 +29,7 @@ export function getRelationshipTargetRef(rel: unknown): string {
     if (!rel || typeof rel !== 'object') return '';
     const record = rel as Record<string, unknown>;
     const ref = record['target'] ?? record['targetId'] ?? record['name'];
-    return ref === undefined || ref === null ? '' : String(ref);
+    return scalarText(ref) ?? '';
 }
 
 /**

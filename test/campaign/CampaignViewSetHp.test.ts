@@ -53,7 +53,7 @@ describe('Set hp double tap', () => {
         const controls = row.children[0];
         const input = controls.children[0];
         const setBtn = controls.children[1];
-        expect(setBtn.text).toBe('Set hp');
+        expect(setBtn.text).toBe('Set HP');
         input.value = '38';
         setBtn.click();
         setBtn.click();

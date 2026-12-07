@@ -337,7 +337,6 @@ export class TimelineThemeEditorModal extends Modal {
             .setLimits(min, max, step)
             .setValue(value)
             // Still needed: before Obsidian 1.13 a slider shows no value without it.
-            .setDynamicTooltip()
             .onChange(next => { apply(next); this.changed(); }));
     }
 
@@ -384,7 +383,6 @@ export class TimelineThemeEditorModal extends Modal {
                 .setLimits(0, 100, 5)
                 .setValue(Math.round(current.alpha * 100))
                 // Still needed: before Obsidian 1.13 a slider shows no value without it.
-                .setDynamicTooltip()
                 .onChange(value => {
                     if (syncing) return;
                     current.alpha = value / 100;
@@ -447,7 +445,6 @@ export class TimelineThemeEditorModal extends Modal {
                         .setLimits(0, 100, 5)
                         .setValue(Math.round(current.alpha * 100))
                         // Still needed: before Obsidian 1.13 a slider shows no value without it.
-                        .setDynamicTooltip()
                         .onChange(value => {
                             current.alpha = value / 100;
                             write();

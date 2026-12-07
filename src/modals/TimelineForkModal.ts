@@ -2,6 +2,7 @@ import { App, Modal, Setting, Notice, TextComponent } from 'obsidian';
 import type StorytellerSuitePlugin from '../main';
 import type { TimelineFork, Event } from '../types';
 import { EventSuggestModal } from './EventSuggestModal';
+import { setButtonDestructive } from '../utils/ButtonStyles';
 
 export type TimelineForkModalSubmitCallback = (fork: TimelineFork) => Promise<void>;
 export type TimelineForkModalDeleteCallback = (fork: TimelineFork) => Promise<void>;
@@ -224,9 +225,8 @@ export class TimelineForkModal extends Modal {
         );
 
         if (!this.isNew && this.onDelete) {
-            buttonsSetting.addButton(button => button
-                .setButtonText('Delete')
-                .setWarning()
+            buttonsSetting.addButton(button => setButtonDestructive(button
+                .setButtonText('Delete'))
                 .onClick(async () => {
                     if (this.onDelete) {
                         await this.onDelete(this.fork);
