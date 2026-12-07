@@ -59,7 +59,7 @@ const esbuild = require(path + 'node_modules/esbuild');
             { id: 'g2', name: 'Grey Guild', members: [{ type: 'character', id: 'c3' }] },
         ];
         const plugin = {
-            settings: { timelineThemes: [] }, saved: 0,
+            settings: { timelineThemes: [], networkGraphDisplay: { legendVisible: true } }, saved: 0,
             saveSettings: async () => { plugin.saved++; },
             getActiveStory: () => story,
             listCharacters: async () => chars.map(c => ({ ...c })),
@@ -84,6 +84,13 @@ const esbuild = require(path + 'node_modules/esbuild');
                 count: Number(row.querySelector('.storyteller-network-legend-count').textContent),
                 hidden: row.classList.contains('is-hidden'),
                 swatch: getComputedStyle(row.querySelector('.storyteller-network-legend-swatch')).backgroundColor,
+                polygon: (() => {
+                    const svg = row.querySelector('.storyteller-network-legend-swatch svg');
+                    const polygon = svg?.querySelector('polygon');
+                    if (!polygon) return null;
+                    const { width, height } = svg.getBoundingClientRect();
+                    return { vertices: polygon.points.numberOfItems, fill: getComputedStyle(polygon).fill, width, height };
+                })(),
             })),
         }));
     });
@@ -92,6 +99,7 @@ const esbuild = require(path + 'node_modules/esbuild');
     const byType = await p.evaluate(() => legend());
     assert.equal(byType[0].heading, 'Colour: entity type');
     assert.deepEqual(byType[0].rows.map(r => [r.label, r.count]), [['Characters', 4], ['Locations', 2], ['Groups', 2]]);
+    assert.deepEqual(byType[0].rows[2].polygon, { vertices: 3, fill: 'rgb(213, 94, 0)', width: 14, height: 14 }, `group swatch draws its coloured triangle: ${JSON.stringify(byType[0].rows[2].polygon)}`);
     const rels = byType.find(s => s.heading === 'Relationships').rows.map(r => r.label).sort();
     assert.deepEqual(rels, ['Ally', 'Enemy', 'Rival'], 'only the kinds on screen');
     const lines = byType.find(s => s.heading === 'Lines').rows.map(r => r.label);
@@ -111,7 +119,11 @@ const esbuild = require(path + 'node_modules/esbuild');
     assert.equal(byGroup.legend[0].heading, 'Colour: group');
     assert.deepEqual(byGroup.legend[0].rows.map(r => [r.label, r.count]), [['Red Hand', 3], ['Grey Guild', 2], ['No group', 3]]);
     assert.equal(byGroup.legend[0].rows[0].swatch, 'rgb(255, 0, 0)', 'legend swatch is the node colour');
-    assert.ok(byGroup.legend.some(s => s.heading === 'Shape: entity type'), 'shapes listed once colour stops meaning type');
+    const byGroupShapes = byGroup.legend.find(s => s.heading === 'Shape: entity type');
+    assert.ok(byGroupShapes, 'shapes listed once colour stops meaning type');
+    const neutralTriangle = byGroupShapes.rows.find(r => r.label === 'Groups').polygon;
+    assert.equal(neutralTriangle.vertices, 3);
+    assert.notEqual(neutralTriangle.fill, byType[0].rows[2].polygon.fill, 'shape-only swatch takes the theme colour');
     assert.equal(byGroup.saved.colorMode, 'group', 'colour mode saved to settings');
 
     // 3. The legend follows filters: no groups on screen, no group shapes or membership lines

@@ -44,6 +44,17 @@ const GRAPH_MIN_ZOOM = 0.2;
 /** Space kept around the nodes when the graph is fitted to the view. */
 const GRAPH_FIT_PADDING = 80;
 
+// Legend silhouettes in a 100 × 100 view box. SVG polygons work on the
+// oldest supported host without CSS clipping or external image assets.
+const LEGEND_POLYGONS = new Map([
+    ['hexagon', '25,0 75,0 100,50 75,100 25,100 0,50'],
+    ['tag', '0,0 70,0 100,50 70,100 0,100'],
+    ['pentagon', '50,0 100,38 82,100 18,100 0,38'],
+    ['star', '50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35'],
+    ['round-triangle', '50,4 96,92 4,92'],
+]);
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
 export class NetworkGraphRenderer {
     private containerEl: HTMLElement;
     private plugin: StorytellerSuitePlugin;
@@ -1407,8 +1418,22 @@ export class NetworkGraphRenderer {
                 swatch.addClass('is-line', `is-${entry.line || 'solid'}`);
                 if (entry.key.startsWith('rel:')) swatch.setCssStyles({ color: entry.color });
             } else {
-                swatch.addClass(`shape-${entry.shape || 'ellipse'}`);
-                if (kind === 'swatch') swatch.setCssStyles({ backgroundColor: entry.color });
+                const shape = entry.shape || 'ellipse';
+                const points = LEGEND_POLYGONS.get(shape);
+                swatch.addClass(`shape-${shape}`);
+                if (points) {
+                    swatch.addClass('has-polygon');
+                    if (kind === 'swatch') swatch.setCssStyles({ color: entry.color });
+                    const svg = swatch.ownerDocument.createElementNS(SVG_NS, 'svg');
+                    svg.setAttribute('viewBox', '0 0 100 100');
+                    svg.setAttribute('aria-hidden', 'true');
+                    const polygon = swatch.ownerDocument.createElementNS(SVG_NS, 'polygon');
+                    polygon.setAttribute('points', points);
+                    svg.appendChild(polygon);
+                    swatch.appendChild(svg);
+                } else if (kind === 'swatch') {
+                    swatch.setCssStyles({ backgroundColor: entry.color });
+                }
             }
             if (entry.key === 'deceased') swatch.addClass('is-deceased');
             row.createSpan({ cls: 'storyteller-network-legend-label', text: entry.label });

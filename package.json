@@ -6,7 +6,7 @@
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -p tsconfig.json --noEmit && node esbuild.config.mjs production",
-		"lint:obsidian": "node scripts/check-obsidian-review.mjs",
+		"lint:obsidian": "node scripts/check-obsidian-review.mjs && npm run lint:obsidian:css",
 		"lint:obsidian:review": "npm run lint:obsidian",
 		"test": "vitest run --reporter=default",
 		"test:watch": "vitest",
@@ -17,7 +17,8 @@
 		"test:ai:autonomous": "playwright test -c test/playwright-ai/playwright.config.ts test/playwright-ai/specs/autonomous-bug-finder.spec.ts",
 		"release:prepare": "node scripts/prepare-release.js",
 		"release:verify": "node scripts/verify-release.mjs",
-		"check:release": "npm run lint:obsidian && node --test scripts/test-release.mjs && npm test && npm run build && npm run release:verify -- --artifacts"
+		"check:release": "npm run lint:obsidian && node --test scripts/test-release.mjs scripts/test-review-css.mjs && npm test && npm run build && npm run release:verify -- --artifacts",
+		"lint:obsidian:css": "stylelint --config stylelint.obsidian.config.mjs --max-warnings 0 \"**/*.css\" \"!**/{node_modules,dist,build,.git,.obsidian}/**\" --globby-options \"{\\\"dot\\\":true,\\\"followSymbolicLinks\\\":false}\""
 	},
 	"keywords": [],
 	"author": "",
@@ -55,6 +56,8 @@
 		"obsidian": "^1.13.1",
 		"obsidian-launcher": "^1.1.0",
 		"playwright": "^1.57.0",
+		"stylelint": "17.6.0",
+		"stylelint-no-unsupported-browser-features": "8.1.1",
 		"tslib": "2.4.0",
 		"typescript": "~4.9.5",
 		"typescript-eslint": "^8.59.3",

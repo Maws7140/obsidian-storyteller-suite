@@ -681,17 +681,13 @@
     display: inline-block;
 }
 
-.leaflet-div-icon.storyteller-location-marker,
-.leaflet-div-icon.storyteller-entity-marker,
-.leaflet-div-icon.storyteller-custom-marker,
-.leaflet-div-icon.storyteller-portal-marker,
-.storyteller-location-marker.leaflet-marker-icon,
-.storyteller-entity-marker.leaflet-marker-icon,
-.storyteller-custom-marker.leaflet-marker-icon,
-.storyteller-portal-marker.leaflet-marker-icon {
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
+.leaflet-container :is(.leaflet-div-icon, .leaflet-marker-icon):is(
+    .storyteller-location-marker, .storyteller-entity-marker,
+    .storyteller-custom-marker, .storyteller-portal-marker
+) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
 }
 
 .storyteller-location-marker svg,
@@ -1018,7 +1014,7 @@
 
 .marker-cluster-small div {
   background-color: rgba(51, 136, 255, 0.8);
-  color: white;
+  color: #fff;
   font-weight: bold;
   font-size: 12px;
   display: flex;
@@ -1035,7 +1031,7 @@
 
 .marker-cluster-medium div {
   background-color: rgba(255, 165, 0, 0.8);
-  color: white;
+  color: #fff;
   font-weight: bold;
   font-size: 12px;
   display: flex;
@@ -1052,7 +1048,7 @@
 
 .marker-cluster-large div {
   background-color: rgba(255, 107, 107, 0.8);
-  color: white;
+  color: #fff;
   font-weight: bold;
   font-size: 12px;
   display: flex;
@@ -2864,8 +2860,8 @@ If your plugin does not need CSS, delete this file.
     border-top: 1px solid var(--background-modifier-border);
 }
 
-.storyteller-setting-invalid input {
-    border-color: var(--text-error) !important;
+.setting-item.storyteller-setting-invalid .setting-item-control input {
+    border-color: var(--text-error);
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-error) 35%, transparent);
 }
 
@@ -4770,7 +4766,7 @@ body.mod-rtl .storyteller-group-members {
 
 .template-entity-btn-danger:hover {
   background: var(--text-error);
-  color: white;
+  color: #fff;
   border-color: var(--text-error);
 }
 
@@ -4930,7 +4926,7 @@ body.mod-rtl .storyteller-group-members {
 
 .template-variable-btn-danger:hover {
   background: var(--text-error);
-  color: white;
+  color: #fff;
   border-color: var(--text-error);
 }
 
@@ -5395,7 +5391,7 @@ body.mod-rtl .storyteller-group-members {
 
 .custom-field-delete:hover {
   background: var(--text-error);
-  color: white;
+  color: #fff;
   border-color: var(--text-error);
 }
 
@@ -9343,7 +9339,7 @@ body.mod-rtl .storyteller-group-members {
     text-align: center;
     padding: 4px 2px;
     font-size: 0.78em;
-    color: white;
+    color: #fff;
     border: 1px solid var(--background-primary);
     min-width: 34px;
     font-weight: 600;
@@ -9920,12 +9916,12 @@ body.mod-rtl .storyteller-group-members {
 .storyteller-campaign-board-map .leaflet-image-layer {
     pointer-events: none;
 }
-/* Two classes so this beats Obsidian's `.workspace-leaf-content img:not([width])
-   { max-width: 100% }`. Tile containers are 0px wide, so that rule made every
-   tile 0px wide and the board image vanished. */
-.storyteller-campaign-board-map.leaflet-container img {
-    max-width: none !important;
-    max-height: none !important;
+/* Outrank Obsidian's `.workspace-leaf-content img:not([width])` for map
+   imagery. Leaflet's tile containers have zero width, so max-width: 100%
+   would collapse the tiles before Leaflet can position them. */
+.storyteller-campaign-board-map.leaflet-container .leaflet-pane img {
+    max-width: none;
+    max-height: none;
     padding: 0;
     margin: 0;
     border: none;
@@ -11301,7 +11297,7 @@ body.mod-rtl .storyteller-group-members {
 
 .storyteller-conflict-badge-error {
   background: var(--text-error);
-  color: white;
+  color: #fff;
 }
 
 .storyteller-conflict-badge-warning {
@@ -11584,7 +11580,7 @@ body.mod-rtl .storyteller-group-members {
 
 .storyteller-confidence-high {
   background: var(--text-success);
-  color: white;
+  color: #fff;
 }
 
 .storyteller-confidence-medium {
@@ -11594,7 +11590,7 @@ body.mod-rtl .storyteller-group-members {
 
 .storyteller-confidence-low {
   background: var(--text-error);
-  color: white;
+  color: #fff;
 }
 
 .storyteller-preview-details {
@@ -12438,11 +12434,12 @@ img.storyteller-timeline-calendar-icon {
   display: none;
 }
 
-/* Minimal toggle: Timeline only, pressed while on. */
-.storyteller-calendar-hidden {
-    display: none !important;
+/* Zoom and fit don't apply to the Calendar's month grid. */
+.storyteller-timeline-toolbar .storyteller-calendar-hidden {
+    display: none;
 }
 
+/* Minimal toggle: Timeline only, pressed while on. */
 .storyteller-minimal-toggle.is-hidden {
   display: none;
 }
@@ -12884,6 +12881,11 @@ img.storyteller-timeline-calendar-icon {
 
 /* Logical grid overlay is screen-space; Leaflet retains map transforms. */
 .st-grid-canvas { position:absolute; inset:0; z-index:450; pointer-events:none; }
+.leaflet-container.st-grid-enabled .st-grid-canvas.is-editing {
+    z-index: 650;
+    pointer-events: auto;
+    touch-action: none;
+}
 /* Bottom action row owns grid controls; the attached editor opens into the map. */
 .storyteller-map-view > .storyteller-map-entity-bar { position:relative; z-index:1100; overflow:visible; flex-wrap:wrap; }
 .storyteller-map-entity-bar .entity-bar-quick-actions { flex-wrap:wrap; max-width:100%; }
@@ -12904,7 +12906,6 @@ img.storyteller-timeline-calendar-icon {
 .leaflet-container:not(.st-grid-enabled) .st-grid-mode-action,
 .leaflet-container:not(.st-grid-enabled) .st-edit-location-area { display: none; }
 .leaflet-container:not(.st-grid-enabled) .st-grid-editor { display: none; }
-.leaflet-container:not(.st-grid-enabled) .st-grid-canvas { pointer-events: none !important; }
 
 /* wave5 campaign-ui */
 .storyteller-campaign-quick { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.5rem; margin-bottom: 0.5rem; border: 1px solid var(--background-modifier-border); border-radius: 8px; background: color-mix(in srgb, var(--background-secondary) 60%, transparent); }
@@ -13054,7 +13055,7 @@ img.storyteller-timeline-calendar-icon {
 .ink-inspector [hidden],
 .ink-popover[hidden],
 .ink-stamp-flyout[hidden] {
-	display: none !important;
+	display: none;
 }
 
 .ink-toolbar button:focus-visible,
@@ -13384,18 +13385,18 @@ img.storyteller-timeline-calendar-icon {
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
 }
 
-.ink-chip-none {
+.ink-chip.ink-chip-none {
 	background: linear-gradient(
 		to top right,
 		transparent calc(50% - 1px),
 		#d9534f calc(50% - 1px),
 		#d9534f calc(50% + 1px),
 		transparent calc(50% + 1px)
-	) !important;
+	);
 }
 
-.ink-chip-mixed {
-	background: repeating-linear-gradient(45deg, #9a9a9a 0 4px, #5a5a5a 4px 8px) !important;
+.ink-chip.ink-chip-mixed {
+	background: repeating-linear-gradient(45deg, #9a9a9a 0 4px, #5a5a5a 4px 8px);
 }
 
 .ink-popover {
@@ -14632,7 +14633,7 @@ img.storyteller-timeline-calendar-icon {
 }
 
 .ink-legend-panel[hidden] {
-	display: none !important;
+	display: none;
 }
 
 .ink-legend-title {
@@ -14733,7 +14734,7 @@ img.storyteller-timeline-calendar-icon {
 }
 
 .ink-brush-flyout[hidden] {
-	display: none !important;
+	display: none;
 }
 
 .ink-brush-flyout button:focus-visible,
@@ -14923,8 +14924,8 @@ img.storyteller-timeline-calendar-icon {
     min-height: 0;
 }
 
-.storyteller-icon-picker [hidden] {
-    display: none !important;
+.modal.storyteller-icon-picker-modal .storyteller-icon-picker [hidden] {
+    display: none;
 }
 
 /* Tab bar */
@@ -16064,11 +16065,19 @@ img.storyteller-timeline-calendar-icon {
 /* Entity shapes, matching the node shapes on the graph. */
 .storyteller-network-legend-swatch.shape-round-rectangle { border-radius: 3px; }
 .storyteller-network-legend-swatch.shape-diamond { border-radius: 1px; transform: rotate(45deg) scale(0.8); }
-.storyteller-network-legend-swatch.shape-hexagon { border: none; border-radius: 0; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); }
-.storyteller-network-legend-swatch.shape-tag { border: none; border-radius: 0; clip-path: polygon(0 0, 70% 0, 100% 50%, 70% 100%, 0 100%); }
-.storyteller-network-legend-swatch.shape-pentagon { border: none; border-radius: 0; clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%); }
-.storyteller-network-legend-swatch.shape-star { border: none; border-radius: 0; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
-.storyteller-network-legend-swatch.shape-round-triangle { border: none; border-radius: 0; clip-path: polygon(50% 4%, 96% 92%, 4% 92%); }
+.storyteller-network-legend-swatch.has-polygon {
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--sts-timeline-text-muted);
+}
+
+.storyteller-network-legend-swatch.has-polygon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
 
 /* Line entries: the line's own colour, or the theme's muted text for line styles. */
 .storyteller-network-legend-swatch.is-deceased {
