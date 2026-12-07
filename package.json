@@ -1,13 +1,13 @@
 {
 	"name": "storyteller-suite",
-	"version": "2.0.1",
+	"version": "2.0.2",
 	"description": "A comprehensive suite for managing characters, locations, events, and galleries for your novels.",
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
 		"build": "tsc -p tsconfig.json --noEmit && node esbuild.config.mjs production",
-		"lint:obsidian": "eslint --config eslint.obsidian.config.mjs \"src/**/*.ts\"",
-		"lint:obsidian:review": "node scripts/check-obsidian-review.mjs",
+		"lint:obsidian": "node scripts/check-obsidian-review.mjs",
+		"lint:obsidian:review": "npm run lint:obsidian",
 		"test": "vitest run --reporter=default",
 		"test:watch": "vitest",
 		"test:e2e": "cross-env PATH=\"%PATH%;C:\\Program Files\\7-Zip\" wdio run wdio.conf.mjs",
@@ -15,7 +15,9 @@
 		"test:ai": "playwright test -c test/playwright-ai/playwright.config.ts",
 		"test:ai:bug-finder": "playwright test -c test/playwright-ai/playwright.config.ts test/playwright-ai/specs/autonomous-bug-finder.spec.ts",
 		"test:ai:autonomous": "playwright test -c test/playwright-ai/playwright.config.ts test/playwright-ai/specs/autonomous-bug-finder.spec.ts",
-		"version": "node version-bump.mjs && git add manifest.json versions.json"
+		"release:prepare": "node scripts/prepare-release.js",
+		"release:verify": "node scripts/verify-release.mjs",
+		"check:release": "npm run lint:obsidian && node --test scripts/test-release.mjs && npm test && npm run build && npm run release:verify -- --artifacts"
 	},
 	"keywords": [],
 	"author": "",
