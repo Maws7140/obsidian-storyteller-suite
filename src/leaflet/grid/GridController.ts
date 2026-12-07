@@ -316,9 +316,7 @@ export class GridController {
     }
     private inputState() {
         const edit = this.show && !!this.editing && !this.space && this.mode !== 'pan' && !this.busy;
-        this.canvas.style.pointerEvents = edit ? 'auto' : 'none';
-        this.canvas.style.zIndex = edit ? '650' : '450';
-        this.canvas.style.touchAction = edit ? 'none' : '';
+        this.canvas.classList.toggle('is-editing', edit);
         if (edit) this.map.dragging.disable();
         else this.map.dragging.enable();
     }
