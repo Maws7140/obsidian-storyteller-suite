@@ -1047,11 +1047,12 @@ export class DashboardView extends ItemView {
 
     private async restoreTabScroll(tabId: string): Promise<void> {
         if (!this.tabContentContainer) return;
+        const seq = this.renderSeq;
         const saved = this._tabScrollPositions.get(tabId);
         const target = saved?.top ?? 0;
         await new Promise<void>((resolve) => {
             window.requestAnimationFrame(() => {
-                if (!this.tabContentContainer) {
+                if (!this.tabContentContainer || seq !== this.renderSeq || tabId !== this.activeTabId) {
                     resolve();
                     return;
                 }

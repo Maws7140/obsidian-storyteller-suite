@@ -127,3 +127,41 @@ it('refreshes Writing using the filter selected while the first read was pending
     expect(body?.querySelector('.old-filter')).toBeUndefined();
     expect(body?.querySelector('.current-filter')).toBeDefined();
 });
+
+describe.each([
+    [charactersController, 'listCharacters'],
+    [locationsController, 'listLocations'],
+] as const)('$0.id mounted search', (controller, method) => {
+    it('keeps search usable through a failed refresh without rereading the vault on search', async () => {
+        const { panel, host, context } = delayedRender();
+        const read = vi.fn().mockResolvedValueOnce([]);
+        context.plugin[method] = read;
+        const setFilter = vi.fn();
+        context.setCurrentFilter = setFilter;
+        const renderHeader = vi.fn<Parameters<DashboardControllerContext['renderHeaderControls']>, void>();
+        context.renderHeaderControls = renderHeader;
+        await controller.render(host, context);
+        expect(read).toHaveBeenCalledOnce();
+        const search = renderHeader.mock.calls[0][2];
+        const firstList = panel.querySelector('.storyteller-list-container');
+        expect(firstList).toBeDefined();
+
+        let rejectRefresh!: (reason: Error) => void;
+        read.mockReturnValueOnce(new Promise<[]>((_resolve, reject) => { rejectRefresh = reject; }));
+        const refresh = controller.render(host, context);
+        expect(panel.querySelector('.storyteller-list-container')).toBe(firstList);
+        await search('before failure');
+        const filteredList = panel.querySelector('.storyteller-list-container');
+        expect(filteredList).toBeDefined();
+        expect(filteredList).not.toBe(firstList);
+
+        rejectRefresh(new Error('synthetic read failure'));
+        await expect(refresh).rejects.toThrow('synthetic read failure');
+        expect(panel.querySelector('.storyteller-list-container')).toBe(filteredList);
+        await search('after failure');
+        expect(panel.querySelector('.storyteller-list-container')).not.toBe(filteredList);
+        expect(setFilter.mock.calls).toEqual([['before failure'], ['after failure']]);
+        expect(read).toHaveBeenCalledTimes(2);
+        expect(renderHeader).toHaveBeenCalledOnce();
+    });
+});
