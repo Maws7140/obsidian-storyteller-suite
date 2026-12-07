@@ -18,12 +18,12 @@ Storyteller Suite 2.0 rebuilds the timeline from scratch, lets you run campaigns
 
 ### Upgrading from 1.8
 - Your notes are not rewritten on upgrade. Event, character, location and map notes keep their current frontmatter.
-- Eras, tracks and branches used to live in the plugin settings. The first time you open the timeline, a dialog offers to move them into notes in your story folders and asks which story should adopt any that predate story folders. *Undo timeline notes migration* reverses it.
+- Eras, tracks and branches used to live in the plugin settings. In a one-story vault, the move into notes can happen at startup. In a multiple-story vault, the dialog asks which story should receive entries that don’t already have one. *Undo timeline notes migration* restores settings-based storage without deleting the new notes.
 - The timeline no longer uses vis-timeline. Plain mouse wheel now scrolls the timeline and Shift + wheel zooms (it was the other way round); trackpad pinch also zooms.
-- Maps drawn with the Maplog marks from the betas open in Map Ink automatically. The old keys are read, not deleted.
+- Maps with Maplog marks from the betas open in Map Ink automatically. The old properties stay until you save an Ink edit, which writes the drawing as `mapInk` and removes the old properties.
 
 ### Timeline
-- **New timeline engine.** The timeline is drawn on a canvas of its own, with Chronology (horizontal and vertical), Gantt and Calendar views, calendar-aware axes from centuries down to minutes, drag editing, empty date slots, snapping that follows your calendar, and a full-canvas image export.
+- **New timeline engine.** The timeline is drawn on a canvas of its own, with grouped Chronology, horizontal and vertical Timeline cards, Gantt and Calendar views, calendar-aware axes from centuries down to minutes, drag editing, empty date slots, snapping that follows your calendar, and a full-canvas image export.
 - **Custom calendars.** Each story can have its own dating system with any month lengths, leap rules, epochs, cycles and holidays, built in a calendar designer. Gregorian, 13 Moons and Japanese kō calendars are bundled. Calendars travel as `.storycal.json` files or share codes.
 - **Calendar view.** A full-pane month calendar next to Chronology and Gantt, with a weekday start setting and image export.
 - **Icons and covers.** Pick an icon for any event or scene, show cover images on every view, and switch on *Minimal* to draw events as icon nodes.
