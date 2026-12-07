@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('obsidian', async () => {
     const base: Record<string, any> = await import('../__mocks__/obsidian');
@@ -86,12 +86,15 @@ beforeEach(() => {
     live.listeners.clear();
     live.renderers.length = 0;
     openModal.mockReset();
-    (globalThis as any).window = globalThis;
-    (globalThis as any).activeDocument = fakeDocument;
-    (globalThis as any).requestAnimationFrame = (cb: () => void) => { cb(); return 0; };
-    (globalThis as any).setTimeout = vi.fn(() => 0);
-    (globalThis as any).clearTimeout = vi.fn();
+    vi.stubGlobal('window', {
+        setTimeout: vi.fn(() => 0),
+        clearTimeout: vi.fn(),
+        requestAnimationFrame: (cb: () => void) => { cb(); return 0; },
+    });
+    vi.stubGlobal('activeDocument', fakeDocument);
 });
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('MapView.renderMap document listeners', () => {
     it('keeps one wheel and one touchmove listener after several renders', async () => {

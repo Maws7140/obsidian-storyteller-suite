@@ -264,10 +264,10 @@ export class Preview {
 
 	constructor(private readonly ctx: InkToolContext) {
 		const doc = ctx.previewPane.ownerDocument;
-		this.svg = doc.createElementNS(SVG_NS, 'svg') as SVGSVGElement;
+		this.svg = doc.createElementNS(SVG_NS, 'svg');
+		// Positioning lives in styles.css on .ink-preview.
 		this.svg.setAttribute('class', 'ink-preview');
-		this.svg.setAttribute('style', 'position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none;');
-		this.root = doc.createElementNS(SVG_NS, 'g') as SVGGElement;
+		this.root = doc.createElementNS(SVG_NS, 'g');
 		this.svg.appendChild(this.root);
 		ctx.previewPane.appendChild(this.svg);
 	}
@@ -365,7 +365,7 @@ export function startDrawSession(ctx: InkToolContext, cursor: string, handlers: 
 		ctx.L.DomEvent.stop(e);
 		try {
 			container.setPointerCapture(e.pointerId);
-		} catch (err) {
+		} catch {
 			// Some synthetic events cannot be captured. The gesture still works without it.
 		}
 		handlers.down?.(e, containerPointOf(ctx, e));

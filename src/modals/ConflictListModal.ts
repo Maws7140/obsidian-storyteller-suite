@@ -2,6 +2,7 @@ import { App, Modal, Setting, Notice } from 'obsidian';
 import type StorytellerSuitePlugin from '../main';
 import type { TimelineConflict } from '../types';
 import { ConflictDetector } from '../utils/ConflictDetector';
+import { setButtonDestructive } from '../utils/ButtonStyles';
 
 /**
  * Modal for displaying and managing detected timeline conflicts
@@ -59,9 +60,8 @@ export class ConflictListModal extends Modal {
             })
         );
 
-        toolbarSetting.addButton(button => button
-            .setButtonText('Dismiss all')
-            .setWarning()
+        toolbarSetting.addButton(button => setButtonDestructive(button
+            .setButtonText('Dismiss all'))
             .onClick(async () => {
                 this.conflicts.forEach(c => c.dismissed = true);
                 await this.plugin.setTimelineConflicts(this.conflicts);

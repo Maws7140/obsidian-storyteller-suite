@@ -1,3 +1,4 @@
+import { scalarText } from '../utils/ScalarText';
 /**
  * Template Entity Detail Modal
  * Simplified editor for individual entities within templates
@@ -257,7 +258,7 @@ export class TemplateEntityDetailModal extends ResponsiveModal {
             try {
                 const parsed = parseYaml(this.entity.yamlContent) as unknown;
                 if (isRecord(parsed) && 'name' in parsed) {
-                    this.entity.name = String(parsed.name || 'Unnamed');
+                    this.entity.name = scalarText(parsed.name) || 'Unnamed';
                 }
             } catch {
                 // Ignore parsing errors for name extraction

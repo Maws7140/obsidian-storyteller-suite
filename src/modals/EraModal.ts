@@ -81,7 +81,7 @@ export class EraModal extends ResponsiveModal {
             .setName('Start date')
             .setDesc('When this era begins (supports flexible formats like events)')
             .addText(text => text
-                .setPlaceholder('E.g., "1200-01-01", "january 1200", "500 bce"')
+                .setPlaceholder('Example: 1200-01-01, January 1200, or 500 BCE')
                 .setValue(this.era.startDate)
                 .onChange(value => {
                     this.era.startDate = value;

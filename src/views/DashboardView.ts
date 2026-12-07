@@ -13,7 +13,7 @@ import { PlotItemModal } from '../modals/PlotItemModal';
 import { ImageDetailModal } from '../modals/ImageDetailModal';
 // Remove ImageSuggestModal import as we replace its usage
 // import { ImageSuggestModal } from '../modals/GalleryModal';
-import { Character, Location, Event, PlotItem, GalleryImage, IndentedSceneRef, StoryDraft, CompileWorkflow, GraphFilters } from '../types'; // Import types
+import { Character, Location, Event, PlotItem, GalleryImage, StoryDraft, CompileWorkflow, GraphFilters } from '../types'; // Import types
 import { NewStoryModal } from '../modals/NewStoryModal';
 import { GroupModal } from '../modals/GroupModal';
 import { PlatformUtils } from '../utils/PlatformUtils';
@@ -4214,7 +4214,7 @@ export class DashboardView extends ItemView {
 
         if (!this.plugin.settings.enableCustomCompileJs) {
             section.createEl('p', {
-                text: 'Custom step JavaScript is currently disabled — steps will be skipped during compile. Enable it in Settings → Storyteller Suite → Dashboard → Compile.',
+                text: 'Custom JavaScript steps are disabled and will be skipped. To enable them, open the compile settings under the Storyteller Suite dashboard tab.',
                 cls: 'storyteller-compile-custom-disabled-hint'
             });
         }

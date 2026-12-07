@@ -1,3 +1,4 @@
+import { scalarText } from './ScalarText';
 /**
  * Template Preview Renderer Utility
  * Renders note previews showing YAML frontmatter + markdown content
@@ -121,7 +122,7 @@ export function entityToMarkdown(entity: unknown): string {
     
     const sectionContent = asRecord(entityRecord.sectionContent);
     for (const [sectionName, sectionValue] of Object.entries(sectionContent)) {
-        sections[sectionName] = String(sectionValue ?? '');
+        sections[sectionName] = scalarText(sectionValue) ?? '';
     }
     
     // Also check for common direct fields that should become markdown sections

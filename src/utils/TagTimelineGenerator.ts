@@ -1,7 +1,13 @@
+import { scalarText } from './ScalarText';
 import { App, TFile, getAllTags, CachedMetadata } from 'obsidian';
 import { Event } from '../types';
 import { parseEventDate } from './DateParsing';
 import * as chrono from 'chrono-node';
+
+function dateText(value: unknown): string | undefined {
+    if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString();
+    return scalarText(value);
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -214,10 +220,10 @@ export class TagTimelineGenerator {
         }
 
         // Try specified field
-        const explicitDate = frontmatter[dateField];
+        const explicitDate = dateText(frontmatter[dateField]);
         if (explicitDate) {
             return {
-                date: String(explicitDate),
+                date: explicitDate,
                 method: `Frontmatter field: ${dateField}`,
                 confidence: 1.0
             };
@@ -226,10 +232,10 @@ export class TagTimelineGenerator {
         // Try common date fields
         const commonFields = ['date', 'created', 'datetime', 'time', 'when', 'eventDate'];
         for (const field of commonFields) {
-            const dateValue = frontmatter[field];
+            const dateValue = dateText(frontmatter[field]);
             if (dateValue) {
                 return {
-                    date: String(dateValue),
+                    date: dateValue,
                     method: `Frontmatter field: ${field}`,
                     confidence: 0.9
                 };
@@ -385,9 +391,9 @@ export class TagTimelineGenerator {
     private extractLocation(cache: CachedMetadata | null, content: string): string | undefined {
         // Check frontmatter
         const frontmatter = getFrontmatter(cache);
-        const frontmatterLocation = frontmatter?.location;
+        const frontmatterLocation = scalarText(frontmatter?.location);
         if (frontmatterLocation) {
-            return String(frontmatterLocation);
+            return frontmatterLocation;
         }
 
         // Look for location patterns in content

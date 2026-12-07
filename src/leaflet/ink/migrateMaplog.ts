@@ -402,11 +402,10 @@ function angle(value: unknown): number {
 /** Trimmed single-line text with whitespace collapsed, or undefined when empty. */
 function cleanText(value: unknown, max: number): string | undefined {
   if (typeof value !== 'string' && typeof value !== 'number') return undefined;
-  const collapsed = String(value)
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u001f\u007f]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const collapsed = Array.from(String(value), char => {
+    const code = char.charCodeAt(0);
+    return code < 32 || code === 127 ? ' ' : char;
+  }).join('').replace(/\s+/g, ' ').trim();
   const text = Array.from(collapsed).slice(0, max).join('').trim();
   return text === '' ? undefined : text;
 }

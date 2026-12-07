@@ -93,7 +93,6 @@ export class EpubParser implements DocumentParser {
     async parseAsync(arrayBuffer: ArrayBuffer, fileName: string): Promise<ParsedDocument> {
         try {
             // Use JSZip to extract EPUB contents
-            // @ts-ignore - JSZip may not have types
             const JSZip = (await import('jszip')).default;
             const zip = await JSZip.loadAsync(arrayBuffer);
 

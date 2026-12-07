@@ -1,3 +1,4 @@
+import { scalarText } from '../utils/ScalarText';
 /**
  * Template Note Manager
  * Manages note-based templates, syncs to JSON, and handles file operations
@@ -45,10 +46,8 @@ function asTemplateCategory(value: unknown): TemplateCategory {
 }
 
 function asStringArray(value: unknown): string[] {
-    if (Array.isArray(value)) {
-        return value.map(item => String(item));
-    }
-    return value === undefined ? [] : [String(value)];
+    const entries: unknown[] = Array.isArray(value) ? value : [value];
+    return entries.map(scalarText).filter((entry): entry is string => entry !== undefined);
 }
 
 export class TemplateNoteManager {

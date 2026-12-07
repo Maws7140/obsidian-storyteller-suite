@@ -1,4 +1,4 @@
-import { App, ButtonComponent, Modal } from 'obsidian';
+import { App, ButtonComponent, Modal, Notice } from 'obsidian';
 import StorytellerSuitePlugin from '../main';
 import {
     getGettingStartedGuide,
@@ -56,10 +56,9 @@ export class StorytellerGuideModal extends Modal {
         new ButtonComponent(footerEl)
             .setIcon('circle-help')
             .setButtonText('Help section')
-            .setTooltip('Open plugin settings help tab')
+            .setTooltip('Find more help in settings')
             .onClick(() => {
-                this.close();
-                this.plugin.openSettingsHelpTab();
+                new Notice('Open Storyteller Suite in Obsidian settings. The help page has more resources.');
             });
 
         if (this.mode === 'whats-new') {

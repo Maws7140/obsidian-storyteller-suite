@@ -92,7 +92,6 @@ export class OdtParser implements DocumentParser {
     async parseAsync(arrayBuffer: ArrayBuffer, fileName: string): Promise<ParsedDocument> {
         try {
             // Use JSZip to extract ODT contents
-            // @ts-ignore - JSZip may not have types
             const JSZip = (await import('jszip')).default;
             const zip = await JSZip.loadAsync(arrayBuffer);
 

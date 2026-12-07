@@ -1,3 +1,5 @@
+import { parseGridDraft } from './GridDraft';
+import { removeFrontmatterEntryById } from '../../utils/FrontmatterFields';
 import { detachFromMaps } from '../../services/MapMembershipService';
 import * as L from 'leaflet';
 import { Notice, Modal, Setting, TFile } from 'obsidian';
@@ -67,7 +69,7 @@ export class GridController {
                     base: this.base,
                 });
                 if (snapshot !== this.draftSnapshot) {
-                    localStorage.setItem(this.draftKey(), snapshot);
+                    this.plugin.app.saveLocalStorage(this.draftKey(), snapshot);
                     this.draftSnapshot = snapshot;
                 }
             } catch {
@@ -77,7 +79,7 @@ export class GridController {
     }
     private clearDraft() {
         try {
-            localStorage.removeItem(this.draftKey());
+            this.plugin.app.saveLocalStorage(this.draftKey(), null);
             this.draftSnapshot = '';
         } catch {
             /* unavailable local storage */
@@ -90,18 +92,16 @@ export class GridController {
         private bounds: L.LatLngBounds,
         toolbarHost: HTMLElement
     ) {
-        this.grid = JSON.parse(
-            JSON.stringify(
-                record.placementGrid ?? {
-                    version: 1,
-                    size: Math.max(record.gridSize || 32, Math.ceil(Math.sqrt((bounds.getEast() * bounds.getNorth()) / 100000))),
-                    width: bounds.getEast(),
-                    height: bounds.getNorth(),
-                    presets: { region: 3, city: 2, district: 1, building: 0, room: 0 },
-                    areas: [],
-                    agreements: [],
-                }
-            )
+        this.grid = structuredClone(
+            record.placementGrid ?? {
+                version: 1,
+                size: Math.max(record.gridSize || 32, Math.ceil(Math.sqrt((bounds.getEast() * bounds.getNorth()) / 100000))),
+                width: bounds.getEast(),
+                height: bounds.getNorth(),
+                presets: { region: 3, city: 2, district: 1, building: 0, room: 0 },
+                areas: [],
+                agreements: [],
+            }
         );
         validateGrid(this.grid);
         if (this.grid.width !== bounds.getEast() || this.grid.height !== bounds.getNorth())
@@ -155,10 +155,15 @@ export class GridController {
         void this.loadEntities();
         this.draw();
         try {
-            const draft = localStorage.getItem(this.draftKey());
+            const stored: unknown = this.plugin.app.loadLocalStorage(this.draftKey());
+            const draft = typeof stored === 'string' ? stored : null;
             if (draft)
                 this.button(this.toolbar, 'Recover draft', async () => {
-                    const saved = JSON.parse(draft);
+                    const saved = parseGridDraft(draft);
+                    if (!saved) {
+                        new Notice('Could not read the saved area draft.');
+                        return;
+                    }
                     if (saved.base !== this.base) {
                         new Notice('Map changed since draft; cannot safely restore.');
                         return;
@@ -247,14 +252,14 @@ export class GridController {
         this.button(this.panel, 'Undo', () => {
             if (this.history.length) {
                 this.future.push([...this.selected]);
-                this.selected = new Set(this.history.pop()!);
+                this.selected = new Set(this.history.pop());
                 this.draw();
             }
         });
         this.button(this.panel, 'Redo', () => {
             if (this.future.length) {
                 this.history.push([...this.selected]);
-                this.selected = new Set(this.future.pop()!);
+                this.selected = new Set(this.future.pop());
                 this.draw();
             }
         });
@@ -328,7 +333,7 @@ export class GridController {
     }
     private edit(loc: Location) {
         if (!this.show) {
-            new Notice('Turn Grid on to edit location areas.');
+            new Notice('Turn grid on to edit location areas.');
             return;
         }
         if (!loc.id) {
@@ -393,7 +398,7 @@ export class GridController {
         this.draw();
     };
     private cancelStroke = () => {
-        if (this.drawing && this.history.length) this.selected = new Set(this.history.pop()!);
+        if (this.drawing && this.history.length) this.selected = new Set(this.history.pop());
         this.drawing = false;
         this.points = [];
         this.draw();
@@ -461,15 +466,13 @@ export class GridController {
         if (!(await this.canLeave())) return;
         this.editing = null;
         this.clearDraft();
-        this.grid = JSON.parse(
-            JSON.stringify(
-                this.record.placementGrid ?? {
-                    ...this.grid,
-                    presets: { region: 3, city: 2, district: 1, building: 0, room: 0 },
-                    areas: [],
-                    agreements: [],
-                }
-            )
+        this.grid = structuredClone(
+            this.record.placementGrid ?? {
+                ...this.grid,
+                presets: { region: 3, city: 2, district: 1, building: 0, room: 0 },
+                areas: [],
+                agreements: [],
+            }
         );
         this.panel.hidden = true;
         this.inputState();
@@ -560,11 +563,11 @@ export class GridController {
         const file = this.plugin.app.vault.getAbstractFileByPath(this.record.filePath!);
         if (!(file instanceof TFile)) throw Error('Save the map before editing its grid.');
         // processFrontMatter preserves unrelated note content and uses a single file operation.
-        await this.plugin.app.fileManager.processFrontMatter(file, fm => {
+        await this.plugin.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
             if (JSON.stringify(fm.placementGrid ?? null) !== this.base) throw Error('Grid changed elsewhere. Reopen map.');
             fm.placementGrid = next;
             if (this.editing && Array.isArray(fm.removedMapEntities))
-                fm.removedMapEntities = fm.removedMapEntities.filter((key: string) => key !== `location:${this.editing!.id}`);
+                fm.removedMapEntities = fm.removedMapEntities.filter((key: unknown) => key !== `location:${this.editing!.id}`);
         });
         this.grid = next;
         this.record.placementGrid = next;
@@ -655,7 +658,7 @@ export class GridController {
         }
         if (record && !this.editing && !this.busy) {
             this.record = record;
-            if (record.placementGrid) this.grid = JSON.parse(JSON.stringify(record.placementGrid));
+            if (record.placementGrid) this.grid = structuredClone(record.placementGrid);
             this.base = JSON.stringify(record.placementGrid ?? null);
         }
         const removed = new Set(record?.removedMapEntities ?? this.record.removedMapEntities ?? []);
@@ -750,9 +753,8 @@ export class GridController {
                         return;
                     const file = this.record.filePath ? this.plugin.app.vault.getAbstractFileByPath(this.record.filePath) : null;
                     if (file instanceof TFile)
-                        await this.plugin.app.fileManager.processFrontMatter(file, fm => {
-                            if (Array.isArray(fm.markers))
-                                fm.markers = fm.markers.filter((m: { id: string }) => m.id !== marker.id);
+                        await this.plugin.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+                            removeFrontmatterEntryById(fm, 'markers', marker.id);
                         });
                     modal.close();
                 });

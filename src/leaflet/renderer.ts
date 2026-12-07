@@ -1,3 +1,4 @@
+import { removeFrontmatterEntryById } from '../utils/FrontmatterFields';
 import { detachFromMaps } from '../services/MapMembershipService';
 import { confirmWithModal } from '../modals/ui/ConfirmModal';
 import { constrainImageViewport } from './utils/ImageViewport';
@@ -823,7 +824,6 @@ export class LeafletRenderer extends Component {
         // Calculate the scale factor based on maxZoom
         // At maxZoom, we want 1 tile to cover tileSize pixels of the original image
         // The transformation maps pixel coordinates to the tileSize-based system Leaflet expects
-        const tileSize = tileInfo.tileSize;
         
         // TileGenerator uses 2^(zoom - maxZoom), not 2^zoom / tileSize.
         // Keep map coordinates in source-image pixels so pins and bounds align.
@@ -1292,8 +1292,8 @@ export class LeafletRenderer extends Component {
                     const record = (await this.plugin.listMaps()).find(m => (m.id || m.name) === mapId);
                     const file = record?.filePath ? this.plugin.app.vault.getAbstractFileByPath(record.filePath) : null;
                     if (file instanceof TFile) {
-                        await this.plugin.app.fileManager.processFrontMatter(file, fm => {
-                            if (Array.isArray(fm.markers)) fm.markers = fm.markers.filter((m: { id: string }) => m.id !== markerDef.id);
+                        await this.plugin.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+                            removeFrontmatterEntryById(fm, 'markers', markerDef.id);
                         });
                     }
                 }
@@ -1710,9 +1710,9 @@ export class LeafletRenderer extends Component {
             }
 
             // Add metadata
-            if (fm['markerIcon']) marker.icon = String(fm['markerIcon']);
-            if (fm['markerColor']) marker.iconColor = String(fm['markerColor']);
-            if (fm['markerTooltip']) marker.description = String(fm['markerTooltip']);
+            if (typeof fm['markerIcon'] === 'string') marker.icon = fm['markerIcon'];
+            if (typeof fm['markerColor'] === 'string') marker.iconColor = fm['markerColor'];
+            if (typeof fm['markerTooltip'] === 'string') marker.description = fm['markerTooltip'];
 
             markers.push(marker);
         }

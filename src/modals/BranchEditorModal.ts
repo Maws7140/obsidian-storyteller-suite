@@ -534,7 +534,7 @@ export class BranchEditorModal extends Modal {
         new Setting(container)
             .setName('Trigger')
             .addDropdown(dd => {
-                    dd.addOption('manual', 'Manual (dm rolls)');
+                    dd.addOption('manual', 'Manual (DM rolls)');
                     dd.addOption('on-enter', 'On enter (auto-roll)');
                 dd.setValue(table.trigger);
                 dd.onChange(v => { table.trigger = v as EncounterTable['trigger']; });

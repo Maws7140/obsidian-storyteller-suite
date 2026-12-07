@@ -55,30 +55,26 @@ export function frontmatterDateText<T>(value: T): T | string {
   return typeof value === 'number' && Number.isFinite(value) ? String(value) : value;
 }
 
-function coerceDateInput(input: unknown): string | undefined {
-  if (input == null) return undefined;
+function coerceDateScalar(input: unknown): string | undefined {
   if (typeof input === 'string') return input.trim();
-  if (input instanceof Date) return input.toISOString();
+  if (input instanceof Date) return Number.isNaN(input.getTime()) ? undefined : input.toISOString();
   if (typeof input === 'number' || typeof input === 'bigint') return String(input);
-  if (Array.isArray(input)) {
-    const joined = input
-      .map((part) => (part == null ? '' : String(part).trim()))
-      .filter(Boolean)
-      .join(' to ');
-    return joined || undefined;
-  }
-  if (typeof input === 'object') {
+  return undefined;
+}
+
+function coerceDateInput(input: unknown): string | undefined {
+  const scalar = coerceDateScalar(input);
+  if (scalar !== undefined) return scalar;
+  if (Array.isArray(input)) return input.map(coerceDateScalar).filter(Boolean).join(' to ') || undefined;
+  if (input !== null && typeof input === 'object') {
     const maybe = input as Record<string, unknown>;
-    // Common range-like shapes in YAML/JSON frontmatter
     if (typeof maybe.dateTime === 'string') return maybe.dateTime.trim();
-    const start = maybe.start != null ? String(maybe.start).trim() : '';
-    const end = maybe.end != null ? String(maybe.end).trim() : '';
+    const start = coerceDateScalar(maybe.start);
+    const end = coerceDateScalar(maybe.end);
     if (start && end) return `${start} to ${end}`;
-    if (start) return start;
-    if (end) return end;
+    return start || end;
   }
-  const text = String(input).trim();
-  return text && text !== '[object Object]' ? text : undefined;
+  return undefined;
 }
 
 function getLuxonZone(timezone: ParseOptions['timezone']): string | FixedOffsetZone | undefined {
@@ -103,52 +99,6 @@ function padIsoDate(s: string): string {
   if (m[2]) out += '-' + m[2].padStart(2, '0');
   if (m[3]) out += '-' + m[3].padStart(2, '0');
   return out;
-}
-
-const BCE_SUFFIX = String.raw`(?:BCE|BC|B\.C\.E\.?|B\.C\.?)`;
-const NUMERIC_PARTS = String.raw`(\d{1,6})(?:-(\d{1,2})(?:-(\d{1,2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?)?)?)?`;
-const SIGNED_ISO_RE = new RegExp(`^-${NUMERIC_PARTS}$`);
-const SUFFIXED_BCE_RE = new RegExp(`^${NUMERIC_PARTS}\\s*${BCE_SUFFIX}$`, 'i');
-
-/**
- * Parse numeric dates that name a year before the common era.
- *
- * Writers mean "335 BCE" when they type `-335-01-02` or `-0335-01-02`, so a
- * signed year of up to 4 digits is read as that historical BCE year, the same as
- * "335 BCE". Strict ISO 8601 numbers years astronomically (-335 = 336 BCE);
- * mixing the two conventions is what put these dates one year off (issue #150).
- * Six-digit expanded years (`-000335-01-02`, as the timeline writes on drag)
- * are machine-written, so they keep their strict astronomical meaning.
- */
-function parseNumericBce(text: string, zone: ReturnType<typeof getLuxonZone>): ParsedEventDate | null {
-  const trimmed = text.trim();
-  const signed = trimmed.match(SIGNED_ISO_RE);
-  const suffixed = signed ? null : trimmed.match(SUFFIXED_BCE_RE);
-  const m = signed ?? suffixed;
-  if (!m) return null;
-
-  const [, yearStr, monthStr, dayStr, hourStr, minuteStr, secondStr] = m;
-  // Signed expanded years are strict ISO: let the regular ISO path handle them.
-  if (signed && yearStr.length > 4) return null;
-
-  const bceYear = parseInt(yearStr, 10);
-  if (!(bceYear > 0)) return null;
-
-  const dt = DateTime.fromObject(
-    {
-      year: 1 - bceYear,
-      month: monthStr ? parseInt(monthStr, 10) : 1,
-      day: dayStr ? parseInt(dayStr, 10) : 1,
-      hour: hourStr ? parseInt(hourStr, 10) : 0,
-      minute: minuteStr ? parseInt(minuteStr, 10) : 0,
-      second: secondStr ? parseInt(secondStr, 10) : 0,
-    },
-    { zone }
-  );
-  if (!dt.isValid) return null;
-
-  const precision: ParsedPrecision = hourStr ? 'time' : dayStr ? 'day' : monthStr ? 'month' : 'year';
-  return { start: dt, precision, isBCE: true, originalYear: bceYear };
 }
 
 /**

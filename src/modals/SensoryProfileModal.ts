@@ -229,7 +229,6 @@ export class SensoryProfileModal extends ResponsiveModal {
             .addSlider(slider => slider
                 .setLimits(1, 10, 1)
                 .setValue(this.profile.atmosphere?.intensity || 5)
-                .setDynamicTooltip()
                 .onChange(value => {
                     if (!this.profile.atmosphere) this.profile.atmosphere = { mood: '', intensity: 5 };
                     this.profile.atmosphere.intensity = value;
@@ -266,7 +265,6 @@ export class SensoryProfileModal extends ResponsiveModal {
             .addSlider(slider => slider
                 .setLimits(1, 10, 1)
                 .setValue(this.profile.mood?.intensity || 5)
-                .setDynamicTooltip()
                 .onChange(value => {
                     if (!this.profile.mood) this.profile.mood = { primary: '', intensity: 5 };
                     this.profile.mood.intensity = value;

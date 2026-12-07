@@ -115,7 +115,7 @@ export function commitArea(
     parents: Record<string, string | undefined>,
     choices: Record<string, Resolution>
 ): PlacementGrid {
-    const next: PlacementGrid = JSON.parse(JSON.stringify(g));
+    const next: PlacementGrid = structuredClone(g);
     const selected = new Set(area.cells);
     const conflicts = overlaps(g, area.locationId, area.cells, parents);
     for (const conflict of conflicts) {

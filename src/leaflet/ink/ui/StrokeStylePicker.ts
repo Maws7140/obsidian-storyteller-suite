@@ -32,8 +32,8 @@ export interface StrokeStylePickerOptions {
 	label?: string;
 	/** Shows the width slider under the dropdown. Defaults to true. */
 	showWidth?: boolean;
-	onDashChange(dash: DashStyle): void;
-	onWidthChange?(width: number): void;
+	onDashChange: (dash: DashStyle) => void;
+	onWidthChange?: (width: number) => void;
 }
 
 type ShapeAttrs = Record<string, string>;

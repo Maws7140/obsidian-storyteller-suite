@@ -11,13 +11,6 @@ import {
     ParsedChapter
 } from '../ImportTypes';
 
-interface MammothModule {
-    convertToHtml(input: { arrayBuffer: ArrayBuffer }): Promise<{
-        value: string;
-        messages: Array<{ message?: string; type?: string }>;
-    }>;
-}
-
 /**
  * Count words in text
  */
@@ -89,8 +82,7 @@ export class DocxParser implements DocumentParser {
     async parseAsync(arrayBuffer: ArrayBuffer, fileName: string): Promise<ParsedDocument> {
         try {
             // Dynamically import mammoth to avoid bundling issues
-            // @ts-ignore - mammoth may not have types
-            const mammoth = (await import('mammoth')) as unknown as MammothModule;
+            const mammoth = await import('mammoth');
             
             const result = await mammoth.convertToHtml({ arrayBuffer });
             const html = result.value;
@@ -106,7 +98,7 @@ export class DocxParser implements DocumentParser {
         } catch (error) {
             
             
-            // Return a activeDocument with error warning
+            // Return a document with error warning
             return {
                 metadata: {
                     title: fileName,
@@ -133,7 +125,7 @@ export class DocxParser implements DocumentParser {
                     totalWords: 0,
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'Empty activeDocument'
+                    detectionMethod: 'Empty document'
                 },
                 chapters: [{
                     title: fileName.replace(/\.docx$/i, ''),
@@ -154,7 +146,7 @@ export class DocxParser implements DocumentParser {
         const headings = doc.querySelectorAll('h1, h2, h3, h4, h5, h6');
         
         if (headings.length === 0) {
-            // No headings, treat entire activeDocument as one chapter
+            // No headings, treat entire document as one chapter
             const textContent = doc.body.textContent || '';
             return {
                 metadata: {

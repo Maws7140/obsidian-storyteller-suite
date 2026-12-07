@@ -1,68 +1,41 @@
-import { ESLint } from 'eslint';
-
-const blockedRules = new Set([
-    'no-unsanitized/method',
-    'no-unsanitized/property',
-]);
-const forbiddenSuppressions = new Set([
-    ...blockedRules,
-    '@microsoft/sdl/no-inner-html',
-    '@typescript-eslint/no-deprecated',
-    'obsidianmd/no-static-styles-assignment',
-    'obsidianmd/no-unsupported-api',
-]);
+/** Run the complete recommended Obsidian source rules, with no warnings or inline overrides. */
+import { readFileSync } from 'node:fs';
+import { ESLint, Linter } from 'eslint';
+import parser from '@typescript-eslint/parser';
+import obsidianmd from 'eslint-plugin-obsidianmd';
 
 const eslint = new ESLint({
     overrideConfigFile: 'eslint.obsidian.config.mjs',
-    overrideConfig: {
-        plugins: {
-            'directory-review': {
-                rules: {
-                    'no-forbidden-suppressions': {
-                        create(context) {
-                            return {
-                                Program() {
-                                    for (const comment of context.sourceCode.getAllComments()) {
-                                        const directive = comment.value.trim().match(/^eslint-disable(?:-next-line|-line)?(?:\s+|$)([^]*?)(?:\s+--\s+[^]*|$)/);
-                                        if (!directive) continue;
-                                        const names = directive[1].trim().split(/[,\s]+/).filter(Boolean);
-                                        const forbidden = names.filter(name => forbiddenSuppressions.has(name));
-                                        if (names.length === 0 || forbidden.length > 0) {
-                                            context.report({
-                                                loc: comment.loc,
-                                                message: names.length
-                                                    ? `This disables a rule checked by Obsidian review: ${forbidden.join(', ')}.`
-                                                    : 'This disables all ESLint rules, including Obsidian review rules.',
-                                            });
-                                        }
-                                    }
-                                },
-                            };
-                        },
-                    },
-                },
-            },
-        },
-        rules: {
-            'directory-review/no-forbidden-suppressions': 'error',
-        },
-    },
+    overrideConfig: { linterOptions: { noInlineConfig: true } },
 });
+const results = await eslint.lintFiles(['src/**/*.{js,jsx,ts,tsx}']);
+const formatter = await eslint.loadFormatter('stylish');
+const sourceOutput = await formatter.format(results);
+if (sourceOutput) console.error(sourceOutput);
 
-const results = await eslint.lintFiles(['src/**/*.ts']);
-let failures = 0;
-for (const { filePath, messages, suppressedMessages } of results) {
-    for (const message of [...messages, ...suppressedMessages]) {
-        if (!message.fatal && !blockedRules.has(message.ruleId)
-            && message.ruleId !== 'directory-review/no-forbidden-suppressions') continue;
-        console.error(`${filePath}:${message.line}:${message.column} ${message.message}`);
-        failures++;
+// The recommended TS rules require ESTree + type info. Run the official
+// metadata rules separately on the appropriate parsers, as upstream tests do.
+const linter = new Linter();
+const manifest = linter.verify(readFileSync('manifest.json', 'utf8'), {
+    files: ['manifest.json'],
+    languageOptions: { parser },
+    plugins: { obsidianmd },
+    rules: { 'obsidianmd/validate-manifest': 'error' },
+}, 'manifest.json');
+const pkg = linter.verify(readFileSync('package.json', 'utf8'),
+    obsidianmd.configs.recommended.filter(config => config.files?.includes('package.json')),
+    'package.json');
+for (const [name, messages] of [['manifest.json', manifest], ['package.json', pkg]]) {
+    for (const message of messages) {
+        console.error(`${name}:${message.line}:${message.column} ${message.message} (${message.ruleId ?? 'parse'})`);
     }
 }
 
-if (failures > 0) {
-    console.error(`Obsidian review preflight failed with ${failures} finding(s).`);
+const findings = results.reduce((sum, result) => sum + result.warningCount + result.errorCount, 0)
+    + manifest.length + pkg.length;
+if (findings || results.length === 0) {
+    console.error(`Obsidian review failed: ${findings} finding(s) across ${results.length} source files. Zero errors and warnings required.`);
     process.exitCode = 1;
 } else {
-    console.log('Obsidian review preflight passed.');
+    console.log(`Obsidian review passed: ${results.length} source files and release metadata, zero errors and warnings.`);
 }

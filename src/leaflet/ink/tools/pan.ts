@@ -10,14 +10,12 @@ export class PanTool implements InkTool {
 	readonly id: InkToolId = 'pan';
 	private ctx: InkToolContext | undefined;
 	private dragWas = true;
-	private cursorWas = '';
 
 	activate(ctx: InkToolContext): void {
 		this.deactivate();
 		this.ctx = ctx;
-		const container = ctx.map.getContainer();
-		this.cursorWas = container.style.cursor;
-		container.style.cursor = 'grab';
+		// The grab cursor is a CSS class (.ink-pan-active), not an inline style.
+		ctx.map.getContainer().classList.add('ink-pan-active');
 		this.dragWas = ctx.map.dragging.enabled();
 		ctx.map.dragging.enable();
 	}
@@ -26,7 +24,7 @@ export class PanTool implements InkTool {
 		const ctx = this.ctx;
 		if (!ctx) return;
 		ctx.map.dragging[this.dragWas ? 'enable' : 'disable']();
-		ctx.map.getContainer().style.cursor = this.cursorWas;
+		ctx.map.getContainer().classList.remove('ink-pan-active');
 		this.ctx = undefined;
 	}
 }

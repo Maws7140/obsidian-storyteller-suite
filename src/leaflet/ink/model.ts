@@ -197,7 +197,7 @@ export function normalizeInk(raw: unknown): InkDoc {
       if (!item) continue;
       const id = item.id && !used.has(item.id) ? item.id : freshId(item.kind, used);
       used.add(id);
-      items.push({ ...item, id } as InkItem);
+      items.push({ ...item, id });
     }
   }
   return { version: 1, layers, items };
@@ -280,11 +280,10 @@ function cleanLine(v: unknown, max: number): string {
 /** Multi-line text: control characters removed, line endings unified, limited to `max` characters. */
 function cleanMultiline(v: unknown, max: number): string {
   if (typeof v !== 'string') return '';
-  const cleaned = v
-    .replace(/\r\n?/g, '\n')
-    // eslint-disable-next-line no-control-regex
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
-    .trim();
+  const cleaned = Array.from(v.replace(/\r\n?/g, '\n')).filter(char => {
+    const code = char.charCodeAt(0);
+    return code === 9 || code === 10 || (code >= 32 && code !== 127);
+  }).join('').trim();
   return Array.from(cleaned).slice(0, max).join('').replace(/\s+$/, '');
 }
 

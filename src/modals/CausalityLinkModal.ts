@@ -2,6 +2,7 @@ import { App, Modal, Setting, Notice, TextComponent } from 'obsidian';
 import type StorytellerSuitePlugin from '../main';
 import type { CausalityLink, Event } from '../types';
 import { EventSuggestModal } from './EventSuggestModal';
+import { setButtonDestructive } from '../utils/ButtonStyles';
 
 export type CausalityLinkModalSubmitCallback = (link: CausalityLink) => Promise<void>;
 export type CausalityLinkModalDeleteCallback = (link: CausalityLink) => Promise<void>;
@@ -188,9 +189,8 @@ export class CausalityLinkModal extends Modal {
         );
 
         if (!this.isNew && this.onDelete) {
-            buttonsSetting.addButton(button => button
-                .setButtonText('Delete')
-                .setWarning()
+            buttonsSetting.addButton(button => setButtonDestructive(button
+                .setButtonText('Delete'))
                 .onClick(async () => {
                     if (this.onDelete) {
                         await this.onDelete(this.link);

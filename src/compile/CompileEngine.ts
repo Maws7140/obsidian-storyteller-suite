@@ -89,7 +89,7 @@ export class CompileEngine {
                 compile: jsEnabled
                     ? async (input, context) => {
                         try {
-                            const AsyncFunction = Object.getPrototypeOf(async function () { /* */ }).constructor as new (...args: string[]) => (
+                            const AsyncFunction = (Object.getPrototypeOf(async () => undefined) as { constructor: unknown }).constructor as new (...args: string[]) => (
                                 input: SceneCompileInput[] | ManuscriptCompileInput,
                                 context: CompileContext
                             ) => Promise<SceneCompileInput[] | ManuscriptCompileInput | undefined>;

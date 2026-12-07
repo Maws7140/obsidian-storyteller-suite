@@ -6,7 +6,6 @@
 
 import type {
     SharedTemplatePackage,
-    Template,
     TemplateExportData
 } from './TemplateTypes';
 import { TemplateValidator } from './TemplateValidator';
@@ -32,7 +31,7 @@ function validateImportedTemplate(template: unknown): string | null {
         return 'template data is missing or not an object';
     }
 
-    const quick = TemplateValidator.validateQuick(template as Partial<Template>);
+    const quick = TemplateValidator.validateQuick(template);
     if (!quick.isValid) {
         return quick.errors.join(', ');
     }

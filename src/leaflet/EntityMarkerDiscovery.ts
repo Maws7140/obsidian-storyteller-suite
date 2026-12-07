@@ -346,10 +346,10 @@ export class EntityMarkerDiscovery {
         };
 
         // Add custom icon/color if specified
-        if (fm['mapIcon']) marker.icon = String(fm['mapIcon']);
-        if (fm['mapColor']) marker.iconColor = String(fm['mapColor']);
-        if (fm['markerIcon']) marker.icon = String(fm['markerIcon']);
-        if (fm['markerColor']) marker.iconColor = String(fm['markerColor']);
+        if (typeof fm['mapIcon'] === 'string') marker.icon = fm['mapIcon'];
+        if (typeof fm['mapColor'] === 'string') marker.iconColor = fm['mapColor'];
+        if (typeof fm['markerIcon'] === 'string') marker.icon = fm['markerIcon'];
+        if (typeof fm['markerColor'] === 'string') marker.iconColor = fm['markerColor'];
 
         return marker;
     }
@@ -387,8 +387,8 @@ export class EntityMarkerDiscovery {
             id: `marker-${file.basename}`
         };
 
-        if (fm['mapIcon']) marker.icon = String(fm['mapIcon']);
-        if (fm['mapColor']) marker.iconColor = String(fm['mapColor']);
+        if (typeof fm['mapIcon'] === 'string') marker.icon = fm['mapIcon'];
+        if (typeof fm['mapColor'] === 'string') marker.iconColor = fm['mapColor'];
 
         return marker;
     }

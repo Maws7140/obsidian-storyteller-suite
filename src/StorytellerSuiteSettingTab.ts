@@ -162,7 +162,11 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
 
     getSettingDefinitions(): SettingDefinitionItem[] {
         if (requireApiVersion('1.13.0') && Platform.isMobile) {
-            const settingsTab = this;
+            const showPage = (tabId: typeof this.TABS[number]['id'], container: HTMLElement) =>
+                this.renderDeclarativePage(tabId, container);
+            const hidePage = (container: HTMLElement) => {
+                if (this.declarativeContainer === container) this.declarativeContainer = null;
+            };
             return this.TABS.map(tab => ({
                 type: 'page',
                 name: tab.label,
@@ -173,13 +177,11 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                     }
 
                     display(): void {
-                        settingsTab.renderDeclarativePage(tab.id, this.containerEl);
+                        showPage(tab.id, this.containerEl);
                     }
 
                     hide(): void {
-                        if (settingsTab.declarativeContainer === this.containerEl) {
-                            settingsTab.declarativeContainer = null;
-                        }
+                        hidePage(this.containerEl);
                         super.hide();
                     }
                 }(),
@@ -228,7 +230,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         try {
             containerEl.empty();
             containerEl.addClass('sts-settings-root');
-            containerEl.createEl('h3', { text: 'Storyteller settings failed to render' });
+            new Setting(containerEl).setName("Storyteller could not draw this page").setHeading();
             containerEl.createEl('pre', {
                 text: msg,
                 cls: 'setting-item-description',
@@ -1252,7 +1254,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             .setName('Dating system')
             .setDesc('Calendar used to parse and display dates for the active story. Use manage calendars to create or edit one.')
             .addDropdown(dropdown => {
-                calendarRegistry.listCalendars().forEach(calendar => dropdown.addOption(calendar.id, calendar.name));
+                for (const calendar of calendarRegistry.listCalendars()) dropdown.addOption(calendar.id, calendar.name);
                 dropdown.setValue(activeCalendar.id).onChange(async id => {
                     await calendarRegistry.setActiveCalendar(id);
                     new Notice(`Dating system changed to ${calendarRegistry.getActiveCalendar().name}`);
@@ -1273,7 +1275,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             .setName('Timeline theme')
             .setDesc('Colours, lane palette, font, shapes and background image of the timeline for this story. Also available from the timeline toolbar.')
             .addDropdown(dropdown => {
-                calendarRegistry.listThemes().forEach(theme => dropdown.addOption(theme.id, theme.name));
+                for (const theme of calendarRegistry.listThemes()) dropdown.addOption(theme.id, theme.name);
                 dropdown.setValue(activeTheme.id).onChange(async id => {
                     await calendarRegistry.setActiveTheme(id);
                     new Notice(`Timeline theme changed to ${calendarRegistry.getActiveTheme().name}`);
@@ -1424,7 +1426,6 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             .addSlider(sl => sl
                 .setLimits(0, 100, 5)
                 .setValue(this.plugin.settings.defaultTimelineDensity ?? 50)
-                .setDynamicTooltip()
                 .onChange(async (v) => { this.plugin.settings.defaultTimelineDensity = v; await this.plugin.saveSettings(); }));
 
         new Setting(container)
@@ -1522,19 +1523,18 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         const iconSetting = new Setting(container)
             .setName('Icon property')
             .setDesc('Frontmatter key that holds an event or scene icon. Changing it does not rewrite existing notes; the plugin reads and writes the new key from then on.');
-        const errorEl = iconSetting.descEl.createDiv({ cls: 'mod-warning' });
-        errorEl.style.display = 'none';
+        const errorEl = iconSetting.descEl.createDiv({ cls: ['mod-warning', 'storyteller-hidden'] });
         iconSetting.addText(text => text
-            .setPlaceholder('icon')
+            .setPlaceholder('Property name')
             .setValue(this.plugin.settings.timelineIconProperty || 'icon')
             .onChange(async (v) => {
                 const value = v.trim() || 'icon';
                 if (!isSafeFrontmatterKey(value)) {
                     errorEl.setText('Use letters, digits, "-" or "_", starting with a letter. Core entity keys such as "name" are not allowed.');
-                    errorEl.style.display = '';
+                    errorEl.removeClass('storyteller-hidden');
                     return;
                 }
-                errorEl.style.display = 'none';
+                errorEl.addClass('storyteller-hidden');
                 this.plugin.settings.timelineIconProperty = value;
                 colorText?.setPlaceholder(iconColorKey(value));
                 await this.plugin.saveSettings();
@@ -1542,7 +1542,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
 
         new Setting(container)
             .setName('Icon colour property')
-            .setDesc('Frontmatter key that holds the icon colour. Leave empty to use the icon property name with "Color" added.')
+            .setDesc('Frontmatter key that holds the icon colour. Leave empty to use the corresponding key, such as iconColor.')
             .addText(text => {
                 colorText = text;
                 text
@@ -1605,7 +1605,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             if (plugin.settings.timelineEntityBackup) {
                 setting.addButton(button => button
                     .setButtonText('Undo migration')
-                    .onClick(() => { void plugin.rollbackTimelineEntityMigration(() => this.display()); }));
+                    .onClick(() => { void plugin.rollbackTimelineEntityMigration(() => this.refreshSettingsView()); }));
             }
             return;
         }
@@ -1628,7 +1628,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             setting.addButton(button => button
                 .setButtonText('Move into notes')
                 .setCta()
-                .onClick(() => plugin.openTimelineEntityMigration(() => this.display())));
+                .onClick(() => plugin.openTimelineEntityMigration(() => this.refreshSettingsView())));
         }
     }
 
@@ -1657,8 +1657,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 }));
 
         const leafletSetting = new Setting(container)
-            .setName('Disable leaflet global exposure')
-            .setDesc('Prevents storyteller suite from exposing leaflet globally. Use if you experience conflicts with the standalone Obsidian leaflet plugin. Requires plugin reload.')
+            .setName('Disable Leaflet global exposure')
+            .setDesc('Prevents Storyteller Suite from exposing Leaflet globally. Use if you experience conflicts with the standalone Obsidian Leaflet plugin. Requires plugin reload.')
             .addToggle(toggle => toggle
                 .setValue(!!this.plugin.settings.disableLeafletGlobalExposure)
                 .onChange(async (value) => {
@@ -1768,7 +1768,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         if (presets.length === 0) {
             new Setting(container)
                 .setName('No saved presets yet')
-                .setDesc('Select an item on a map, open the Map drawing inspector, and save its style as a preset. Presets are listed here.');
+                .setDesc('Select an item on a map, open the drawing inspector, and save its style as a preset. Presets are listed here.');
         }
         for (const preset of presets) {
             const fit = preset.fits === 'path' ? 'lines' : preset.fits === 'area' ? 'areas' : preset.fits === 'text' ? 'text' : 'stamps';
@@ -1784,7 +1784,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                         const index = list.findIndex(existing => existing.id === preset.id);
                         if (index >= 0) list.splice(index, 1);
                         await this.plugin.saveSettings();
-                        this.display();
+                        this.refreshSettingsView();
                     }));
         }
     }
@@ -2074,7 +2074,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             .setDesc(t('supportDevDesc'))
             .addButton(button => button
                 .setButtonText(t('buyMeACoffee'))
-                .setTooltip('Support on ko-fi')
+                .setTooltip('Support on Ko-fi')
                 .onClick(() => window.open('https://ko-fi.com/kingmaws', '_blank'))
             );
 

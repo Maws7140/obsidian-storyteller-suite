@@ -1,3 +1,4 @@
+import { scalarText } from './ScalarText';
 /**
  * Template Placeholders Utility
  * Handles placeholder processing and variable substitution for templates
@@ -145,7 +146,7 @@ export class TemplatePlaceholderProcessor {
         if (placeholder.validationRule && value) {
             try {
                 const regex = new RegExp(placeholder.validationRule);
-                if (!regex.test(String(value))) {
+                if (!regex.test(scalarText(value) ?? '')) {
                     return {
                         isValid: false,
                         error: placeholder.helpText || `${placeholder.field} does not match required format`
@@ -188,7 +189,7 @@ export class TemplatePlaceholderProcessor {
      * Find all variable references in text
      */
     static findVariableReferences(text: string): string[] {
-        const matches = text.match(/\{\{([a-zA-Z0-9_]+)\}\}/g) || [];
+        const matches: string[] = text.match(/\{\{([a-zA-Z0-9_]+)\}\}/g) || [];
         return matches.map(match => match.replace(/\{\{|\}\}/g, ''));
     }
 

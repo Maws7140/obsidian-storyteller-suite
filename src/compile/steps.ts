@@ -1064,7 +1064,7 @@ const applyTemplateStep: CompileStepDefinition = {
         // Extract chapter headings for TOC
         let toc = '';
         if (includeToc) {
-            const headings = manuscript.contents.match(/^# .+$/gm) || [];
+            const headings: string[] = manuscript.contents.match(/^# .+$/gm) ?? [];
             if (headings.length > 0) {
                 toc = '## Table of Contents\n\n' + 
                     headings.map((h, i) => `${i + 1}. ${h.replace(/^# /, '')}`).join('\n') +
@@ -1473,7 +1473,7 @@ ${html}
 async function convertMarkdownToHtml(app: App, markdown: string, sourcePath: string): Promise<string> {
     const component = new Component();
     component.load();
-    const el = document.createElement('div');
+    const el = activeDocument.createElement('div');
     try {
         await MarkdownRenderer.render(app, markdown, el, sourcePath, component);
         await inlineVaultImages(app, el, sourcePath);

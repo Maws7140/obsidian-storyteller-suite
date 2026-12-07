@@ -157,7 +157,7 @@ class InkSurface {
 		this.map = map;
 		if (!this.explicitRef) this.refZoom = map.options.crs === this.L.CRS.Simple ? 0 : map.getMinZoom();
 		const doc = pane.ownerDocument;
-		const svg = doc.createElementNS(SVG_NS, 'svg') as SVGSVGElement;
+		const svg = doc.createElementNS(SVG_NS, 'svg');
 		svg.setAttribute('class', 'ink-svg leaflet-zoom-animated');
 		svg.setAttribute('role', 'group');
 		// A <title>, not aria-label: Obsidian's tooltip handler treats any [aria-label] as an HTMLElement
@@ -165,13 +165,13 @@ class InkSurface {
 		const title = doc.createElementNS(SVG_NS, 'title');
 		title.textContent = 'Map drawing';
 		svg.appendChild(title);
-		svg.setAttribute('style', 'position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none;');
-		this.defsEl = doc.createElementNS(SVG_NS, 'defs') as SVGDefsElement;
-		this.rootEl = doc.createElementNS(SVG_NS, 'g') as SVGGElement;
+		// Positioning lives in styles.css on .ink-svg.
+		this.defsEl = doc.createElementNS(SVG_NS, 'defs');
+		this.rootEl = doc.createElementNS(SVG_NS, 'g');
 		this.rootEl.setAttribute('class', 'ink-root');
-		this.itemsEl = doc.createElementNS(SVG_NS, 'g') as SVGGElement;
+		this.itemsEl = doc.createElementNS(SVG_NS, 'g');
 		this.itemsEl.setAttribute('class', 'ink-items');
-		this.overlayEl = doc.createElementNS(SVG_NS, 'g') as SVGGElement;
+		this.overlayEl = doc.createElementNS(SVG_NS, 'g');
 		this.overlayEl.setAttribute('class', 'ink-overlay');
 		this.rootEl.append(this.itemsEl, this.overlayEl);
 		svg.append(this.defsEl, this.rootEl);
@@ -182,7 +182,7 @@ class InkSurface {
 		this.handlers = {
 			viewreset: () => this.reset(),
 			zoomend: () => this.reset(),
-			zoomanim: (e: never) => this.animateZoom(e as unknown as ZoomAnimEvent),
+			zoomanim: (e: never) => this.animateZoom(e),
 		};
 		map.on(this.handlers);
 		this.reset();
@@ -268,7 +268,8 @@ class InkSurface {
 		this.originY = o.y;
 		this.scale = s;
 		this.rootEl.setAttribute('transform', `translate(${fmt(o.x)} ${fmt(o.y)}) scale(${fmt(s)})`);
-		this.svg.style.transform = '';
+		// The group carries the transform, so drop any left over on the host SVG.
+		this.svg.style.removeProperty('transform');
 		this.applyCounters(s);
 		const detail = brushDetailFor(s);
 		if (detail !== this.brushDetail) {

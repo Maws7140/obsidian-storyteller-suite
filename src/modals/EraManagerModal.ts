@@ -225,7 +225,7 @@ export class EraManagerModal extends Modal {
             .addText(text => {
                 text
                     .setValue(era.startDate)
-                    .setPlaceholder('E.g., 2024-01-01, 1500 bce')
+                    .setPlaceholder('Example: 2024-01-01 or 1500 BCE')
                     .onChange(value => {
                         era.startDate = value;
                         this.updateDateBadge(era, dateRangeBadge);
@@ -238,7 +238,7 @@ export class EraManagerModal extends Modal {
             .addText(text => {
                 text
                     .setValue(era.endDate)
-                    .setPlaceholder('E.g., 2024-12-31, 1400 bce')
+                    .setPlaceholder('Example: 2024-12-31 or 1400 BCE')
                     .onChange(value => {
                         era.endDate = value;
                         this.updateDateBadge(era, dateRangeBadge);

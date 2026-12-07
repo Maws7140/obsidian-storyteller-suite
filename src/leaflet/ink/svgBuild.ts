@@ -481,7 +481,7 @@ function fillMarkup(ctx: Ctx, style: Partial<InkStyle> | undefined, d: string): 
 	const fillOpacity = num(s.fillOpacity, 0, 0, 1);
 	let out = `<path class="ink-fill" d="${d}" fill="${escapeXml(fill)}" fill-opacity="${fmt(fillOpacity)}" stroke="none"/>`;
 	const patternColour = colour(s.patternColor ?? s.stroke, INK);
-	const id = patternRef(ctx, pattern as FillPattern, patternColour);
+	const id = patternRef(ctx, pattern, patternColour);
 	if (id) out += `<path class="ink-pattern" d="${d}" fill="url(#${id})" stroke="none"/>`;
 	return out;
 }

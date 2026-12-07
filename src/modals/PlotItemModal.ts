@@ -769,7 +769,7 @@ export class PlotItemModal extends ResponsiveModal {
 
         new Setting(campaignBody)
             .setName('Use effect')
-            .setDesc('Dm description shown when this item is used')
+            .setDesc('DM description shown when this item is used')
             .addTextArea(ta => {
                 ta.setValue(this.item.campaignEffect ?? '')
                     .onChange(v => { this.item.campaignEffect = v || undefined; });
@@ -1094,7 +1094,7 @@ export class PlotItemModal extends ResponsiveModal {
             case 'changeHp':
                 new Setting(row)
                     .setName('Target')
-                    .setDesc('Who this hp change applies to')
+                    .setDesc('Who this HP change applies to')
                     .addDropdown(dd => {
                         const targets: Array<{ value: CampaignEffectTarget; label: string }> = [
                             { value: 'activeActor', label: 'Active actor' },
@@ -1112,7 +1112,7 @@ export class PlotItemModal extends ResponsiveModal {
                     .addDropdown(dd => {
                         dd.addOption('heal', 'Heal');
                         dd.addOption('damage', 'Damage');
-                        dd.addOption('set', 'Set hp');
+                        dd.addOption('set', 'Set HP');
                         dd.setValue(effect.hpMode ?? 'heal');
                         dd.onChange(value => {
                             effect.hpMode = value as CampaignItemEffect['hpMode'];

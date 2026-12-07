@@ -425,7 +425,6 @@ export class GroupModal extends ResponsiveModal {
                     .addSlider(slider => slider
                         .setLimits(0, 100, 1)
                         .setValue(this.group.militaryPower || 50)
-                        .setDynamicTooltip()
                         .onChange(value => { this.group.militaryPower = value; })
                     );
 
@@ -436,7 +435,6 @@ export class GroupModal extends ResponsiveModal {
                     .addSlider(slider => slider
                         .setLimits(0, 100, 1)
                         .setValue(this.group.economicPower || 50)
-                        .setDynamicTooltip()
                         .onChange(value => { this.group.economicPower = value; })
                     );
 
@@ -447,7 +445,6 @@ export class GroupModal extends ResponsiveModal {
                     .addSlider(slider => slider
                         .setLimits(0, 100, 1)
                         .setValue(this.group.politicalInfluence || 50)
-                        .setDynamicTooltip()
                         .onChange(value => { this.group.politicalInfluence = value; })
                     );
             }
