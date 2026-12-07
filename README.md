@@ -105,7 +105,16 @@ Storyteller Suite is an Obsidian plugin for planning stories, worldbuilding, run
 
 ## Network use
 
-The in-app update highlights load screenshots from GitHub and `i.ibb.co`. Nothing from your vault is sent. Without a connection the screenshots are left out.
+Story notes and local image maps are stored in your vault and can be used offline. These features connect to external services:
+
+- **Update highlights** load screenshots from `raw.githubusercontent.com` and `i.ibb.co`. Without a connection, the screenshots are left out.
+- **Real-world maps** request tiles from OpenStreetMap, CARTO for dark tiles, or the tile server you configure. Tile requests reveal the area and zoom being viewed to the provider. When Storyteller looks up a place name for a point on a real-world map, it sends that point's latitude and longitude to OpenStreetMap's Nominatim service.
+- **Web images** are loaded from the URLs you supply, such as an image used as a timeline background or an icon. Previewing an image contacts its host. If you save a local copy, the image is downloaded into your vault.
+- **External links** open their destination when clicked, including YouTube for the tutorial, GitHub for the project and issue tracker, and Ko-fi for donations.
+
+### Files outside the vault
+
+Import and image upload can read a local file you choose in the file picker, even when the file is outside your vault. Storyteller uses it to create the notes or attachments you import.
 
 ## Feature Breakdown
 
@@ -233,3 +242,7 @@ See `TRANSLATION_GUIDE.md` if you want to contribute another language.
 If the plugin is useful to you, support is available here:
 
 - Ko-fi: https://ko-fi.com/kingmaws
+
+## License and credits
+
+Storyteller Suite is licensed under the [MIT License](LICENSE). It supports the Partylog and Lorelog formats by Roberto Bisceglie (Loreseed Workshop). Their specifications and the adapted examples in this repository are credited in the source and are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
