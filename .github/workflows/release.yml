@@ -1,214 +1,77 @@
 name: Release
 
+# A release is an explicit tag on a reviewed, versioned commit already on master.
 on:
   push:
     tags:
       - '*.*.*'
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version to release (e.g., 1.7.0)'
-        required: true
-        type: string
-      release_notes:
-        description: 'Release notes (optional)'
-        required: false
-        type: string
 
 permissions:
-  contents: write
-  id-token: write
-  attestations: write
-
-env:
-  PLUGIN_NAME: storyteller-suite
+  contents: read
 
 jobs:
-  release:
+  check:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
+          persist-credentials: false
+      - name: Require the tag commit to be on master
+        run: git merge-base --is-ancestor HEAD refs/remotes/origin/master
+      - uses: actions/setup-node@v5
         with:
           node-version: '22.x'
-          cache: 'npm'
-
-      - name: Resolve release metadata
-        id: release_meta
-        shell: bash
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            VERSION="${{ inputs.version }}"
-          else
-            VERSION="${GITHUB_REF_NAME}"
-          fi
-
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-
-      - name: Resolve release notes
-        id: release_notes
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          INPUT_NOTES: ${{ inputs.release_notes }}
-          VERSION: ${{ steps.release_meta.outputs.version }}
-        run: |
-          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_NOTES" ]; then
-            NOTES="$INPUT_NOTES"
-          else
-            NOTES="$(awk -v version="$VERSION" '
-              $0 ~ "^## " version "$" { capture=1; next }
-              capture && $0 ~ "^## " { exit }
-              capture { print }
-            ' CHANGELOG.md)"
-          fi
-
-          if [ -z "$NOTES" ]; then
-            NOTES="See CHANGELOG.md for details."
-          fi
-
-          {
-            echo "body<<EOF"
-            echo "$NOTES"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
-
+          cache: npm
       - name: Install dependencies
         run: npm ci --ignore-scripts --legacy-peer-deps
-
-      - name: Update version files
-        if: github.event_name == 'workflow_dispatch'
+      - name: Check Obsidian review, tests, build and metadata
         env:
-          VERSION: ${{ steps.release_meta.outputs.version }}
-          INPUT_NOTES: ${{ inputs.release_notes }}
-        run: |
-          # package.json and package-lock.json (allow a re-run at the same version)
-          npm version "$VERSION" --no-git-tag-version --allow-same-version --ignore-scripts
-
-          # manifest.json, versions.json and CHANGELOG.md. The version and notes come in
-          # through the environment, so quotes or backticks in them cannot break the script.
-          node <<'NODE'
-          const fs = require('fs');
-          const version = process.env.VERSION;
-          const notes = (process.env.INPUT_NOTES || '').trim() || '_Release notes to be added_';
-
-          const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
-          manifest.version = version; // minAppVersion stays as it is in manifest.json
-          fs.writeFileSync('manifest.json', JSON.stringify(manifest, null, '\t') + '\n');
-
-          const versions = JSON.parse(fs.readFileSync('versions.json', 'utf8'));
-          versions[version] = manifest.minAppVersion;
-          fs.writeFileSync('versions.json', JSON.stringify(versions, null, '\t') + '\n');
-
-          const changelog = fs.readFileSync('CHANGELOG.md', 'utf8');
-          if (!changelog.includes('\n## ' + version + '\n')) {
-            const entry = '## ' + version + '\n\n' + notes + '\n\n';
-            fs.writeFileSync('CHANGELOG.md', changelog.replace(/^# Changelog\n\n/, '# Changelog\n\n' + entry));
-          }
-          NODE
-
-          echo "Updated files:"
-          grep '"version"' package.json manifest.json
-          tail -3 versions.json
-
-      - name: Verify version matches tag
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: npm run check:release
+      - name: Write release notes from the validated changelog
         shell: bash
         run: |
-          VERSION="${{ steps.release_meta.outputs.version }}"
-          MANIFEST_VERSION=$(node -e "console.log(require('./manifest.json').version)")
-          PACKAGE_VERSION=$(node -e "console.log(require('./package.json').version)")
+          node --input-type=module <<'NODE'
+          import { writeFileSync } from 'node:fs';
+          import { checkRelease } from './scripts/check-release.mjs';
+          const { notes } = checkRelease(process.env.GITHUB_REF_NAME, true);
+          writeFileSync('release-notes.md', notes + '\n');
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-release
+          path: |
+            main.js
+            manifest.json
+            styles.css
+            release-notes.md
+          if-no-files-found: error
 
-          echo "Release ref/version: $VERSION"
-          echo "manifest.json:       $MANIFEST_VERSION"
-          echo "package.json:        $PACKAGE_VERSION"
-
-          if [ "$MANIFEST_VERSION" != "$VERSION" ] || [ "$PACKAGE_VERSION" != "$VERSION" ]; then
-            echo "::error::Version mismatch — manifest.json ($MANIFEST_VERSION) and package.json ($PACKAGE_VERSION) must both equal the release version ($VERSION)."
-            echo "If this was a manual tag push, the tag was likely created on a commit before the version bump. Re-tag the bump commit (or use the workflow_dispatch release flow)."
-            exit 1
-          fi
-
-          if ! node -e "const v=require('./versions.json'); process.exit(v['$VERSION'] ? 0 : 1)"; then
-            echo "::error::versions.json has no entry for $VERSION. Add it before releasing."
-            exit 1
-          fi
-
-      - name: Type check
-        run: npx tsc -p tsconfig.json --noEmit
-
-      - name: Check Obsidian review blockers
-        run: npm run lint:obsidian:review
-
-      - name: Unit tests
-        run: npx vitest run
-
-      - name: Build plugin
-        run: node esbuild.config.mjs production
-
-      - name: Verify build artifacts
-        run: |
-          if [ ! -f "main.js" ]; then
-            echo "Error: main.js not found after build"
-            exit 1
-          fi
-          if [ ! -f "manifest.json" ]; then
-            echo "Error: manifest.json not found"
-            exit 1
-          fi
-          if [ ! -f "styles.css" ]; then
-            echo "Warning: styles.css not found"
-          fi
-
-      - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: plugin-release
+      - uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
             main.js
             manifest.json
             styles.css
-
-      - name: Commit and tag version changes
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
-          git add package.json manifest.json versions.json CHANGELOG.md
-          git commit -m "chore: bump version to ${{ steps.release_meta.outputs.version }}" || exit 0
-          
-          # Create and push tag
-          git tag -a "${{ steps.release_meta.outputs.version }}" -m "Release ${{ steps.release_meta.outputs.version }}"
-          git push origin HEAD || true
-          git push origin "${{ steps.release_meta.outputs.version }}"
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.release_meta.outputs.version }}
-          name: Release ${{ steps.release_meta.outputs.version }}
-          body: |
-            ## Changes in ${{ steps.release_meta.outputs.version }}
-
-            ${{ steps.release_notes.outputs.body }}
-
-            ## Installation
-
-            Download `main.js`, `manifest.json`, and `styles.css` into your
-            vault's `.obsidian/plugins/${{ env.PLUGIN_NAME }}/` folder and reload Obsidian.
-
-            ## Files
-
-            - `main.js` - Main plugin file
-            - `manifest.json` - Plugin manifest
-            - `styles.css` - Plugin styles
+          tag_name: ${{ github.ref_name }}
+          name: Release ${{ github.ref_name }}
+          body_path: release-notes.md
+          fail_on_unmatched_files: true
           files: |
             main.js
             manifest.json
             styles.css
-          draft: false
-          prerelease: ${{ contains(steps.release_meta.outputs.version, '-') }}
-
