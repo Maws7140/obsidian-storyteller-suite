@@ -6,7 +6,7 @@ Storyteller Suite is an Obsidian plugin for planning stories, worldbuilding, run
 
 ### Timeline
 
-- Native timeline engine with Chronology (horizontal or vertical), Gantt, and Calendar views
+- Native timeline engine with grouped Chronology lanes, horizontal or vertical Timeline cards, Gantt, and Calendar views
 - Custom calendars per story, with their own months, leap rules, epochs, and holidays
 - Timeline themes with a live editor, background images, and `--sts-timeline-*` CSS variables
 - Event icons, cover images, and a Minimal icon-node mode
@@ -173,11 +173,11 @@ Everything is stored as markdown files with YAML frontmatter and built to stay u
 
 ## Getting Started
 
-1. Download the latest release.
-2. Extract the plugin into your Obsidian plugins folder.
-3. Enable Storyteller Suite in Community Plugins.
-4. Open the dashboard from the ribbon or command palette.
-5. Check the built-in tutorial in plugin settings if you want a guided walkthrough.
+1. In Obsidian 1.7.2 or newer, go to **Settings → Community plugins → Browse** and install **Storyteller Suite**.
+2. Enable the plugin and open the dashboard from the ribbon or with **Open dashboard** in the command palette.
+3. Run **Open getting started guide** for a walkthrough or **Show update highlights** to see the 2.0 features.
+
+For a manual installation, download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/Maws7140/obsidian-storyteller-suite/releases/latest) into your vault’s `.obsidian/plugins/storyteller-suite/` folder, then restart Obsidian and enable the plugin. If you are coming from 1.8, see the [upgrade notes](CHANGELOG.md#upgrading-from-18) first.
 
 ## Data Structure
 
