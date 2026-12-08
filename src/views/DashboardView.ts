@@ -2215,13 +2215,13 @@ export class DashboardView extends ItemView {
             goToNoteBtn.title = 'Open group note';
             goToNoteBtn.onclick = async (e: MouseEvent) => {
                 e.stopPropagation();
-                const filePath = this.plugin.getGroupFilePath(group.name);
-                if (!filePath) { new Notice('No active story.'); return; }
+                const filePath = this.plugin.getGroupFilePath(group);
+                if (!filePath) { new Notice('Group note not found.'); return; }
                 const file = this.app.vault.getAbstractFileByPath(filePath);
                 if (file instanceof TFile) {
                     await this.app.workspace.openLinkText(filePath, '', false);
                 } else {
-                    new Notice('Group note not found — save the group to create it.');
+                    new Notice('Group note not found.');
                 }
             };
             const editBtn = actionsDiv.createEl('button', { text: t('edit'), cls: 'mod-cta storyteller-group-edit-btn' });

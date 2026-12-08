@@ -270,8 +270,10 @@ const FRONTMATTER_LINK_ONLY_SCALAR_FIELDS = new Set([
     galleryScopeMode?: 'vault' | 'book';
     /** In scoped mode, include images from these stories alongside the active story. */
     gallerySharedStoryIds?: string[];
-    /** Array of all user-defined groups (story-specific) */
+    /** Cache of groups backed by notes in the configured story folders. */
     groups: Group[];
+    /** Unmatched settings records kept for manual recovery, never written to notes automatically. */
+    groupRecovery?: Group[];
     /** Whether to show the tutorial section in settings */
     showTutorial: boolean;
     /** Whether the first-run onboarding guide has already been shown */
@@ -816,6 +818,8 @@ export default class StorytellerSuitePlugin extends Plugin {
     private warnedMissingNameFiles: Set<string> = new Set();
     private warnedMalformedFiles: Set<string> = new Set();
     private groupVaultSyncTimer: number | null = null;
+    private groupNotePaths = new Map<string, string>();
+    private groupNotesRevision = 0;
     private deferredStartupMaintenanceTimer: number | null = null;
     private frontmatterReferenceIndexCache: Map<string, Promise<FrontmatterReferenceIndex>> = new Map();
     private legacyModalLayoutObserver: MutationObserver | null = null;
@@ -832,18 +836,23 @@ export default class StorytellerSuitePlugin extends Plugin {
     private orientationChangeHandler: (() => void) | null = null;
     private resizeHandler: (() => void) | null = null;
 
+    private getGroupFolders(): Map<string, string> {
+        const folders = new Map<string, string>();
+        for (const story of this.settings.stories) {
+            const { path } = this.getFolderResolverForStory(story.id).tryGetEntityFolder('group');
+            if (path) folders.set(story.id, normalizePath(path));
+        }
+        return folders;
+    }
+
     private isLikelyGroupMarkdownPath(path?: string): boolean {
         if (!path || !path.toLowerCase().endsWith('.md')) return false;
-        try {
-            const groupFolder = normalizePath(this.getEntityFolder('group'));
-            const normalizedPath = normalizePath(path);
-            return normalizedPath.startsWith(`${groupFolder}/`);
-        } catch {
-            return false;
-        }
+        const normalizedPath = normalizePath(path);
+        return Array.from(this.getGroupFolders().values()).some(folder => normalizedPath.startsWith(`${folder}/`));
     }
 
     private scheduleGroupVaultSync(delayMs = 450): void {
+        this.groupNotesRevision++;
         if (this.groupVaultSyncTimer !== null) {
             window.clearTimeout(this.groupVaultSyncTimer);
         }
@@ -851,22 +860,6 @@ export default class StorytellerSuitePlugin extends Plugin {
             this.groupVaultSyncTimer = null;
             void this.syncGroupsFromVault();
         }, delayMs);
-    }
-
-    private inferStoryIdFromPath(path: string): string | null {
-        try {
-            const normalizedPath = normalizePath(path);
-            const marker = '/Stories/';
-            const markerIdx = normalizedPath.indexOf(marker);
-            if (markerIdx === -1) return null;
-            const afterStories = normalizedPath.slice(markerIdx + marker.length);
-            const storyFolderName = afterStories.split('/')[0];
-            if (!storyFolderName) return null;
-            const story = this.settings.stories.find(s => s.name === storyFolderName);
-            return story?.id ?? null;
-        } catch {
-            return null;
-        }
     }
 
     /** Sanitize the one-story base folder so it is vault-relative and never a leading slash. */
@@ -980,8 +973,8 @@ export default class StorytellerSuitePlugin extends Plugin {
         }
     }
 
-    private async getReferenceScanPaths(entityType: EntityFolderType): Promise<string[]> {
-        const resolver = this.getFolderResolver();
+    private async getReferenceScanPaths(entityType: EntityFolderType, storyId?: string): Promise<string[]> {
+        const resolver = this.getFolderResolverForStory(storyId);
         const paths = new Set<string>();
         const addPath = (path?: string) => {
             if (!path) return;
@@ -1002,7 +995,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             return Array.from(paths);
         }
 
-        addPath(this.getEntityFolder(entityType));
+        addPath(resolver.getEntityFolder(entityType));
         return Array.from(paths);
     }
 
@@ -1037,8 +1030,9 @@ export default class StorytellerSuitePlugin extends Plugin {
         this.upgradeLegacyModalLayouts(activeDocument.body);
     }
 
-    private async getFrontmatterReferenceIndex(entityType: EntityFolderType): Promise<FrontmatterReferenceIndex> {
-        const cacheKey = `${this.getActiveStory()?.id ?? 'no-story'}:${entityType}`;
+    private async getFrontmatterReferenceIndex(entityType: EntityFolderType, storyId?: string): Promise<FrontmatterReferenceIndex> {
+        const owner = storyId ?? this.getActiveStory()?.id;
+        const cacheKey = `${owner ?? 'no-story'}:${entityType}`;
         const cached = this.frontmatterReferenceIndexCache.get(cacheKey);
         if (cached) return cached;
 
@@ -1058,11 +1052,11 @@ export default class StorytellerSuitePlugin extends Plugin {
             };
 
             if (entityType === 'group') {
-                this.getGroups().forEach(group => addEntry(group.name, group.id));
+                this.settings.groups.filter(group => group.storyId === owner).forEach(group => addEntry(group.name, group.id));
                 return { idToName, nameToId, lowerNameToId };
             }
 
-            const scanPaths = await this.getReferenceScanPaths(entityType);
+            const scanPaths = await this.getReferenceScanPaths(entityType, owner);
             if (scanPaths.length === 0) return { idToName, nameToId, lowerNameToId };
 
             const files = this.app.vault.getMarkdownFiles().filter(file => {
@@ -1087,11 +1081,12 @@ export default class StorytellerSuitePlugin extends Plugin {
     private async resolveFrontmatterReferenceName(
         entityType: EntityFolderType,
         rawValue: unknown,
-        fallbackName?: unknown
+        fallbackName?: unknown,
+        storyId?: string
     ): Promise<string | undefined> {
         const value = this.stripWikiLinkValue(rawValue);
         const fallback = this.stripWikiLinkValue(fallbackName);
-        const index = await this.getFrontmatterReferenceIndex(entityType);
+        const index = await this.getFrontmatterReferenceIndex(entityType, storyId);
 
         const fromName = (candidate: string): string | undefined => {
             const resolvedId =
@@ -1117,11 +1112,12 @@ export default class StorytellerSuitePlugin extends Plugin {
     private async resolveFrontmatterReferenceId(
         entityType: EntityFolderType,
         rawValue: unknown,
-        fallbackName?: unknown
+        fallbackName?: unknown,
+        storyId?: string
     ): Promise<string | undefined> {
         const value = this.stripWikiLinkValue(rawValue);
         const fallback = this.stripWikiLinkValue(fallbackName);
-        const index = await this.getFrontmatterReferenceIndex(entityType);
+        const index = await this.getFrontmatterReferenceIndex(entityType, storyId);
 
         const fromName = (candidate: string): string | undefined =>
             index.nameToId.get(candidate) ??
@@ -1936,14 +1932,13 @@ export default class StorytellerSuitePlugin extends Plugin {
 		);
 		this.registerEvent(
 			this.app.vault.on('delete', (file) => {
-				if (!(file instanceof TFile) || file.extension !== 'md') return;
-				if (this.isLikelyGroupMarkdownPath(file.path)) this.scheduleGroupVaultSync();
+				if (file instanceof TFolder || this.isLikelyGroupMarkdownPath(file.path)) this.scheduleGroupVaultSync();
 			})
 		);
 		this.registerEvent(
 			this.app.vault.on('rename', (file, oldPath) => {
 				const newPath = file instanceof TFile ? file.path : '';
-				if (this.isLikelyGroupMarkdownPath(oldPath) || this.isLikelyGroupMarkdownPath(newPath)) {
+				if (file instanceof TFolder || this.isLikelyGroupMarkdownPath(oldPath) || this.isLikelyGroupMarkdownPath(newPath)) {
 					this.scheduleGroupVaultSync();
 				}
 			})
@@ -1954,6 +1949,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             try {
                 await this.discoverExistingStories();
                 await this.initializeOneStoryModeIfNeeded();
+                await this.syncGroupsFromVault();
                 await initializeTimelineAfterLayout({
                     hasStory: () => Boolean(this.getActiveStory()),
                     migrate: () => this.migrateTimelineEntitiesIfUnambiguous(),
@@ -2491,6 +2487,8 @@ export default class StorytellerSuitePlugin extends Plugin {
 	}
 
 	onunload() {
+        if (this.groupVaultSyncTimer !== null) window.clearTimeout(this.groupVaultSyncTimer);
+        this.groupNotesRevision++;
         this.legacyModalLayoutObserver?.disconnect();
         this.legacyModalLayoutObserver = null;
 		void this.finishActiveWritingSession();
@@ -9448,10 +9446,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		
 		const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 		const group: Group = { id, storyId: activeStory.id, name, description, color, members: [] };
-		this.settings.groups.push(group);
-		await this.saveSettings();
-		await this.saveGroupToFile(group);
-		this.emitGroupsChanged();
+		await this.saveGroupFull(group);
 		return group;
 	}
 
@@ -9464,12 +9459,12 @@ export default class StorytellerSuitePlugin extends Plugin {
 		
 		const group = this.settings.groups.find(g => g.id === id && g.storyId === activeStory.id);
 		if (!group) throw new Error('Group not found');
-		if (updates.name !== undefined) group.name = updates.name;
-		if (updates.description !== undefined) group.description = updates.description;
-		if (updates.color !== undefined) group.color = updates.color;
-		await this.saveSettings();
-		await this.saveGroupToFile(group);
-		this.emitGroupsChanged();
+		await this.saveGroupFull({
+			...group,
+			name: updates.name ?? group.name,
+			description: updates.description ?? group.description,
+			color: updates.color ?? group.color,
+		});
 	}
 
 	/**
@@ -9483,16 +9478,16 @@ export default class StorytellerSuitePlugin extends Plugin {
 		const group = this.settings.groups.find(g => g.id === id && g.storyId === activeStory.id);
 		if (!group) throw new Error('Group not found');
 		
-		const groupName = group.name;
-        await detachFromMaps(this, 'group', id, groupName);
-		// Remove group from settings
-		this.settings.groups = this.settings.groups.filter(g => g.id !== id);
-		// Remove group id from all member entities
-		await this.removeGroupIdFromAllEntities(id);
+		await this.deleteGroupFile(group);
+		// Keep the known owner as evidence against adopting misplaced stale copies.
+		this.archiveGroupRecords([group]);
+		this.settings.groups = this.settings.groups.filter(g => g.id !== id || g.storyId !== group.storyId);
 		await this.saveSettings();
-		await this.deleteGroupFile(groupName);
 		this.invalidateFrontmatterReferenceIndexes();
 		this.emitGroupsChanged();
+        await detachFromMaps(this, 'group', id, group.name);
+		// Remove group id from all member entities
+		await this.removeGroupIdFromAllEntities(id);
 	}
 
 	/**
@@ -9515,13 +9510,9 @@ export default class StorytellerSuitePlugin extends Plugin {
 		if (!group) throw new Error('Group not found');
 		// Prevent duplicate
 		if (!group.members.some(m => m.type === memberType && m.id === memberId)) {
-			group.members.push({ type: memberType, id: memberId });
+			await this.saveGroupFull({ ...group, members: [...group.members, { type: memberType, id: memberId }] });
 		}
-		// Update the entity's groups array
 		await this.addGroupIdToEntity(memberType, memberId, groupId);
-		await this.saveSettings();
-		await this.saveGroupToFile(group);
-		this.emitGroupsChanged();
 	}
 
 	/**
@@ -9533,12 +9524,11 @@ export default class StorytellerSuitePlugin extends Plugin {
 		
 		const group = this.settings.groups.find(g => g.id === groupId && g.storyId === activeStory.id);
 		if (!group) throw new Error('Group not found');
-		group.members = group.members.filter(m => !(m.type === memberType && m.id === memberId));
-		// Update the entity's groups array
+		await this.saveGroupFull({
+			...group,
+			members: group.members.filter(m => !(m.type === memberType && m.id === memberId)),
+		});
 		await this.removeGroupIdFromEntity(memberType, memberId, groupId);
-		await this.saveSettings();
-		await this.saveGroupToFile(group);
-		this.emitGroupsChanged();
 	}
 
 	// ─── Group Vault File Helpers ──────────────────────────────────────────
@@ -9550,27 +9540,45 @@ export default class StorytellerSuitePlugin extends Plugin {
 		return `${name.replace(/[\\/:"*?<>|]+/g, '').trim()}.md`;
 	}
 
-	/** Returns the vault path for a group's note, or null if no active story. */
-	getGroupFilePath(groupName: string): string | null {
-		try {
-			const folderPath = this.getEntityFolder('group');
-			return normalizePath(`${folderPath}/${this.groupFileName(groupName)}`);
-		} catch {
-			return null;
-		}
+	/** Returns the actual path of a group note, including notes renamed in Obsidian. */
+	getGroupFilePath(group: Group): string | null {
+		return this.groupNotePaths.get(group.id) ?? null;
 	}
 
-	/**
-	 * Serialize a group to a vault markdown file (frontmatter + sections).
-	 * Creates or overwrites the file.
-	 */
+	private groupFileIdentity(fm: Record<string, unknown>): { id: string; storyId: string } | null {
+		const type = (scalarText(fm['storyteller-type'] ?? fm['entityType'] ?? fm['type']) ?? '').trim().toLowerCase();
+		// Untagged legacy notes need a group-specific field; generic ownership keys
+		// are also used by other entity types in shared custom folders.
+		if (type !== 'group' && (type || (fm['group-type'] === undefined && !Array.isArray(fm['members'])))) return null;
+		return {
+			id: (scalarText(fm['storyteller-id'] ?? fm['id']) ?? '').trim(),
+			storyId: (scalarText(fm['storyteller-story-id'] ?? fm['storyId'] ?? fm['story-id']) ?? '').trim(),
+		};
+	}
+
+	private groupFileMatches(group: Group, path: string, fm: Record<string, unknown>): boolean {
+		const identity = this.groupFileIdentity(fm);
+		if (!identity) return false;
+		const indexed = this.groupNotePaths.get(group.id) === path;
+		const idMatches = identity.id ? identity.id === group.id : indexed;
+		if (!idMatches) return false;
+		if (this.settings.stories.some(story => story.id === identity.storyId)) {
+			return identity.storyId === group.storyId;
+		}
+		// Stale or absent owner: only act on the note the read-only scan matched.
+		return indexed;
+	}
+
+	/** Serialize an explicit save into the owner's folder, never the active story's. */
 	async saveGroupToFile(group: Group): Promise<void> {
 		try {
+			const folderPath = this.getGroupFolders().get(group.storyId);
+			if (!folderPath) throw new Error('Group has no known story.');
+			const expectedPath = normalizePath(`${folderPath}/${this.groupFileName(group.name)}`);
+			const existingPath = this.getGroupFilePath(group);
+			if (existingPath && !existingPath.startsWith(`${folderPath}/`)) throw new Error('Group note is outside its story folder.');
+			const filePath = existingPath ?? expectedPath;
 			this.invalidateFrontmatterReferenceIndexes();
-			const folderPath = this.getEntityFolder('group');
-			await this.ensureFolder(folderPath);
-			const fileName = this.groupFileName(group.name);
-			const filePath = normalizePath(`${folderPath}/${fileName}`);
 			const toWikiLink = (value: unknown): string | undefined => {
 				const stripped = this.stripWikiLinkValue(value);
 				return stripped ? `[[${stripped}]]` : undefined;
@@ -9596,36 +9604,36 @@ export default class StorytellerSuitePlugin extends Plugin {
 			if (group.politicalInfluence !== undefined) fm['political-influence'] = group.politicalInfluence;
 			if (group.colors?.length)    fm['colors']             = group.colors;
 			if (group.territories?.length) fm['territories']      = await Promise.all(group.territories.map(async territory => {
-				const name = await this.resolveFrontmatterReferenceName('location', territory);
+				const name = await this.resolveFrontmatterReferenceName('location', territory, undefined, group.storyId);
 				return toWikiLink(name ?? territory) ?? territory;
 			}));
 			if (group.linkedEvents?.length) fm['linked-events']   = await Promise.all(group.linkedEvents.map(async eventRef => {
-				const name = await this.resolveFrontmatterReferenceName('event', eventRef);
+				const name = await this.resolveFrontmatterReferenceName('event', eventRef, undefined, group.storyId);
 				return toWikiLink(name ?? eventRef) ?? eventRef;
 			}));
 			if (group.linkedCulture) {
-				const linkedCultureName = await this.resolveFrontmatterReferenceName('culture', group.linkedCulture);
+				const linkedCultureName = await this.resolveFrontmatterReferenceName('culture', group.linkedCulture, undefined, group.storyId);
 				fm['linked-culture'] = toWikiLink(linkedCultureName ?? group.linkedCulture) ?? group.linkedCulture;
 			}
 			if (group.parentGroup) {
-				const parentGroupName = await this.resolveFrontmatterReferenceName('group', group.parentGroup);
+				const parentGroupName = await this.resolveFrontmatterReferenceName('group', group.parentGroup, undefined, group.storyId);
 				fm['parent-group'] = toWikiLink(parentGroupName ?? group.parentGroup) ?? group.parentGroup;
 			}
 			if (group.subgroups?.length) fm['subgroups']          = await Promise.all(group.subgroups.map(async subgroup => {
-				const name = await this.resolveFrontmatterReferenceName('group', subgroup);
+				const name = await this.resolveFrontmatterReferenceName('group', subgroup, undefined, group.storyId);
 				return toWikiLink(name ?? subgroup) ?? subgroup;
 			}));
 			if (group.members?.length)   fm['members']            = await Promise.all(group.members.map(async m => {
 				const obj: Record<string, unknown> = { ...m, type: m.type };
 				const memberType: EntityFolderType =
 					m.type === 'compendiumEntry' ? 'compendiumEntry' : m.type;
-				const memberName = await this.resolveFrontmatterReferenceName(memberType, m.id, m.name);
+				const memberName = await this.resolveFrontmatterReferenceName(memberType, m.id, m.name, group.storyId);
 				obj['id'] = memberName ? `[[${memberName}]]` : (this.stripWikiLinkValue(m.id) ?? m.id);
 				delete obj['name'];
 				return obj;
 			}));
 			if (group.groupRelationships?.length) fm['group-relationships'] = await Promise.all(group.groupRelationships.map(async rel => {
-				const groupName = await this.resolveFrontmatterReferenceName('group', rel.groupName);
+				const groupName = await this.resolveFrontmatterReferenceName('group', rel.groupName, undefined, group.storyId);
 				return {
 					...rel,
 					groupName: toWikiLink(groupName ?? rel.groupName) ?? rel.groupName,
@@ -9657,134 +9665,127 @@ export default class StorytellerSuitePlugin extends Plugin {
 			];
 			const existing = this.app.vault.getAbstractFileByPath(filePath);
 			if (existing instanceof TFile) {
-				const current = await this.app.vault.cachedRead(existing);
-				const split = splitNoteContent(current);
-				if (!split) {
-					// The frontmatter cannot be read. Overwriting it would destroy the user's text.
-					new Notice(t('failedToSave', t('group')));
-					return;
-				}
-				const merged = mergeOwnedFrontmatter(split.frontmatter, fm, [...GROUP_OWNED_FRONTMATTER_KEYS, ...typedKeys]);
-				const next = composeNote(merged, replaceOwnedSections(split.body, sectionValues));
-				// Startup writes every group back to its note; an unchanged note is left alone so it
-				// does not fire vault events (dashboard and group refreshes) or show up in sync.
-				if (next !== current) await this.app.vault.modify(existing, next);
+				const mergeNote = (current: string): string => {
+					const split = splitNoteContent(current);
+					if (existing.path !== filePath || !split || !this.groupFileMatches(group, filePath, split.frontmatter)) {
+						throw new Error(`Group note path is occupied: ${filePath}`);
+					}
+					const merged = mergeOwnedFrontmatter(split.frontmatter, fm, [...GROUP_OWNED_FRONTMATTER_KEYS, ...typedKeys]);
+					return composeNote(merged, replaceOwnedSections(split.body, sectionValues));
+				};
+				const current = await this.app.vault.read(existing);
+				if (mergeNote(current) !== current) await this.app.vault.process(existing, mergeNote);
 			} else {
+				if (existing || existingPath) throw new Error(`Group note moved or path is occupied: ${filePath}`);
+				await this.ensureFolder(folderPath);
 				await this.app.vault.create(filePath, composeNote(fm, replaceOwnedSections('', sectionValues)));
 			}
-		} catch {
+			this.groupNotePaths.set(group.id, filePath);
+			this.groupNotesRevision++;
+		} catch (error) {
 			new Notice(t('failedToSave', t('group')));
+			throw error;
 		}
 	}
 
-	/**
-	 * Delete the vault file for a group (by name). No-ops if file is missing.
-	 */
-	async deleteGroupFile(groupName: string): Promise<void> {
-		try {
-			const folderPath = this.getEntityFolder('group');
-			const filePath = normalizePath(`${folderPath}/${this.groupFileName(groupName)}`);
-			const file = this.app.vault.getAbstractFileByPath(filePath);
-			if (file instanceof TFile) {
-				await this.app.fileManager.trashFile(file);
+	/** Trash only the selected group note, never a same-named note or a duplicate copy. */
+	async deleteGroupFile(group: Group): Promise<void> {
+		const filePath = this.getGroupFilePath(group);
+		const file = filePath ? this.app.vault.getAbstractFileByPath(filePath) : null;
+		if (file instanceof TFile) {
+			const split = splitNoteContent(await this.app.vault.read(file));
+			const folder = this.getGroupFolders().get(group.storyId);
+			if (!folder || file.path !== filePath || !file.path.startsWith(`${folder}/`) || !split || !this.groupFileMatches(group, file.path, split.frontmatter)) {
+				throw new Error('Group note ownership changed. Refresh groups before deleting.');
 			}
-		} catch {
-			// intentional
-			
+			await this.app.fileManager.trashFile(file);
 		}
+		this.groupNotePaths.delete(group.id);
+		this.groupNotesRevision++;
 	}
 
-	/**
-	 * Persist all fields of a group (including faction-enhanced ones) to both
-	 * settings.groups and the vault markdown file.
-	 * Use this from GroupModal instead of the Object.assign + saveSettings() pattern.
-	 */
+	/** Persist an explicit edit to the note before publishing it to the settings cache. */
 	async saveGroupFull(group: Group): Promise<void> {
-		const idx = this.settings.groups.findIndex(g => g.id === group.id);
-		if (idx !== -1) {
-			Object.assign(this.settings.groups[idx], group);
-		} else {
-			this.settings.groups.push({ ...group });
-		}
-		await this.saveSettings();
+		const existing = this.settings.groups.find(g => g.id === group.id);
+		if (existing && existing.storyId !== group.storyId) throw new Error('Group belongs to another story.');
 		await this.saveGroupToFile(group);
-		this.emitGroupsChanged?.();
+		const current = this.settings.groups.find(g => g.id === group.id && g.storyId === group.storyId);
+		if (current) Object.assign(current, group);
+		else this.settings.groups.push({ ...group });
+		await this.saveSettings();
+		this.emitGroupsChanged();
 	}
 
-	/**
-	 * Scan the vault's Groups folder for group files and rebuild the in-memory cache.
-	 * Handles external edits to group files made outside of the plugin.
-	 */
+	private archiveGroupRecords(groups: Group[]): boolean {
+		const recovery = this.settings.groupRecovery ?? [];
+		const archived = new Set(recovery.map(group => JSON.stringify(group)));
+		const additions = groups.filter(group => !archived.has(JSON.stringify(group)));
+		if (!additions.length) return false;
+		this.settings.groupRecovery = [...recovery, ...additions];
+		return true;
+	}
+
+	/** Rebuild the cache from notes in all known story folders, without writing notes. */
 	async syncGroupsFromVault(): Promise<void> {
 		try {
-			const groupFolder = normalizePath(this.getEntityFolder('group'));
-			const groupFiles = this.app.vault
-				.getMarkdownFiles()
-				.filter(f => normalizePath(f.path).startsWith(`${groupFolder}/`));
-			if (groupFiles.length === 0) return;
+			const revision = ++this.groupNotesRevision;
+			const folders = [...this.getGroupFolders()];
+			// An existing folder not yet loaded by Obsidian is not an empty folder.
+			const unindexed = await Promise.all([...new Set(folders.map(([, path]) => path))]
+				.filter(path => !this.app.vault.getAbstractFileByPath(path))
+				.map(path => this.app.vault.adapter.exists(path)));
+			if (unindexed.some(Boolean) || revision !== this.groupNotesRevision) return;
+			const knownStories = new Set(this.settings.stories.map(story => story.id));
+			const candidates = new Map<string, Array<{
+				file: TFile; frontmatter: Record<string, unknown>; content: string;
+				storyId?: string; verified: boolean;
+			}>>();
+			for (const file of this.app.vault.getMarkdownFiles()) {
+				const parents = folders.filter(([, folder]) => file.path.startsWith(`${folder}/`));
+				if (!parents.length) continue;
+				const content = await this.app.vault.cachedRead(file);
+				const frontmatter = parseFrontmatterFromContent(content);
+				if (!frontmatter) continue;
+				const identity = this.groupFileIdentity(frontmatter);
+				if (!identity) continue;
+				const mostSpecific = Math.max(...parents.map(([, folder]) => folder.length));
+				const owners = parents.filter(([, folder]) => folder.length === mostSpecific).map(([id]) => id);
+				const verified = owners.includes(identity.storyId);
+				// A known owner in the wrong folder marks a misplaced copy, not a new group.
+				const storyId = verified ? identity.storyId :
+					!knownStories.has(identity.storyId) && owners.length === 1 ? owners[0] : undefined;
+				const id = identity.id || `group-${file.basename.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+				const copies = candidates.get(id) ?? [];
+				copies.push({ file, frontmatter, content, storyId, verified });
+				candidates.set(id, copies);
+			}
 
-			let changed = false;
-			const seenIds = new Set<string>();
-			for (const file of groupFiles) {
-				const cache = this.app.metadataCache.getFileCache(file);
-				let fm = cache?.frontmatter;
-				if (!fm) {
-					try {
-						const content = await this.app.vault.cachedRead(file);
-						const parsed = parseFrontmatterFromContent(content);
-						if (parsed) {
-							fm = parsed;
-						}
-					} catch {
-						// Ignore parse/read errors and continue scanning.
-					}
-				}
-				if (!fm) continue;
-				const fmr = fm as Record<string, unknown>;
-
-				// Legacy compatibility:
-				// - storyteller-type may be missing in older notes
-				// - id/story-id may be stored under older keys
-				const typeValue = (scalarText(fmr['storyteller-type'] ?? fmr['type']) ?? '').toLowerCase().trim();
-				const looksLikeGroup =
-					typeValue === 'group' ||
-					fmr['group-type'] !== undefined ||
-					Array.isArray(fmr['members']) ||
-					fmr['storyteller-id'] !== undefined ||
-					fmr['storyteller-story-id'] !== undefined;
-				if (!looksLikeGroup) continue;
-
-				let id: string = (scalarText(fmr['storyteller-id'] ?? fmr['id']) ?? '').trim();
-				const storyId = (
-					scalarText(fmr['storyteller-story-id'] ?? fmr['storyId'] ?? fmr['story-id']) ??
-					this.inferStoryIdFromPath(file.path) ??
-					this.getActiveStory()?.id ??
-					''
-				).trim();
-
-				if (!id) {
-					id = `group-${file.basename.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
-				}
-				if (seenIds.has(id)) {
-					const suffix = file.basename.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-					id = `${id}__${suffix || Date.now().toString(36)}`;
-				}
-				seenIds.add(id);
-
-				if (!id || !storyId) continue;
-
-				// Parse description/history/etc from markdown sections
-				let description = '', history = '', structure = '', goals = '', resources = '';
-				try {
-					const content = await this.app.vault.cachedRead(file);
-					
-					const sections = parseSectionsFromMarkdown(content);
-					description = sections['Description'] ?? '';
-					history     = sections['History']     ?? '';
-					structure   = sections['Structure']   ?? '';
-					goals       = sections['Goals']       ?? '';
-					resources   = sections['Resources']   ?? '';
-				} catch { /* Ignore best-effort refresh errors. */ }
+			const previous = new Map(this.settings.groups.map(group => [group.id, group]));
+			const recovery = this.settings.groupRecovery ?? [];
+			const knownOwnerById = new Map<string, string>();
+			for (const group of [...recovery, ...this.settings.groups]) {
+				if (knownStories.has(group.storyId)) knownOwnerById.set(group.id, group.storyId);
+			}
+			const groups = new Map<string, Group>();
+			const paths = new Map<string, string>();
+			for (const [id, copies] of candidates) {
+				const verified = copies.filter(note => note.verified);
+				// Prefer a sole correctly filed, tagged note. Infer a stale owner only if
+				// there is exactly one copy of that ID. Do not invent IDs for duplicates.
+				const selected = verified.length === 1 ? verified[0] : copies.length === 1 ? copies[0] : undefined;
+				const storyId = selected?.storyId;
+				if (!selected || !storyId) continue;
+				// Do not adopt a remaining stale copy from a different story after the
+				// original was deleted. A valid owner tag still takes precedence.
+				const knownOwner = knownOwnerById.get(id);
+				if (!selected.verified && knownOwner && knownOwner !== storyId) continue;
+				const { file, frontmatter: fmr, content } = selected;
+				const sections = parseSectionsFromMarkdown(content);
+				const description = sections['Description'] ?? '';
+				const history = sections['History'] ?? '';
+				const structure = sections['Structure'] ?? '';
+				const goals = sections['Goals'] ?? '';
+				const resources = sections['Resources'] ?? '';
 
 				const stripScalar = (value: unknown): string | undefined => this.stripWikiLinkValue(value);
 				const stripArray = (value: unknown): string[] | undefined => {
@@ -9804,10 +9805,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 								: null;
 					const memberName = stripScalar(member?.['name']);
 					const memberId = memberType
-						? await this.resolveFrontmatterReferenceId(memberType, member?.['id'], memberName)
+						? await this.resolveFrontmatterReferenceId(memberType, member?.['id'], memberName, storyId)
 						: stripScalar(member?.['id']);
 					const resolvedName = memberType
-						? await this.resolveFrontmatterReferenceName(memberType, member?.['id'], memberName)
+						? await this.resolveFrontmatterReferenceName(memberType, member?.['id'], memberName, storyId)
 						: memberName;
 					const cleanedMember: Record<string, unknown> = { ...member };
 					if (memberId) cleanedMember['id'] = memberId;
@@ -9860,37 +9861,39 @@ export default class StorytellerSuitePlugin extends Plugin {
 					fromFileRecord[definition.key] = definition.key in fmr ? fmr[definition.key] : undefined;
 				}
 
-				const idx = this.settings.groups.findIndex(g => g.id === id);
-				if (idx !== -1) {
-					// Only a group whose note says something different counts as a change, so an
-					// unchanged note does not save settings or refresh every view that lists groups.
-					const before = JSON.stringify(this.settings.groups[idx]);
-					Object.assign(this.settings.groups[idx], fromFile);
-					if (JSON.stringify(this.settings.groups[idx]) !== before) changed = true;
-				} else {
-					this.settings.groups.push(fromFile);
-					changed = true;
-				}
+				groups.set(id, fromFile);
+				paths.set(id, file.path);
 			}
 
-			if (changed) {
+			// Another scan or explicit note write finished while this one was reading.
+			if (revision !== this.groupNotesRevision) return;
+			const before = JSON.stringify(this.settings.groups);
+			const pathsChanged = paths.size !== this.groupNotePaths.size ||
+				[...paths].some(([id, path]) => this.groupNotePaths.get(id) !== path);
+			const archived = this.archiveGroupRecords(this.settings.groups.filter(group => {
+				const match = groups.get(group.id);
+				return !match || (knownStories.has(group.storyId) && group.storyId !== match.storyId);
+			}));
+
+			// Keep the order and references of still-live records held by open views.
+			const orderedIds = new Set([...previous.keys(), ...groups.keys()]);
+			const nextGroups: Group[] = [];
+			for (const id of orderedIds) {
+				const group = groups.get(id);
+				if (!group) continue;
+				const cached = previous.get(id);
+				nextGroups.push(cached?.storyId === group.storyId ? Object.assign(cached, group) : group);
+			}
+			this.settings.groups = nextGroups;
+			this.groupNotePaths = paths;
+			const cacheChanged = archived || JSON.stringify(nextGroups) !== before;
+			if (cacheChanged || pathsChanged) {
 				this.invalidateFrontmatterReferenceIndexes();
-				await this.saveSettings();
-				this.emitGroupsChanged?.();
+				if (cacheChanged) await this.saveSettings();
+				this.emitGroupsChanged();
 			}
-		} catch {
-			// intentional
-			
-		}
-	}
-
-	/**
-	 * Migrate all existing settings.groups to vault markdown files (one-time, idempotent).
-	 */
-	async migrateGroupsToVault(): Promise<void> {
-		if (!this.settings.groups || this.settings.groups.length === 0) return;
-		for (const group of this.settings.groups) {
-			await this.saveGroupToFile(group);
+		} catch (error) {
+			console.error('Storyteller Suite: could not read group notes', error);
 		}
 	}
 
@@ -10291,23 +10294,6 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Note: Story discovery now happens after workspace is ready (see discoverExistingStories method)
 		// This ensures the vault file system is fully available before scanning for folders
 		
-		// MIGRATION: Handle existing groups that don't have storyId
-		if (this.settings.groups && this.settings.groups.length > 0) {
-			const groupsWithoutStoryId = this.settings.groups.filter(group => !('storyId' in group));
-			if (groupsWithoutStoryId.length > 0) {
-				// Assign existing groups to the active story or first available story
-				const targetStoryId = this.settings.activeStoryId || 
-					(this.settings.stories.length > 0 ? this.settings.stories[0].id : null);
-				
-				if (targetStoryId) {
-					for (const group of groupsWithoutStoryId) {
-						group.storyId = targetStoryId;
-					}
-					settingsUpdated = true;
-				}
-			}
-		}
-		
 		// Ensure backward compatibility for new settings
         if (!this.settings.galleryUploadFolder) {
 			this.settings.galleryUploadFolder = DEFAULT_SETTINGS.galleryUploadFolder;
@@ -10480,14 +10466,6 @@ export default class StorytellerSuitePlugin extends Plugin {
 
         try {
             await this.syncGalleryWatchFolder();
-        } catch {
-        	// intentional
-            
-        }
-
-        try {
-            await this.migrateGroupsToVault();
-            await this.syncGroupsFromVault();
         } catch {
         	// intentional
             

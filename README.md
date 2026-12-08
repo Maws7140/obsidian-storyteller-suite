@@ -199,6 +199,8 @@ By default in multi-story mode, files are stored under:
 - `StorytellerSuite/Stories/[StoryName]/MagicSystems/`
 - `StorytellerSuite/Stories/[StoryName]/Sessions/`
 
+Groups are loaded from notes in their own story's Groups folder. Two stories can have groups with the same name when those notes are in separate folders. On startup, Storyteller Suite does not rewrite or delete duplicate group notes or recreate deleted ones. If a note with an old story ID is missing from the dashboard, check its folder and `storyteller-story-id` before editing it. Back up both copies before resolving conflicting notes manually.
+
 Images are stored in a user-defined upload folder. The default is `StorytellerSuite/GalleryUploads`.
 
 You can also work in One Story Mode or point entity types at custom folders from plugin settings.

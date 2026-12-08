@@ -43,10 +43,13 @@ function makeThis(existingContent: string | null, opts: { failWrite?: boolean } 
   const path = 'Stories/S/Groups/Ash Court.md';
   const file = new TFile(path);
   const calls: { modify?: string; create?: string } = {};
-  const fake: any = {
+  const fake: any = Object.assign(Object.create(StorytellerSuitePlugin.prototype), {
+    settings: { stories: [{ id: 's1', name: 'S' }] },
+    groupNotesRevision: 0,
+    groupNotePaths: new Map(),
     invalidateFrontmatterReferenceIndexes: () => {},
     getCustomFieldDefinitions: () => [],
-    getEntityFolder: () => 'Stories/S/Groups',
+    getFolderResolverForStory: () => ({ tryGetEntityFolder: () => ({ path: 'Stories/S/Groups' }) }),
     ensureFolder: async () => {},
     groupFileName: (name: string) => `${name}.md`,
     stripWikiLinkValue: (v: unknown) => (typeof v === 'string' ? v.replace(/^\[\[|\]\]$/g, '') : undefined),
@@ -54,10 +57,11 @@ function makeThis(existingContent: string | null, opts: { failWrite?: boolean } 
     app: {
       vault: {
         getAbstractFileByPath: (p: string) => (p === path && existingContent !== null ? file : null),
-        cachedRead: async () => existingContent ?? '',
-        modify: async (_f: unknown, content: string) => {
+        read: async () => existingContent ?? '',
+        process: async (_f: unknown, update: (current: string) => string) => {
           if (opts.failWrite) throw new Error('disk full');
-          calls.modify = content;
+          calls.modify = update(existingContent ?? '');
+          return calls.modify;
         },
         create: async (_p: string, content: string) => {
           if (opts.failWrite) throw new Error('disk full');
@@ -65,7 +69,7 @@ function makeThis(existingContent: string | null, opts: { failWrite?: boolean } 
         },
       },
     },
-  };
+  });
   return { fake, calls };
 }
 
@@ -104,7 +108,7 @@ describe('saveGroupToFile keeps what the plugin does not own', () => {
     const { Notice } = await import('obsidian');
     (Notice as any).messages.length = 0;
     const { fake } = makeThis(ON_DISK, { failWrite: true });
-    await (StorytellerSuitePlugin.prototype as any).saveGroupToFile.call(fake, group);
+    await expect(fake.saveGroupToFile(group)).rejects.toThrow('disk full');
     expect((Notice as any).messages.length).toBeGreaterThan(0);
   });
 
@@ -113,7 +117,7 @@ describe('saveGroupToFile keeps what the plugin does not own', () => {
     (Notice as any).messages.length = 0;
     const broken = '---\nname: [unclosed\n---\n\n## Secret Notes\n\nKeep me.\n';
     const { fake, calls } = makeThis(broken);
-    await (StorytellerSuitePlugin.prototype as any).saveGroupToFile.call(fake, group);
+    await expect(fake.saveGroupToFile(group)).rejects.toThrow('occupied');
     expect(calls.modify).toBeUndefined();
     expect((Notice as any).messages.length).toBeGreaterThan(0);
   });

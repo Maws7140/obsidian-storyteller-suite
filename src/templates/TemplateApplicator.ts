@@ -123,7 +123,7 @@ export class TemplateApplicator {
             // Phase 1: Create all groups first (they need IDs for other entities)
             if (filteredEntities.groups && filteredEntities.groups.length > 0) {
                 
-                result.created.groups = await this.createGroups(
+                result.created.groups = this.createGroups(
                     filteredEntities.groups,
                     options.storyId,
                     options.fieldOverrides
@@ -419,11 +419,11 @@ export class TemplateApplicator {
     /**
      * Create groups (must be done first as they have IDs in settings)
      */
-    private async createGroups(
+    private createGroups(
         templateGroups: TemplateEntity<Group>[],
         storyId: string,
         overrides?: TemplateFieldOverrides
-    ): Promise<Group[]> {
+    ): Group[] {
         const groups: Group[] = [];
 
         for (const templateGroup of templateGroups) {
@@ -434,12 +434,15 @@ export class TemplateApplicator {
             const { finalName } = this.resolveEntityNames(fields, override);
 
             // Reuse a group with the same name in this story instead of adding a duplicate
-            const existingGroup = finalName
+            const alreadyMapped = groups.find(g => g.name === finalName);
+            const storedGroup = finalName
                 ? this.plugin.settings.groups.find(g => g.storyId === storyId && g.name === finalName)
                 : undefined;
+            const existingGroup = alreadyMapped ?? (storedGroup ? { ...storedGroup } : undefined);
             if (existingGroup) {
                 this.idMap.set(templateId, existingGroup.id);
                 this.groupIdMap.set(templateId, existingGroup.id);
+                this.templateIdToNameMap.set(templateId, existingGroup.name);
                 this.nameToIdMap.set(existingGroup.name, existingGroup.id);
                 groups.push(existingGroup);
                 continue;
@@ -459,16 +462,13 @@ export class TemplateApplicator {
             // Store mapping
             this.idMap.set(templateId, group.id);
             this.groupIdMap.set(templateId, group.id);
+            this.templateIdToNameMap.set(templateId, group.name);
             this.nameToIdMap.set(group.name, group.id);
-
-            // Add to plugin settings (groups are stored in settings)
-            this.plugin.settings.groups.push(group);
 
             groups.push(group);
         }
 
-        await this.plugin.saveSettings();
-        return groups;
+        return [...new Set(groups)];
     }
 
     /**
@@ -1605,7 +1605,11 @@ export class TemplateApplicator {
             savePromises.push(this.plugin.saveSession(session));
         }
 
-        // Groups were already saved in createGroups()
+        // Persist group notes after their members and relationships have been mapped.
+        // Multiple template entries can resolve to the same group in this batch.
+        for (const group of new Set(created.groups)) {
+            savePromises.push(this.plugin.saveGroupFull(group));
+        }
 
         // Wait for all saves
         await Promise.all(savePromises);
