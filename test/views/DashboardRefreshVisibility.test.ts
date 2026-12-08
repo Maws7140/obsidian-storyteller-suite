@@ -11,7 +11,7 @@ vi.mock('obsidian', () => ({ setIcon: () => {} }));
 
 class Element {
     readonly children: Element[] = [];
-    readonly ownerDocument = { createElement: () => new Element() };
+    readonly ownerDocument = { win: { createDiv: () => new Element() } };
     parentElement: Element | null = null;
     className = '';
 
@@ -23,7 +23,7 @@ class Element {
         }
     }
     createDiv(cls?: string | { cls?: string }) {
-        const child = this.ownerDocument.createElement();
+        const child = this.ownerDocument.win.createDiv();
         child.className = (typeof cls === 'string' ? cls : cls?.cls) ?? '';
         this.append(child);
         return child;

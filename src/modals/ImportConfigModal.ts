@@ -97,7 +97,7 @@ export class ImportConfigModal extends Modal {
         });
         uploadButton.addClass('mod-cta');
 
-        const fileNameDisplay = fileInputContainer.createEl('div', {
+        const fileNameDisplay = fileInputContainer.createDiv({
             text: 'No file selected'
         });
         fileNameDisplay.addClass('storyteller-file-name');
@@ -179,7 +179,7 @@ export class ImportConfigModal extends Modal {
         })(); });
 
         // Instructions
-        const instructions = this.contentEl.createEl('div');
+        const instructions = this.contentEl.createDiv();
         instructions.addClass('storyteller-import-instructions');
         instructions.createEl('h3', { text: 'Supported formats:' });
         const ul = instructions.createEl('ul');

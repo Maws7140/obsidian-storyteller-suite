@@ -517,7 +517,7 @@ export class NetworkGraphRenderer {
     private normalizeColor(value: string, fallback: string): { hex: string; alpha: number } {
         const parse = (input: string) => {
             if (!input) return null;
-            if (!this.colorProbe) this.colorProbe = activeDocument.createElement('canvas').getContext('2d');
+            if (!this.colorProbe) this.colorProbe = this.containerEl.win.createEl('canvas').getContext('2d');
             const probe = this.colorProbe;
             if (!probe) return splitColorAlpha(input);
             const sentinel = '#010203';

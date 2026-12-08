@@ -3,6 +3,7 @@
 const {chromium}=require('playwright');const esbuild=require('esbuild');const fs=require('fs');const assert=require('assert');
 (async()=>{
 const stub=`export class Notice {constructor(message){(window.notices??=[]).push(message)}}
+export function requireApiVersion(){return true}
 export class TFile {constructor(){this.path='map.md'}};
 export class Modal {constructor(){this.contentEl=document.createElement('div');this.contentEl.className='test-modal'}open(){document.body.append(this.contentEl);this.onOpen?.()}close(){this.contentEl.remove();this.onClose?.()}}
 export class Setting {constructor(el){this.el=el}setName(){return this}addText(fn){const e=document.createElement('input');this.el.append(e);const t={setValue(v){e.value=v;return t},setDisabled(v){e.disabled=v;return t},onChange(fn){e.oninput=()=>fn(e.value);return t}};fn(t);return this}}

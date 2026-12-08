@@ -58,14 +58,14 @@ export function packResourcePath(app: App, pack: PackListing, file: string): str
 /** Tinted pack glyph: the SVG used as a CSS mask so its colour follows the icon colour. */
 export function drawPackGlyph(el: HTMLElement, src: string, colour: string | undefined): void {
     if (!colour) {
-        const img = ownerDoc(el).createElement('img');
+        const img = ownerDoc(el).win.createEl('img');
         img.className = `${PREVIEW_CLASS}-img`;
         img.alt = '';
         img.src = src;
         el.appendChild(img);
         return;
     }
-    const mask = ownerDoc(el).createElement('span');
+    const mask = ownerDoc(el).win.createSpan();
     mask.className = `${PREVIEW_CLASS}-mask`;
     const url = `url("${src}")`;
     mask.style.setProperty('-webkit-mask-image', url);
@@ -80,13 +80,13 @@ function ownerDoc(el: HTMLElement): Document {
 }
 
 function appendDot(el: HTMLElement): void {
-    const dot = ownerDoc(el).createElement('span');
+    const dot = ownerDoc(el).win.createSpan();
     dot.className = DOT_CLASS;
     el.appendChild(dot);
 }
 
 function appendImage(el: HTMLElement, src: string): void {
-    const img = ownerDoc(el).createElement('img');
+    const img = ownerDoc(el).win.createEl('img');
     img.className = `${PREVIEW_CLASS}-img`;
     img.alt = '';
     img.onerror = () => {
@@ -99,7 +99,7 @@ function appendImage(el: HTMLElement, src: string): void {
 
 /** Lucide glyph through Obsidian's setIcon. Returns false when the icon does not exist. */
 function drawLucide(el: HTMLElement, name: string, colour: string | undefined): boolean {
-    const holder = ownerDoc(el).createElement('span');
+    const holder = ownerDoc(el).win.createSpan();
     holder.className = `${PREVIEW_CLASS}-glyph`;
     if (colour) holder.style.color = colour;
     const id = name.replace(/^lucide-/, '');
@@ -117,7 +117,7 @@ function drawInk(el: HTMLElement, id: string, colour: string | undefined): boole
     const parsed = new DOMParser().parseFromString(markup, 'image/svg+xml');
     const svg = parsed.documentElement;
     if (!svg || svg.nodeName === 'parsererror' || svg.getElementsByTagName('parsererror').length > 0) return false;
-    const holder = ownerDoc(el).createElement('span');
+    const holder = ownerDoc(el).win.createSpan();
     holder.className = `${PREVIEW_CLASS}-glyph`;
     if (colour) holder.style.color = colour;
     holder.appendChild(ownerDoc(el).importNode(svg, true));
@@ -126,7 +126,7 @@ function drawInk(el: HTMLElement, id: string, colour: string | undefined): boole
 }
 
 function drawEmoji(el: HTMLElement, emoji: string): void {
-    const span = ownerDoc(el).createElement('span');
+    const span = ownerDoc(el).win.createSpan();
     span.className = `${PREVIEW_CLASS}-emoji`;
     span.textContent = emoji;
     el.appendChild(span);

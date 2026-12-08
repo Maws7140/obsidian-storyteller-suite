@@ -1,14 +1,18 @@
 /** Run the complete recommended Obsidian source rules, with no warnings or inline overrides. */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { ESLint, Linter } from 'eslint';
 import parser from '@typescript-eslint/parser';
 import obsidianmd from 'eslint-plugin-obsidianmd';
+
+for (const filename of ['eslint-suppressions.json', '.eslintignore']) {
+    if (existsSync(filename)) throw new Error(`The Obsidian source gate does not allow ${filename}.`);
+}
 
 const eslint = new ESLint({
     overrideConfigFile: 'eslint.obsidian.config.mjs',
     overrideConfig: { linterOptions: { noInlineConfig: true } },
 });
-const results = await eslint.lintFiles(['src/**/*.{js,jsx,ts,tsx}']);
+const results = await eslint.lintFiles(['src/**/*.{ts,cts,mts,tsx,js,cjs,mjs,jsx}']);
 const formatter = await eslint.loadFormatter('stylish');
 const sourceOutput = await formatter.format(results);
 if (sourceOutput) console.error(sourceOutput);

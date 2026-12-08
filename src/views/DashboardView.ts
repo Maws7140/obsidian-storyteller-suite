@@ -2197,7 +2197,7 @@ export class DashboardView extends ItemView {
             }
             infoDiv.createEl('strong', { text: group.name });
             if (group.description) {
-                const descEl = infoDiv.createEl('span', {
+                const descEl = infoDiv.createSpan({
                     text: this.getGroupDescriptionPreview(group.description),
                     cls: 'storyteller-group-desc'
                 });
@@ -2518,7 +2518,7 @@ export class DashboardView extends ItemView {
             const infoEl = itemEl.createDiv('storyteller-list-item-info');
             infoEl.createEl('strong', { text: ref.name });
             if (ref.category) {
-                infoEl.createEl('span', { text: ` (${ref.category})`, cls: 'storyteller-list-item-status' });
+                infoEl.createSpan({ text: ` (${ref.category})`, cls: 'storyteller-list-item-status' });
             }
             if (ref.content) {
                 const preview = ref.content.length > 120 ? ref.content.substring(0, 120) + '…' : ref.content;
@@ -3935,7 +3935,7 @@ export class DashboardView extends ItemView {
             const infoEl = itemEl.createDiv('storyteller-list-item-info');
             infoEl.createEl('strong', { text: event.name });
             if (event.dateTime) {
-                infoEl.createEl('span', { text: ` (${event.dateTime})`, cls: 'storyteller-timeline-date' });
+                infoEl.createSpan({ text: ` (${event.dateTime})`, cls: 'storyteller-timeline-date' });
             }
             if (event.description) {
                 infoEl.createEl('p', { text: event.description.substring(0, 100) + (event.description.length > 100 ? '...' : '') });
@@ -4471,16 +4471,16 @@ export class DashboardView extends ItemView {
             }
 
             // Linked entity count chips
-            const linkedCounts: [string, number][] = [
+            const linkedCounts = ([
                 ['chars',    (economy.linkedCharacters || []).length],
                 ['loc',      (economy.linkedLocations  || []).length],
                 ['cultures', (economy.linkedCultures   || []).length],
-            ].filter(([, n]) => n > 0) as [string, number][];
+            ] satisfies [string, number][]).filter(([, n]) => n > 0);
 
             if (linkedCounts.length > 0) {
                 const linksRow = infoEl.createDiv('storyteller-economy-links-row');
                 for (const [label, count] of linkedCounts) {
-                    linksRow.createEl('span', {
+                    linksRow.createSpan({
                         cls: 'storyteller-economy-link-count',
                         text: `${count} ${label}`
                     });
@@ -5086,7 +5086,7 @@ export class DashboardView extends ItemView {
             this.templateFilter.showBuiltIn = builtInCheck.checked;
             this.refreshTemplateList(container);
         });
-        builtInLabel.createEl('span', { text: t('showBuiltIn') });
+        builtInLabel.createSpan({ text: t('showBuiltIn') });
 
         // Custom toggle
         const customLabel = togglesRow.createEl('label');
@@ -5100,7 +5100,7 @@ export class DashboardView extends ItemView {
             this.templateFilter.showCustom = customCheck.checked;
             this.refreshTemplateList(container);
         });
-        customLabel.createEl('span', { text: t('showCustom') });
+        customLabel.createSpan({ text: t('showCustom') });
     }
 
     /**
@@ -5187,7 +5187,7 @@ export class DashboardView extends ItemView {
         header.createEl('h4', { text: template.name }).setCssStyles({ margin: '0' });
 
         if (template.isBuiltIn) {
-            const badge = header.createEl('span', { text: t('builtIn') });
+            const badge = header.createSpan({ text: t('builtIn') });
             badge.setCssStyles({ fontSize: '0.75em' });
             badge.setCssStyles({ padding: '0.2rem 0.5rem' });
             badge.setCssStyles({ backgroundColor: 'var(--interactive-accent)' });
@@ -5209,18 +5209,18 @@ export class DashboardView extends ItemView {
         meta.setCssStyles({ marginBottom: '0.5rem' });
         meta.setCssStyles({ fontSize: '0.85em' });
 
-        const genreBadge = meta.createEl('span', { text: template.genre });
+        const genreBadge = meta.createSpan({ text: template.genre });
         genreBadge.setCssStyles({ padding: '0.15rem 0.4rem' });
         genreBadge.setCssStyles({ backgroundColor: 'var(--background-secondary)' });
         genreBadge.setCssStyles({ borderRadius: '4px' });
 
-        const categoryBadge = meta.createEl('span', { text: template.category });
+        const categoryBadge = meta.createSpan({ text: template.category });
         categoryBadge.setCssStyles({ padding: '0.15rem 0.4rem' });
         categoryBadge.setCssStyles({ backgroundColor: 'var(--background-secondary)' });
         categoryBadge.setCssStyles({ borderRadius: '4px' });
 
         if (template.usageCount && template.usageCount > 0) {
-            const usageBadge = meta.createEl('span', { text: t('usedXTimes', template.usageCount) });
+            const usageBadge = meta.createSpan({ text: t('usedXTimes', template.usageCount) });
             usageBadge.setCssStyles({ padding: '0.15rem 0.4rem' });
             usageBadge.setCssStyles({ backgroundColor: 'var(--background-secondary)' });
             usageBadge.setCssStyles({ borderRadius: '4px' });
@@ -5231,9 +5231,9 @@ export class DashboardView extends ItemView {
             const entityTypesEl = card.createDiv('storyteller-template-card-entity-types');
             entityTypesEl.setCssStyles({ marginBottom: '0.5rem' });
             entityTypesEl.setCssStyles({ fontSize: '0.85em' });
-            entityTypesEl.createEl('span', { text: t('contains') });
+            entityTypesEl.createSpan({ text: t('contains') });
             template.entityTypes.forEach(type => {
-                const typeBadge = entityTypesEl.createEl('span', { text: type });
+                const typeBadge = entityTypesEl.createSpan({ text: type });
                 typeBadge.setCssStyles({ marginLeft: '0.25rem' });
                 typeBadge.setCssStyles({ padding: '0.1rem 0.3rem' });
                 typeBadge.setCssStyles({ backgroundColor: 'var(--interactive-accent)' });
@@ -5251,7 +5251,7 @@ export class DashboardView extends ItemView {
             tagsEl.setCssStyles({ gap: '0.25rem' });
             tagsEl.setCssStyles({ marginBottom: '0.75rem' });
             template.tags.forEach(tag => {
-                const tagEl = tagsEl.createEl('span', { text: tag });
+                const tagEl = tagsEl.createSpan({ text: tag });
                 tagEl.setCssStyles({ fontSize: '0.75em' });
                 tagEl.setCssStyles({ padding: '0.1rem 0.3rem' });
                 tagEl.setCssStyles({ backgroundColor: 'var(--background-modifier-border)' });

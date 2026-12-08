@@ -1115,7 +1115,7 @@ export class LocationModal extends ResponsiveModal {
     private renderImagesList(container: HTMLElement, images: string[]): void {
         container.empty();
         if (!images || images.length === 0) {
-            container.createEl('span', { text: t('none'), cls: 'storyteller-modal-list-empty' });
+            container.createSpan({ text: t('none'), cls: 'storyteller-modal-list-empty' });
             return;
         }
         images.forEach((imagePath, index) => {

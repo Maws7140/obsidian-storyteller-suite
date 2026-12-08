@@ -291,7 +291,7 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
 
         this.variable.usedIn!.forEach(usage => {
             const usageItem = usageList.createDiv('variable-usage-item');
-            const usageSpan = usageItem.createEl('span', { cls: 'variable-usage-location' });
+            const usageSpan = usageItem.createSpan({ cls: 'variable-usage-location' });
             const usageIcon = usageSpan.createSpan();
             setIcon(usageIcon, 'map-pin');
             usageSpan.appendText(` ${this.getEntityTypeLabel(usage.entityType)} → ${usage.field}`);

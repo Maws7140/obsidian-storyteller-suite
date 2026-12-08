@@ -24,6 +24,7 @@ import {
 } from 'obsidian';
 import StorytellerSuitePlugin from '../main';
 import { stripWikiLinkToString } from '../utils/WikiLinks';
+import { readVaultLocalState, writeVaultLocalState } from '../utils/VaultLocalState';
 import {
     CampaignClock,
     CampaignSession,
@@ -1110,8 +1111,15 @@ export class CampaignView extends ItemView {
 
     private loadPanelLayout(): void {
         try {
-            const saved = this.app.loadLocalStorage(PANEL_LAYOUT_KEY) as PanelLayout | null;
-            this.panelLayout = saved && typeof saved === 'object' ? saved : {};
+            const saved = readVaultLocalState(this.app, PANEL_LAYOUT_KEY);
+            this.panelLayout = {};
+            if (saved && typeof saved === 'object') {
+                if ('railCollapsed' in saved && typeof saved.railCollapsed === 'boolean') {
+                    this.panelLayout.railCollapsed = saved.railCollapsed;
+                }
+                const tab = 'railTab' in saved ? RAIL_TABS.find(tab => tab.id === saved.railTab) : undefined;
+                this.panelLayout.railTab = tab?.id;
+            }
         } catch {
             this.panelLayout = {};
         }
@@ -1130,7 +1138,7 @@ export class CampaignView extends ItemView {
 
     private savePanelLayout(): void {
         this.panelLayout = { ...this.panelLayout, railCollapsed: this.railCollapsed, railTab: this.railTab };
-        try { this.app.saveLocalStorage(PANEL_LAYOUT_KEY, this.panelLayout); } catch { /* not saved: positions reset next time */ }
+        try { writeVaultLocalState(this.app, PANEL_LAYOUT_KEY, this.panelLayout); } catch { /* not saved: positions reset next time */ }
     }
 
     // ── Map tools ─────────────────────────────────────────────────────────
@@ -1191,7 +1199,8 @@ export class CampaignView extends ItemView {
             reveal: 'Click places to reveal or hide them for the players.',
             ping: 'Click the map to ping it on every screen.',
         };
-        if (hints[tool]) new Notice(hints[tool]!);
+        const hint = hints[tool];
+        if (hint) new Notice(hint);
     }
 
     /** A pin click while a map tool is active. Returns true when the tool used the click. */
@@ -4853,7 +4862,7 @@ export class CampaignView extends ItemView {
             if (this.railTab === 'log' && this.railEl && !this.railCollapsed) await this.renderRail(this.railEl, session);
             return;
         }
-        const holder = activeDocument.createElement('div');
+        const holder = old.win.createDiv();
         switch (part) {
             case 'read':
                 await this.renderReadSidebar(holder, session);
@@ -4869,7 +4878,7 @@ export class CampaignView extends ItemView {
                 break;
         }
         const fresh = holder.firstElementChild;
-        if (!(fresh instanceof HTMLElement)) return;
+        if (!fresh?.instanceOf(HTMLElement)) return;
         old.replaceWith(fresh);
         this.sidebarPartEls.set(part, fresh);
         if (part === 'party' || part === 'progress') this.publishPlayerView();

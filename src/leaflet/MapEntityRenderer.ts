@@ -708,7 +708,7 @@ export class MapEntityRenderer {
 
         const mapRecord = (await this.plugin.listMaps()).find(m => (m.id || m.name) === this.mapId);
         const area = mapRecord?.placementGrid?.areas.find(a => a.locationId === location.id);
-        const tooltip = activeDocument.createElement('div');
+        const tooltip = this.map.getContainer().win.createDiv();
         tooltip.createEl('strong', { text: area?.label || location.name });
         if (location.locationType || location.type) tooltip.createDiv({ text: location.locationType || location.type });
         if (area?.cells.length) tooltip.createDiv({ text: `${area.cells.length} area cells` });
@@ -1242,7 +1242,7 @@ export class MapEntityRenderer {
 
         const nameContainer = header.createDiv('popup-name-container');
         nameContainer.createEl('h3', { text: character.name, cls: 'popup-title' });
-        nameContainer.createEl('span', { text: 'Character', cls: 'popup-type' });
+        nameContainer.createSpan({ text: 'Character', cls: 'popup-type' });
 
         // Location info
         if (location) {
@@ -1269,9 +1269,9 @@ export class MapEntityRenderer {
 
             if (character.traits && character.traits.length > 0) {
                 const traitsDiv = detailsSection.createDiv('popup-traits');
-                traitsDiv.createEl('span', { text: 'Traits: ', cls: 'popup-field-label' });
+                traitsDiv.createSpan({ text: 'Traits: ', cls: 'popup-field-label' });
                 const traitsText = character.traits.slice(0, 3).join(', ');
-                traitsDiv.createEl('span', { text: traitsText, cls: 'popup-field-value' });
+                traitsDiv.createSpan({ text: traitsText, cls: 'popup-field-value' });
             }
         }
 

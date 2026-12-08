@@ -155,7 +155,7 @@ export class StoryTemplateGalleryModal extends Modal {
 
         if (templates.length === 0) {
             const emptyState = gridContainer.createDiv('storyteller-empty-state');
-            const emptyIcon = emptyState.createEl('div', { cls: 'storyteller-empty-icon' });
+            const emptyIcon = emptyState.createDiv({ cls: 'storyteller-empty-icon' });
             setIcon(emptyIcon, 'inbox');
             emptyState.createEl('p', { text: 'No templates match your filters' });
             return;
@@ -178,7 +178,7 @@ export class StoryTemplateGalleryModal extends Modal {
         const badges = preview.createDiv('storyteller-template-badges');
 
         // Genre badge
-        const genreBadge = badges.createEl('span', {
+        const genreBadge = badges.createSpan({
             text: template.genre.charAt(0).toUpperCase() + template.genre.slice(1),
             cls: 'storyteller-template-badge'
         });
@@ -186,7 +186,7 @@ export class StoryTemplateGalleryModal extends Modal {
 
         // Built-in badge
         if (template.isBuiltIn) {
-            badges.createEl('span', {
+            badges.createSpan({
                 text: 'Built-in',
                 cls: 'storyteller-template-badge storyteller-badge-builtin'
             });
@@ -204,13 +204,13 @@ export class StoryTemplateGalleryModal extends Modal {
         const stats = this.templateManager.getTemplateStats(template);
         const details = content.createDiv('storyteller-template-details');
 
-        const entityInfo = details.createEl('span', { cls: 'storyteller-template-stat' });
-        entityInfo.createEl('span', { text: '📦 ' });
-        entityInfo.createEl('span', { text: `${stats.totalEntities} entities` });
+        const entityInfo = details.createSpan({ cls: 'storyteller-template-stat' });
+        entityInfo.createSpan({ text: '📦 ' });
+        entityInfo.createSpan({ text: `${stats.totalEntities} entities` });
 
-        const relationshipInfo = details.createEl('span', { cls: 'storyteller-template-stat' });
-        relationshipInfo.createEl('span', { text: '🔗 ' });
-        relationshipInfo.createEl('span', { text: `${stats.totalRelationships} connections` });
+        const relationshipInfo = details.createSpan({ cls: 'storyteller-template-stat' });
+        relationshipInfo.createSpan({ text: '🔗 ' });
+        relationshipInfo.createSpan({ text: `${stats.totalRelationships} connections` });
 
         // Entity breakdown (top types)
         const topEntities = Object.entries(stats.entityCounts)
@@ -222,7 +222,7 @@ export class StoryTemplateGalleryModal extends Modal {
             const breakdownText = topEntities
                 .map(([type, count]) => `${count} ${this.pluralizeEntityType(type)}`)
                 .join(', ');
-            details.createEl('div', {
+            details.createDiv({
                 text: breakdownText,
                 cls: 'storyteller-template-breakdown'
             });
@@ -297,7 +297,7 @@ export class StoryTemplateGalleryModal extends Modal {
     }
 
     private handleImportTemplate(): void {
-        const input = activeDocument.createElement('input');
+        const input = this.contentEl.win.createEl('input');
         input.type = 'file';
         input.accept = '.json,.storyteller-template.json,application/json';
         input.addEventListener('change', () => {

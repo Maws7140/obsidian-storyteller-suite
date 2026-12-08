@@ -9,6 +9,7 @@ const { chromium } = require(path + 'node_modules/playwright');
 const esbuild = require(path + 'node_modules/esbuild');
 
 const SHOT = process.env.INK_EDITOR_SHOT || '';
+let browser;
 
 (async () => {
 	const bundle = await esbuild.build({
@@ -27,11 +28,11 @@ const SHOT = process.env.INK_EDITOR_SHOT || '';
 		globalName: 'INK',
 	});
 
-	const br = await chromium.launch({
+	browser = await chromium.launch({
 		headless: true,
 		executablePath: process.env.CHROMIUM_PATH || undefined,
 	});
-	const page = await br.newPage({ viewport: { width: 1200, height: 800 } });
+	const page = await browser.newPage({ viewport: { width: 1200, height: 800 } });
 	page.setDefaultTimeout(10000);
 	const step = name => { if (process.env.INK_DEBUG) console.log('step:', name); };
 	const errors = [];
@@ -48,7 +49,11 @@ const SHOT = process.env.INK_EDITOR_SHOT || '';
 		L.rectangle([[0, 0], [700, 1000]], { color: '#8a7650', weight: 2, fillColor: '#e8d9b5', fillOpacity: 1 }).addTo(map);
 		window.saves = [];
 		window.notes = [];
+		// This fixture only renders SVG from the test's own Ink document.
+		const fixtureSvg = markup => { const template = document.createElement('template'); template.innerHTML = markup; return template.content; };
 		const host = {
+			sanitizeSvg: fixtureSvg,
+			schedule: (fn, delay) => { const timer = setTimeout(fn, delay); return () => clearTimeout(timer); },
 			notify: m => window.notes.push(m),
 			confirm: async () => true,
 			showMenu: () => undefined,
@@ -227,11 +232,11 @@ const SHOT = process.env.INK_EDITOR_SHOT || '';
 		return { width: r.width, height: r.height, fill: el.querySelector('path, polygon') ? 'yes' : 'no' };
 	}, areaId);
 	assert.ok(drawn && drawn.width > 0 && drawn.height > 0, 'area still drawn after close');
-	assert.deepEqual(errors, [], 'no page errors');
-
-	await br.close();
+	assert.deepEqual(errors, [], `unexpected page errors: ${errors.join('; ')}`);
 	console.log('ink-editor: all checks passed');
-})().catch(err => {
+})().finally(async () => {
+	await browser?.close();
+}).catch(err => {
 	console.error('ink-editor FAILED:', err.message);
 	process.exitCode = 1;
 });

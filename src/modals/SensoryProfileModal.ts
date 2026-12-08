@@ -504,9 +504,8 @@ export class SensoryProfileModal extends ResponsiveModal {
                     text.setValue(timeVar.changes.sight || '')
                         .setPlaceholder('How does it look different?')
                         .onChange(value => {
-                            if (this.profile.timeVariations && this.profile.timeVariations[index].changes) {
-                                this.profile.timeVariations[index].changes!.sight = value;
-                            }
+                            const changes = this.profile.timeVariations?.[index]?.changes;
+                            if (changes) changes.sight = value;
                         });
                     text.inputEl.rows = 2;
                 });
@@ -597,9 +596,8 @@ export class SensoryProfileModal extends ResponsiveModal {
                         .setPlaceholder('Describe seasonal changes...')
                         .onChange(value => {
                             // Store as sight for simplicity
-                            if (this.profile.seasonalVariations && this.profile.seasonalVariations[index].changes) {
-                                this.profile.seasonalVariations[index].changes!.sight = value;
-                            }
+                            const changes = this.profile.seasonalVariations?.[index]?.changes;
+                            if (changes) changes.sight = value;
                         });
                     text.inputEl.rows = 3;
                 });

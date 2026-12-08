@@ -849,7 +849,7 @@ export class NativeTimelineRenderer {
             return;
         }
         const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
-        const link = this.container.ownerDocument.createElement('a');
+        const link = this.container.ownerDocument.win.createEl('a');
         const suffix = scope === 'full' ? '-full' : '';
         link.download = `timeline-${view}-${new Date().toISOString().slice(0, 10)}${suffix}.${format}`;
         try {
@@ -904,7 +904,7 @@ export class NativeTimelineRenderer {
         try {
             this.hovered = null;
             this.selected = null;
-            const surface = this.container.ownerDocument.createElement('canvas');
+            const surface = this.container.ownerDocument.win.createEl('canvas');
             surface.width = Math.round(width * EXPORT_SCALE);
             surface.height = Math.round(height * EXPORT_SCALE);
             const ctx = surface.getContext('2d');
@@ -996,7 +996,7 @@ export class NativeTimelineRenderer {
                     ? EXPORT_MIN_HEIGHT
                     : Math.max(EXPORT_MIN_HEIGHT, content + 16));
 
-            const surface = this.container.ownerDocument.createElement('canvas');
+            const surface = this.container.ownerDocument.win.createEl('canvas');
             surface.width = Math.round(width * EXPORT_SCALE);
             surface.height = Math.round(height * EXPORT_SCALE);
             const ctx = surface.getContext('2d');
@@ -4921,12 +4921,13 @@ async function readImageBytes(app: App, source: string): Promise<Blob | null> {
 async function decodeImage(blob: Blob): Promise<TimelineImage | null> {
     const url = URL.createObjectURL(blob);
     try {
-        const image = activeDocument.createElement('img');
+        const owner = activeWindow;
+        const image = owner.createEl('img');
         image.decoding = 'async';
         image.src = url;
         await image.decode();
         // Copied onto a canvas so the blob URL can be released straight away.
-        const canvas = activeDocument.createElement('canvas');
+        const canvas = owner.createEl('canvas');
         canvas.width = image.naturalWidth || 1;
         canvas.height = image.naturalHeight || 1;
         canvas.getContext('2d')?.drawImage(image, 0, 0);

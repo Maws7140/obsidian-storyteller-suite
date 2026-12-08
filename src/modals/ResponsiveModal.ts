@@ -291,7 +291,7 @@ export abstract class ResponsiveModal extends Modal {
         isPrimary?: boolean;
         isDestructive?: boolean;
     }>): HTMLElement {
-        const buttonBar = this.contentEl.createEl('div', { cls: 'mobile-button-bar' });
+        const buttonBar = this.contentEl.createDiv({ cls: 'mobile-button-bar' });
 
         // On mobile, stack buttons vertically or use horizontal layout for tablets
         if (PlatformUtils.isMobile() && !PlatformUtils.isTablet()) {

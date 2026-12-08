@@ -84,16 +84,16 @@ async function renderEconomiesList(container: HTMLElement, context: DashboardCon
             meta.createSpan({ text: ` • ${economy.tradeRoutes.length} trade ${economy.tradeRoutes.length === 1 ? 'route' : 'routes'}` });
         }
 
-        const linkedCounts: [string, number][] = [
+        const linkedCounts = ([
             ['chars', (economy.linkedCharacters || []).length],
             ['loc', (economy.linkedLocations || []).length],
             ['cultures', (economy.linkedCultures || []).length],
-        ].filter(([, count]) => count > 0) as [string, number][];
+        ] satisfies [string, number][]).filter(([, count]) => count > 0);
 
         if (linkedCounts.length > 0) {
             const linksRow = infoEl.createDiv('storyteller-economy-links-row');
             for (const [label, count] of linkedCounts) {
-                linksRow.createEl('span', {
+                linksRow.createSpan({
                     cls: 'storyteller-economy-link-count',
                     text: `${count} ${label}`
                 });

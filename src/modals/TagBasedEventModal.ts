@@ -204,7 +204,7 @@ export class TagBasedEventModal extends ResponsiveModal {
             text: `Preview: ${this.previewEvents.length} event${this.previewEvents.length !== 1 ? 's' : ''} will be created`
         });
 
-        const previewTable = this.previewContainer.createEl('div', {
+        const previewTable = this.previewContainer.createDiv({
             cls: 'storyteller-event-preview-table'
         });
 

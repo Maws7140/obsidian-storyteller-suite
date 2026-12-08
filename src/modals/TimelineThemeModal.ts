@@ -544,7 +544,7 @@ export class TimelineThemeEditorModal extends Modal {
  * rgb() and hsl() all work.
  */
 function toColorWithAlpha(value: string): ColorWithAlpha {
-    const ctx = activeDocument.createElement('canvas').getContext('2d');
+    const ctx = activeWindow.createEl('canvas').getContext('2d');
     if (!ctx) return { hex: '#000000', alpha: 1 };
     ctx.fillStyle = '#000000';
     ctx.fillStyle = value;

@@ -65,7 +65,7 @@ async function renderReferencesList(container: HTMLElement, context: DashboardCo
         const infoEl = itemEl.createDiv('storyteller-list-item-info');
         infoEl.createEl('strong', { text: ref.name });
         if (ref.category) {
-            infoEl.createEl('span', { text: ` (${ref.category})`, cls: 'storyteller-list-item-status' });
+            infoEl.createSpan({ text: ` (${ref.category})`, cls: 'storyteller-list-item-status' });
         }
         if (ref.content) {
             const preview = ref.content.length > 120 ? ref.content.substring(0, 120) + '...' : ref.content;

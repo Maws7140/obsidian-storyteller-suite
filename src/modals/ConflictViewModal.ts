@@ -79,34 +79,34 @@ export class ConflictViewModal extends Modal {
         const warnings = this.conflicts.filter(c => c.severity === 'warning');
         const info = this.conflicts.filter(c => c.severity === 'info');
 
-        summaryEl.createEl('div', {
+        summaryEl.createDiv({
             text: `Total: ${this.conflicts.length}`,
             cls: 'storyteller-conflict-stat'
         });
 
         if (errors.length > 0) {
-            summaryEl.createEl('div', {
+            summaryEl.createDiv({
                 text: `Errors: ${errors.length}`,
                 cls: 'storyteller-conflict-stat storyteller-conflict-error'
             });
         }
 
         if (warnings.length > 0) {
-            summaryEl.createEl('div', {
+            summaryEl.createDiv({
                 text: `Warnings: ${warnings.length}`,
                 cls: 'storyteller-conflict-stat storyteller-conflict-warning'
             });
         }
 
         if (info.length > 0) {
-            summaryEl.createEl('div', {
+            summaryEl.createDiv({
                 text: `Info: ${info.length}`,
                 cls: 'storyteller-conflict-stat storyteller-conflict-info'
             });
         }
 
         if (this.conflicts.length === 0) {
-            summaryEl.createEl('div', {
+            summaryEl.createDiv({
                 text: '✓ no conflicts detected',
                 cls: 'storyteller-conflict-none'
             });
@@ -221,14 +221,14 @@ export class ConflictViewModal extends Modal {
         const detailsEl = conflictEl.createDiv({ cls: 'storyteller-conflict-details' });
 
         if (conflict.character) {
-            detailsEl.createEl('div', {
+            detailsEl.createDiv({
                 text: `Character: ${conflict.character}`,
                 cls: 'storyteller-conflict-detail'
             });
         }
 
         if (conflict.details.description) {
-            detailsEl.createEl('div', {
+            detailsEl.createDiv({
                 text: conflict.details.description,
                 cls: 'storyteller-conflict-description'
             });
@@ -269,7 +269,7 @@ export class ConflictViewModal extends Modal {
         // Time overlap details
         if (conflict.details.timeOverlap) {
             const overlap = conflict.details.timeOverlap;
-            detailsEl.createEl('div', {
+            detailsEl.createDiv({
                 text: `Overlap: ${overlap.start.toLocaleString()} - ${overlap.end.toLocaleString()}`,
                 cls: 'storyteller-conflict-overlap'
             });
@@ -278,7 +278,7 @@ export class ConflictViewModal extends Modal {
         // Locations (for location conflicts)
         if (conflict.details.locations && conflict.details.locations.length > 0) {
             const locationNames = conflict.details.locations.map(loc => this.resolveLocationName(loc));
-            detailsEl.createEl('div', {
+            detailsEl.createDiv({
                 text: `Locations: ${locationNames.join(', ')}`,
                 cls: 'storyteller-conflict-locations'
             });

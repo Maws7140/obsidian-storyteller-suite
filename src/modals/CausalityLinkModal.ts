@@ -220,7 +220,7 @@ export class CausalityLinkModal extends Modal {
         previewDiv.empty();
         previewDiv.createEl('h4', { text: 'Relationship preview:' });
 
-        const previewText = previewDiv.createEl('div', { cls: 'storyteller-causality-preview-text' });
+        const previewText = previewDiv.createDiv({ cls: 'storyteller-causality-preview-text' });
 
         const strengthEmoji = {
             weak: '▫️',

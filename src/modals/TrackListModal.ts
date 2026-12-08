@@ -40,7 +40,7 @@ export class TrackListModal extends ResponsiveModal {
         });
 
         // Track count
-        headerContainer.createEl('span', {
+        headerContainer.createSpan({
             text: `${this.tracks.length} track${this.tracks.length !== 1 ? 's' : ''}`,
             cls: 'storyteller-list-count'
         });
@@ -92,14 +92,14 @@ export class TrackListModal extends ResponsiveModal {
             headerRow.createEl('h3', { text: track.name });
 
             if (track.visible === false) {
-                headerRow.createEl('span', {
+                headerRow.createSpan({
                     text: '(Hidden)',
                     cls: 'storyteller-track-hidden-badge'
                 });
             }
 
             if (track.type && track.type !== 'custom') {
-                headerRow.createEl('span', {
+                headerRow.createSpan({
                     text: track.type.charAt(0).toUpperCase() + track.type.slice(1),
                     cls: 'storyteller-track-type-badge'
                 });

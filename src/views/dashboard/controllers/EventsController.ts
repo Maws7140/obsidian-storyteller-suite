@@ -70,7 +70,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
 
         const infoEl = itemEl.createDiv('storyteller-list-item-info');
         infoEl.createEl('strong', { text: event.name });
-        if (event.dateTime) infoEl.createEl('span', { text: ` (${event.dateTime})`, cls: 'storyteller-timeline-date' });
+        if (event.dateTime) infoEl.createSpan({ text: ` (${event.dateTime})`, cls: 'storyteller-timeline-date' });
         if (event.description) infoEl.createEl('p', { text: event.description.substring(0, 100) + (event.description.length > 100 ? '...' : '') });
 
         if (event.images && Array.isArray(event.images) && event.images.length > 0) {

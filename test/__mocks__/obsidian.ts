@@ -54,6 +54,8 @@ export class Notice {
   }
 }
 
+export function requireApiVersion(_version: string): boolean { return false; }
+
 export class App {}
 export class Plugin {}
 export class PluginSettingTab {}

@@ -46,7 +46,7 @@ export class TimelineForkListModal extends ResponsiveModal {
         headerContainer.createEl('button', { text: '+ create new branch', cls: 'mod-cta' }, btn => {
             btn.addEventListener('click', () => this.openForkModal(null));
         });
-        headerContainer.createEl('span', {
+        headerContainer.createSpan({
             text: `${this.forks.length} branch${this.forks.length === 1 ? '' : 'es'}`,
             cls: 'storyteller-list-count'
         });
@@ -85,7 +85,7 @@ export class TimelineForkListModal extends ResponsiveModal {
             const swatch = headerRow.createDiv('storyteller-fork-swatch');
             if (fork.color) swatch.setCssStyles({ backgroundColor: fork.color });
             headerRow.createEl('h3', { text: fork.name || '(Unnamed branch)' });
-            headerRow.createEl('span', {
+            headerRow.createSpan({
                 text: STATUS_LABELS[fork.status] || fork.status,
                 cls: `storyteller-fork-status-badge is-${fork.status}`
             });

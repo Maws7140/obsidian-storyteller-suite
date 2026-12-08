@@ -1,60 +1,54 @@
-import tsparser from '@typescript-eslint/parser';
 import { defineConfig } from 'eslint/config';
 import obsidianmd from 'eslint-plugin-obsidianmd';
-// The rule replaces its defaults when options are supplied. Extend the lists
-// from the locked Obsidian ESLint package rather than losing its vocabulary.
 import { DEFAULT_BRANDS } from 'eslint-plugin-obsidianmd/dist/lib/rules/ui/brands.js';
 import { DEFAULT_ACRONYMS } from 'eslint-plugin-obsidianmd/dist/lib/rules/ui/acronyms.js';
 
 export default defineConfig([
+	// Same type-aware rules as Obsidian Workflows v1.2.3 (8167cae).
+	// Retain the recommended rules even where the hosted run relaxes them.
 	{
-		ignores: [
-			'dist/**',
-			'node_modules/**',
-			'main.js',
-			'main.css',
-			'styles.css',
-			'styles.css.backup',
-			'**/*.backup.ts',
-			'src/vendor/**',
-			'Obsidian/**',
-			'StorytellerSuite/**',
-			'screenshots/**',
-		],
+		languageOptions: {
+			parserOptions: {
+				projectService: true,
+				tsconfigRootDir: import.meta.dirname,
+				extraFileExtensions: ['.json'],
+			},
+		},
+		linterOptions: { noInlineConfig: true },
 	},
 	...obsidianmd.configs.recommended,
 	{
-		// Obsidian asks for sentence case in UI text, which is right, but the rule
-		// cannot tell a proper noun from a capitalised word. Without this it asks
-		// for "storyteller suite", "ko-fi" and "335 bce", which are all wrong.
-		// Names and acronyms that genuinely belong capitalised are declared here so
-		// the rule can stay on as an error everywhere else.
-		files: ['src/**/*.ts', '*.ts'],
+		files: ['src/**/*.{ts,cts,mts,tsx,js,cjs,mjs,jsx}'],
 		rules: {
+			'no-eval': 'error',
+			'no-implied-eval': 'error',
+			'no-unsanitized/method': 'error',
+			'no-unsanitized/property': 'error',
+			'obsidianmd/regex-lookbehind': 'error',
+			'obsidianmd/no-forbidden-elements': 'error',
+			'obsidianmd/settings-tab/no-manual-html-headings': 'error',
+			'obsidianmd/settings-tab/no-problematic-settings-headings': 'error',
+			'obsidianmd/sample-names': 'error',
+			'obsidianmd/no-sample-code': 'error',
+			'obsidianmd/platform': 'error',
+			'obsidianmd/no-plugin-as-component': 'error',
+			'obsidianmd/detach-leaves': 'error',
+			'obsidianmd/no-static-styles-assignment': 'error',
+			'obsidianmd/no-view-references-in-plugin': 'error',
+			'obsidianmd/no-unsupported-api': 'error',
+			// The rule replaces its defaults. Extend them only with proper names and acronyms.
 			'obsidianmd/ui/sentence-case': ['error', {
-				// Product and third-party names only. Do not add ordinary nouns such
-				// as "timeline" or "month" here: the rule would then demand they be
-				// capitalised everywhere, which is the opposite of sentence case.
 				brands: [
 					...DEFAULT_BRANDS,
 					'Storyteller', 'Storyteller Suite', 'Ko-fi', 'Leaflet',
 					'Gregorian', 'Map Ink', 'Partylog', 'Lorelog', 'GeoJSON', 'January',
 				],
-				// Era and domain abbreviations that are always written capitalised.
 				acronyms: [
 					...DEFAULT_ACRONYMS,
 					'AH', 'CE', 'BCE', 'BC', 'AD', 'ACW', 'AF',
 					'DM', 'HP', 'NPC', 'GPX',
 				],
 			}],
-		},
-		languageOptions: {
-			parser: tsparser,
-			parserOptions: {
-				project: './tsconfig.json',
-				tsconfigRootDir: import.meta.dirname,
-				sourceType: 'module',
-			},
 		},
 	},
 ]);

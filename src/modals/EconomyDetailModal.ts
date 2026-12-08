@@ -83,7 +83,7 @@ export class EconomyDetailModal extends Modal {
                     const card = grid.createDiv('storyteller-economy-currency-card');
                     card.createEl('strong', { text: cur.name });
                     if (cur.exchangeRate !== undefined) {
-                        card.createEl('span', { text: `× ${cur.exchangeRate}` });
+                        card.createSpan({ text: `× ${cur.exchangeRate}` });
                     }
                     if (cur.description) {
                         card.createEl('p', { text: cur.description });
@@ -106,7 +106,7 @@ export class EconomyDetailModal extends Modal {
                 const list = resSec.createDiv('storyteller-economy-resources-list');
                 for (const res of this.economy.resources!) {
                     const avail = res.availability || 'common';
-                    list.createEl('span', {
+                    list.createSpan({
                         cls: `storyteller-resource-chip is-${avail}`,
                         text: res.value ? `${res.name} — ${avail} (${res.value})` : `${res.name} — ${avail}`
                     });
@@ -118,9 +118,9 @@ export class EconomyDetailModal extends Modal {
                 routeSec.createEl('h3', { text: 'Trade routes' });
                 for (const route of this.economy.tradeRoutes!) {
                     const item = routeSec.createDiv('storyteller-trade-route-item');
-                    item.createEl('span', { cls: 'storyteller-trade-route-name', text: route.name });
+                    item.createSpan({ cls: 'storyteller-trade-route-name', text: route.name });
                     if (route.origin || route.destination) {
-                        item.createEl('span', {
+                        item.createSpan({
                             cls: 'storyteller-trade-route-path',
                             text: `${route.origin || '?'} → ${route.destination || '?'}`
                         });
@@ -128,11 +128,11 @@ export class EconomyDetailModal extends Modal {
                     if (route.goods && route.goods.length > 0) {
                         const goodsRow = item.createDiv('storyteller-trade-route-goods');
                         for (const good of route.goods) {
-                            goodsRow.createEl('span', { cls: 'storyteller-trade-route-good', text: good });
+                            goodsRow.createSpan({ cls: 'storyteller-trade-route-good', text: good });
                         }
                     }
                     if (route.status) {
-                        item.createEl('span', {
+                        item.createSpan({
                             cls: 'storyteller-trade-route-path',
                             text: route.status
                         });
@@ -156,10 +156,10 @@ export class EconomyDetailModal extends Modal {
                 for (const [label, arr] of linkedGroups) {
                     if (!arr || arr.length === 0) continue;
                     const row = sec.createDiv('storyteller-economy-linked-row');
-                    row.createEl('span', { cls: 'storyteller-economy-linked-label', text: label });
+                    row.createSpan({ cls: 'storyteller-economy-linked-label', text: label });
                     const chips = row.createDiv('storyteller-economy-linked-chips');
                     for (const name of arr) {
-                        chips.createEl('span', { cls: 'storyteller-linked-chip', text: name });
+                        chips.createSpan({ cls: 'storyteller-linked-chip', text: name });
                     }
                 }
             });

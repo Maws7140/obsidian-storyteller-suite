@@ -5,6 +5,7 @@ const {chromium}=require(ROOT+'/node_modules/playwright');const esbuild=require(
 (async()=>{
 const stub=`export class Notice {constructor(message){(window.notices??=[]).push(message)}}
 export class App {}
+export function requireApiVersion(){return false}
 export class Menu {addItem(){return this}addSeparator(){return this}showAtMouseEvent(){}}
 export class TFile {constructor(){this.path='map.md'}};
 export class Modal {constructor(){this.contentEl=document.createElement('div');this.contentEl.className='test-modal'}open(){document.body.append(this.contentEl);this.onOpen?.()}close(){this.contentEl.remove();this.onClose?.()}}
@@ -27,7 +28,7 @@ await p.evaluate(()=>{
 window.locations=[{id:'a',name:'West',type:'city'},{id:'b',name:'East',type:'city'}];window.fm={};window.record={id:'map',filePath:'map.md',name:'Test',gridSize:50,markers:[],scale:'region'};
 window.map=L.map('map',{crs:L.CRS.Simple,zoomSnap:0,zoomAnimation:false}).setView([400,500],0);window.bounds=L.latLngBounds([[0,0],[800,1000]]);
 window.file=new (window.TFileCtor||Object)();
-window.plugin={app:{vault:{getName:()=>'Test',getAbstractFileByPath:()=>({path:'map.md'})},fileManager:{processFrontMatter:async(f,cb)=>{cb(window.fm)}},workspace:{openLinkText:async()=>{}}},listMaps:async()=>[{...record,...fm}],listLocations:async()=>window.locations,listCharacters:async()=>[],listEvents:async()=>[],listPlotItems:async()=>[],listScenes:async()=>[],getGroups:async()=>[],listCultures:async()=>[],listEconomies:async()=>[],listMagicSystems:async()=>[],listReferences:async()=>[]};
+window.plugin={app:{vault:{adapter:{getResourcePath:()=>location.href},getName:()=>'Test',getAbstractFileByPath:()=>({path:'map.md'})},fileManager:{processFrontMatter:async(f,cb)=>{cb(window.fm)}},workspace:{openLinkText:async()=>{}}},listMaps:async()=>[{...record,...fm}],listLocations:async()=>window.locations,listCharacters:async()=>[],listEvents:async()=>[],listPlotItems:async()=>[],listScenes:async()=>[],getGroups:async()=>[],listCultures:async()=>[],listEconomies:async()=>[],listMagicSystems:async()=>[],listReferences:async()=>[]};
 window.clicks=[];map.on('click',e=>clicks.push([e.latlng.lat,e.latlng.lng]));
 window.controller=new Bundle.GridController(plugin,map,record,bounds,document.getElementById('toolbar'));
 });
@@ -35,7 +36,9 @@ window.controller=new Bundle.GridController(plugin,map,record,bounds,document.ge
 // MapView closes the editor when the grid starts editing; the same hook is wired here.
 await p.evaluate(()=>{
 window.inkSaves=[];
-const host={notify:()=>{},confirm:async()=>true,showMenu:()=>{},icon:()=>{},pickLocation:async()=>null,openLocation:()=>{},load:()=>Bundle.defaultInkDoc(),save:async d=>{inkSaves.push(d)},presets:()=>[],savePreset:()=>{}};
+// SVG markup here comes only from the fixture.
+const fixtureSvg = markup => { const template = document.createElement('template'); template.innerHTML = markup; return template.content; };
+const host={sanitizeSvg:fixtureSvg,schedule:(fn,delay)=>{const timer=setTimeout(fn,delay);return()=>clearTimeout(timer)},notify:()=>{},confirm:async()=>true,showMenu:()=>{},icon:()=>{},pickLocation:async()=>null,openLocation:()=>{},load:()=>Bundle.defaultInkDoc(),save:async d=>{inkSaves.push(d)},presets:()=>[],savePreset:()=>{}};
 window.ink=new Bundle.InkEditor({L,map,host,container:map.getContainer(),doc:Bundle.defaultInkDoc()});
 ink.open();ink.store.setTool('stamp');
 controller.onEditStart=()=>{void ink.close();};

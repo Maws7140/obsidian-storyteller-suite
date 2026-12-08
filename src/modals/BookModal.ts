@@ -214,7 +214,7 @@ export class BookModal extends ResponsiveModal {
                 chaptersListEl.empty();
                 const linked = this.book.linkedChapters ?? [];
                 if (linked.length === 0) {
-                    chaptersListEl.createEl('span', { text: 'None', cls: 'storyteller-modal-list-empty' });
+                    chaptersListEl.createSpan({ text: 'None', cls: 'storyteller-modal-list-empty' });
                     return;
                 }
                 linked.forEach((name, idx) => {

@@ -19,6 +19,7 @@
  * Pure TypeScript apart from the DOM calls on the map's own container: no Obsidian
  * imports and no document or window globals.
  */
+import { makeEl } from '../ui/ColorPicker';
 import type { InkArea, InkDoc, InkItem, InkPath, InkPoint } from '../model';
 import { itemBox, itemBounds } from '../svgBuild';
 import type { Projector } from '../svgBuild';
@@ -483,7 +484,7 @@ class SelectTool implements InkToolLike {
 	private beginMarquee(e: PointerEvent, additive: boolean): void {
 		const container = this.container;
 		if (!container) return;
-		const el = container.ownerDocument.createElement('div');
+		const el = makeEl(container.ownerDocument, 'div');
 		el.className = 'ink-marquee';
 		el.style.cssText = 'position:absolute;pointer-events:none;z-index:1000;border:1px dashed var(--interactive-accent, #4a90d9);'
 			+ 'background:rgba(74,144,217,0.12);left:0;top:0;width:0;height:0;';

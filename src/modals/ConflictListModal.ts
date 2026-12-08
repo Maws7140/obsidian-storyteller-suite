@@ -72,7 +72,7 @@ export class ConflictListModal extends Modal {
 
         // If no conflicts
         if (this.conflicts.length === 0) {
-            contentEl.createEl('div', {
+            contentEl.createDiv({
                 text: 'No timeline conflicts detected! Your narrative is consistent.',
                 cls: 'storyteller-no-conflicts'
             }).setCssStyles({
@@ -116,7 +116,7 @@ export class ConflictListModal extends Modal {
         // Show dismissed conflicts count
         const dismissedCount = this.conflicts.filter(c => c.dismissed).length;
         if (dismissedCount > 0) {
-            conflictsContainer.createEl('div', {
+            conflictsContainer.createDiv({
                 text: `${dismissedCount} conflict(s) dismissed`,
                 cls: 'storyteller-dismissed-count'
             }).setCssStyles({
