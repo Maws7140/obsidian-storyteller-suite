@@ -2,6 +2,8 @@
 
 ## 2.0.2
 
+- Fix groups copying into the active story and reappearing after deletion on startup (#153). Group notes now drive the list for each story. Existing duplicate notes stay on disk. A note with an old story ID is shown under its folder's story only when there is no ambiguity. Settings-only records are retained in `groupRecovery` in the plugin's `data.json` for manual recovery; they are not turned back into notes automatically.
+
 - Keep plugin settings reachable if startup fails on mobile.
 - Interpret short negative years such as `-335-01-02` as historical BCE dates, while preserving expanded ISO years written by timeline editing.
 - Clean up Obsidian review findings without raising the minimum Obsidian version (1.7.2). CI and release builds now require zero Obsidian lint errors and warnings.
