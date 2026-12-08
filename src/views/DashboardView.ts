@@ -37,6 +37,8 @@ import type { DashboardControllerContext, DashboardTabController } from './dashb
 import {
     captureDashboardStateSnapshot,
     restoreDashboardStateSnapshot,
+    restoreDesktopDashboardSearch,
+    type DashboardStateSnapshot,
 } from './dashboard/DashboardStateSnapshot';
 import { renderWritingChapterSceneList } from './dashboard/rendering/WritingListRenderer';
 
@@ -50,7 +52,7 @@ const BUFFERED_DASHBOARD_TABS = new Set(['characters', 'locations', 'writing']);
 interface DashboardTab {
     id: string;
     label: string;
-    renderFn: (container: HTMLElement, isCurrentRender: () => boolean) => Promise<void>;
+    renderFn: (container: HTMLElement, isCurrentRender: () => boolean, beforeContentReplace?: () => void) => Promise<void>;
 }
 
 /**
@@ -259,8 +261,8 @@ export class DashboardView extends ItemView {
 
         // Initialize tab configuration
         this.tabs = [
-            { id: 'characters', label: t('characters'), renderFn: (c, isCurrent) => this.renderCharactersContent(c, isCurrent) },
-            { id: 'locations', label: t('locations'), renderFn: (c, isCurrent) => this.renderLocationsContent(c, isCurrent) },
+            { id: 'characters', label: t('characters'), renderFn: (c, isCurrent, beforeReplace) => this.renderCharactersContent(c, isCurrent, beforeReplace) },
+            { id: 'locations', label: t('locations'), renderFn: (c, isCurrent, beforeReplace) => this.renderLocationsContent(c, isCurrent, beforeReplace) },
             { id: 'events', label: t('timeline'), renderFn: (c: HTMLElement) => this.renderEventsContent(c) },
             { id: 'items', label: t('items'), renderFn: (c: HTMLElement) => this.renderItemsContent(c) },
             { id: 'maps', label: t('maps'), renderFn: (c: HTMLElement) => this.renderMapsContent(c) },
@@ -268,7 +270,7 @@ export class DashboardView extends ItemView {
             { id: 'gallery', label: t('gallery'), renderFn: (c: HTMLElement) => this.renderGalleryContent(c) },
             { id: 'groups', label: t('groups'), renderFn: (c: HTMLElement) => this.renderGroupsContent(c) },
             { id: 'references', label: t('references'), renderFn: (c: HTMLElement) => this.renderReferencesContent(c) },
-            { id: 'writing', label: t('writing'), renderFn: (c, isCurrent) => this.renderWritingContent(c, isCurrent) },
+            { id: 'writing', label: t('writing'), renderFn: (c, isCurrent, beforeReplace) => this.renderWritingContent(c, isCurrent, beforeReplace) },
             { id: 'compile', label: t('compile'), renderFn: (c: HTMLElement) => this.renderCompileContent(c) },
             { id: 'cultures', label: t('cultures'), renderFn: (c: HTMLElement) => this.renderCulturesContent(c) },
             { id: 'economies', label: t('economies'), renderFn: (c: HTMLElement) => this.renderEconomiesContent(c) },
@@ -467,11 +469,31 @@ export class DashboardView extends ItemView {
                     this.showTabRenderError(tab.id, error);
                 }
             };
+            let desktopSearch: { previous: HTMLInputElement; snapshot: DashboardStateSnapshot } | undefined;
+            const beforeContentReplace = refresh && !PlatformUtils.isMobile() ? () => {
+                // Buffered tabs leave search usable while they read. Capture the live field at the swap.
+                const previous = this.currentSearchInput;
+                if (previous?.isConnected && container.contains(previous)) {
+                    desktopSearch = { previous, snapshot: captureDashboardStateSnapshot(previous) };
+                }
+            } : undefined;
+            const restoreDesktopSearch = (allowFocus: boolean) => {
+                if (!desktopSearch || !isCurrentRender()) return;
+                const { previous, snapshot } = desktopSearch;
+                const replacement = this.currentSearchInput;
+                if (replacement && container.contains(replacement) && this.currentFilter === snapshot.searchValue.toLowerCase() &&
+                    restoreDesktopDashboardSearch(snapshot, previous, replacement, allowFocus)) {
+                    desktopSearch = undefined;
+                }
+            };
             container.addClass('is-loading');
             this._suppressScrollCapture = true;
             let timer: number | null = null;
             try {
-                const render = tab.renderFn(container, isCurrentRender);
+                if (!buffered) beforeContentReplace?.();
+                const render = tab.renderFn(container, isCurrentRender, beforeContentReplace);
+                // Legacy tabs clear immediately, but some finish loading later. Never take focus back after that wait.
+                if (!buffered) restoreDesktopSearch(true);
                 const timedOut = new Promise<'timeout'>(resolve => {
                     timer = window.setTimeout(() => resolve('timeout'), TAB_RENDER_TIME_LIMIT_MS);
                 });
@@ -486,7 +508,11 @@ export class DashboardView extends ItemView {
                     }
                     if (buffered) {
                         // Let a slow read finish if no newer render has taken over the tab.
-                        render.then(() => { if (isCurrentRender()) elapsed = false; }, reportError);
+                        void render.then(() => {
+                            if (!isCurrentRender()) return;
+                            elapsed = false;
+                            restoreDesktopSearch(true);
+                        }, reportError);
                     } else {
                         // A legacy renderer may still have drawn into the shared content area.
                         render.then(
@@ -496,6 +522,7 @@ export class DashboardView extends ItemView {
                     }
                     return;
                 }
+                restoreDesktopSearch(buffered);
                 if (after && isCurrentRender()) await after();
             } catch (error) {
                 reportError(error);
@@ -532,11 +559,15 @@ export class DashboardView extends ItemView {
         this.mutationRunner.requestRefresh('immediate', detail);
     }
 
-    private getDashboardControllerContext(isCurrentRender: () => boolean = () => true): DashboardControllerContext {
+    private getDashboardControllerContext(
+        isCurrentRender: () => boolean = () => true,
+        beforeContentReplace?: () => void,
+    ): DashboardControllerContext {
         return {
             app: this.app,
             plugin: this.plugin,
             isCurrentRender,
+            beforeContentReplace,
             getCurrentFilter: () => this.currentFilter,
             setCurrentFilter: (filter: string) => {
                 this.currentFilter = filter.toLowerCase();
@@ -601,13 +632,15 @@ export class DashboardView extends ItemView {
         container: HTMLElement,
         fallback: () => Promise<void>,
         isCurrentRender?: () => boolean,
+        beforeContentReplace?: () => void,
     ): Promise<void> {
         const controller = this.controllerRegistry.get(tabId);
         if (!controller) {
+            beforeContentReplace?.();
             await fallback();
             return;
         }
-        await controller.render(container, this.getDashboardControllerContext(isCurrentRender));
+        await controller.render(container, this.getDashboardControllerContext(isCurrentRender, beforeContentReplace));
     }
 
     private async persistChapterFromDashboard(chapter: import('../types').Chapter, successNotice: string, detail: string): Promise<void> {
@@ -1218,7 +1251,7 @@ export class DashboardView extends ItemView {
      * Shows character list with filtering and management controls
      * @param container The container element to render content into
      */
-    async renderCharactersContent(container: HTMLElement, isCurrentRender?: () => boolean) {
+    async renderCharactersContent(container: HTMLElement, isCurrentRender?: () => boolean, beforeContentReplace?: () => void) {
         await this.renderWithController('characters', container, async () => {
         container.empty();
         this.renderHeaderControls(container, t('characters'), async (filter: string) => {
@@ -1238,7 +1271,7 @@ export class DashboardView extends ItemView {
         });
 
         await this.renderCharactersList(container);
-        }, isCurrentRender);
+        }, isCurrentRender, beforeContentReplace);
     }
 
     /**
@@ -1273,7 +1306,7 @@ export class DashboardView extends ItemView {
      * Shows location list with filtering and management controls
      * @param container The container element to render content into
      */
-    async renderLocationsContent(container: HTMLElement, isCurrentRender?: () => boolean) {
+    async renderLocationsContent(container: HTMLElement, isCurrentRender?: () => boolean, beforeContentReplace?: () => void) {
         await this.renderWithController('locations', container, async () => {
         container.empty();
         this.renderHeaderControls(container, t('locations'), async (filter: string) => {
@@ -1293,7 +1326,7 @@ export class DashboardView extends ItemView {
         }, t('createLocation'));
 
         await this.renderLocationsList(container);
-        }, isCurrentRender);
+        }, isCurrentRender, beforeContentReplace);
     }
 
     /**
@@ -2566,7 +2599,7 @@ export class DashboardView extends ItemView {
     }
 
     /** Render the Writing tab — includes view mode switcher */
-    async renderWritingContent(container: HTMLElement, isCurrentRender?: () => boolean) {
+    async renderWritingContent(container: HTMLElement, isCurrentRender?: () => boolean, beforeContentReplace?: () => void) {
         await this.renderWithController('writing', container, async () => {
         container.empty();
         this.renderWritingGoalBanner(container);
@@ -2706,7 +2739,7 @@ export class DashboardView extends ItemView {
         );
 
         await renderActive();
-        }, isCurrentRender);
+        }, isCurrentRender, beforeContentReplace);
     }
 
     async renderChaptersContent(container: HTMLElement) {
