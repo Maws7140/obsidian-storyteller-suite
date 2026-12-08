@@ -223,7 +223,7 @@ export class TemplateLibraryModal extends ResponsiveModal {
             img.src = template.thumbnail;
             img.alt = template.name;
         } else {
-            const iconEl = thumbEl.createEl('span', { cls: 'template-card-thumbnail-icon' });
+            const iconEl = thumbEl.createSpan({ cls: 'template-card-thumbnail-icon' });
             setIcon(iconEl, this.getGenreIconName(template.genre));
         }
 
@@ -232,11 +232,11 @@ export class TemplateLibraryModal extends ResponsiveModal {
         header.createEl('h3', { text: template.name });
 
         if (template.isBuiltIn) {
-            header.createEl('span', { text: 'Built-in', cls: 'template-badge template-badge-builtin' });
+            header.createSpan({ text: 'Built-in', cls: 'template-badge template-badge-builtin' });
         }
 
         if (isNoteBased) {
-            header.createEl('span', { text: 'Note-based', cls: 'template-badge template-badge-note' });
+            header.createSpan({ text: 'Note-based', cls: 'template-badge template-badge-note' });
         }
 
         // Description
@@ -244,19 +244,19 @@ export class TemplateLibraryModal extends ResponsiveModal {
 
         // Metadata
         const meta = card.createDiv({ cls: 'template-card-meta' });
-        meta.createEl('span', { text: `Genre: ${template.genre}` });
-        meta.createEl('span', { text: `Category: ${template.category}` });
+        meta.createSpan({ text: `Genre: ${template.genre}` });
+        meta.createSpan({ text: `Category: ${template.category}` });
 
         if (template.usageCount && template.usageCount > 0) {
-            meta.createEl('span', { text: `Used: ${template.usageCount} times` });
+            meta.createSpan({ text: `Used: ${template.usageCount} times` });
         }
 
         // Entity types
         if (template.entityTypes && template.entityTypes.length > 0) {
             const entityTypesEl = card.createDiv({ cls: 'template-card-entity-types' });
-            entityTypesEl.createEl('span', { text: 'Contains: ' });
+            entityTypesEl.createSpan({ text: 'Contains: ' });
             template.entityTypes.forEach(type => {
-                entityTypesEl.createEl('span', {
+                entityTypesEl.createSpan({
                     text: type,
                     cls: 'template-entity-type-badge'
                 });
@@ -267,7 +267,7 @@ export class TemplateLibraryModal extends ResponsiveModal {
         if (template.tags && template.tags.length > 0) {
             const tagsEl = card.createDiv({ cls: 'template-card-tags' });
             template.tags.forEach(tag => {
-                tagsEl.createEl('span', { text: tag, cls: 'template-tag' });
+                tagsEl.createSpan({ text: tag, cls: 'template-tag' });
             });
         }
 
@@ -415,7 +415,7 @@ export class TemplateLibraryModal extends ResponsiveModal {
     }
 
     private handleImportSharedTemplate(): void {
-        const input = activeDocument.createElement('input');
+        const input = this.contentEl.win.createEl('input');
         input.type = 'file';
         input.accept = '.json,.storyteller-template.json,application/json';
         input.addEventListener('change', () => {

@@ -82,30 +82,30 @@ export class StoryTemplateDetailModal extends Modal {
         // Metadata row
         const metaRow = infoSection.createDiv('storyteller-template-meta');
 
-        const genreBadge = metaRow.createEl('span', {
+        const genreBadge = metaRow.createSpan({
             text: this.template.genre.charAt(0).toUpperCase() + this.template.genre.slice(1),
             cls: 'storyteller-badge'
         });
         genreBadge.setAttribute('data-genre', this.template.genre);
 
-        metaRow.createEl('span', {
+        metaRow.createSpan({
             text: this.template.category.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()),
             cls: 'storyteller-badge'
         });
 
         if (this.template.isBuiltIn) {
-            metaRow.createEl('span', {
+            metaRow.createSpan({
                 text: '⭐ Built-in',
                 cls: 'storyteller-badge storyteller-badge-builtin'
             });
         }
 
-        metaRow.createEl('span', {
+        metaRow.createSpan({
             text: `v${this.template.version}`,
             cls: 'storyteller-version'
         });
 
-        metaRow.createEl('span', {
+        metaRow.createSpan({
             text: `by ${this.template.author}`,
             cls: 'storyteller-author'
         });
@@ -120,7 +120,7 @@ export class StoryTemplateDetailModal extends Modal {
         if (this.template.tags && this.template.tags.length > 0) {
             const tagsContainer = infoSection.createDiv('storyteller-template-tags');
             this.template.tags.forEach(tag => {
-                tagsContainer.createEl('span', {
+                tagsContainer.createSpan({
                     text: `#${tag}`,
                     cls: 'storyteller-tag'
                 });
@@ -165,16 +165,16 @@ export class StoryTemplateDetailModal extends Modal {
             const count = stats.entityCounts[key];
             if (count > 0) {
                 const card = grid.createDiv('storyteller-entity-count-card');
-                card.createEl('div', { text: icon, cls: 'entity-icon' });
-                card.createEl('div', { text: count.toString(), cls: 'entity-count' });
-                card.createEl('div', { text: label, cls: 'entity-label' });
+                card.createDiv({ text: icon, cls: 'entity-icon' });
+                card.createDiv({ text: count.toString(), cls: 'entity-count' });
+                card.createDiv({ text: label, cls: 'entity-label' });
             }
         });
 
         // Total stats
         const totals = breakdownSection.createDiv('storyteller-entity-totals');
         totals.createEl('strong', { text: `Total: ${stats.totalEntities} entities` });
-        totals.createEl('span', { text: ` • ${stats.totalRelationships} relationships` });
+        totals.createSpan({ text: ` • ${stats.totalRelationships} relationships` });
     }
 
     private renderPreview(container: HTMLElement): void {
@@ -197,7 +197,7 @@ export class StoryTemplateDetailModal extends Modal {
 
         const section = container.createDiv('storyteller-entity-list-section');
         const header = section.createDiv('storyteller-entity-list-header');
-        header.createEl('span', { text: `${icon} ${title} (${entities.length})` });
+        header.createSpan({ text: `${icon} ${title} (${entities.length})` });
 
         const toggleBtn = header.createEl('button', {
             text: '▼',

@@ -421,7 +421,7 @@ export class ChapterModal extends ResponsiveModal {
     renderLinkedEntities(container: HTMLElement, items: string[] | undefined, entityType: string): void {
         container.empty();
         if (!items || items.length === 0) {
-            container.createEl('span', { text: t('none'), cls: 'storyteller-modal-list-empty' });
+            container.createSpan({ text: t('none'), cls: 'storyteller-modal-list-empty' });
             return;
         }
         

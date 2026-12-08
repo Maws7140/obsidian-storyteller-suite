@@ -18,28 +18,28 @@ export interface PlacementOverlayOptions {
  */
 export function createPlacementOverlay(parent: HTMLElement, options: PlacementOverlayOptions): HTMLElement {
     const doc = parent.ownerDocument;
-    const overlay = doc.createElement('div');
+    const overlay = doc.win.createDiv();
     overlay.className = 'storyteller-placement-overlay';
     // Clicks on the bar must not reach the map (the overlay may sit inside the Leaflet container).
     L.DomEvent.disableClickPropagation(overlay);
 
-    const instruction = doc.createElement('div');
+    const instruction = doc.win.createDiv();
     instruction.className = 'storyteller-placement-instruction';
     options.decorate?.(instruction);
 
-    const text = doc.createElement('div');
+    const text = doc.win.createDiv();
     text.className = 'placement-text';
     text.textContent = options.text;
     instruction.appendChild(text);
 
     if (options.hint) {
-        const hint = doc.createElement('div');
+        const hint = doc.win.createDiv();
         hint.className = 'placement-hint';
         hint.textContent = options.hint;
         instruction.appendChild(hint);
     }
 
-    const cancel = doc.createElement('button');
+    const cancel = doc.win.createEl('button');
     cancel.type = 'button';
     cancel.className = 'placement-cancel';
     cancel.textContent = 'Cancel';

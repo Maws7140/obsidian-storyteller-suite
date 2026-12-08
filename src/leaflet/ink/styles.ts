@@ -213,7 +213,7 @@ export function mergeStyle<T extends object>(base: T, patch?: Partial<T>): T {
 	if (!patch) return out;
 	for (const key of Object.keys(patch) as Array<keyof T>) {
 		const value = patch[key];
-		if (value !== undefined) out[key] = value as T[keyof T];
+		if (value !== undefined) Object.assign(out, { [key]: value });
 	}
 	return out;
 }

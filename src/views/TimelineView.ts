@@ -696,7 +696,7 @@ export class TimelineView extends ItemView {
         if (!this.footerEl) return;
         this.footerEl.empty();
         
-        this.footerStatusEl = this.footerEl.createEl('span', {
+        this.footerStatusEl = this.footerEl.createSpan({
             cls: 'storyteller-timeline-status',
             attr: { 'aria-live': 'polite' }
         });

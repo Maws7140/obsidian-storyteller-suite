@@ -9,6 +9,7 @@
  *
  * Pure TypeScript: no Obsidian imports. Plain DOM only.
  */
+import { makeEl } from '../ui/ColorPicker';
 import type { InkPoint, InkTextStyle, InkText as InkTextItem } from '../model';
 import type { InkToolId } from '../storeTypes';
 import { defaultScaleWithMap, eyedropAt, refZoomOf, snapLatLng, startDrawSession, toContainer } from './types';
@@ -104,7 +105,7 @@ function readText(el: HTMLElement): string {
 function openEditor(ctx: InkToolContext, opts: EditorOptions): void {
 	open?.commit();
 	const doc = ctx.previewPane.ownerDocument;
-	const el = doc.createElement('div');
+	const el = makeEl(doc, 'div');
 	el.setAttribute('class', 'ink-text-editor');
 	el.setAttribute('contenteditable', 'true');
 	el.setAttribute('role', 'textbox');

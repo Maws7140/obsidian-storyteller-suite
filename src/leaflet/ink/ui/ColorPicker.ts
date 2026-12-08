@@ -47,14 +47,15 @@ export function normaliseHex(input: string): string | undefined {
 	return `#${digits}`;
 }
 
-/** Creates an element in `doc`, with an optional class and attributes. */
+/** Creates HTML UI in a host document, including the standalone ink surface. */
 export function makeEl<K extends keyof HTMLElementTagNameMap>(
 	doc: Document,
 	tag: K,
 	className?: string,
 	attrs?: Record<string, string>,
 ): HTMLElementTagNameMap[K] {
-	const node = doc.createElement(tag);
+	// Specify the HTML namespace even when hosted in a non-HTML document.
+	const node = doc.createElementNS('http://www.w3.org/1999/xhtml', tag) as HTMLElementTagNameMap[K];
 	if (className) node.className = className;
 	if (attrs) {
 		for (const key of Object.keys(attrs)) node.setAttribute(key, attrs[key]);

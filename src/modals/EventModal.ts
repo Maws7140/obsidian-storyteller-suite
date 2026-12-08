@@ -338,7 +338,7 @@ export class EventModal extends ResponsiveModal {
         const renderDependenciesList = () => {
             dependenciesListEl.empty();
             if (!this.event.dependencies || this.event.dependencies.length === 0) {
-                dependenciesListEl.createEl('span', { text: t('none'), cls: 'storyteller-modal-list-empty' });
+                dependenciesListEl.createSpan({ text: t('none'), cls: 'storyteller-modal-list-empty' });
             } else {
                 this.event.dependencies.forEach((dep, index) => {
                     const depLabel = this.getDependencyLabel(dep, index);
@@ -676,7 +676,7 @@ export class EventModal extends ResponsiveModal {
                 }).open();
             }));
         } else {
-            this.charactersListEl = contentEl.ownerDocument.createElement('div');
+            this.charactersListEl = contentEl.ownerDocument.win.createDiv();
         }
 
         // --- Location ---
@@ -779,7 +779,7 @@ export class EventModal extends ResponsiveModal {
                 fileInput.click();
             }));
         } else {
-            this.imagesListEl = contentEl.ownerDocument.createElement('div');
+            this.imagesListEl = contentEl.ownerDocument.win.createDiv();
         }
 
         // --- Tags ---
@@ -799,7 +799,7 @@ export class EventModal extends ResponsiveModal {
         const renderTagsList = () => {
             tagsListEl.empty();
             if (!this.event.tags || this.event.tags.length === 0) {
-                tagsListEl.createEl('span', { text: 'No tags', cls: 'storyteller-modal-list-empty' });
+                tagsListEl.createSpan({ text: 'No tags', cls: 'storyteller-modal-list-empty' });
             } else {
                 this.event.tags.forEach((tag, index) => {
                     const itemEl = tagsListEl.createDiv('storyteller-modal-list-item');
@@ -1021,7 +1021,7 @@ export class EventModal extends ResponsiveModal {
     renderList(container: HTMLElement, items: string[], type: 'character' | 'image') {
         container.empty();
         if (!items || items.length === 0) {
-            container.createEl('span', { text: t('none'), cls: 'storyteller-modal-list-empty' });
+            container.createSpan({ text: t('none'), cls: 'storyteller-modal-list-empty' });
             return;
         }
         items.forEach((item, index) => {

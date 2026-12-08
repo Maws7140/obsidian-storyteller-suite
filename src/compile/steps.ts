@@ -1473,7 +1473,7 @@ ${html}
 async function convertMarkdownToHtml(app: App, markdown: string, sourcePath: string): Promise<string> {
     const component = new Component();
     component.load();
-    const el = activeDocument.createElement('div');
+    const el = activeWindow.createDiv();
     try {
         await MarkdownRenderer.render(app, markdown, el, sourcePath, component);
         await inlineVaultImages(app, el, sourcePath);
@@ -1525,7 +1525,7 @@ async function inlineVaultImages(app: App, el: HTMLElement, sourcePath: string):
         if (!(file instanceof TFile) || !IMAGE_EXTENSIONS.has(file.extension.toLowerCase())) continue;
         const dataUri = await vaultImageToDataUri(app, file);
         if (!dataUri) continue;
-        const img = el.doc.createElement('img');
+        const img = el.doc.win.createEl('img');
         img.src = dataUri;
         img.alt = embed.getAttribute('alt') || file.basename;
         embed.replaceWith(img);

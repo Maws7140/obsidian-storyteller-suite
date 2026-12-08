@@ -1873,8 +1873,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         const builtInGrid = container.createDiv('sts-sheet-tpl-grid');
         for (const tpl of BUILT_IN_SHEET_TEMPLATES) {
             const card = builtInGrid.createDiv('sts-sheet-tpl-card sts-sheet-tpl-card--builtin');
-            card.createEl('div', { text: tpl.name, cls: 'sts-sheet-tpl-card-name' });
-            card.createEl('div', { text: tpl.description, cls: 'sts-sheet-tpl-card-desc' });
+            card.createDiv({ text: tpl.name, cls: 'sts-sheet-tpl-card-name' });
+            card.createDiv({ text: tpl.description, cls: 'sts-sheet-tpl-card-desc' });
         }
 
         // Custom templates list
@@ -1898,8 +1898,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             for (const tpl of customTemplates) {
                 const row = list.createDiv('sts-custom-tpl-row');
                 const info = row.createDiv('sts-custom-tpl-info');
-                info.createEl('span', { text: tpl.name,        cls: 'sts-custom-tpl-name' });
-                info.createEl('span', { text: tpl.description, cls: 'sts-custom-tpl-desc' });
+                info.createSpan({ text: tpl.name,        cls: 'sts-custom-tpl-name' });
+                info.createSpan({ text: tpl.description, cls: 'sts-custom-tpl-desc' });
 
                 const actions = row.createDiv('sts-custom-tpl-actions');
 

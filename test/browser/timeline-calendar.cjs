@@ -108,6 +108,10 @@ const SIZE = { width: 1280, height: 800 };
             HTMLElement.prototype.setCssStyles = function (styles) { Object.assign(this.style, styles); };
             HTMLElement.prototype.setCssProps = function (props) { for (const [key, value] of Object.entries(props)) this.style.setProperty(key, value); };
             window.activeDocument = document;
+            window.activeWindow = window;
+            Object.defineProperty(Document.prototype, 'win', { get() { return this.defaultView; } });
+            Object.defineProperty(Node.prototype, 'win', { get() { return this.ownerDocument.defaultView; } });
+            window.createEl = tag => document.createElement(tag);
         });
         await page.addScriptTag({ content: bundle.outputFiles[0].text });
 

@@ -55,7 +55,7 @@ function makeEl(): any {
         setAttribute: vi.fn(),
         appendChild: (c: any) => { el.children.push(c); return c; },
         textContent: '',
-        ownerDocument: { createElement: () => makeEl() },
+        ownerDocument: { win: { createDiv: () => makeEl(), createEl: () => makeEl() } },
     };
     return el;
 }

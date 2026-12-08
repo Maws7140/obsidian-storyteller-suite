@@ -46,7 +46,7 @@ export class EraListModal extends ResponsiveModal {
         });
 
         // Era count
-        headerContainer.createEl('span', {
+        headerContainer.createSpan({
             text: `${this.eras.length} era${this.eras.length !== 1 ? 's' : ''}`,
             cls: 'storyteller-list-count'
         });
@@ -94,21 +94,21 @@ export class EraListModal extends ResponsiveModal {
             headerRow.createEl('h3', { text: era.name });
 
             if (era.abbreviation) {
-                headerRow.createEl('span', {
+                headerRow.createSpan({
                     text: era.abbreviation,
                     cls: 'storyteller-era-type-badge'
                 });
             }
 
             if (era.visible === false) {
-                headerRow.createEl('span', {
+                headerRow.createSpan({
                     text: '(Hidden)',
                     cls: 'storyteller-era-hidden-badge'
                 });
             }
 
             if (era.type && era.type !== 'custom') {
-                headerRow.createEl('span', {
+                headerRow.createSpan({
                     text: era.type.charAt(0).toUpperCase() + era.type.slice(1),
                     cls: 'storyteller-era-type-badge'
                 });

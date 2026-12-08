@@ -1111,7 +1111,7 @@ export class MapView extends ItemView {
                                         selected = true;
                                         resolve(res);
                                     });
-                                    const originalClose = modal.onClose.bind(modal) as () => void;
+                                    const originalClose = modal.onClose.bind(modal);
                                     modal.onClose = () => {
                                         originalClose();
                                         if (!selected) resolve(null);
@@ -1301,7 +1301,7 @@ export class MapView extends ItemView {
                                         selected = true;
                                         resolve(res);
                                     });
-                                    const originalClose = modal.onClose.bind(modal) as () => void;
+                                    const originalClose = modal.onClose.bind(modal);
                                     modal.onClose = () => {
                                         originalClose();
                                         if (!selected) resolve(null);
@@ -1491,7 +1491,7 @@ export class MapView extends ItemView {
                                         selected = true;
                                         resolve(res);
                                     });
-                                    const originalClose = modal.onClose.bind(modal) as () => void;
+                                    const originalClose = modal.onClose.bind(modal);
                                     modal.onClose = () => {
                                         originalClose();
                                         if (!selected) resolve(null);
@@ -1708,7 +1708,7 @@ export class MapView extends ItemView {
                                     selected = true;
                                     resolve(res);
                                 });
-                                const originalClose = modal.onClose.bind(modal) as () => void;
+                                const originalClose = modal.onClose.bind(modal);
                                 modal.onClose = () => {
                                     originalClose();
                                     if (!selected) resolve(null);
@@ -2252,7 +2252,7 @@ export class MapView extends ItemView {
         } catch {
             if (token !== this.mapRenderToken) return;
             leafletContainer.empty();
-            leafletContainer.createEl('div', {
+            leafletContainer.createDiv({
                 text: 'Error rendering map. Check console for details.',
                 cls: 'storyteller-map-error'
             });

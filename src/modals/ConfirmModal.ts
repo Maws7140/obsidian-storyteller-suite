@@ -50,7 +50,7 @@ export class ConfirmModal extends Modal {
                 resolve(result);
             });
             
-            const originalOnClose = modal.onClose.bind(modal) as () => void;
+            const originalOnClose = modal.onClose.bind(modal);
             modal.onClose = () => {
                 if (!resolved) {
                     resolve(false);

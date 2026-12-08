@@ -905,7 +905,7 @@ export class CharacterModal extends ResponsiveModal {
     renderList(container: HTMLElement, items: string[], type: 'relationship' | 'location' | 'event' | 'character' | 'image' | 'sublocation') {
         container.empty();
         if (!items || items.length === 0) {
-            container.createEl('span', { text: t('none'), cls: 'storyteller-modal-list-empty' });
+            container.createSpan({ text: t('none'), cls: 'storyteller-modal-list-empty' });
             return;
         }
         items.forEach((item, index) => {
@@ -1102,12 +1102,12 @@ export class CharacterModal extends ResponsiveModal {
 
         for (const [label, field] of STATS) {
             const cell = statGrid.createDiv('storyteller-dnd-stat-cell');
-            cell.createEl('div', { cls: 'storyteller-dnd-stat-name', text: label });
+            cell.createDiv({ cls: 'storyteller-dnd-stat-name', text: label });
             const inp = cell.createEl('input', { attr: { type: 'number', min: '1', max: '30', placeholder: '10' } });
             const score = ch[field];
             inp.value = score != null ? String(score) : '';
 
-            const modEl = cell.createEl('div', { cls: 'storyteller-dnd-stat-modifier' });
+            const modEl = cell.createDiv({ cls: 'storyteller-dnd-stat-modifier' });
             const updateMod = (val: number | undefined) => {
                 if (val != null) {
                     const mod = Math.floor((val - 10) / 2);

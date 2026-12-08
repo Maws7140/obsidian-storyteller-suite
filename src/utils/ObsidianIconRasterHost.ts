@@ -78,7 +78,7 @@ export class ObsidianIconRasterHost implements IconRasterHost {
     }
 
     createCanvas(w: number, h: number): HTMLCanvasElement {
-        const canvas = activeDocument.createElement('canvas');
+        const canvas = activeWindow.createEl('canvas');
         canvas.width = w;
         canvas.height = h;
         return canvas;

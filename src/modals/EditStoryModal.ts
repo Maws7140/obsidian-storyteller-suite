@@ -99,7 +99,7 @@ export class EditStoryModal extends Modal {
         this.renderFolderOverrides(contentEl);
 
         // Error message
-        this.errorEl = contentEl.createEl('div', { cls: 'storyteller-modal-error' });
+        this.errorEl = contentEl.createDiv({ cls: 'storyteller-modal-error' });
         this.clearError();
 
         // Action buttons

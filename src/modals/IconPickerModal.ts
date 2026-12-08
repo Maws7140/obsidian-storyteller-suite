@@ -604,7 +604,7 @@ export class IconPickerModal extends Modal {
             return;
         }
         this.urlHint.setText('');
-        const img = activeDocument.createElement('img');
+        const img = this.urlPreview.win.createEl('img');
         img.className = 'storyteller-icon-picker-url-img';
         img.alt = '';
         img.referrerPolicy = 'no-referrer';
@@ -725,15 +725,13 @@ export class IconPickerModal extends Modal {
     // ----- Shared cell, selection and footer -----
 
     private cell(label: string, value: string, draw: (glyph: HTMLElement) => void): HTMLButtonElement {
-        const cell = activeDocument.createElement('button');
+        const cell = this.contentEl.win.createEl('button');
         cell.type = 'button';
         cell.className = 'storyteller-icon-picker-cell';
         cell.dataset.value = value;
         cell.setAttribute('aria-label', label);
         cell.title = label;
-        const glyph = activeDocument.createElement('span');
-        glyph.className = 'storyteller-icon-picker-glyph';
-        cell.appendChild(glyph);
+        const glyph = cell.createSpan({ cls: 'storyteller-icon-picker-glyph' });
         draw(glyph);
         this.markCell(cell, value === this.value);
         cell.addEventListener('click', () => this.setValue(value));

@@ -26,12 +26,12 @@ export class DashboardModal extends ResponsiveModal {
         contentEl.createEl('h2', { text: t('dashboardTitle') });
 
         // Create scrollable tab container
-        this.tabContainer = contentEl.createEl('div', {
+        this.tabContainer = contentEl.createDiv({
             cls: 'storyteller-tab-container'
         });
 
         // Create content container
-        this.contentContainer = contentEl.createEl('div', {
+        this.contentContainer = contentEl.createDiv({
             cls: 'storyteller-content-container'
         });
 

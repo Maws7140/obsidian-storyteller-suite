@@ -83,7 +83,11 @@ const SPACINGS = new Set(GRAPH_SPACINGS.map(spacing => spacing.value));
 export function sanitizeGraphDisplay(raw: unknown): GraphDisplayOptions {
     const value = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<keyof GraphDisplayOptions, unknown>>;
     const d = DEFAULT_GRAPH_DISPLAY;
-    const flag = (key: keyof GraphDisplayOptions): boolean => typeof value[key] === 'boolean' ? value[key] as boolean : d[key] as boolean;
+    type FlagKey = Exclude<keyof GraphDisplayOptions, 'colorMode' | 'layout' | 'spacing'>;
+    const flag = (key: FlagKey): boolean => {
+        const stored = value[key];
+        return typeof stored === 'boolean' ? stored : d[key];
+    };
     return {
         colorMode: COLOR_MODES.has(value.colorMode as GraphColorMode) ? value.colorMode as GraphColorMode : d.colorMode,
         layout: LAYOUTS.has(value.layout as GraphLayoutName) ? value.layout as GraphLayoutName : d.layout,

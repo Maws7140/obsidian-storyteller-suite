@@ -1,4 +1,5 @@
 import { parseGridDraft } from './GridDraft';
+import { readVaultLocalState, writeVaultLocalState } from '../../utils/VaultLocalState';
 import { removeFrontmatterEntryById } from '../../utils/FrontmatterFields';
 import { detachFromMaps } from '../../services/MapMembershipService';
 import * as L from 'leaflet';
@@ -69,7 +70,7 @@ export class GridController {
                     base: this.base,
                 });
                 if (snapshot !== this.draftSnapshot) {
-                    this.plugin.app.saveLocalStorage(this.draftKey(), snapshot);
+                    writeVaultLocalState(this.plugin.app, this.draftKey(), snapshot);
                     this.draftSnapshot = snapshot;
                 }
             } catch {
@@ -79,7 +80,7 @@ export class GridController {
     }
     private clearDraft() {
         try {
-            this.plugin.app.saveLocalStorage(this.draftKey(), null);
+            writeVaultLocalState(this.plugin.app, this.draftKey(), null);
             this.draftSnapshot = '';
         } catch {
             /* unavailable local storage */
@@ -155,7 +156,7 @@ export class GridController {
         void this.loadEntities();
         this.draw();
         try {
-            const stored: unknown = this.plugin.app.loadLocalStorage(this.draftKey());
+            const stored: unknown = readVaultLocalState(this.plugin.app, this.draftKey());
             const draft = typeof stored === 'string' ? stored : null;
             if (draft)
                 this.button(this.toolbar, 'Recover draft', async () => {

@@ -126,7 +126,7 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         if (!this.template.isEditable) {
             const warning = header.createDiv('template-editor-warning');
-            warning.createEl('span', { text: '⚠️ this is a built-in template and cannot be edited. You can duplicate it to create an editable version.' });
+            warning.createSpan({ text: '⚠️ this is a built-in template and cannot be edited. You can duplicate it to create an editable version.' });
         }
     }
 
@@ -393,7 +393,7 @@ export class TemplateEditorModal extends ResponsiveModal {
         // Header with name and actions
         const header = card.createDiv('template-entity-card-header');
 
-        header.createEl('span', {
+        header.createSpan({
             text: entity.name || `${this.getEntityTypeLabel(entityType)} ${index + 1}`,
             cls: 'template-entity-name'
         });

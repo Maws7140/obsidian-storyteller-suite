@@ -104,7 +104,7 @@ export class TemplateGalleryModal extends Modal {
 
         if (filteredTemplates.length === 0) {
             const emptyState = gridContainer.createDiv('storyteller-empty-state');
-            const emptyIcon = emptyState.createEl('div', { cls: 'storyteller-empty-icon' });
+            const emptyIcon = emptyState.createDiv({ cls: 'storyteller-empty-icon' });
             setIcon(emptyIcon, 'inbox');
             emptyState.createEl('p', { text: 'No templates in this category' });
             return;
@@ -122,11 +122,11 @@ export class TemplateGalleryModal extends Modal {
         const preview = card.createDiv('storyteller-template-preview');
 
         // If template has thumbnail, use it; otherwise show icon
-        const iconEl = preview.createEl('div', { cls: 'storyteller-template-icon-large' });
+        const iconEl = preview.createDiv({ cls: 'storyteller-template-icon-large' });
         setIcon(iconEl, this.getCategoryIconName(template.category));
 
         // Category badge
-        const badge = preview.createEl('span', {
+        const badge = preview.createSpan({
             text: template.category.charAt(0).toUpperCase() + template.category.slice(1),
             cls: 'storyteller-template-badge'
         });
@@ -144,23 +144,23 @@ export class TemplateGalleryModal extends Modal {
         const details = content.createDiv('storyteller-template-details');
 
         if (template.markers && template.markers.length > 0) {
-            const markerInfo = details.createEl('span', { cls: 'storyteller-template-detail' });
+            const markerInfo = details.createSpan({ cls: 'storyteller-template-detail' });
             const markerIcon = markerInfo.createSpan();
             setIcon(markerIcon, 'map-pin');
-            markerInfo.createEl('span', { text: ` ${template.markers.length} markers` });
+            markerInfo.createSpan({ text: ` ${template.markers.length} markers` });
         }
 
         if (template.gridEnabled) {
-            const gridInfo = details.createEl('span', { cls: 'storyteller-template-detail' });
+            const gridInfo = details.createSpan({ cls: 'storyteller-template-detail' });
             const gridIcon = gridInfo.createSpan();
             setIcon(gridIcon, 'grid');
-            gridInfo.createEl('span', { text: ' Grid enabled' });
+            gridInfo.createSpan({ text: ' Grid enabled' });
         }
 
-        const sizeInfo = details.createEl('span', { cls: 'storyteller-template-detail' });
+        const sizeInfo = details.createSpan({ cls: 'storyteller-template-detail' });
         const sizeIcon = sizeInfo.createSpan();
         setIcon(sizeIcon, 'ruler');
-        sizeInfo.createEl('span', { text: ` ${template.width}×${template.height}` });
+        sizeInfo.createSpan({ text: ` ${template.width}×${template.height}` });
 
         // Actions
         const actions = card.createDiv('storyteller-template-actions');

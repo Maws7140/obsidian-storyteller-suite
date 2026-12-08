@@ -11,7 +11,7 @@ export const PORTABLE_DOCUMENT_ACCEPT = '.storytl.json,.storycal.json,.json,appl
  */
 export function pickTextFile(accept: string): Promise<string | null> {
     return new Promise(resolve => {
-        const input = activeDocument.createElement('input');
+        const input = activeWindow.createEl('input');
         input.type = 'file';
         input.accept = accept;
         input.addEventListener('cancel', () => resolve(null));

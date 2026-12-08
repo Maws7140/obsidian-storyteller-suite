@@ -85,9 +85,9 @@ export class ObsidianInkHost implements InkHost {
 			});
 			// Closing the picker without a choice cancels it.
 			const view = modal as unknown as { onClose: () => void };
-			const original = view.onClose.bind(modal) as () => void;
+			const original = view.onClose;
 			view.onClose = () => {
-				original();
+				original.call(modal);
 				finish(null);
 			};
 			modal.open();

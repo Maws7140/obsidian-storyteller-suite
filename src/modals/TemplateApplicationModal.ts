@@ -416,15 +416,15 @@ export class TemplateApplicationModal extends ResponsiveModal {
         const variableCount = this.template.variables?.length || 0;
 
         const stats = infoBox.createDiv('template-application-stats');
-        stats.createEl('span', {
+        stats.createSpan({
             text: `${entityCount} entity type${entityCount !== 1 ? 's' : ''}`,
             cls: 'template-stat'
         });
-        stats.createEl('span', {
+        stats.createSpan({
             text: `${variableCount} variable${variableCount !== 1 ? 's' : ''}`,
             cls: 'template-stat'
         });
-        stats.createEl('span', {
+        stats.createSpan({
             text: this.template.genre,
             cls: 'template-stat'
         });
@@ -724,7 +724,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
     private getTemplateEntities(entities: TemplateEntities, entityType: TemplateEntityType): NameableTemplateEntity[] {
         const pluralKey = this.getEntityTypePlural(entityType) as keyof TemplateEntities;
         const entityArray = entities[pluralKey];
-        return Array.isArray(entityArray) ? entityArray as NameableTemplateEntity[] : [];
+        return Array.isArray(entityArray) ? entityArray : [];
     }
 
     private extractNameFromYaml(yamlContent: string): string | undefined {

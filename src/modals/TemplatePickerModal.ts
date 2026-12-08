@@ -83,7 +83,7 @@ export class TemplatePickerModal extends SuggestModal<Template> {
         titleEl.createSpan({ text: template.name });
 
         if (template.isBuiltIn) {
-            titleEl.createEl('span', {
+            titleEl.createSpan({
                 text: 'Built-in',
                 cls: 'template-badge template-badge-builtin'
             });
@@ -107,7 +107,7 @@ export class TemplatePickerModal extends SuggestModal<Template> {
             const metaEl = el.createDiv({ cls: 'template-suggestion-meta' });
             metaEl.createSpan({ text: 'Contains: ' });
             template.entityTypes.slice(0, 3).forEach(type => {
-                metaEl.createEl('span', {
+                metaEl.createSpan({
                     text: type,
                     cls: 'template-entity-type-badge-small'
                 });
@@ -121,7 +121,7 @@ export class TemplatePickerModal extends SuggestModal<Template> {
         if (template.tags && template.tags.length > 0) {
             const tagsEl = el.createDiv({ cls: 'template-suggestion-tags' });
             template.tags.slice(0, 3).forEach(tag => {
-                tagsEl.createEl('span', { text: tag, cls: 'template-tag-small' });
+                tagsEl.createSpan({ text: tag, cls: 'template-tag-small' });
             });
         }
     }

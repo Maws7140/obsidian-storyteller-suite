@@ -1809,18 +1809,9 @@ export class LeafletRenderer extends Component {
 
     /** Popup content built with textContent, so file-provided text is never parsed as HTML. */
     private buildOverlayPopup(info: OverlayPopupInfo): HTMLElement {
-        const el = activeDocument.createElement('div');
-        el.className = 'storyteller-overlay-popup';
-        if (info.name) {
-            const title = activeDocument.createElement('strong');
-            title.textContent = info.name;
-            el.appendChild(title);
-        }
-        if (info.description) {
-            const body = activeDocument.createElement('div');
-            body.textContent = info.description;
-            el.appendChild(body);
-        }
+        const el = this.containerEl.win.createDiv({ cls: 'storyteller-overlay-popup' });
+        if (info.name) el.createEl('strong', { text: info.name });
+        if (info.description) el.createDiv({ text: info.description });
         return el;
     }
 
@@ -2370,7 +2361,7 @@ export class LeafletRenderer extends Component {
         });
         if (!plan) return null;
 
-        const canvas = this.containerEl.ownerDocument.createElement('canvas');
+        const canvas = this.containerEl.ownerDocument.win.createEl('canvas');
         canvas.width = plan.width;
         canvas.height = plan.height;
         const ctx = canvas.getContext('2d');
@@ -2455,7 +2446,7 @@ export class LeafletRenderer extends Component {
         });
         const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
         try {
-            const img = this.containerEl.ownerDocument.createElement('img');
+            const img = this.containerEl.ownerDocument.win.createEl('img');
             img.src = url;
             await img.decode();
             ctx.drawImage(img, 0, 0, plan.width, plan.height);

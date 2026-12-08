@@ -14,7 +14,7 @@ export const writingController: DashboardTabController = {
     id: 'writing',
     async render(container, context) {
         const buildBody = async (mode: DashboardWritingViewMode) => {
-            const body = container.ownerDocument.createElement('div');
+            const body = container.ownerDocument.win.createDiv();
             body.className = 'storyteller-writing-view-body';
             await context.renderWritingMode(mode, body);
             return body;

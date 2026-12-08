@@ -1998,7 +1998,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		if (storiesFolder instanceof TFolder) {
 			const newStories: Story[] = [];
-			const subFolders = storiesFolder.children.filter(child => child instanceof TFolder) as TFolder[];
+			const subFolders = storiesFolder.children.filter(child => child instanceof TFolder);
 
 			for (const storyFolder of subFolders) {
 				const storyName = storyFolder.name;
@@ -2050,7 +2050,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 					const parentPath = parent.includes('/') ? parent : parent; // already normalized-ish
 					const parentFolder = this.app.vault.getAbstractFileByPath(normalizePath(parentPath));
 					if (parentFolder instanceof TFolder) {
-						const subFolders = parentFolder.children.filter(c => c instanceof TFolder) as TFolder[];
+						const subFolders = parentFolder.children.filter(c => c instanceof TFolder);
 						const newlyAdded: Story[] = [];
 						for (const f of subFolders) {
 							// Use folder name as story name; ensure uniqueness by id

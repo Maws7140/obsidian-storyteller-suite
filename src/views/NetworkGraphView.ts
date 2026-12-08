@@ -290,9 +290,9 @@ export class NetworkGraphView extends ItemView {
 
         // Header with collapse toggle
         const header = this.advancedFiltersEl.createDiv('storyteller-advanced-filters-header');
-        const chevron = header.createEl('span', { cls: 'collapse-icon' });
+        const chevron = header.createSpan({ cls: 'collapse-icon' });
         setIcon(chevron, 'chevron-right');
-        header.createEl('span', { text: t('filters') });
+        header.createSpan({ text: t('filters') });
 
         // Content section (initially hidden)
         this.advancedFiltersContent = this.advancedFiltersEl.createDiv('storyteller-advanced-filters-content');
@@ -316,7 +316,7 @@ export class NetworkGraphView extends ItemView {
             type: 'date',
             attr: { 'aria-label': t('timelineStart') }
         });
-        dateRow.createEl('span', { text: '—', cls: 'date-separator' });
+        dateRow.createSpan({ text: '—', cls: 'date-separator' });
         this.endDateInput = dateRow.createEl('input', { 
             type: 'date',
             attr: { 'aria-label': t('timelineEnd') }
@@ -388,7 +388,7 @@ export class NetworkGraphView extends ItemView {
         if (!this.footerEl) return;
         this.footerEl.empty();
         
-        this.footerStatusEl = this.footerEl.createEl('span', {
+        this.footerStatusEl = this.footerEl.createSpan({
             cls: 'storyteller-graph-status',
             attr: { 'aria-live': 'polite' }
         });
