@@ -8,6 +8,7 @@ export interface DashboardControllerContext {
     app: App;
     plugin: StorytellerSuitePlugin;
     isCurrentRender(): boolean;
+    beforeContentReplace?(): void;
     getCurrentFilter(): string;
     setCurrentFilter(filter: string): void;
     getItemsPlotCriticalOnly(): boolean;

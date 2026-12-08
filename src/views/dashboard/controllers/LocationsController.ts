@@ -9,6 +9,7 @@ export const locationsController: DashboardTabController = {
         const locations = await context.plugin.listLocations();
         if (!context.isCurrentRender()) return;
 
+        context.beforeContentReplace?.();
         container.empty();
         let list: HTMLElement;
         context.renderHeaderControls(container, t('locations'), async (filter: string) => {

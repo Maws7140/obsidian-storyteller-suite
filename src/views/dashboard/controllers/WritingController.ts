@@ -28,6 +28,7 @@ export const writingController: DashboardTabController = {
             if (mode === context.getWritingViewMode() && filter === context.getCurrentFilter()) break;
         }
 
+        context.beforeContentReplace?.();
         container.empty();
         context.renderWritingGoalBanner(container);
 

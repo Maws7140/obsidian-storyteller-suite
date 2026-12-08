@@ -9,6 +9,7 @@ export const charactersController: DashboardTabController = {
         const characters = await context.plugin.listCharacters();
         if (!context.isCurrentRender()) return;
 
+        context.beforeContentReplace?.();
         container.empty();
         let list: HTMLElement;
         context.renderHeaderControls(container, t('characters'), async (filter: string) => {
