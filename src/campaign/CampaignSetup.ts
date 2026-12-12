@@ -11,6 +11,7 @@ import { Setting } from 'obsidian';
 import type StorytellerSuitePlugin from '../main';
 import type { CalendarSystem } from '../calendar/types';
 import { formatInCalendar, parseInCalendar } from '../calendar/CalendarDateText';
+import { t } from '../i18n/strings';
 import type { CampaignSession, TimelineFork, TimelineTrack } from '../types';
 
 export type CampaignRecording =
@@ -97,9 +98,9 @@ export function campaignSetupProblem(values: CampaignSetupValues, calendar: Cale
     const recording = values.recording;
     if ((recording.kind === 'new' || recording.kind === 'new-track') && !recording.name.trim()) return 'Give the new campaign a name.';
     const needsDate = values.recording.kind !== 'none' || values.timeMoves;
-    if (!values.startDate.trim()) return needsDate ? 'Set the in-world date the session starts on.' : null;
+    if (!values.startDate.trim()) return needsDate ? t('campaignSetupNeedsDate') : null;
     if (!parseInCalendar(values.startDate, calendar)) {
-        return `"${values.startDate}" is not a date in the ${calendar.name} calendar.`;
+        return t('campaignSetupBadDate', values.startDate, calendar.name);
     }
     return null;
 }
@@ -123,13 +124,15 @@ export function renderCampaignSetupFields(
     const render = () => {
         section.empty();
         new Setting(section)
-            .setName('Campaign')
-            .setDesc('Its own branch keeps play off your story\'s main timeline. The main timeline puts play in the story, in a lane of its own.')
+            .setName(t('campaignSetupCampaign'))
+            .setDesc(t('campaignSetupCampaignDesc'))
             .addDropdown(dropdown => {
-                dropdown.addOption('new', 'New campaign, on its own branch');
-                dropdown.addOption('new-track', 'New campaign, on the main timeline');
-                for (const campaign of campaigns) dropdown.addOption(`${campaign.kind}:${campaign.id}`, `Continue ${campaign.name}`);
-                dropdown.addOption('none', 'Don\'t record on the timeline');
+                dropdown.addOption('new', t('campaignSetupNewFork'));
+                dropdown.addOption('new-track', t('campaignSetupNewTrack'));
+                for (const campaign of campaigns) {
+                    dropdown.addOption(`${campaign.kind}:${campaign.id}`, t('campaignSetupContinue', campaign.name));
+                }
+                dropdown.addOption('none', t('campaignSetupNone'));
                 const current = values.recording;
                 dropdown.setValue(
                     current.kind === 'fork' ? `fork:${current.forkId}`
@@ -157,24 +160,24 @@ export function renderCampaignSetupFields(
         const recording = values.recording;
         if (recording.kind === 'new' || recording.kind === 'new-track') {
             new Setting(section)
-                .setName('Campaign name')
-                .setDesc(recording.kind === 'new' ? 'Also the name of its timeline branch.' : 'Also the name of its track.')
+                .setName(t('campaignSetupName'))
+                .setDesc(recording.kind === 'new' ? t('campaignSetupNameForkDesc') : t('campaignSetupNameTrackDesc'))
                 .addText(text => text.setValue(recording.name).onChange(value => { recording.name = value; }));
         }
 
         const dateSetting = new Setting(section)
-            .setName('In-world date')
+            .setName(t('campaignSetupDate'))
             .setDesc(recording.kind === 'fork' || recording.kind === 'track'
-                ? 'Where this campaign left off. Change it if time passed between sessions.'
-                : `The date the session starts on, in the ${calendar.name} calendar.`);
+                ? t('campaignSetupDateContinueDesc')
+                : t('campaignSetupDateDesc', calendar.name));
         dateSetting.addText(text => text
             .setPlaceholder(exampleDate(calendar))
             .setValue(values.startDate)
             .onChange(value => { values.startDate = value; }));
 
         new Setting(section)
-            .setName('Choices move time')
-            .setDesc('Scenes, choices and encounters move the in-world date forward by the time they take.')
+            .setName(t('campaignSetupTimeMoves'))
+            .setDesc(t('campaignSetupTimeMovesDesc'))
             .addToggle(toggle => toggle.setValue(values.timeMoves).onChange(value => { values.timeMoves = value; }));
     };
     render();

@@ -9,6 +9,7 @@
 - Restore folder placeholder hints that translations in several languages had dropped, so the `{storyName}`, `{storySlug}`, `{storyId}` and `{bookName}` options are documented in every language that covers them.
 - Add locale integrity and translation runtime tests plus `npm run i18n:report`, and document which text is stored in notes and therefore stays English.
 - Translate the dashboard: every tab, notice, tooltip, empty state and count in the dashboard view, its tab controllers and the writing list now reads from the translation files. Counts use singular and plural forms, and names saved into your story data (draft titles, workflow names) stay unchanged.
+- Translate the campaign view: the rail, quick modes, session header, scene, combat, choices, progress and party panels, the read panel, the player screen menus and every dialog it opens, including the session manager, end of session, interlude and add progress forms. Session log text, Partylog notation and other values written into your notes stay English, so logs from different languages still read the same to the plugin. Chinese is complete; German, Spanish and French fall back to English for the new entries.
 
 ## 2.0.1
 

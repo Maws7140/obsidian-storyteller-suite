@@ -62,7 +62,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
                 imgEl.src = context.getImageSrc(event.profileImagePath);
                 imgEl.alt = event.name;
             } catch {
-                pfpContainer.createSpan({ text: '?', title: 'Error loading image' });
+                pfpContainer.createSpan({ text: '?', title: t('errorLoadingImage') });
             }
         } else {
             pfpContainer.createDiv({ cls: 'storyteller-pfp-placeholder', text: event.name.substring(0, 1).toUpperCase() });
@@ -79,7 +79,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
                 try {
                     const thumb = imagesRow.createEl('img', { cls: 'storyteller-event-image-thumb' });
                     thumb.src = context.getImageSrc(imagePath);
-                    thumb.alt = `${event.name} image`;
+                    thumb.alt = t('eventImageAlt', event.name);
                     thumb.loading = 'lazy';
                     thumb.setCssStyles({ maxWidth: '48px' });
                     thumb.setCssStyles({ maxHeight: '48px' });
@@ -89,7 +89,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
                         new ImageDetailModal(context.app, context.plugin, { id: imagePath, filePath: imagePath }, false, () => Promise.resolve()).open();
                     });
                 } catch {
-                    imagesRow.createSpan({ text: '?', title: 'Error loading image' });
+                    imagesRow.createSpan({ text: '?', title: t('errorLoadingImage') });
                 }
             });
         }
