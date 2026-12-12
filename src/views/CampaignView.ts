@@ -2014,7 +2014,7 @@ export class CampaignView extends ItemView {
         try {
             await renderer.initialize();
             if (!renderer.getMap() || !renderer.getImageBounds()) {
-                throw new Error('Board map has no image bounds.');
+                throw new Error(t('campaignViewBoardMapHasNoImage'));
             }
         } catch {
             // Leaflet could not start (missing or unreadable image): the caller shows the static board.

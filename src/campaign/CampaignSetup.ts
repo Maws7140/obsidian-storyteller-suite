@@ -96,7 +96,7 @@ export function campaignTrackTag(name: string): string {
 /** What is wrong with the setup, or null. A recorded campaign needs a start date the calendar can read. */
 export function campaignSetupProblem(values: CampaignSetupValues, calendar: CalendarSystem): string | null {
     const recording = values.recording;
-    if ((recording.kind === 'new' || recording.kind === 'new-track') && !recording.name.trim()) return 'Give the new campaign a name.';
+    if ((recording.kind === 'new' || recording.kind === 'new-track') && !recording.name.trim()) return t('campaignSetupGiveTheNewCampaignA');
     const needsDate = values.recording.kind !== 'none' || values.timeMoves;
     if (!values.startDate.trim()) return needsDate ? t('campaignSetupNeedsDate') : null;
     if (!parseInCalendar(values.startDate, calendar)) {

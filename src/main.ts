@@ -1465,7 +1465,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 					await this.app.fileManager.renameFile(oldFolder, newStoryPath);
 				} catch (error) {
 					
-					throw new Error(`Failed to rename story folder: ${error}`);
+					throw new Error(t('mainFailedToRenameStoryFolder', String(error)));
 				}
 			}
 		}
@@ -2027,7 +2027,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			// Continue to alternate discovery paths below instead of returning immediately
 			// return { newStories: [], totalStories: this.settings.stories.length, error: message };
 		} else {
-			const message = `Path exists but is not a folder: ${baseStoriesPath}`;
+			const message = t('mainPathExistsButIsNot', baseStoriesPath);
 			return { newStories: [], totalStories: this.settings.stories.length, error: message };
 		}
 
@@ -4315,7 +4315,7 @@ export default class StorytellerSuitePlugin extends Plugin {
         tilesGenerated: number;
         totalTiles: number;
     }): void {
-        const message = `Generating tiles: ${progress.percentComplete}% (${progress.tilesGenerated}/${progress.totalTiles})`;
+        const message = t('mainGeneratingTiles', progress.percentComplete, progress.tilesGenerated, progress.totalTiles);
 
         if (!this.tileProgressNotice) {
             this.tileProgressNotice = new Notice(message, 0); // 0 = don't auto-dismiss
@@ -7038,7 +7038,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             // creating a new note here would split the log.
             const found = await this.findSessionNoteByIdentity(session, folderPath);
             if (!found) {
-                throw new Error(`Session note "${linkedPath}" is missing. Restore it, or reopen the session from its note, before saving; saving now would split the log into a new note.`);
+                throw new Error(t('mainSessionNoteIsMissingRestore', linkedPath));
             }
             filePath = found;
         }
@@ -7153,7 +7153,7 @@ export default class StorytellerSuitePlugin extends Plugin {
     async updateSessionLog(filePath: string, update: (body: string) => string): Promise<void> {
         const file = this.app.vault.getAbstractFileByPath(normalizePath(filePath));
         // Fail rather than drop the write: the caller tells the DM and keeps the typed entry.
-        if (!(file instanceof TFile)) throw new Error(`Session note "${filePath}" was not found.`);
+        if (!(file instanceof TFile)) throw new Error(t('mainSessionNoteWasNotFound', filePath));
 
         await this.app.vault.process(file, (content: string) => {
             const logHeader = '## Session Log';

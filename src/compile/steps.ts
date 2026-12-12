@@ -9,14 +9,15 @@ import type {
     SceneCompileInput,
     ManuscriptCompileInput
 } from '../types';
+import { t } from '../i18n/strings';
 
 // ============================================================
 // Strip Frontmatter Step
 // ============================================================
 const stripFrontmatterStep: CompileStepDefinition = {
     id: 'strip-frontmatter',
-    name: 'Strip Frontmatter',
-    description: 'Removes YAML frontmatter from the beginning of scenes or manuscript',
+    get name() { return t('stepsStripFrontmatter'); },
+    get description() { return t('stepsRemovesYamlFrontmatterFromTheBeginningOf'); },
     availableKinds: ['scene', 'manuscript'],
     options: [],
     compile: async (input, context) => {
@@ -46,21 +47,21 @@ const stripFrontmatterStep: CompileStepDefinition = {
 // ============================================================
 const prependSceneTitleStep: CompileStepDefinition = {
     id: 'prepend-scene-title',
-    name: 'Prepend Scene Title',
-    description: 'Adds the scene title as a header before each scene\'s content',
+    get name() { return t('stepsPrependSceneTitle'); },
+    get description() { return t('stepsAddsTheSceneTitleAsAHeader'); },
     availableKinds: ['scene'],
     options: [
         {
             id: 'format',
-            name: 'Title Format',
-            description: 'Format string for the title. $1 = scene name, $2 = scene number, $3{text} = repeat text by indent level + 1',
+            get name() { return t('stepsTitleFormat'); },
+            get description() { return t('stepsFormatStringForTheTitle1Scene'); },
             type: 'text',
             default: '## $1'
         },
         {
             id: 'separator',
-            name: 'Separator',
-            description: 'Text to insert between the title and scene content',
+            get name() { return t('stepsSeparator'); },
+            get description() { return t('stepsTextToInsertBetweenTheTitleAnd'); },
             type: 'text',
             default: '\n\n'
         }
@@ -93,21 +94,21 @@ const prependSceneTitleStep: CompileStepDefinition = {
 // ============================================================
 const prependChapterTitleStep: CompileStepDefinition = {
     id: 'prepend-chapter-title',
-    name: 'Prepend Chapter Title',
-    description: 'Adds the chapter title as a header before scenes that start a new chapter',
+    get name() { return t('stepsPrependChapterTitle'); },
+    get description() { return t('stepsAddsTheChapterTitleAsAHeader'); },
     availableKinds: ['scene'],
     options: [
         {
             id: 'format',
-            name: 'Title Format',
-            description: 'Format string for the chapter title. $1 = chapter name',
+            get name() { return t('stepsTitleFormat'); },
+            get description() { return t('stepsFormatStringForTheChapterTitle1'); },
             type: 'text',
             default: '# $1'
         },
         {
             id: 'separator',
-            name: 'Separator',
-            description: 'Text to insert after the chapter title',
+            get name() { return t('stepsSeparator'); },
+            get description() { return t('stepsTextToInsertAfterTheChapterTitle'); },
             type: 'text',
             default: '\n\n'
         }
@@ -137,21 +138,21 @@ const prependChapterTitleStep: CompileStepDefinition = {
 // ============================================================
 const removeWikilinksStep: CompileStepDefinition = {
     id: 'remove-wikilinks',
-    name: 'Remove Wikilinks',
-    description: 'Converts [[wikilinks]] to plain text or removes them entirely',
+    get name() { return t('stepsRemoveWikilinks'); },
+    get description() { return t('stepsConvertsWikilinksToPlainTextOrRemoves'); },
     availableKinds: ['scene', 'manuscript'],
     options: [
         {
             id: 'keepLinkText',
-            name: 'Keep Link Text',
-            description: 'If enabled, keeps the display text of the link. Otherwise removes entirely.',
+            get name() { return t('stepsKeepLinkText'); },
+            get description() { return t('stepsIfEnabledKeepsTheDisplayTextOf'); },
             type: 'boolean',
             default: true
         },
         {
             id: 'removeExternalLinks',
-            name: 'Remove External Links',
-            description: 'Also remove [text](url) style links',
+            get name() { return t('stepsRemoveExternalLinks'); },
+            get description() { return t('stepsAlsoRemoveTextUrlStyleLinks'); },
             type: 'boolean',
             default: false
         }
@@ -205,21 +206,21 @@ const removeWikilinksStep: CompileStepDefinition = {
 // ============================================================
 const removeCommentsStep: CompileStepDefinition = {
     id: 'remove-comments',
-    name: 'Remove Comments',
-    description: 'Removes markdown (%% %%) and/or HTML (<!-- -->) comments',
+    get name() { return t('stepsRemoveComments'); },
+    get description() { return t('stepsRemovesMarkdownAndOrHtmlComments'); },
     availableKinds: ['scene', 'manuscript'],
     options: [
         {
             id: 'removeMarkdownComments',
-            name: 'Remove Markdown Comments',
-            description: 'Remove %% comment %% style comments',
+            get name() { return t('stepsRemoveMarkdownComments'); },
+            get description() { return t('stepsRemoveCommentStyleComments'); },
             type: 'boolean',
             default: true
         },
         {
             id: 'removeHtmlComments',
-            name: 'Remove HTML Comments',
-            description: 'Remove <!-- comment --> style comments',
+            get name() { return t('stepsRemoveHtmlComments'); },
+            get description() { return t('stepsRemoveCommentStyleComments2'); },
             type: 'boolean',
             default: true
         }
@@ -264,8 +265,8 @@ const removeCommentsStep: CompileStepDefinition = {
 // ============================================================
 const removeStrikethroughsStep: CompileStepDefinition = {
     id: 'remove-strikethroughs',
-    name: 'Remove Strikethroughs',
-    description: 'Removes ~~strikethrough~~ text entirely',
+    get name() { return t('stepsRemoveStrikethroughs'); },
+    get description() { return t('stepsRemovesStrikethroughTextEntirely'); },
     availableKinds: ['scene', 'manuscript'],
     options: [],
     compile: async (input, context) => {
@@ -294,21 +295,21 @@ const removeStrikethroughsStep: CompileStepDefinition = {
 // ============================================================
 const insertSeparatorStep: CompileStepDefinition = {
     id: 'insert-separator',
-    name: 'Insert Separator',
-    description: 'Adds a separator (like ***) between scenes',
+    get name() { return t('stepsInsertSeparator'); },
+    get description() { return t('stepsAddsASeparatorLikeBetweenScenes'); },
     availableKinds: ['scene'],
     options: [
         {
             id: 'separator',
-            name: 'Separator Text',
-            description: 'Text to insert between scenes',
+            get name() { return t('stepsSeparatorText'); },
+            get description() { return t('stepsTextToInsertBetweenScenes'); },
             type: 'text',
             default: '\n\n***\n\n'
         },
         {
             id: 'skipFirst',
-            name: 'Skip First Scene',
-            description: 'Don\'t add separator before the first scene',
+            get name() { return t('stepsSkipFirstScene'); },
+            get description() { return t('stepsDonTAddSeparatorBeforeTheFirst'); },
             type: 'boolean',
             default: true
         }
@@ -335,14 +336,14 @@ const insertSeparatorStep: CompileStepDefinition = {
 // ============================================================
 const concatenateStep: CompileStepDefinition = {
     id: 'concatenate',
-    name: 'Concatenate Scenes',
-    description: 'Joins all scenes into a single manuscript activeDocument',
+    get name() { return t('stepsConcatenateScenes'); },
+    get description() { return t('stepsJoinsAllScenesIntoASingleManuscript'); },
     availableKinds: ['join'],
     options: [
         {
             id: 'separator',
-            name: 'Separator',
-            description: 'Text to put between joined scenes',
+            get name() { return t('stepsSeparator'); },
+            get description() { return t('stepsTextToPutBetweenJoinedScenes'); },
             type: 'text',
             default: '\n\n'
         }
@@ -364,21 +365,21 @@ const concatenateStep: CompileStepDefinition = {
 // ============================================================
 const addTitlePageStep: CompileStepDefinition = {
     id: 'add-title-page',
-    name: 'Add Title Page',
-    description: 'Adds a title page with story metadata at the beginning of the manuscript',
+    get name() { return t('stepsAddTitlePage'); },
+    get description() { return t('stepsAddsATitlePageWithStoryMetadata'); },
     availableKinds: ['manuscript'],
     options: [
         {
             id: 'format',
-            name: 'Title Page Format',
-            description: 'Format for the title page. $title = story title, $date = compile date',
+            get name() { return t('stepsTitlePageFormat'); },
+            get description() { return t('stepsFormatForTheTitlePageTitleStory'); },
             type: 'text',
             default: '# $title\n\n*Compiled on $date*\n\n---\n\n'
         },
         {
             id: 'includeWordCount',
-            name: 'Include Word Count',
-            description: 'Add word count to the title page',
+            get name() { return t('stepsIncludeWordCount'); },
+            get description() { return t('stepsAddWordCountToTheTitlePage'); },
             type: 'boolean',
             default: true
         }
@@ -409,56 +410,56 @@ const addTitlePageStep: CompileStepDefinition = {
 // ============================================================
 const concatenateByChapterStep: CompileStepDefinition = {
     id: 'concatenate-by-chapter',
-    name: 'Concatenate by Chapter',
-    description: 'Groups scenes by chapter and creates a chapter-structured manuscript',
+    get name() { return t('stepsConcatenateByChapter'); },
+    get description() { return t('stepsGroupsScenesByChapterAndCreatesA'); },
     availableKinds: ['join'],
     options: [
         {
             id: 'chapterFormat',
-            name: 'Chapter Header Format',
-            description: 'Format for chapter headers. $number = chapter number, $name = chapter name, $wordcount = chapter word count',
+            get name() { return t('stepsChapterHeaderFormat'); },
+            get description() { return t('stepsFormatForChapterHeadersNumberChapterNumber'); },
             type: 'text',
             default: '# Chapter $number: $name'
         },
         {
             id: 'numberStyle',
-            name: 'Chapter Number Style',
-            description: 'How to format chapter numbers',
+            get name() { return t('stepsChapterNumberStyle'); },
+            get description() { return t('stepsHowToFormatChapterNumbers'); },
             type: 'select',
             default: 'arabic',
             choices: [
-                { value: 'arabic', label: 'Arabic (1, 2, 3)' },
-                { value: 'roman', label: 'Roman (I, II, III)' },
-                { value: 'word', label: 'Word (One, Two, Three)' },
-                { value: 'ordinal', label: 'Ordinal (1st, 2nd, 3rd)' },
-                { value: 'none', label: 'None' }
+                { value: 'arabic', get label() { return t('stepsArabic123'); } },
+                { value: 'roman', get label() { return t('stepsRomanIIiIii'); } },
+                { value: 'word', get label() { return t('stepsWordOneTwoThree'); } },
+                { value: 'ordinal', get label() { return t('stepsOrdinal1st2nd3rd'); } },
+                { value: 'none', get label() { return t('stepsNone'); } }
             ]
         },
         {
             id: 'sceneSeparator',
-            name: 'Scene Separator',
-            description: 'Text between scenes within a chapter',
+            get name() { return t('stepsSceneSeparator'); },
+            get description() { return t('stepsTextBetweenScenesWithinAChapter'); },
             type: 'text',
             default: '\n\n'
         },
         {
             id: 'chapterSeparator',
-            name: 'Chapter Separator',
-            description: 'Text between chapters',
+            get name() { return t('stepsChapterSeparator'); },
+            get description() { return t('stepsTextBetweenChapters'); },
             type: 'text',
             default: '\n\n---\n\n'
         },
         {
             id: 'includeUnassigned',
-            name: 'Include Unassigned Scenes',
-            description: 'Include scenes not assigned to any chapter',
+            get name() { return t('stepsIncludeUnassignedScenes'); },
+            get description() { return t('stepsIncludeScenesNotAssignedToAnyChapter'); },
             type: 'boolean',
             default: true
         },
         {
             id: 'unassignedLabel',
-            name: 'Unassigned Section Label',
-            description: 'Header for unassigned scenes section',
+            get name() { return t('stepsUnassignedSectionLabel'); },
+            get description() { return t('stepsHeaderForUnassignedScenesSection'); },
             type: 'text',
             default: '# Additional Scenes'
         }
@@ -546,21 +547,21 @@ const concatenateByChapterStep: CompileStepDefinition = {
 // ============================================================
 const stripSceneTitlesStep: CompileStepDefinition = {
     id: 'strip-scene-titles',
-    name: 'Strip Scene Titles',
-    description: 'Removes scene-level headings, keeping only chapter structure and prose',
+    get name() { return t('stepsStripSceneTitles'); },
+    get description() { return t('stepsRemovesSceneLevelHeadingsKeepingOnlyChapter'); },
     availableKinds: ['scene', 'manuscript'],
     options: [
         {
             id: 'headerLevels',
-            name: 'Header Levels to Remove',
-            description: 'Which heading levels to strip (comma-separated: 1,2,3)',
+            get name() { return t('stepsHeaderLevelsToRemove'); },
+            get description() { return t('stepsWhichHeadingLevelsToStripCommaSeparated'); },
             type: 'text',
             default: '2,3'
         },
         {
             id: 'keepFirstParagraph',
-            name: 'Keep First Paragraph After Header',
-            description: 'Preserve the paragraph immediately after removed headers',
+            get name() { return t('stepsKeepFirstParagraphAfterHeader'); },
+            get description() { return t('stepsPreserveTheParagraphImmediatelyAfterRemovedHeaders'); },
             type: 'boolean',
             default: true
         }
@@ -604,35 +605,35 @@ const stripSceneTitlesStep: CompileStepDefinition = {
 // ============================================================
 const extractContentSectionStep: CompileStepDefinition = {
     id: 'extract-content-section',
-    name: 'Extract Content Section',
-    description: 'Extracts only the Content section from scene notes, removing Beats, Beat Sheet, and other metadata sections. Perfect for novel export.',
+    get name() { return t('stepsExtractContentSection'); },
+    get description() { return t('stepsExtractsOnlyTheContentSectionFromScene'); },
     availableKinds: ['scene'],
     options: [
         {
             id: 'contentHeaders',
-            name: 'Content Section Headers',
-            description: 'Headers that mark content sections (comma-separated). Will extract text after these headers.',
+            get name() { return t('stepsContentSectionHeaders'); },
+            get description() { return t('stepsHeadersThatMarkContentSectionsCommaSeparated'); },
             type: 'text',
             default: 'Content'
         },
         {
             id: 'excludeHeaders',
-            name: 'Exclude Section Headers',
-            description: 'Headers to exclude (comma-separated). Text under these will be removed.',
+            get name() { return t('stepsExcludeSectionHeaders'); },
+            get description() { return t('stepsHeadersToExcludeCommaSeparatedTextUnder'); },
             type: 'text',
             default: 'Beats,Beat Sheet,Notes,Outline,Summary,Synopsis'
         },
         {
             id: 'headerLevel',
-            name: 'Section Header Level',
-            description: 'The markdown header level used for sections (1-6)',
+            get name() { return t('stepsSectionHeaderLevel'); },
+            get description() { return t('stepsTheMarkdownHeaderLevelUsedForSections'); },
             type: 'number',
             default: 2
         },
         {
             id: 'fallbackToAll',
-            name: 'Fallback to Full Content',
-            description: 'If no Content section found, use all text (after removing excluded sections)',
+            get name() { return t('stepsFallbackToFullContent'); },
+            get description() { return t('stepsIfNoContentSectionFoundUseAll'); },
             type: 'boolean',
             default: true
         }
@@ -778,42 +779,42 @@ const extractContentSectionStep: CompileStepDefinition = {
 // ============================================================
 const extractBeatSheetStep: CompileStepDefinition = {
     id: 'extract-beat-sheet',
-    name: 'Extract Beat Sheet',
-    description: 'Extracts Beat Sheet and Beats sections from scene notes for outline/planning compilation.',
+    get name() { return t('stepsExtractBeatSheet'); },
+    get description() { return t('stepsExtractsBeatSheetAndBeatsSectionsFrom'); },
     availableKinds: ['scene'],
     options: [
         {
             id: 'beatHeaders',
-            name: 'Beat Section Headers',
-            description: 'Headers that mark beat sections (comma-separated)',
+            get name() { return t('stepsBeatSectionHeaders'); },
+            get description() { return t('stepsHeadersThatMarkBeatSectionsCommaSeparated'); },
             type: 'text',
             default: 'Beat Sheet,Beats,Outline,Story Beats'
         },
         {
             id: 'headerLevel',
-            name: 'Section Header Level',
-            description: 'The markdown header level used for sections (1-6)',
+            get name() { return t('stepsSectionHeaderLevel'); },
+            get description() { return t('stepsTheMarkdownHeaderLevelUsedForSections'); },
             type: 'number',
             default: 2
         },
         {
             id: 'includeSceneName',
-            name: 'Include Scene Name',
-            description: 'Add scene name as header before beats',
+            get name() { return t('stepsIncludeSceneName'); },
+            get description() { return t('stepsAddSceneNameAsHeaderBeforeBeats'); },
             type: 'boolean',
             default: true
         },
         {
             id: 'sceneNameFormat',
-            name: 'Scene Name Format',
-            description: 'Format for scene name header. $name = scene name',
+            get name() { return t('stepsSceneNameFormat'); },
+            get description() { return t('stepsFormatForSceneNameHeaderNameScene'); },
             type: 'text',
             default: '### $name'
         },
         {
             id: 'emptyBeatText',
-            name: 'Empty Beat Text',
-            description: 'Text to show if no beats found (leave empty to skip scene)',
+            get name() { return t('stepsEmptyBeatText'); },
+            get description() { return t('stepsTextToShowIfNoBeatsFound'); },
             type: 'text',
             default: '*(No beats defined)*'
         }
@@ -929,42 +930,42 @@ const extractBeatSheetStep: CompileStepDefinition = {
 // ============================================================
 const cleanContentStep: CompileStepDefinition = {
     id: 'clean-content',
-    name: 'Clean Content',
-    description: 'Removes metadata, notes, and formatting artifacts for clean prose output',
+    get name() { return t('stepsCleanContent'); },
+    get description() { return t('stepsRemovesMetadataNotesAndFormattingArtifactsFor'); },
     availableKinds: ['scene', 'manuscript'],
     options: [
         {
             id: 'removeCallouts',
-            name: 'Remove Callouts',
-            description: 'Remove Obsidian callout blocks (> [!note], etc.)',
+            get name() { return t('stepsRemoveCallouts'); },
+            get description() { return t('stepsRemoveObsidianCalloutBlocksNoteEtc'); },
             type: 'boolean',
             default: true
         },
         {
             id: 'removeCodeBlocks',
-            name: 'Remove Code Blocks',
-            description: 'Remove fenced code blocks',
+            get name() { return t('stepsRemoveCodeBlocks'); },
+            get description() { return t('stepsRemoveFencedCodeBlocks'); },
             type: 'boolean',
             default: true
         },
         {
             id: 'removeTags',
-            name: 'Remove Tags',
-            description: 'Remove #hashtags',
+            get name() { return t('stepsRemoveTags'); },
+            get description() { return t('stepsRemoveHashtags'); },
             type: 'boolean',
             default: true
         },
         {
             id: 'removeBlockIds',
-            name: 'Remove Block IDs',
-            description: 'Remove ^block-id references',
+            get name() { return t('stepsRemoveBlockIds'); },
+            get description() { return t('stepsRemoveBlockIdReferences'); },
             type: 'boolean',
             default: true
         },
         {
             id: 'normalizeWhitespace',
-            name: 'Normalize Whitespace',
-            description: 'Convert multiple spaces/newlines to single',
+            get name() { return t('stepsNormalizeWhitespace'); },
+            get description() { return t('stepsConvertMultipleSpacesNewlinesToSingle'); },
             type: 'boolean',
             default: true
         }
@@ -1026,28 +1027,28 @@ const cleanContentStep: CompileStepDefinition = {
 // ============================================================
 const applyTemplateStep: CompileStepDefinition = {
     id: 'apply-template',
-    name: 'Apply Manuscript Template',
-    description: 'Wraps the manuscript content in a customizable template structure',
+    get name() { return t('stepsApplyManuscriptTemplate'); },
+    get description() { return t('stepsWrapsTheManuscriptContentInACustomizable'); },
     availableKinds: ['manuscript'],
     options: [
         {
             id: 'template',
-            name: 'Template',
-            description: 'Template with placeholders: $title, $author, $date, $wordcount, $content, $chapters',
+            get name() { return t('stepsTemplate'); },
+            get description() { return t('stepsTemplateWithPlaceholdersTitleAuthorDateWordcount'); },
             type: 'text',
             default: '# $title\n\nby $author\n\n---\n\n$content'
         },
         {
             id: 'author',
-            name: 'Author Name',
-            description: 'Author name for template',
+            get name() { return t('stepsAuthorName'); },
+            get description() { return t('stepsAuthorNameForTemplate'); },
             type: 'text',
             default: ''
         },
         {
             id: 'includeTableOfContents',
-            name: 'Include Table of Contents',
-            description: 'Add a table of contents before the content',
+            get name() { return t('stepsIncludeTableOfContents'); },
+            get description() { return t('stepsAddATableOfContentsBeforeThe'); },
             type: 'boolean',
             default: false
         }
@@ -1091,28 +1092,28 @@ const applyTemplateStep: CompileStepDefinition = {
 // ============================================================
 const convertToPlainTextStep: CompileStepDefinition = {
     id: 'convert-to-plain-text',
-    name: 'Convert to Plain Text',
-    description: 'Strips all markdown formatting for a plain text output',
+    get name() { return t('stepsConvertToPlainText'); },
+    get description() { return t('stepsStripsAllMarkdownFormattingForAPlain'); },
     availableKinds: ['manuscript'],
     options: [
         {
             id: 'preserveHeaders',
-            name: 'Preserve Headers',
-            description: 'Keep header text (without # symbols)',
+            get name() { return t('stepsPreserveHeaders'); },
+            get description() { return t('stepsKeepHeaderTextWithoutSymbols'); },
             type: 'boolean',
             default: true
         },
         {
             id: 'preserveParagraphs',
-            name: 'Preserve Paragraphs',
-            description: 'Keep paragraph breaks',
+            get name() { return t('stepsPreserveParagraphs'); },
+            get description() { return t('stepsKeepParagraphBreaks'); },
             type: 'boolean',
             default: true
         },
         {
             id: 'indentParagraphs',
-            name: 'Indent Paragraphs',
-            description: 'Add indentation to start of paragraphs',
+            get name() { return t('stepsIndentParagraphs'); },
+            get description() { return t('stepsAddIndentationToStartOfParagraphs'); },
             type: 'boolean',
             default: false
         }
@@ -1176,21 +1177,21 @@ const convertToPlainTextStep: CompileStepDefinition = {
 // ============================================================
 const normalizeSceneSeparatorsStep: CompileStepDefinition = {
     id: 'normalize-scene-separators',
-    name: 'Normalize Scene Separators',
-    description: 'Replaces varied scene break markers with a consistent separator',
+    get name() { return t('stepsNormalizeSceneSeparators'); },
+    get description() { return t('stepsReplacesVariedSceneBreakMarkersWithA'); },
     availableKinds: ['scene', 'manuscript'],
     options: [
         {
             id: 'separator',
-            name: 'New Separator',
-            description: 'The separator to use (use \\n for newlines)',
+            get name() { return t('stepsNewSeparator'); },
+            get description() { return t('stepsTheSeparatorToUseUseNFor'); },
             type: 'text',
             default: '* * *'
         },
         {
             id: 'addBlankLines',
-            name: 'Add Blank Lines',
-            description: 'Number of blank lines before/after separator',
+            get name() { return t('stepsAddBlankLines'); },
+            get description() { return t('stepsNumberOfBlankLinesBeforeAfterSeparator'); },
             type: 'number',
             default: 1
         }
@@ -1281,21 +1282,21 @@ function toOrdinal(num: number): string {
 // ============================================================
 const exportMarkdownStep: CompileStepDefinition = {
     id: 'export-markdown',
-    name: 'Export to Markdown',
-    description: 'Saves the compiled manuscript as a Markdown file in the vault',
+    get name() { return t('stepsExportToMarkdown'); },
+    get description() { return t('stepsSavesTheCompiledManuscriptAsAMarkdown'); },
     availableKinds: ['manuscript'],
     options: [
         {
             id: 'outputPath',
-            name: 'Output Path',
-            description: 'Path relative to story folder. $1 = story title, $2 = draft name, $date = current date',
+            get name() { return t('stepsOutputPath'); },
+            get description() { return t('stepsPathRelativeToStoryFolder1Story'); },
             type: 'text',
             default: 'manuscript.md'
         },
         {
             id: 'openAfterExport',
-            name: 'Open After Export',
-            description: 'Open the exported file in a new pane',
+            get name() { return t('stepsOpenAfterExport'); },
+            get description() { return t('stepsOpenTheExportedFileInANew'); },
             type: 'boolean',
             default: true
         }
@@ -1355,28 +1356,28 @@ const exportMarkdownStep: CompileStepDefinition = {
 // ============================================================
 const exportHtmlStep: CompileStepDefinition = {
     id: 'export-html',
-    name: 'Export to HTML',
-    description: 'Saves the compiled manuscript as an HTML file',
+    get name() { return t('stepsExportToHtml'); },
+    get description() { return t('stepsSavesTheCompiledManuscriptAsAnHtml'); },
     availableKinds: ['manuscript'],
     options: [
         {
             id: 'outputPath',
-            name: 'Output Path',
-            description: 'Path for the HTML file. $1 = story title',
+            get name() { return t('stepsOutputPath'); },
+            get description() { return t('stepsPathForTheHtmlFile1Story'); },
             type: 'text',
             default: 'manuscript.html'
         },
         {
             id: 'includeStyles',
-            name: 'Include Styles',
-            description: 'Embed basic CSS styling in the HTML',
+            get name() { return t('stepsIncludeStyles'); },
+            get description() { return t('stepsEmbedBasicCssStylingInTheHtml'); },
             type: 'boolean',
             default: true
         },
         {
             id: 'wrapInDocument',
-            name: 'Full HTML Document',
-            description: 'Wrap content in complete HTML activeDocument structure',
+            get name() { return t('stepsFullHtmlDocument'); },
+            get description() { return t('stepsWrapContentInCompleteHtmlActivedocumentStructure'); },
             type: 'boolean',
             default: true
         }
@@ -1548,28 +1549,28 @@ async function inlineVaultImages(app: App, el: HTMLElement, sourcePath: string):
 // ============================================================
 const customRegexStep: CompileStepDefinition = {
     id: 'custom-regex',
-    name: 'Custom Regex Replace',
-    description: 'Apply a custom regex find-and-replace pattern',
+    get name() { return t('stepsCustomRegexReplace'); },
+    get description() { return t('stepsApplyACustomRegexFindAndReplace'); },
     availableKinds: ['scene', 'manuscript'],
     options: [
         {
             id: 'pattern',
-            name: 'Regex Pattern',
-            description: 'Regular expression pattern to find',
+            get name() { return t('stepsRegexPattern'); },
+            get description() { return t('stepsRegularExpressionPatternToFind'); },
             type: 'text',
             default: ''
         },
         {
             id: 'replacement',
-            name: 'Replacement',
-            description: 'Replacement text ($1, $2, etc. for capture groups)',
+            get name() { return t('stepsReplacement'); },
+            get description() { return t('stepsReplacementText12EtcForCapture'); },
             type: 'text',
             default: ''
         },
         {
             id: 'flags',
-            name: 'Regex Flags',
-            description: 'Regex flags (g = global, i = case-insensitive, m = multiline)',
+            get name() { return t('stepsRegexFlags'); },
+            get description() { return t('stepsRegexFlagsGGlobalICaseInsensitive'); },
             type: 'text',
             default: 'g'
         }
@@ -1608,28 +1609,28 @@ const customRegexStep: CompileStepDefinition = {
 // ============================================================
 const stripFrameworkHeadersStep: CompileStepDefinition = {
     id: 'strip-framework-headers',
-    name: 'Strip Framework Headers',
-    description: 'Removes framework/tool headers like "Content", "Beat Sheet", etc. that are internal to the plugin structure',
+    get name() { return t('stepsStripFrameworkHeaders'); },
+    get description() { return t('stepsRemovesFrameworkToolHeadersLikeContentBeat'); },
     availableKinds: ['scene', 'manuscript'],
     options: [
         {
             id: 'frameworkHeaders',
-            name: 'Framework Headers to Remove',
-            description: 'Comma-separated list of headers to strip (e.g., "Content,Beat Sheet,Notes")',
+            get name() { return t('stepsFrameworkHeadersToRemove'); },
+            get description() { return t('stepsCommaSeparatedListOfHeadersToStrip'); },
             type: 'text',
             default: 'Content,Beat Sheet,Beats,Notes,Outline,Summary,Synopsis,Research,Character Bible,Worldbuilding,Meta'
         },
         {
             id: 'headerLevel',
-            name: 'Header Level',
-            description: 'The markdown header level to check (1-6)',
+            get name() { return t('stepsHeaderLevel'); },
+            get description() { return t('stepsTheMarkdownHeaderLevelToCheck1'); },
             type: 'number',
             default: 2
         },
         {
             id: 'caseSensitive',
-            name: 'Case Sensitive',
-            description: 'Match headers case-sensitively',
+            get name() { return t('stepsCaseSensitive'); },
+            get description() { return t('stepsMatchHeadersCaseSensitively'); },
             type: 'boolean',
             default: false
         }

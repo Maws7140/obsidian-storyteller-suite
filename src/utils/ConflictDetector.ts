@@ -1,6 +1,7 @@
 import { DateTime } from 'luxon';
 import type { Character, Event, Location, TimelineConflict, ConflictEntity } from '../types';
 import { parseTimelineDate, type ParsedEventDate } from './DateParsing';
+import { t } from '../i18n/strings';
 
 /**
  * Half-open [start, end) range of an event at its precision, as used for overlap checks.
@@ -254,7 +255,7 @@ export class ConflictDetector {
                             id: `conflict-${character}-${id1}-${id2}`,
                             type: 'location',
                             severity: overlap.approximate ? 'warning' : 'error',
-                            message: `${character} is in two different locations at the same time`,
+                            message: t('conflictDetectorTwoLocations', character),
                             events: [event1, event2],
                             character,
                             details: {
@@ -324,7 +325,7 @@ export class ConflictDetector {
                     id: `conflict-death-${character}-${deathId}`,
                     type: 'character',
                     severity: 'error',
-                    message: `${character} appears in events after their death`,
+                    message: t('conflictDetectorAfterDeath', character),
                     events: [deathInfo.event, ...postDeathEvents],
                     character,
                     details: {
@@ -388,10 +389,10 @@ export class ConflictDetector {
                     id: `conflict-dep-missing-${event.name}`,
                     type: 'dependency',
                     severity: 'warning',
-                    message: `Event "${event.name}" has missing dependencies`,
+                    message: t('conflictDetectorEventMissingDependencies', event.name),
                     events: [event],
                     details: {
-                        description: `Missing dependencies: ${missingDeps.join(', ')}`
+                        description: t('conflictDetectorMissingDependencies', missingDeps.join(', '))
                     }
                 });
             }
@@ -412,7 +413,7 @@ export class ConflictDetector {
                         id: `conflict-dep-temporal-${event.name}-${depEvent.id || depLabel}`,
                         type: 'dependency',
                         severity: 'error',
-                        message: `Event "${event.name}" occurs before its dependency "${depLabel}"`,
+                        message: t('conflictDetectorBeforeDependency', event.name, depLabel),
                         events: [event, depEvent],
                         details: {
                             description: `"${event.name}" (${event.dateTime}) depends on "${depLabel}" (${depEvent.dateTime}), but occurs earlier`
@@ -431,10 +432,10 @@ export class ConflictDetector {
                     id: `conflict-dep-circular-${event.name}`,
                     type: 'dependency',
                     severity: 'error',
-                    message: `Circular dependency detected involving "${event.name}"`,
+                    message: t('conflictDetectorCircularDependencyDetectedInvolving', event.name),
                     events: involvedEvents,
                     details: {
-                        description: `Circular dependency chain: ${circularPath.join(' → ')}`
+                        description: t('conflictDetectorCircularDependencyChain', circularPath.join(' → '))
                     }
                 });
             }
@@ -472,7 +473,7 @@ export class ConflictDetector {
                         id: `conflict-temporal-milestone-${id1}-${id2}`,
                         type: 'temporal',
                         severity: 'info',
-                        message: `Multiple milestones at the same time`,
+                        message: t('conflictDetectorMultipleMilestonesAtTheSame'),
                         events: [m1, m2],
                         details: {
                             description: `Milestones "${m1.name}" and "${m2.name}" occur at the same time (${m1.dateTime})`
@@ -638,13 +639,13 @@ export class ConflictDetector {
     static getSeverityDescription(severity: 'error' | 'warning' | 'info'): string {
         switch (severity) {
             case 'error':
-                return 'Error - Major timeline inconsistency that breaks narrative logic';
+                return t('conflictDetectorErrorMajorTimelineInconsistencyThat');
             case 'warning':
-                return 'Warning - Potential issue that should be reviewed';
+                return t('conflictDetectorWarningPotentialIssueThatShould');
             case 'info':
-                return 'Info - Minor inconsistency or suggestion for improvement';
+                return t('conflictDetectorInfoMinorInconsistencyOrSuggestion');
             default:
-                return 'Unknown severity level';
+                return t('conflictDetectorUnknownSeverityLevel');
         }
     }
 

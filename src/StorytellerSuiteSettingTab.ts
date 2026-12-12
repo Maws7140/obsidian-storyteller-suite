@@ -32,7 +32,8 @@ import { FolderSuggestModal } from './modals/FolderSuggestModal';
 import { CustomSheetTemplateModal } from './modals/CustomSheetTemplateModal';
 import { getGettingStartedGuide, renderGuideDocument } from './tutorial/StorytellerGuideContent';
 import { BUILT_IN_SHEET_TEMPLATES } from './utils/CharacterSheetTemplates';
-import { setLocale, t, getAvailableLanguages, getLanguageName, isLanguageAvailable } from './i18n/strings';
+import { themeDisplayName } from './calendar/themes';
+import { setLocale, t, tPlural, getAvailableLanguages, getLanguageName, isLanguageAvailable } from './i18n/strings';
 import { VIEW_TYPE_DASHBOARD } from './views/DashboardView';
 import { confirmWithModal } from './modals/ui/ConfirmModal';
 import type { TemplateEntityType } from './templates/TemplateTypes';
@@ -75,36 +76,36 @@ const DEFAULT_CUSTOM_FIELD_ENTITY_TYPES: readonly string[] = ['character', 'even
 
 /** Entity types whose modal can ask for typed fields (matches the modal editors). */
 const DEFINED_FIELD_ENTITY_TYPES: ReadonlyArray<{ value: EntityType; label: string }> = [
-    { value: 'character', label: 'Character' },
-    { value: 'location', label: 'Location' },
-    { value: 'event', label: 'Event' },
-    { value: 'item', label: 'Item' },
-    { value: 'reference', label: 'Reference' },
-    { value: 'chapter', label: 'Chapter' },
-    { value: 'map', label: 'Map' },
-    { value: 'culture', label: 'Culture' },
-    { value: 'economy', label: 'Economy' },
-    { value: 'magicSystem', label: 'Magic system' },
-    { value: 'compendiumEntry', label: 'Compendium entry' },
-    { value: 'book', label: 'Book' },
-    { value: 'faction', label: 'Group' },
+    { value: 'character', get label() { return t('storytellerSuiteSettingTabCharacter'); } },
+    { value: 'location', get label() { return t('storytellerSuiteSettingTabLocation'); } },
+    { value: 'event', get label() { return t('storytellerSuiteSettingTabEvent'); } },
+    { value: 'item', get label() { return t('storytellerSuiteSettingTabItem'); } },
+    { value: 'reference', get label() { return t('storytellerSuiteSettingTabReference'); } },
+    { value: 'chapter', get label() { return t('storytellerSuiteSettingTabChapter'); } },
+    { value: 'map', get label() { return t('storytellerSuiteSettingTabMap'); } },
+    { value: 'culture', get label() { return t('storytellerSuiteSettingTabCulture'); } },
+    { value: 'economy', get label() { return t('storytellerSuiteSettingTabEconomy'); } },
+    { value: 'magicSystem', get label() { return t('storytellerSuiteSettingTabMagicSystem'); } },
+    { value: 'compendiumEntry', get label() { return t('storytellerSuiteSettingTabCompendiumEntry'); } },
+    { value: 'book', get label() { return t('storytellerSuiteSettingTabBook'); } },
+    { value: 'faction', get label() { return t('storytellerSuiteSettingTabGroup'); } },
 ];
 
 const MODAL_ENTITY_LABELS: Record<(typeof MODAL_CUSTOMIZABLE_ENTITY_TYPES)[number], string> = {
-    character: 'Character',
-    event: 'Event',
-    item: 'Item',
-    location: 'Location',
-    faction: 'Group',
-    culture: 'Culture',
-    economy: 'Economy',
-    magicSystem: 'Magic system',
-    compendiumEntry: 'Compendium entry',
-    reference: 'Reference',
-    scene: 'Scene',
-    chapter: 'Chapter',
-    book: 'Book',
-    map: 'Map',
+    get character() { return t('storytellerSuiteSettingTabCharacter'); },
+    get event() { return t('storytellerSuiteSettingTabEvent'); },
+    get item() { return t('storytellerSuiteSettingTabItem'); },
+    get location() { return t('storytellerSuiteSettingTabLocation'); },
+    get faction() { return t('storytellerSuiteSettingTabGroup'); },
+    get culture() { return t('storytellerSuiteSettingTabCulture'); },
+    get economy() { return t('storytellerSuiteSettingTabEconomy'); },
+    get magicSystem() { return t('storytellerSuiteSettingTabMagicSystem'); },
+    get compendiumEntry() { return t('storytellerSuiteSettingTabCompendiumEntry'); },
+    get reference() { return t('storytellerSuiteSettingTabReference'); },
+    get scene() { return t('campaignRailScene'); },
+    get chapter() { return t('storytellerSuiteSettingTabChapter'); },
+    get book() { return t('storytellerSuiteSettingTabBook'); },
+    get map() { return t('storytellerSuiteSettingTabMap'); },
 };
 
 interface ReopenableView {
@@ -116,15 +117,15 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
     private activeTab: TabId = 'stories';
 
     private readonly TABS: TabDef[] = [
-        { id: 'stories',   icon: 'book-open',       label: 'Stories'   },
-        { id: 'dashboard', icon: 'layout-dashboard', label: 'Dashboard' },
-        { id: 'modals',    icon: 'sliders-horizontal', label: 'Modals'    },
-        { id: 'folders',   icon: 'folder',           label: 'Folders'   },
-        { id: 'timeline',  icon: 'clock',            label: 'Timeline'  },
-        { id: 'maps',      icon: 'map',              label: 'Maps'      },
-        { id: 'templates', icon: 'file-text',        label: 'Templates' },
-        { id: 'gallery',   icon: 'image',            label: 'Gallery'   },
-        { id: 'help',      icon: 'circle-help',      label: 'Help'      },
+        { id: 'stories',   icon: 'book-open',       label: t('stories')   },
+        { id: 'dashboard', icon: 'layout-dashboard', label: t('storytellerSuiteSettingTabDashboard') },
+        { id: 'modals',    icon: 'sliders-horizontal', label: t('storytellerSuiteSettingTabModals')    },
+        { id: 'folders',   icon: 'folder',           label: t('editStoryModalFolders')   },
+        { id: 'timeline',  icon: 'clock',            label: t('timeline')  },
+        { id: 'maps',      icon: 'map',              label: t('maps')      },
+        { id: 'templates', icon: 'file-text',        label: t('templates') },
+        { id: 'gallery',   icon: 'image',            label: t('gallery')   },
+        { id: 'help',      icon: 'circle-help',      label: t('storytellerSuiteSettingTabHelp')      },
     ];
 
     constructor(app: App, plugin: StorytellerSuitePlugin) {
@@ -633,9 +634,9 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             { id: 'cultures',     name: t('cultures') },
             { id: 'economies',    name: t('economies') },
             { id: 'magicsystems', name: t('magicSystems') },
-            { id: 'compendium',   name: 'Compendium' },
-            { id: 'books',        name: 'Books' },
-            { id: 'campaign',     name: 'Campaign' },
+            { id: 'compendium',   name: t('compendium') },
+            { id: 'books',        name: t('books') },
+            { id: 'campaign',     name: t('campaignTab') },
             { id: 'templates',    name: t('templates') },
             { id: 'analytics',    name: t('analytics') }
         ];
@@ -782,9 +783,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                         text.inputEl.rows = 4;
                     });
                 this.addInfoToggle(defaultsSetting,
-                    'Custom fields are written as ordinary frontmatter properties when "Custom fields mode" is set to flatten, ' +
-                    'which is the default. A field named intent becomes an intent: property on the note, editable from ' +
-                    'Obsidian\'s own Properties panel and queryable from Bases and Dataview.'
+                    t('settingsInfoCustomFieldsMode')
                 );
             }
         }
@@ -995,9 +994,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 })
             );
         this.addInfoToggle(customToggleSetting,
-            'Enable per-entity folder paths with optional {storyName}, {storySlug}, or {storyId} placeholders. ' +
-            'Leave a path empty to fall back to the story root. ' +
-            'Use "Preview resolved folders" to verify paths before saving content.'
+            t('settingsInfoCustomFolders')
         );
 
         if (this.plugin.settings.enableCustomEntityFolders) {
@@ -1028,12 +1025,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             const hasStoryPlaceholder = configuredPaths.some(p => /\{story(Name|Slug|Id)\}/i.test(p));
             if (configuredPaths.length > 0 && !hasStoryPlaceholder && this.plugin.settings.stories.length > 1) {
                 const shared = container.createDiv({ cls: 'mod-warning sts-shared-folder-warning' });
-                shared.setText(
-                    'These folder paths contain no {storyName}, {storySlug}, or {storyId} placeholder, ' +
-                    'so all ' + this.plugin.settings.stories.length + ' of your stories read and write the same folders. ' +
-                    'Add a placeholder to a path (for example Stories/{storyName}/Characters), or set a folder ' +
-                    'layout on the individual story, to keep each story separate.'
-                );
+                shared.setText(t('settingsSharedFoldersWarning', this.plugin.settings.stories.length));
             }
 
             new Setting(container)
@@ -1102,8 +1094,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 t('chaptersFolderPh')
             );
             this.addFolderPathSetting(container,
-                'Books folder',
-                'Custom folder path for book vault files. Supports {storyName}, {storySlug}, {storyId}. Tip: set Chapters to MyWorld/{storyName}/{bookName}/Chapters and Scenes to MyWorld/{storyName}/{bookName}/Scenes to automatically organise story assets per book.',
+                t('storytellerSuiteSettingTabBooksFolder'),
+                t('storytellerSuiteSettingTabCustomFolderPathForBook'),
                 () => this.plugin.settings.bookFolderPath || '',
                 v => { this.plugin.settings.bookFolderPath = v; },
                 'e.g. MyWorld/Stories/{storyName}/Books'
@@ -1133,36 +1125,36 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 t('magicSystemsFolderPh')
             );
             this.addFolderPathSetting(container,
-                'Groups folder',
-                'Custom folder path for group vault files. Supports {storyName}, {storySlug}, {storyId}.',
+                t('storytellerSuiteSettingTabGroupsFolder'),
+                t('storytellerSuiteSettingTabCustomFolderPathForGroup'),
                 () => this.plugin.settings.groupFolderPath || '',
                 v => { this.plugin.settings.groupFolderPath = v; },
                 'e.g. MyWorld/Groups'
             );
             this.addFolderPathSetting(container,
-                'Sessions folder',
-                'Custom folder path for campaign session files. Supports {storyName}, {storySlug}, {storyId}.',
+                t('storytellerSuiteSettingTabSessionsFolder'),
+                t('storytellerSuiteSettingTabCustomFolderPathForCampaign'),
                 () => this.plugin.settings.sessionsFolderPath || '',
                 v => { this.plugin.settings.sessionsFolderPath = v; },
                 'e.g. MyWorld/Stories/{storyName}/Sessions'
             );
             this.addFolderPathSetting(container,
-                'Eras folder',
-                'Custom folder path for timeline era files. Supports {storyName}, {storySlug}, {storyId}.',
+                t('storytellerSuiteSettingTabErasFolder'),
+                t('storytellerSuiteSettingTabCustomFolderPathForTimeline'),
                 () => this.plugin.settings.eraFolderPath || '',
                 v => { this.plugin.settings.eraFolderPath = v; },
                 'e.g. MyWorld/Stories/{storyName}/Eras'
             );
             this.addFolderPathSetting(container,
-                'Tracks folder',
-                'Custom folder path for timeline track files. Supports {storyName}, {storySlug}, {storyId}.',
+                t('storytellerSuiteSettingTabTracksFolder'),
+                t('storytellerSuiteSettingTabCustomFolderPathForTimeline2'),
                 () => this.plugin.settings.trackFolderPath || '',
                 v => { this.plugin.settings.trackFolderPath = v; },
                 'e.g. MyWorld/Stories/{storyName}/Tracks'
             );
             this.addFolderPathSetting(container,
-                'Branches folder',
-                'Custom folder path for timeline branch files. Supports {storyName}, {storySlug}, {storyId}.',
+                t('storytellerSuiteSettingTabBranchesFolder'),
+                t('storytellerSuiteSettingTabCustomFolderPathForTimeline3'),
                 () => this.plugin.settings.branchFolderPath || '',
                 v => { this.plugin.settings.branchFolderPath = v; },
                 'e.g. MyWorld/Stories/{storyName}/Branches'
@@ -1185,8 +1177,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 })
             );
         this.addInfoToggle(oneStoryModeSetting,
-            'One Story Mode flattens the folder structure — all entity folders live directly under a single base folder ' +
-            'instead of StorytellerSuite/Stories/{storyName}/…. Ideal if you only ever work on one project at a time.'
+            t('settingsInfoOneStoryMode')
         );
 
         if (!this.plugin.settings.enableCustomEntityFolders && this.plugin.settings.enableOneStoryMode) {
@@ -1271,10 +1262,10 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             .setName(t('settingsTimelineTheme'))
             .setDesc(t('settingsTimelineThemeDesc'))
             .addDropdown(dropdown => {
-                for (const theme of calendarRegistry.listThemes()) dropdown.addOption(theme.id, theme.name);
+                for (const theme of calendarRegistry.listThemes()) dropdown.addOption(theme.id, themeDisplayName(theme));
                 dropdown.setValue(activeTheme.id).onChange(async id => {
                     await calendarRegistry.setActiveTheme(id);
-                    new Notice(t('settingsThemeChanged', calendarRegistry.getActiveTheme().name));
+                    new Notice(t('settingsThemeChanged', themeDisplayName(calendarRegistry.getActiveTheme())));
                 });
             })
             .addButton(button => button
@@ -1348,8 +1339,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                     await this.plugin.saveSettings();
                 }));
         this.addInfoToggle(cfSetting,
-            '"Flatten" writes custom fields directly into the frontmatter root (e.g. my-field: value) — best for Dataview queries. ' +
-            '"Nested" groups them under a custom-fields: key to avoid polluting the frontmatter namespace.'
+            t('settingsInfoFlattenNested')
         );
 
         new Setting(container)
@@ -1489,8 +1479,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                     await this.plugin.saveSettings();
                 }));
         this.addInfoToggle(watchPropSetting,
-            'Any vault note that has this frontmatter key will appear on the timeline. ' +
-            'Example: add "timeline-date: 2025-01-15" to a note to pin it to that date on your story timeline.'
+            t('settingsInfoWatchProperty')
         );
 
         const watchTagSetting = new Setting(container)
@@ -1504,8 +1493,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                     await this.plugin.saveSettings();
                 }));
         this.addInfoToggle(watchTagSetting,
-            'Alternative to the watch property: tag any note with this tag (e.g. #timeline) ' +
-            'and give it a "date" frontmatter field to include it on the timeline.'
+            t('settingsInfoWatchTag')
         );
 
         this.renderTimelineIconSettings(container);
@@ -1607,14 +1595,14 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         }
 
         const parts: string[] = [];
-        if (pending.eras) parts.push(`${pending.eras} era${pending.eras === 1 ? '' : 's'}`);
-        if (pending.tracks) parts.push(`${pending.tracks} track${pending.tracks === 1 ? '' : 's'}`);
-        if (pending.branches) parts.push(`${pending.branches} branch${pending.branches === 1 ? '' : 'es'}`);
+        if (pending.eras) parts.push(tPlural('settingsPendingEraOne', 'settingsPendingEraOther', pending.eras));
+        if (pending.tracks) parts.push(tPlural('settingsPendingTrackOne', 'settingsPendingTrackOther', pending.tracks));
+        if (pending.branches) parts.push(tPlural('settingsPendingBranchOne', 'settingsPendingBranchOther', pending.branches));
 
         const hasStory = plugin.settings.stories.length > 0;
-        const desc =
-            `${parts.join(', ')} waiting to move into your story folders.` +
-            (hasStory ? '' : ' Create a story first: notes need a story folder to live in.');
+        const desc = hasStory
+            ? t('settingsPendingMigrationWaiting', parts.join(', '))
+            : t('settingsPendingMigrationWaitingNoStory', parts.join(', '));
 
         const setting = new Setting(container)
             .setName(t('settingsTimelineStillInSettings'))
@@ -1663,9 +1651,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                     new Notice(t('settingsReloadRestart'));
                 }));
         this.addInfoToggle(leafletSetting,
-            'The standalone "Obsidian Leaflet" plugin and Storyteller Suite both bundle Leaflet. ' +
-            'If you notice issues like the distance measurement tool not working, enable this toggle. ' +
-            'Storyteller Suite\'s MapView will continue to work as it imports Leaflet directly.'
+            t('settingsInfoLeafletConflict')
         );
 
         // Map tiles

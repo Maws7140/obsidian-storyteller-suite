@@ -3,7 +3,7 @@
 
 import { ItemView, WorkspaceLeaf, setIcon, Menu, DropdownComponent, Notice, ViewStateResult } from 'obsidian';
 import StorytellerSuitePlugin from '../main';
-import { t } from '../i18n/strings';
+import { t, tPlural } from '../i18n/strings';
 import { TimelineRenderer, TimelineFilters } from '../utils/NativeTimelineRenderer';
 import { defaultTimelineIconMode, parseTimelineIconMode } from '../utils/TimelineIconLayout';
 import { TimelineConflict, TimelineUIFilters, TimelineUIState, Event as StoryEvent } from '../types';
@@ -275,9 +275,9 @@ export class TimelineView extends ItemView {
 
         const field = this.labelledField(container, 'Track');
         const dropdown = new DropdownComponent(field);
-        dropdown.addOption('', visibleTracks.length ? 'All events' : 'No tracks yet');
+        dropdown.addOption('', visibleTracks.length ? t('timelineViewAllEvents') : t('timelineViewNoTracksYet'));
         visibleTracks.forEach(track => { dropdown.addOption(track.id, track.name); });
-        dropdown.addOption(MANAGE_OPTION, 'Manage tracks…');
+        dropdown.addOption(MANAGE_OPTION, t('timelineViewManageTracks'));
         dropdown.setValue(this.currentState.currentTrackId || '');
         dropdown.onChange((trackId: string) => {
             if (trackId === MANAGE_OPTION) {
@@ -303,11 +303,11 @@ export class TimelineView extends ItemView {
 
         const field = this.labelledField(container, 'Branch');
         const dropdown = new DropdownComponent(field);
-        dropdown.addOption('main', 'Main timeline');
-        dropdown.addOption('__compare__', 'Compare branches');
+        dropdown.addOption('main', t('timelineViewMainTimeline'));
+        dropdown.addOption('__compare__', t('timelineViewCompareBranches'));
         forks.forEach(fork => { dropdown.addOption(fork.id, fork.name); });
         // Same rule as tracks: management belongs next to the list it manages.
-        dropdown.addOption(MANAGE_OPTION, 'Manage branches…');
+        dropdown.addOption(MANAGE_OPTION, t('timelineViewManageBranches'));
         dropdown.setValue(this.currentState.currentForkId || 'main');
         dropdown.onChange((selection: string) => {
             if (selection === MANAGE_OPTION) {
@@ -362,8 +362,8 @@ export class TimelineView extends ItemView {
         const badge = container.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn storyteller-conflict-badge',
             attr: {
-                'aria-label': `${activeConflicts.length} timeline conflicts`,
-                'title': `View ${activeConflicts.length} timeline conflict(s)`
+                'aria-label': t('timelineView0TimelineConflicts', activeConflicts.length),
+                'title': t('timelineViewView0TimelineConflictS', activeConflicts.length)
             }
         });
         const badgeIcon = badge.createSpan('storyteller-badge-icon');
@@ -382,7 +382,7 @@ export class TimelineView extends ItemView {
         this.timelineSearchInputEl = searchWrap.createEl('input', {
             type: 'search',
             cls: 'storyteller-timeline-search-input',
-            placeholder: 'Find an event'
+            placeholder: t('timelineViewFindAnEvent')
         });
         this.timelineSearchDropdownEl = searchWrap.createDiv('storyteller-timeline-search-dropdown');
 
@@ -406,14 +406,14 @@ export class TimelineView extends ItemView {
     private buildOverflowButton(container: HTMLElement): void {
         const btn = container.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
-            attr: { 'aria-label': 'More timeline options', 'aria-haspopup': 'menu', 'title': 'More options' }
+            attr: { 'aria-label': t('timelineViewMoreTimelineOptions'), 'aria-haspopup': 'menu', 'title': t('mapViewMoreOptions') }
         });
         setIcon(btn, 'more-horizontal');
 
         btn.addEventListener('click', clickEvent => {
             const menu = new Menu();
-            menu.addItem(item => item.setTitle('Export…').setIcon('download').onClick(() => this.showExportMenu(btn)));
-            menu.addItem(item => item.setTitle('Refresh').setIcon('refresh-cw').onClick(() => { void this.refresh(); }));
+            menu.addItem(item => item.setTitle(t('timelineViewExport')).setIcon('download').onClick(() => this.showExportMenu(btn)));
+            menu.addItem(item => item.setTitle(t('refresh')).setIcon('refresh-cw').onClick(() => { void this.refresh(); }));
             menu.showAtMouseEvent(clickEvent);
         });
     }
@@ -544,9 +544,9 @@ export class TimelineView extends ItemView {
             if (generation !== this.timelineBuildGeneration) return;
             this.timelineContainer.empty();
             const errorEl = this.timelineContainer.createDiv('storyteller-timeline-error');
-            errorEl.createEl('h3', { text: 'Timeline error' });
-            errorEl.createEl('p', { text: 'Failed to initialize timeline data. Check developer console for details.' });
-            new Notice('Timeline failed to load. Check console for details.');
+            errorEl.createEl('h3', { text: t('timelineModalTimelineError') });
+            errorEl.createEl('p', { text: t('timelineModalFailedToInitializeTimelineData') });
+            new Notice(t('timelineModalTimelineFailedToLoadCheck'));
         }
     }
 
@@ -570,28 +570,28 @@ export class TimelineView extends ItemView {
             const count = tally.undated.length;
             setIcon(icon, 'calendar-plus');
             empty.createEl('h3', {
-                text: `${count} ${count === 1 ? 'event needs' : 'events need'} a date`
+                text: tPlural('timelineEventsNeedDateOne', 'timelineEventsNeedDateOther', count)
             });
             empty.createEl('p', {
                 cls: 'storyteller-timeline-empty-body',
-                text: 'Events appear on the timeline once they have a date. Start by giving the first one a date, and the rest can follow the same way.'
+                text: t('timelineViewEventsAppearOnTheTimeline')
             });
             const actions = empty.createDiv('storyteller-timeline-empty-actions');
             const [first] = tally.undated;
-            const dateBtn = actions.createEl('button', { cls: 'mod-cta', text: 'Set a date on the first event' });
+            const dateBtn = actions.createEl('button', { cls: 'mod-cta', text: t('timelineViewSetADateOnThe') });
             dateBtn.addEventListener('click', () => { void this.openUndatedEvent(first); });
         } else if (tally.hiddenByFilters > 0) {
             const count = tally.hiddenByFilters;
             setIcon(icon, 'filter-x');
             empty.createEl('h3', {
-                text: `Filters are hiding ${count} ${count === 1 ? 'event' : 'events'}`
+                text: tPlural('filtersHidingEventsOne', 'filtersHidingEventsOther', count)
             });
             empty.createEl('p', {
                 cls: 'storyteller-timeline-empty-body',
-                text: 'Every event was filtered out. Clear the filters to see the whole story again.'
+                text: t('timelineViewEveryEventWasFilteredOut')
             });
             const actions = empty.createDiv('storyteller-timeline-empty-actions');
-            const clearBtn = actions.createEl('button', { cls: 'mod-cta', text: 'Clear filters' });
+            const clearBtn = actions.createEl('button', { cls: 'mod-cta', text: t('timelineViewClearFilters') });
             clearBtn.addEventListener('click', () => { void (async () => {
                 // The renderer merges filters into what it already has, so every
                 // filter that is set has to be named here as cleared. The branch
@@ -613,13 +613,13 @@ export class TimelineView extends ItemView {
             })(); });
         } else {
             setIcon(icon, 'clock');
-            empty.createEl('h3', { text: 'Nothing on this timeline yet' });
+            empty.createEl('h3', { text: t('timelineViewNothingOnThisTimelineYet') });
             empty.createEl('p', {
                 cls: 'storyteller-timeline-empty-body',
-                text: 'Events that have a date appear here in order, so you can see how your story unfolds and drag things around to change when they happen.'
+                text: t('timelineViewEventsThatHaveADate')
             });
             const actions = empty.createDiv('storyteller-timeline-empty-actions');
-            const createBtn = actions.createEl('button', { cls: 'mod-cta', text: 'Create an event' });
+            const createBtn = actions.createEl('button', { cls: 'mod-cta', text: t('timelineViewCreateAnEvent') });
             createBtn.addEventListener('click', () => {
                 void openNewEventModal(this.plugin, { onCreated: () => this.refresh() });
             });
@@ -635,7 +635,7 @@ export class TimelineView extends ItemView {
         const events = await this.plugin.listEvents();
         const current = events.find(event => (snapshot.id && event.id === snapshot.id) || (!snapshot.id && event.filePath === snapshot.filePath));
         if (!current) {
-            new Notice('That event no longer exists.');
+            new Notice(t('timelineViewThatEventNoLongerExists'));
             await this.refresh();
             return;
         }
@@ -785,9 +785,9 @@ export class TimelineView extends ItemView {
         if (tally.total === 0) {
             this.footerStatusEl.setText(t('noEventsFound'));
         } else if (tally.dated === 0 && tally.undated.length === 0) {
-            this.footerStatusEl.setText(`0 events shown, ${tally.hiddenByFilters} hidden by filters`);
+            this.footerStatusEl.setText(t('timelineView0EventsShown0Hidden', tally.hiddenByFilters));
         } else if (tally.dated === 0) {
-            this.footerStatusEl.setText(`${plural(tally.undated.length)}, none dated`);
+            this.footerStatusEl.setText(t('timelineView0NoneDated', plural(tally.undated.length)));
         } else {
             let statusText = plural(tally.dated);
             if (tally.undated.length > 0) statusText += `, ${tally.undated.length} undated`;
@@ -806,7 +806,7 @@ export class TimelineView extends ItemView {
         if (!q || !this.renderer) return;
         const found = this.renderer.focusEventByQuery(q);
         if (!found) {
-            new Notice(`No event found for "${q}"`);
+            new Notice(t('timelineModalNoEventFoundFor0', q));
             return;
         }
         this.hideSearchDropdown();
@@ -826,7 +826,7 @@ export class TimelineView extends ItemView {
 
         if (matches.length === 0) {
             const empty = this.timelineSearchDropdownEl.createDiv('storyteller-timeline-search-empty');
-            empty.setText('No matching events');
+            empty.setText(t('timelineModalNoMatchingEvents'));
             this.timelineSearchDropdownEl.addClass('is-open');
             return;
         }
@@ -836,8 +836,8 @@ export class TimelineView extends ItemView {
                 cls: 'storyteller-timeline-search-row',
                 type: 'button'
             });
-            row.createSpan({ cls: 'storyteller-timeline-search-row-name', text: evt.name || '(Untitled Event)' });
-            row.createSpan({ cls: 'storyteller-timeline-search-row-date', text: evt.dateTime || 'Undated' });
+            row.createSpan({ cls: 'storyteller-timeline-search-row-name', text: evt.name || t('timelineModalUntitledEvent') });
+            row.createSpan({ cls: 'storyteller-timeline-search-row-date', text: evt.dateTime || t('timelineModalUndated') });
             row.addEventListener('mousedown', (e) => e.preventDefault());
             row.addEventListener('click', () => {
                 this.renderer?.focusEvent(evt);
@@ -883,7 +883,7 @@ export class TimelineView extends ItemView {
         const menu = new Menu();
 
         menu.addItem((item) => {
-            item.setTitle('Export image...')
+            item.setTitle(t('timelineViewExportImage'))
                 .setIcon('image')
                 .onClick(() => {
                     const renderer = this.renderer;
@@ -897,19 +897,19 @@ export class TimelineView extends ItemView {
         menu.addSeparator();
 
         menu.addItem((item) => {
-            item.setTitle('Export as CSV')
+            item.setTitle(t('timelineViewExportAsCsv'))
                 .setIcon('table')
                 .onClick(() => { void this.renderer?.exportAsCsv(); });
         });
 
         menu.addItem((item) => {
-            item.setTitle('Export as JSON')
+            item.setTitle(t('timelineViewExportAsJson'))
                 .setIcon('braces')
                 .onClick(() => { void this.renderer?.exportAsJson(); });
         });
 
         menu.addItem((item) => {
-            item.setTitle('Export as Markdown')
+            item.setTitle(t('timelineViewExportAsMarkdown'))
                 .setIcon('file-text')
                 .onClick(() => { void this.renderer?.exportAsMarkdown(); });
         });

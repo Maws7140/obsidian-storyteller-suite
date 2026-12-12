@@ -37,6 +37,7 @@ import {
 } from '../types';
 import { VariableSubstitution } from './VariableSubstitution';
 import { parseSectionsFromMarkdown } from '../yaml/EntitySections';
+import { t } from '../i18n/strings';
 
 type TemplateFieldOverrides = Map<string, Partial<Record<string, unknown>>>;
 
@@ -270,11 +271,11 @@ export class TemplateApplicator {
             // Track template usage
             await this.plugin.templateManager.incrementUsageCount(template.id);
 
-            new Notice(`Template "${template.name}" applied successfully!`);
+            new Notice(t('templateApplicatorTemplate0AppliedSuccessfully', template.name));
         } catch (error) {
             result.success = false;
-            result.error = error instanceof Error ? error.message : 'Unknown error occurred';
-            new Notice(`Failed to apply template: ${result.error}`, 5000);
+            result.error = error instanceof Error ? error.message : t('templateApplicatorUnknownErrorOccurred');
+            new Notice(t('templateApplyFailedReason', result.error), 5000);
         }
 
         return result;
@@ -572,7 +573,7 @@ export class TemplateApplicator {
         }
         const existing = await this.plugin.parseFile<T>(existingFile, { name: '' } as unknown as Partial<T>, entityType);
         if (!existing) {
-            throw new Error(`The note "${filePath}" already exists but could not be read. Fix or rename it, then apply the template again.`);
+            throw new Error(t('templateApplicatorTheNoteAlreadyExistsBut', filePath));
         }
         return existing;
     }
@@ -626,7 +627,7 @@ export class TemplateApplicator {
                 const existing = await this.findExistingEntityNote(entityType, finalName);
                 if (existing) {
                     throw new Error(
-                        `Cannot use the name "${finalName}" for a ${label}: a note with that name already exists. Choose a different file name.`
+                        t('templateApplicatorCannotUseTheNameFor', finalName, label)
                     );
                 }
             }

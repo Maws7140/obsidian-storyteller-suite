@@ -7,6 +7,7 @@
 
 import type { Character, Group, RelationshipDirection, RelationshipType, TypedRelationship } from '../types';
 import { inverseKindOf, resolveDirection } from './RelationshipKinds';
+import { t } from '../i18n/strings';
 
 export type LinkSuggestionReason = 'family-field' | 'co-presence' | 'shared-group';
 
@@ -250,7 +251,7 @@ export function suggestImpliedLinks(input: LinkSuggestionInput): LinkSuggestion[
                     kind: rule.kind,
                     direction,
                     reason: 'family-field',
-                    detail: `${owner.name} lists ${other.name} under "${field.trim()}"`
+                    detail: t('relationshipSuggestionsListsUnder', owner.name, other.name, field.trim())
                 });
             }
         }
@@ -287,7 +288,7 @@ export function suggestImpliedLinks(input: LinkSuggestionInput): LinkSuggestion[
             kind: 'acquaintance',
             direction: 'mutual',
             reason: 'co-presence',
-            detail: `Together in ${entry.count} scenes or events`
+            detail: t('relationshipSuggestionsTogetherInScenesOrEvents', entry.count)
         }));
 
     // 3. Shared groups (factions, guilds, ...)
@@ -327,7 +328,7 @@ export function suggestImpliedLinks(input: LinkSuggestionInput): LinkSuggestion[
             direction: 'mutual',
             label: `same group: ${entry.names.join(', ')}`,
             reason: 'shared-group',
-            detail: `Both in ${entry.names.join(', ')}`
+            detail: t('relationshipSuggestionsBothIn', entry.names.join(', '))
         });
     }
 

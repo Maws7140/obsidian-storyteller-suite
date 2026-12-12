@@ -2,6 +2,7 @@ import { App, Modal, TFile, ButtonComponent } from 'obsidian';
 import { Economy } from '../types';
 import StorytellerSuitePlugin from '../main';
 import { extractLedgerEntries, computeBalance, formatBalance } from '../utils/LedgerParser';
+import { t } from '../i18n/strings';
 
 export class EconomyDetailModal extends Modal {
     private economy: Economy;
@@ -44,14 +45,14 @@ export class EconomyDetailModal extends Modal {
             headerInfo.createDiv({ cls: 'storyteller-economy-detail-meta', text: metaParts.join(' • ') });
         }
 
-        const balanceEl = headerInfo.createDiv({ cls: 'storyteller-economy-detail-balance', text: 'Balance: …' });
-        void this.loadBalance().then(bal => { balanceEl.textContent = 'Balance: ' + bal; });
+        const balanceEl = headerInfo.createDiv({ cls: 'storyteller-economy-detail-balance', text: t('economyDetailModalBalance') });
+        void this.loadBalance().then(bal => { balanceEl.textContent = t('ledgerBalance', bal); });
 
         const headerActions = header.createDiv('storyteller-economy-detail-header-actions');
 
         new ButtonComponent(headerActions)
             .setIcon('pencil')
-            .setTooltip('Edit')
+            .setTooltip(t('edit'))
             .onClick(() => {
                 this.close();
                 void import('./EconomyModal').then(({ EconomyModal }) => {
@@ -63,7 +64,7 @@ export class EconomyDetailModal extends Modal {
 
         new ButtonComponent(headerActions)
             .setIcon('x')
-            .setTooltip('Close')
+            .setTooltip(t('close'))
             .onClick(() => this.close());
 
         // ── Overview ─────────────────────────────────────────────────────────────
@@ -102,7 +103,7 @@ export class EconomyDetailModal extends Modal {
 
             if (hasResources) {
                 const resSec = twoCol.createDiv('storyteller-economy-detail-section');
-                resSec.createEl('h3', { text: 'Resources' });
+                resSec.createEl('h3', { text: t('campaignResources') });
                 const list = resSec.createDiv('storyteller-economy-resources-list');
                 for (const res of this.economy.resources!) {
                     const avail = res.availability || 'common';
@@ -115,7 +116,7 @@ export class EconomyDetailModal extends Modal {
 
             if (hasRoutes) {
                 const routeSec = twoCol.createDiv('storyteller-economy-detail-section');
-                routeSec.createEl('h3', { text: 'Trade routes' });
+                routeSec.createEl('h3', { text: t('economyDetailModalTradeRoutes') });
                 for (const route of this.economy.tradeRoutes!) {
                     const item = routeSec.createDiv('storyteller-trade-route-item');
                     item.createEl('span', { cls: 'storyteller-trade-route-name', text: route.name });
@@ -152,7 +153,7 @@ export class EconomyDetailModal extends Modal {
         const anyLinked = linkedGroups.some(([, arr]) => arr && arr.length > 0);
 
         if (anyLinked) {
-            this.buildSection(contentEl, 'Linked Entities', sec => {
+            this.buildSection(contentEl, t('economyDetailModalLinkedEntities'), sec => {
                 for (const [label, arr] of linkedGroups) {
                     if (!arr || arr.length === 0) continue;
                     const row = sec.createDiv('storyteller-economy-linked-row');
@@ -171,12 +172,12 @@ export class EconomyDetailModal extends Modal {
             const twoCol = contentEl.createDiv('storyteller-economy-detail-two-col');
             if (this.economy.industries) {
                 const sec = twoCol.createDiv('storyteller-economy-detail-section');
-                sec.createEl('h3', { text: 'Industries' });
+                sec.createEl('h3', { text: t('industries') });
                 sec.createEl('p', { text: this.economy.industries });
             }
             if (this.economy.taxation) {
                 const sec = twoCol.createDiv('storyteller-economy-detail-section');
-                sec.createEl('h3', { text: 'Taxation' });
+                sec.createEl('h3', { text: t('economyDetailModalTaxation') });
                 sec.createEl('p', { text: this.economy.taxation });
             }
         }

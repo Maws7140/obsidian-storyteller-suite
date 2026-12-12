@@ -17,7 +17,7 @@ export class GalleryImageSuggestModal extends FuzzySuggestModal<GalleryImage> {
         this.onChoose = onChoose;
         this.setPlaceholder(t('selectGalleryImagePh'));
         // Add instruction for clearing
-        this.setInstructions([{ command: 'Shift + Enter', purpose: 'Clear selection' }]);
+        this.setInstructions([{ command: 'Shift + Enter', purpose: t('galleryImageSuggestModalClearSelection') }]);
     }
 
     async onOpen() {

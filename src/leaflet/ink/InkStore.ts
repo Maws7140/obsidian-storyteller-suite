@@ -19,6 +19,7 @@ import type { InkHost } from './host';
 import type { InkStoreLike, InkToolId } from './storeTypes';
 import * as layerOps from './layerOps';
 import type { InkLayerStoreLike } from './layerOps';
+import { t } from './i18n';
 
 /** Quiet time after the last change of a coalesced edit before the save runs. */
 export const SAVE_DELAY_MS = 300;
@@ -461,7 +462,7 @@ export class InkStore implements InkStoreLike, InkLayerStoreLike {
 		} catch (err) {
 			// The drawing stays in memory. Only the next change saves again, so a
 			// failing save is not retried on every flush.
-			this.host.notify(`Map Ink could not save: ${messageOf(err)}`);
+			this.host.notify(t('inkStoreMapInkCouldNotSave', messageOf(err)));
 		}
 	}
 

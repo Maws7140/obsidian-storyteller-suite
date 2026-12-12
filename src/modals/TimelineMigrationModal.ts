@@ -1,5 +1,6 @@
 import { App, Modal, Setting, DropdownComponent } from 'obsidian';
 import StorytellerSuitePlugin from '../main';
+import { t } from '../i18n/strings';
 
 /**
  * Asks which story should adopt timeline data that predates story scoping.
@@ -32,7 +33,7 @@ export class TimelineMigrationModal extends Modal {
     onOpen(): void {
         const { contentEl } = this;
         contentEl.empty();
-        contentEl.createEl('h2', { text: 'Move timeline data into notes' });
+        contentEl.createEl('h2', { text: t('timelineMigrationModalMoveTimelineDataIntoNotes') });
 
         const counts = {
             eras: this.plugin.settings.timelineEras?.length || 0,
@@ -46,18 +47,16 @@ export class TimelineMigrationModal extends Modal {
         ].filter(entry => !entry.storyId).length;
 
         contentEl.createEl('p', {
-            text: `Your ${counts.eras} eras, ${counts.tracks} tracks and ${counts.branches} branches become notes in the ` +
-                'story folders, so you can link them, search them and share them with the rest of the story.'
+            text: t('timelineMigrationIntro', counts.eras, counts.tracks, counts.branches)
         });
 
         if (unassigned > 0) {
             contentEl.createEl('p', {
-                text: `${unassigned} of them predate story folders and do not say which story they belong to. ` +
-                    'Pick the story that should adopt them. Everything that already names a story goes to that story instead.'
+                text: t('timelineMigrationUnassigned', unassigned)
             });
 
             new Setting(contentEl)
-                .setName('Adopt unassigned data into')
+                .setName(t('timelineMigrationModalAdoptUnassignedDataInto'))
                 .addDropdown((dropdown: DropdownComponent) => {
                     for (const story of this.plugin.settings.stories) dropdown.addOption(story.id, story.name);
                     dropdown.setValue(this.selectedStoryId);
@@ -67,14 +66,13 @@ export class TimelineMigrationModal extends Modal {
 
         contentEl.createEl('p', {
             cls: 'setting-item-description',
-            text: 'Your timeline looks the same afterwards. The old data is kept as a backup, and Settings > Timeline ' +
-                'has both the undo and this button again if you would rather decide later.'
+            text: t('timelineMigrationOutro')
         });
 
         new Setting(contentEl)
-            .addButton(button => button.setButtonText('Not now').onClick(() => this.close()))
+            .addButton(button => button.setButtonText(t('timelineMigrationModalNotNow')).onClick(() => this.close()))
             .addButton(button => button
-                .setButtonText('Move into notes')
+                .setButtonText(t('settingsMoveIntoNotes'))
                 .setCta()
                 .onClick(() => {
                     this.confirmed = true;

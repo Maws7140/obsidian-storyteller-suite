@@ -122,9 +122,9 @@ export class ImageDetailModal extends ResponsiveModal {
         if (!this.isNew) {
             this.createFooterButton(footerEl, t('removeFromGallery'), async () => {
                 if (await confirmWithModal(this.app, {
-                    title: t('confirm') || 'Confirm',
+                    title: t('confirm'),
                     body: t('confirmRemoveImageFromGallery', this.image.filePath),
-                    confirmText: t('delete') || 'Delete',
+                    confirmText: t('delete'),
                 })) {
                     await this.plugin.deleteGalleryImage(this.image.id);
                     new Notice(t('imageRemovedFromGallery', this.image.filePath));
@@ -152,7 +152,7 @@ export class ImageDetailModal extends ResponsiveModal {
     private renderGalleryScopeControls(formEl: HTMLElement): void {
         if ((this.plugin.settings.galleryScopeMode ?? 'vault') !== 'book') return;
 
-        formEl.createEl('h3', { text: 'Gallery scope' });
+        formEl.createEl('h3', { text: t('settingsGalleryScope') });
 
         const storyIds = new Set(this.image.storyIds ?? []);
         if (storyIds.size === 0 && this.plugin.settings.activeStoryId) {
@@ -163,7 +163,7 @@ export class ImageDetailModal extends ResponsiveModal {
         for (const story of this.plugin.settings.stories) {
             new Setting(formEl)
                 .setName(story.name)
-                .setDesc('Make this image available to this story.')
+                .setDesc(t('imageDetailModalMakeThisImageAvailableTo'))
                 .addToggle(toggle => toggle
                     .setValue(storyIds.has(story.id))
                     .onChange(value => {
@@ -181,14 +181,14 @@ export class ImageDetailModal extends ResponsiveModal {
         const books: Book[] = await this.plugin.listBooks();
         if (books.length === 0) return;
 
-        container.createEl('h4', { text: 'Books' });
+        container.createEl('h4', { text: t('books') });
         const bookIds = new Set(this.image.bookIds ?? []);
 
         for (const book of books) {
             if (!book.id) continue;
             new Setting(container)
                 .setName(book.name)
-                .setDesc('Associate this image with this book.')
+                .setDesc(t('imageDetailModalAssociateThisImageWithThis'))
                 .addToggle(toggle => toggle
                     .setValue(bookIds.has(book.id!))
                     .onChange(value => {

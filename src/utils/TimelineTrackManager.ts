@@ -1,5 +1,6 @@
 import type { Event, TimelineTrack, Character, Location } from '../types';
 import type StorytellerSuitePlugin from '../main';
+import { t } from '../i18n/strings';
 
 /**
  * Utility class for managing timeline tracks
@@ -36,7 +37,7 @@ export class TimelineTrackManager {
         // Validate
         const validation = TimelineTrackManager.validateTrack(track);
         if (!validation.valid) {
-            throw new Error(`Invalid track: ${validation.errors.join(', ')}`);
+            throw new Error(t('timelineTrackManagerInvalidTrack', validation.errors.join(', ')));
         }
 
         // Ensure unique ID
@@ -76,7 +77,7 @@ export class TimelineTrackManager {
         // Validate
         const validation = TimelineTrackManager.validateTrack(updatedTrack);
         if (!validation.valid) {
-            throw new Error(`Invalid track: ${validation.errors.join(', ')}`);
+            throw new Error(t('timelineTrackManagerInvalidTrack', validation.errors.join(', ')));
         }
 
         tracks[trackIndex] = updatedTrack;
@@ -384,20 +385,20 @@ export class TimelineTrackManager {
         const errors: string[] = [];
 
         if (!track.name || track.name.trim() === '') {
-            errors.push('Track name is required');
+            errors.push(t('timelineTrackManagerTrackNameIsRequired'));
         }
 
         if (!track.type) {
-            errors.push('Track type is required');
+            errors.push(t('timelineTrackManagerTrackTypeIsRequired'));
         }
 
         if ((track.type === 'character' || track.type === 'location' || track.type === 'group')
             && !track.entityId) {
-            errors.push(`Entity ID is required for ${track.type} tracks`);
+            errors.push(t('timelineTrackManagerEntityIdIsRequiredFor', track.type));
         }
 
         if (track.type === 'custom' && !track.filterCriteria) {
-            errors.push('Filter criteria is required for custom tracks');
+            errors.push(t('timelineTrackManagerFilterCriteriaIsRequiredFor'));
         }
 
         return {

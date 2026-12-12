@@ -119,7 +119,7 @@ export class LinkSuggestionsModal extends Modal {
     private async writeAcceptedLink(suggestion: LinkSuggestion): Promise<void> {
         const characters = await this.plugin.listCharacters();
         const source = characters.find(c => c.name === suggestion.source);
-        if (!source) throw new Error(`Source character not found: ${suggestion.source}`);
+        if (!source) throw new Error(t('linkSuggestionsModalSourceCharacterNotFound', suggestion.source));
         const incoming = connectionForSuggestion(suggestion);
         const existing = parseTypedRelationships(source.connections ?? []);
         if (existing.some(rel => sameConnection(rel, incoming))) return;

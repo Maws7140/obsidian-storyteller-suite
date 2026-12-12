@@ -41,7 +41,7 @@ export class ConflictViewModal extends Modal {
         this.locations = await this.plugin.listLocations();
 
         // Title
-        contentEl.createEl('h2', { text: 'Timeline conflicts' });
+        contentEl.createEl('h2', { text: t('conflictListModalTimelineConflicts') });
 
         // Summary stats
         this.renderSummary(contentEl);
@@ -51,10 +51,10 @@ export class ConflictViewModal extends Modal {
 
         // Export button
         new Setting(contentEl)
-            .setName('Export report')
-            .setDesc('Generate a Markdown report of all conflicts')
+            .setName(t('conflictViewModalExportReport'))
+            .setDesc(t('conflictViewModalGenerateAMarkdownReportOf'))
             .addButton(btn => btn
-                .setButtonText('Export')
+                .setButtonText(t('export'))
                 .onClick(() => this.exportReport())
             );
 
@@ -65,7 +65,7 @@ export class ConflictViewModal extends Modal {
         // Close button
         const buttonContainer = new Setting(contentEl);
         buttonContainer.addButton(btn => btn
-            .setButtonText(t('close') || 'Close')
+            .setButtonText(t('close'))
             .onClick(() => this.close())
         );
 
@@ -80,34 +80,34 @@ export class ConflictViewModal extends Modal {
         const info = this.conflicts.filter(c => c.severity === 'info');
 
         summaryEl.createEl('div', {
-            text: `Total: ${this.conflicts.length}`,
+            text: t('conflictViewModalTotal0', this.conflicts.length),
             cls: 'storyteller-conflict-stat'
         });
 
         if (errors.length > 0) {
             summaryEl.createEl('div', {
-                text: `Errors: ${errors.length}`,
+                text: t('conflictViewModalErrors0', errors.length),
                 cls: 'storyteller-conflict-stat storyteller-conflict-error'
             });
         }
 
         if (warnings.length > 0) {
             summaryEl.createEl('div', {
-                text: `Warnings: ${warnings.length}`,
+                text: t('conflictViewModalWarnings0', warnings.length),
                 cls: 'storyteller-conflict-stat storyteller-conflict-warning'
             });
         }
 
         if (info.length > 0) {
             summaryEl.createEl('div', {
-                text: `Info: ${info.length}`,
+                text: t('conflictViewModalInfo0', info.length),
                 cls: 'storyteller-conflict-stat storyteller-conflict-info'
             });
         }
 
         if (this.conflicts.length === 0) {
             summaryEl.createEl('div', {
-                text: '✓ no conflicts detected',
+                text: t('conflictViewModalNoConflictsDetected'),
                 cls: 'storyteller-conflict-none'
             });
         }
@@ -118,13 +118,13 @@ export class ConflictViewModal extends Modal {
 
         // Severity filter
         new Setting(filtersEl)
-            .setName('Filter by severity')
+            .setName(t('conflictViewModalFilterBySeverity'))
             .addDropdown(dropdown => {
                 dropdown
-                    .addOption('all', 'All')
-                    .addOption('error', 'Errors only')
-                    .addOption('warning', 'Warnings only')
-                    .addOption('info', 'Info only')
+                    .addOption('all', t('all'))
+                    .addOption('error', t('conflictViewModalErrorsOnly'))
+                    .addOption('warning', t('conflictViewModalWarningsOnly'))
+                    .addOption('info', t('conflictViewModalInfoOnly'))
                     .setValue(this.selectedSeverity)
                     .onChange(value => {
                         this.selectedSeverity = value as ConflictSeverityFilter;
@@ -134,14 +134,14 @@ export class ConflictViewModal extends Modal {
 
         // Type filter
         new Setting(filtersEl)
-            .setName('Filter by type')
+            .setName(t('conflictViewModalFilterByType'))
             .addDropdown(dropdown => {
                 dropdown
-                    .addOption('all', 'All types')
-                    .addOption('location', 'Location conflicts')
-                    .addOption('character', 'Character conflicts')
-                    .addOption('temporal', 'Temporal conflicts')
-                    .addOption('dependency', 'Dependency conflicts')
+                    .addOption('all', t('conflictViewModalAllTypes'))
+                    .addOption('location', t('conflictViewModalLocationConflicts'))
+                    .addOption('character', t('conflictViewModalCharacterConflicts'))
+                    .addOption('temporal', t('conflictViewModalTemporalConflicts'))
+                    .addOption('dependency', t('conflictViewModalDependencyConflicts'))
                     .setValue(this.selectedType)
                     .onChange(value => {
                         this.selectedType = value as ConflictTypeFilter;
@@ -173,7 +173,7 @@ export class ConflictViewModal extends Modal {
 
         if (this.filteredConflicts.length === 0) {
             this.conflictListEl.createDiv({
-                text: 'No conflicts match the selected filters.',
+                text: t('conflictViewModalNoConflictsMatchTheSelected'),
                 cls: 'storyteller-empty-state'
             });
             return;
@@ -190,7 +190,7 @@ export class ConflictViewModal extends Modal {
             });
 
             typeSection.createEl('h3', {
-                text: `${this.capitalize(type)} Conflicts (${typeConflicts.length})`
+                text: t('conflictViewModal0Conflicts1', this.capitalize(type), typeConflicts.length)
             });
 
             typeConflicts.forEach(conflict => {
@@ -222,7 +222,7 @@ export class ConflictViewModal extends Modal {
 
         if (conflict.character) {
             detailsEl.createEl('div', {
-                text: `Character: ${conflict.character}`,
+                text: t('campaignTagCharacter', conflict.character),
                 cls: 'storyteller-conflict-detail'
             });
         }
@@ -237,7 +237,7 @@ export class ConflictViewModal extends Modal {
         // Involved events
         if (conflict.events.length > 0) {
             const eventsEl = detailsEl.createDiv({ cls: 'storyteller-conflict-events' });
-            eventsEl.createEl('strong', { text: 'Involved events:' });
+            eventsEl.createEl('strong', { text: t('conflictViewModalInvolvedEvents') });
 
             const eventList = eventsEl.createEl('ul');
             conflict.events.forEach(event => {
@@ -270,7 +270,7 @@ export class ConflictViewModal extends Modal {
         if (conflict.details.timeOverlap) {
             const overlap = conflict.details.timeOverlap;
             detailsEl.createEl('div', {
-                text: `Overlap: ${overlap.start.toLocaleString()} - ${overlap.end.toLocaleString()}`,
+                text: t('conflictViewModalOverlap01', overlap.start.toLocaleString(), overlap.end.toLocaleString()),
                 cls: 'storyteller-conflict-overlap'
             });
         }
@@ -279,7 +279,7 @@ export class ConflictViewModal extends Modal {
         if (conflict.details.locations && conflict.details.locations.length > 0) {
             const locationNames = conflict.details.locations.map(loc => this.resolveLocationName(loc));
             detailsEl.createEl('div', {
-                text: `Locations: ${locationNames.join(', ')}`,
+                text: t('conflictViewModalLocations0', locationNames.join(', ')),
                 cls: 'storyteller-conflict-locations'
             });
         }
@@ -325,7 +325,7 @@ export class ConflictViewModal extends Modal {
         if (file) {
             await this.app.workspace.openLinkText(event.filePath || '', '', false);
         } else {
-            new Notice(`Could not find file for event: ${event.name}`);
+            new Notice(t('conflictViewModalCouldNotFindFileFor', event.name));
         }
     }
 
@@ -338,9 +338,9 @@ export class ConflictViewModal extends Modal {
 
         try {
             await this.app.vault.create(filePath, report);
-            new Notice(`Conflict report exported to ${fileName}`);
+            new Notice(t('conflictViewModalConflictReportExportedTo0', fileName));
         } catch (error) {
-            new Notice(`Failed to export report: ${error}`);
+            new Notice(t('conflictViewModalFailedToExportReport0', String(error)));
         }
     }
     onClose(): void {

@@ -3,6 +3,7 @@ import { TimelineEra } from '../types';
 import StorytellerSuitePlugin from '../main';
 import { EraManager } from '../utils/EraManager';
 import { ResponsiveModal } from './ResponsiveModal';
+import { t } from '../i18n/strings';
 
 export type EraModalSubmitCallback = (era: TimelineEra) => Promise<void>;
 export type EraModalDeleteCallback = (era: TimelineEra) => Promise<void>;
@@ -51,15 +52,15 @@ export class EraModal extends ResponsiveModal {
         const { contentEl, footerEl } = this.createStructuredModalLayout();
 
         contentEl.createEl('h2', {
-            text: this.isNew ? 'Create Timeline Era' : `Edit Era: ${this.era.name}`
+            text: this.isNew ? t('eraModalCreateTimelineEra') : t('eraModalEditEra0', this.era.name)
         });
 
         // Name
         new Setting(contentEl)
-            .setName('Era name')
-            .setDesc('Name of this period, arc, or act')
+            .setName(t('eraModalEraName'))
+            .setDesc(t('eraModalNameOfThisPeriodArc'))
             .addText(text => text
-                .setPlaceholder('E.g., "act i: Rising action", "medieval period"')
+                .setPlaceholder(t('eraModalEGActIRising'))
                 .setValue(this.era.name)
                 .onChange(value => {
                     this.era.name = value;
@@ -67,10 +68,10 @@ export class EraModal extends ResponsiveModal {
                 .inputEl.addClass('storyteller-modal-input-large'));
 
         new Setting(contentEl)
-            .setName('Abbreviation')
-            .setDesc('Optional short label shown on the timeline, such as ACW or BCE')
+            .setName(t('calendarManagerModalAbbreviation'))
+            .setDesc(t('eraModalOptionalShortLabelShownOn'))
             .addText(text => text
-                .setPlaceholder('E.g., "ACW"')
+                .setPlaceholder(t('eraModalEGAcw'))
                 .setValue(this.era.abbreviation || '')
                 .onChange(value => {
                     this.era.abbreviation = value.trim() || undefined;
@@ -78,10 +79,10 @@ export class EraModal extends ResponsiveModal {
 
         // Start Date
         new Setting(contentEl)
-            .setName('Start date')
-            .setDesc('When this era begins (supports flexible formats like events)')
+            .setName(t('eraModalStartDate'))
+            .setDesc(t('eraModalWhenThisEraBeginsSupports'))
             .addText(text => text
-                .setPlaceholder('Example: 1200-01-01, January 1200, or 500 BCE')
+                .setPlaceholder(t('eraModalExample12000101January'))
                 .setValue(this.era.startDate)
                 .onChange(value => {
                     this.era.startDate = value;
@@ -89,10 +90,10 @@ export class EraModal extends ResponsiveModal {
 
         // End Date
         new Setting(contentEl)
-            .setName('End date')
-            .setDesc('When this era ends')
+            .setName(t('eraModalEndDate'))
+            .setDesc(t('eraModalWhenThisEraEnds'))
             .addText(text => text
-                .setPlaceholder('E.g., "1300-12-31", "december 1300"')
+                .setPlaceholder(t('eraModalEG13001231'))
                 .setValue(this.era.endDate)
                 .onChange(value => {
                     this.era.endDate = value;
@@ -100,16 +101,16 @@ export class EraModal extends ResponsiveModal {
 
         // Type
         new Setting(contentEl)
-            .setName('Era type')
-            .setDesc('Category of this era')
+            .setName(t('eraModalEraType'))
+            .setDesc(t('eraModalCategoryOfThisEra'))
             .addDropdown(dropdown => {
                 dropdown
-                    .addOption('custom', 'Custom')
-                    .addOption('act', 'Act')
-                    .addOption('arc', 'Story arc')
-                    .addOption('period', 'Historical period')
-                    .addOption('season', 'Season')
-                    .addOption('chapter', 'Chapter range')
+                    .addOption('custom', t('custom'))
+                    .addOption('act', t('eraManagerModalAct'))
+                    .addOption('arc', t('eraManagerModalStoryArc'))
+                    .addOption('period', t('eraModalHistoricalPeriod'))
+                    .addOption('season', t('eraManagerModalSeason'))
+                    .addOption('chapter', t('eraModalChapterRange'))
                     .setValue(this.era.type || 'custom')
                     .onChange(value => {
                         this.era.type = value as TimelineEra['type'];
@@ -119,8 +120,8 @@ export class EraModal extends ResponsiveModal {
         // Color
         let colorPickerComponent: ColorComponent | undefined;
         new Setting(contentEl)
-            .setName('Background color')
-            .setDesc('Color for timeline visualization')
+            .setName(t('eraModalBackgroundColor'))
+            .setDesc(t('eraModalColorForTimelineVisualization'))
             .addColorPicker(colorPicker => {
                 colorPickerComponent = colorPicker;
                 colorPicker
@@ -130,23 +131,23 @@ export class EraModal extends ResponsiveModal {
                     });
             })
             .addButton(button => button
-                .setButtonText('Random')
-                .setTooltip('Generate random color')
+                .setButtonText(t('eraModalRandom'))
+                .setTooltip(t('eraModalGenerateRandomColor'))
                 .onClick(() => {
                     const randomColor = EraManager.generateEraColor();
                     this.era.color = randomColor;
                     colorPickerComponent?.setValue(randomColor);
-                    new Notice(`Color set to ${randomColor}`);
+                    new Notice(t('eraModalColorSetTo0', randomColor));
                 }));
 
         // Description
         new Setting(contentEl)
-            .setName('Description')
-            .setDesc('What defines this era or period')
+            .setName(t('description'))
+            .setDesc(t('eraModalWhatDefinesThisEraOr'))
             .setClass('storyteller-modal-setting-vertical')
             .addTextArea(text => {
                 text
-                    .setPlaceholder('Describe what happens during this era...')
+                    .setPlaceholder(t('eraModalDescribeWhatHappensDuringThis'))
                     .setValue(this.era.description || '')
                     .onChange(value => {
                         this.era.description = value || undefined;
@@ -157,8 +158,8 @@ export class EraModal extends ResponsiveModal {
 
         // Visible Toggle
         new Setting(contentEl)
-            .setName('Visible on timeline')
-            .setDesc('Show this era on the timeline')
+            .setName(t('eraModalVisibleOnTimeline'))
+            .setDesc(t('eraModalShowThisEraOnThe'))
             .addToggle(toggle => toggle
                 .setValue(this.era.visible !== false)
                 .onChange(value => {
@@ -167,8 +168,8 @@ export class EraModal extends ResponsiveModal {
 
         // Sort Order
         new Setting(contentEl)
-            .setName('Sort order')
-            .setDesc('Lower numbers appear first (optional, defaults to start date)')
+            .setName(t('eraModalSortOrder'))
+            .setDesc(t('eraModalLowerNumbersAppearFirstOptional'))
             .addText(text => text
                 .setPlaceholder('0')
                 .setValue(this.era.sortOrder?.toString() || '')
@@ -184,7 +185,7 @@ export class EraModal extends ResponsiveModal {
             if (validation.valid) {
                 const duration = EraManager.getEraDuration(this.era);
                 contentEl.createDiv('storyteller-era-duration', div => {
-                    div.createEl('strong', { text: 'Duration: ' });
+                    div.createEl('strong', { text: t('eraListModalDuration') });
                     div.createSpan({ text: duration });
                 });
             }
@@ -192,23 +193,23 @@ export class EraModal extends ResponsiveModal {
 
         // Action Buttons
         if (!this.isNew && this.onDelete) {
-            this.createFooterButton(footerEl, 'Delete Era', async () => {
+            this.createFooterButton(footerEl, t('eraModalDeleteEra'), async () => {
                 const confirm = await new Promise<boolean>(resolve => {
                     const confirmModal = new Modal(this.app);
-                    confirmModal.contentEl.createEl('h3', { text: 'Delete era?' });
+                    confirmModal.contentEl.createEl('h3', { text: t('eraListModalDeleteEra') });
                     confirmModal.contentEl.createEl('p', {
-                        text: `Are you sure you want to delete "${this.era.name}"? This action cannot be undone.`
+                        text: t('eraListModalAreYouSureYouWant', this.era.name)
                     });
 
                     const btnContainer = confirmModal.contentEl.createDiv('modal-button-container');
-                    btnContainer.createEl('button', { text: 'Cancel' }, cancelBtn => {
+                    btnContainer.createEl('button', { text: t('cancel') }, cancelBtn => {
                         cancelBtn.addEventListener('click', () => {
                             resolve(false);
                             confirmModal.close();
                         });
                     });
                     btnContainer.createEl('button', {
-                        text: 'Delete',
+                        text: t('delete'),
                         cls: 'mod-warning'
                     }, deleteBtn => {
                         deleteBtn.addEventListener('click', () => {
@@ -230,20 +231,20 @@ export class EraModal extends ResponsiveModal {
         this.createFooterButton(footerEl, 'Cancel', () => {
             this.close();
         });
-        this.createFooterButton(footerEl, this.isNew ? 'Create Era' : 'Save Changes', async () => {
+        this.createFooterButton(footerEl, this.isNew ? t('eraModalCreateEra') : t('templateVariableEditorModalSaveChanges'), async () => {
             const validation = EraManager.validateEra(this.era);
             if (!validation.valid) {
-                new Notice(`Validation failed:\n${validation.errors.join('\n')}`);
+                new Notice(t('eraModalValidationFailed0', validation.errors.join('\n')));
                 return;
             }
 
             try {
                 await this.onSubmit(this.era);
-                new Notice(`Era "${this.era.name}" ${this.isNew ? 'created' : 'updated'} successfully`);
+                new Notice(t(this.isNew ? 'eraSaved' : 'eraUpdated', this.era.name));
                 this.close();
             } catch {
                 
-                new Notice('Error saving era. Check console for details.');
+                new Notice(t('eraModalErrorSavingEraCheckConsole'));
             }
         }, { cta: true });
     }

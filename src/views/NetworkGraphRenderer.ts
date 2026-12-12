@@ -35,6 +35,7 @@ import {
 } from '../utils/GraphAppearance';
 import type { GraphColorContext, GraphDisplayOptions, GraphEntityFields, GraphLayoutName, GraphLegendEntry } from '../utils/GraphAppearance';
 import type { CytoscapeElement } from '../utils/GraphUtils';
+import { t } from '../i18n/strings';
 
 /** Display options whose change means the elements themselves must be rebuilt. */
 const DATA_OPTIONS: Array<keyof GraphDisplayOptions> = ['showImages', 'showEnded', 'showImplied', 'showMembership', 'showIsolated'];
@@ -381,7 +382,7 @@ export class NetworkGraphRenderer {
     async initializeCytoscape(): Promise<void> {
         // Show loading state
         const loadingEl = this.containerEl.createDiv('storyteller-network-loading');
-        loadingEl.textContent = 'Loading graph...';
+        loadingEl.textContent = t('networkGraphRendererLoadingGraph');
 
         // Create canvas container
         this.canvasEl = this.containerEl.createDiv('storyteller-network-canvas');
@@ -1153,14 +1154,14 @@ export class NetworkGraphRenderer {
             `;
             
             const typeInfo = [
-                { key: 'character', icon: '👤', label: 'Characters', color: '#CC6677' },
-                { key: 'location', icon: '📍', label: 'Locations', color: '#44AA99' },
-                { key: 'event', icon: '⚡', label: 'Events', color: '#DDCC77' },
-                { key: 'item', icon: '🎁', label: 'Items', color: '#88CCEE' },
-                { key: 'culture', icon: '🎭', label: 'Cultures', color: '#AA4499' },
-                { key: 'economy', icon: '💰', label: 'Economies', color: '#117733' },
-                { key: 'magicsystem', icon: '✨', label: 'Magic', color: '#332288' },
-                { key: 'group', icon: '⚑', label: 'Groups', color: '#D55E00' }
+                { key: 'character', icon: '👤', label: t('characters'), color: '#CC6677' },
+                { key: 'location', icon: '📍', label: t('locations'), color: '#44AA99' },
+                { key: 'event', icon: '⚡', label: t('events'), color: '#DDCC77' },
+                { key: 'item', icon: '🎁', label: t('items'), color: '#88CCEE' },
+                { key: 'culture', icon: '🎭', label: t('cultures'), color: '#AA4499' },
+                { key: 'economy', icon: '💰', label: t('economies'), color: '#117733' },
+                { key: 'magicsystem', icon: '✨', label: t('mapViewMagic'), color: '#332288' },
+                { key: 'group', icon: '⚑', label: t('groups'), color: '#D55E00' }
             ];
             
             typeInfo.forEach(({ key, icon, label, color }) => {
@@ -1293,10 +1294,10 @@ export class NetworkGraphRenderer {
         legendPanel.setCssStyles({ display: 'none', opacity: '0', transform: 'translateX(-100%)', pointerEvents: 'none' });
 
         const header = legendPanel.createDiv('storyteller-network-legend-header');
-        header.createDiv({ cls: 'storyteller-network-legend-title', text: 'Legend' });
+        header.createDiv({ cls: 'storyteller-network-legend-title', text: t('networkGraphRendererLegend') });
         const closeBtn = header.createEl('button', {
             cls: 'clickable-icon storyteller-network-legend-close',
-            attr: { 'aria-label': 'Hide legend', title: 'Hide legend' }
+            attr: { 'aria-label': t('networkGraphRendererHideLegend'), title: t('networkGraphRendererHideLegend') }
         });
         setIcon(closeBtn, 'x');
         closeBtn.addEventListener('click', () => this.toggleLegend());
@@ -1355,7 +1356,7 @@ export class NetworkGraphRenderer {
         this.applyLegendHidden();
 
         if (nodes.length === 0) {
-            body.createDiv({ cls: 'storyteller-network-legend-empty', text: 'Nothing on screen to describe.' });
+            body.createDiv({ cls: 'storyteller-network-legend-empty', text: t('networkGraphRendererNothingOnScreenToDescribe') });
             return;
         }
 
@@ -1363,18 +1364,18 @@ export class NetworkGraphRenderer {
         if (legend.deceased) {
             // Grey when colouring by type; otherwise the dead keep their colour, so the swatch is just the dashed rim
             const color = this.display.colorMode === 'type' ? GRAPH_DECEASED_COLOR : 'transparent';
-            this.renderLegendSection(body, '', [{ key: 'deceased', label: 'Deceased (✝, faded, dashed)', color, count: legend.deceased }], 'swatch');
+            this.renderLegendSection(body, '', [{ key: 'deceased', label: t('networkGraphRendererDeceasedFadedDashed'), color, count: legend.deceased }], 'swatch');
         }
         if (legend.shapes.length) this.renderLegendSection(body, 'Shape: entity type', legend.shapes, 'shape');
         if (legend.relationships.length) this.renderLegendSection(body, 'Relationships', legend.relationships, 'line');
         if (legend.lines.length) this.renderLegendSection(body, 'Lines', legend.lines, 'line');
         if (this.display.sizeByConnections) {
-            body.createDiv({ cls: 'storyteller-network-legend-note', text: 'Bigger nodes have more connections; a gold rim marks a hub (10+).' });
+            body.createDiv({ cls: 'storyteller-network-legend-note', text: t('networkGraphRendererBiggerNodesHaveMoreConnections') });
         }
 
         const footer = body.createDiv('storyteller-network-legend-footer');
         if (this.hiddenLegendKeys.size) {
-            const showAll = footer.createEl('button', { cls: 'storyteller-network-legend-showall', text: `Show all (${this.hiddenLegendKeys.size} hidden)` });
+            const showAll = footer.createEl('button', { cls: 'storyteller-network-legend-showall', text: t('networkGraphRendererShowAll0Hidden', this.hiddenLegendKeys.size) });
             showAll.addEventListener('click', () => {
                 this.hiddenLegendKeys.clear();
                 this.applyLegendHidden();
@@ -1383,7 +1384,7 @@ export class NetworkGraphRenderer {
         }
         footer.createDiv({
             cls: 'storyteller-network-legend-tip',
-            text: 'Hover an entry to find it, click to hide it. Hover a node for details, click to open, right-click to pin.'
+            text: t('networkGraphRendererHoverAnEntryToFind')
         });
     }
 
@@ -1398,7 +1399,7 @@ export class NetworkGraphRenderer {
                 cls: 'storyteller-network-legend-row',
                 attr: {
                     'aria-pressed': hidden ? 'false' : 'true',
-                    title: hidden ? `Show ${entry.label}` : `Hide ${entry.label}`
+                    title: hidden ? t('networkGraphRendererShow0', entry.label) : t('networkGraphRendererHide0', entry.label)
                 }
             });
             row.toggleClass('is-hidden', hidden);
@@ -1481,7 +1482,7 @@ export class NetworkGraphRenderer {
 
         const toggleButton = this.canvasEl.createEl('button', {
             cls: 'storyteller-legend-toggle-btn',
-            attr: { 'aria-label': 'Show legend', title: 'Show legend' }
+            attr: { 'aria-label': t('networkGraphRendererShowLegend'), title: t('networkGraphRendererShowLegend') }
         });
         setIcon(toggleButton, 'list');
         toggleButton.addEventListener('click', () => this.toggleLegend());
@@ -1763,7 +1764,7 @@ export class NetworkGraphRenderer {
 
         // Ensure container is valid and has dimensions
         if (!this.canvasEl || !this.canvasEl.isConnected) {
-            throw new Error('Canvas element is not attached to DOM');
+            throw new Error(t('networkGraphRendererCanvasDetached'));
         }
 
         // Get container dimensions

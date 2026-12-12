@@ -7,6 +7,7 @@ import { App, Notice } from 'obsidian';
 import type StorytellerSuitePlugin from '../main';
 import type { StoryMap } from '../types';
 import { MapModal } from '../modals/MapModal';
+import { t } from '../i18n/strings';
 
 export interface MapModalOptions {
     /** Callback after map is saved */
@@ -49,7 +50,7 @@ export function openMapModal(
         map,
         async (updatedMap: StoryMap) => {
             await plugin.saveMap(updatedMap);
-            new Notice(`Map "${updatedMap.name}" ${map ? 'updated' : 'created'}.`);
+            new Notice(t(map ? 'mapUpdatedNotice' : 'mapCreatedNotice', updatedMap.name));
 
             // Call custom onSave callback if provided
             if (onSave) {
@@ -71,7 +72,7 @@ export function openMapModal(
         async (mapToDelete: StoryMap) => {
             if (mapToDelete.filePath) {
                 await plugin.deleteMap(mapToDelete.filePath);
-                new Notice(`Deleted map: ${mapToDelete.name}`);
+                new Notice(t('mapListModalDeletedMap0', mapToDelete.name));
 
                 // Call custom onDelete callback if provided
                 if (onDelete) {

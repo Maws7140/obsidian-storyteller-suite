@@ -126,7 +126,7 @@ export class SessionHeaderModal extends Modal {
                 });
                 this.close();
             }))
-            .addButton(button => button.setButtonText('Cancel').onClick(() => this.close()));
+            .addButton(button => button.setButtonText(t('cancel')).onClick(() => this.close()));
     }
 }
 
@@ -216,7 +216,7 @@ export class SessionEndModal extends Modal {
                 });
                 this.close();
             }))
-            .addButton(button => button.setButtonText('Cancel').onClick(() => this.close()));
+            .addButton(button => button.setButtonText(t('cancel')).onClick(() => this.close()));
     }
 }
 
@@ -261,7 +261,7 @@ export class InterludeModal extends Modal {
                 });
                 this.close();
             }))
-            .addButton(button => button.setButtonText('Cancel').onClick(() => this.close()));
+            .addButton(button => button.setButtonText(t('cancel')).onClick(() => this.close()));
     }
 }
 
@@ -322,6 +322,6 @@ export class AddProgressModal extends Modal {
                 this.onSubmitValues({ name, kind: draft.kind, size: draft.size });
                 this.close();
             }))
-            .addButton(button => button.setButtonText('Cancel').onClick(() => this.close()));
+            .addButton(button => button.setButtonText(t('cancel')).onClick(() => this.close()));
     }
 }

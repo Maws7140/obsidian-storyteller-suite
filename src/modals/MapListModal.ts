@@ -20,14 +20,14 @@ export class MapListModal extends Modal {
     onOpen() {
         const { contentEl } = this;
         contentEl.empty();
-        contentEl.createEl('h2', { text: 'Maps' });
+        contentEl.createEl('h2', { text: t('maps') });
 
         this.listContainer = contentEl.createDiv('storyteller-list-container');
 
         new Setting(contentEl)
             .setName(t('search'))
             .addText(text => {
-                text.setPlaceholder('Search maps...')
+                text.setPlaceholder(t('mapListModalSearchMaps'))
                     .onChange(value => {
                         this.currentFilter = value.toLowerCase();
                         this.renderList(this.currentFilter, this.listContainer);
@@ -40,7 +40,7 @@ export class MapListModal extends Modal {
             .addButton(button => {
                 const hasActiveStory = !!this.plugin.getActiveStory();
                 button
-                    .setButtonText('Create map')
+                    .setButtonText(t('mapListModalCreateMap'))
                     .setCta()
                     .onClick(() => {
                         if (!this.plugin.getActiveStory()) {
@@ -65,7 +65,7 @@ export class MapListModal extends Modal {
         );
 
         if (filtered.length === 0) {
-            container.createEl('p', { text: 'No maps found' + (filter ? ' matching filter' : '') });
+            container.createEl('p', { text: filter ? t('noMapsFoundMatchingFilter') : t('noMapsFoundPlain') });
             return;
         }
 
@@ -80,16 +80,16 @@ export class MapListModal extends Modal {
             }
 
             const meta = itemEl.createDiv('storyteller-list-item-meta');
-            meta.createSpan({ text: `Type: ${map.type || 'image'}` });
-            meta.createSpan({ text: `Scale: ${map.scale || 'custom'}` });
+            meta.createSpan({ text: t('mapTypeLine', map.type || t('mapTypeImageFallback')) });
+            meta.createSpan({ text: t('mapScaleLine', map.scale || t('mapScaleCustomFallback')) });
             if (map.markers && map.markers.length > 0) {
-                meta.createSpan({ text: `${map.markers.length} marker(s)` });
+                meta.createSpan({ text: t('mapListModal0MarkerS', map.markers.length) });
             }
 
             const actionsEl = itemEl.createDiv('storyteller-list-item-actions');
 
             new ButtonComponent(actionsEl)
-                .setButtonText('Open in view')
+                .setButtonText(t('mapListModalOpenInView'))
                 .setIcon('map')
                 .setCta()
                 .onClick(async () => {
@@ -99,7 +99,7 @@ export class MapListModal extends Modal {
                 });
 
             new ButtonComponent(actionsEl)
-                .setButtonText('Edit')
+                .setButtonText(t('edit'))
                 .setIcon('pencil')
                 .onClick(() => {
                     this.close();
@@ -114,13 +114,13 @@ export class MapListModal extends Modal {
                 });
 
             new ButtonComponent(actionsEl)
-                .setButtonText('Delete')
+                .setButtonText(t('delete'))
                 .setIcon('trash')
                 .setClass('mod-warning')
                 .onClick(async () => {
                     if (map.filePath) {
                         await this.plugin.deleteMap(map.filePath);
-                        new Notice(`Deleted map: ${map.name}`);
+                        new Notice(t('mapListModalDeletedMap0', map.name));
                         this.close();
                         // Reopen with updated list
                         const updatedMaps = await this.plugin.listMaps();
@@ -130,7 +130,7 @@ export class MapListModal extends Modal {
 
             if (map.filePath) {
                 new ButtonComponent(actionsEl)
-                    .setButtonText('Open note')
+                    .setButtonText(t('openNote'))
                     .setIcon('file-text')
                     .onClick(() => {
                         const file = this.app.vault.getAbstractFileByPath(map.filePath!);

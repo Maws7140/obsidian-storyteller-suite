@@ -9,7 +9,7 @@
 import { App, Modal, Notice, Setting, getIconIds, requestUrl, setIcon } from 'obsidian';
 import type { RequestUrlResponse } from 'obsidian';
 import type StorytellerSuitePlugin from '../main';
-import { SYMBOLS } from '../leaflet/ink/symbols';
+import { SYMBOLS, symbolEnglishName } from '../leaflet/ink/symbols';
 import { GalleryImageSuggestModal } from './GalleryImageSuggestModal';
 import { isValidIconColor, parseIconValue } from '../utils/EntityIcon';
 import {
@@ -33,6 +33,7 @@ import {
     validateWebImageUrl,
     webImageFileName,
 } from '../utils/IconPickerLogic';
+import { t, tPlural } from '../i18n/strings';
 
 export interface IconPickerOptions {
     /** Current value, if the entity already has one. */
@@ -46,10 +47,10 @@ export interface IconPickerOptions {
 type TabId = 'icons' | 'emoji' | 'image' | 'recent';
 
 const TABS: ReadonlyArray<{ id: TabId; label: string }> = [
-    { id: 'icons', label: 'Icons' },
-    { id: 'emoji', label: 'Emoji' },
-    { id: 'image', label: 'Image' },
-    { id: 'recent', label: 'Recent' },
+    { id: 'icons', get label() { return t('iconPickerModalIcons'); } },
+    { id: 'emoji', get label() { return t('iconPickerModalEmoji'); } },
+    { id: 'image', get label() { return t('iconPickerModalImage'); } },
+    { id: 'recent', get label() { return t('iconPickerModalRecent'); } },
 ];
 
 /** Quick colour swatches, the same palette as the Map Ink toolbar. */
@@ -60,7 +61,7 @@ const PAGE_SIZE = 300;
 
 const DEFAULT_UPLOAD_FOLDER = 'StorytellerSuite/GalleryUploads';
 const IMAGE_NAME = /\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i;
-const UNSUPPORTED_IMAGE = 'That file cannot be used as an icon. Use a PNG, JPEG, GIF, WebP, SVG, AVIF or BMP image.';
+const unsupportedImage = (): string => t('iconPickerModalThatFileCannotBeUsed');
 
 interface CatalogueEntry {
     value: string;
@@ -132,7 +133,7 @@ export class IconPickerModal extends Modal {
     }
 
     onOpen(): void {
-        this.setTitle('Choose an icon');
+        this.setTitle(t('iconPickerModalChooseAnIcon'));
         this.modalEl.addClass('storyteller-icon-picker-modal');
         const root = this.contentEl.createDiv({ cls: 'storyteller-icon-picker' });
         this.buildTabs(root);
@@ -169,7 +170,7 @@ export class IconPickerModal extends Modal {
     private buildTabs(root: HTMLElement): void {
         const bar = root.createDiv({
             cls: 'storyteller-icon-picker-tabs',
-            attr: { role: 'tablist', 'aria-label': 'Icon sources' },
+            attr: { role: 'tablist', 'aria-label': t('iconPickerModalIconSources') },
         });
         TABS.forEach((tab, index) => {
             const button = bar.createEl('button', {
@@ -238,11 +239,11 @@ export class IconPickerModal extends Modal {
         this.footerLabel = current.createDiv({ cls: 'storyteller-icon-picker-footer-label', attr: { 'aria-live': 'polite' } });
 
         const buttons = footer.createDiv({ cls: 'storyteller-icon-picker-footer-buttons' });
-        const clear = buttons.createEl('button', { text: 'Clear', attr: { type: 'button' } });
+        const clear = buttons.createEl('button', { text: t('entityCustomFieldsEditorClear'), attr: { type: 'button' } });
         clear.addEventListener('click', () => this.finish(null, null));
-        const cancel = buttons.createEl('button', { text: 'Cancel', attr: { type: 'button' } });
+        const cancel = buttons.createEl('button', { text: t('cancel'), attr: { type: 'button' } });
         cancel.addEventListener('click', () => this.close());
-        this.chooseButton = buttons.createEl('button', { cls: 'mod-cta', text: 'Choose', attr: { type: 'button' } });
+        this.chooseButton = buttons.createEl('button', { cls: 'mod-cta', text: t('iconPickerModalChoose'), attr: { type: 'button' } });
         this.chooseButton.addEventListener('click', () => this.choose());
     }
 
@@ -256,8 +257,8 @@ export class IconPickerModal extends Modal {
             cls: 'storyteller-icon-picker-search',
             attr: {
                 type: 'search',
-                placeholder: 'Search icons, symbols and packs',
-                'aria-label': 'Search icons',
+                placeholder: t('iconPickerModalSearchIconsSymbolsAndPacks'),
+                'aria-label': t('iconPickerModalSearchIcons'),
                 autocomplete: 'off',
                 spellcheck: 'false',
             },
@@ -276,11 +277,11 @@ export class IconPickerModal extends Modal {
         });
         this.iconGrid = panel.createDiv({
             cls: 'storyteller-icon-picker-grid',
-            attr: { role: 'group', 'aria-label': 'Icons' },
+            attr: { role: 'group', 'aria-label': t('iconPickerModalIcons') },
         });
         this.iconMore = panel.createEl('button', {
             cls: 'storyteller-icon-picker-more',
-            text: 'Show more',
+            text: t('iconPickerModalShowMore'),
             attr: { type: 'button' },
         });
         this.iconMore.addEventListener('click', () => {
@@ -292,15 +293,15 @@ export class IconPickerModal extends Modal {
     private buildColourRow(parent: HTMLElement): void {
         const row = parent.createDiv({
             cls: 'storyteller-icon-picker-colour',
-            attr: { role: 'group', 'aria-label': 'Icon colour' },
+            attr: { role: 'group', 'aria-label': t('iconPickerModalIconColour') },
         });
-        row.createSpan({ cls: 'storyteller-icon-picker-colour-label', text: 'Colour' });
+        row.createSpan({ cls: 'storyteller-icon-picker-colour-label', text: t('inkToolbarColour') });
 
         const swatches = row.createDiv({ cls: 'storyteller-icon-picker-swatches' });
         for (const hex of COLOUR_SWATCHES) {
             const button = swatches.createEl('button', {
                 cls: 'storyteller-icon-picker-swatch',
-                attr: { type: 'button', 'aria-label': `Colour ${hex}`, title: hex, 'aria-pressed': 'false' },
+                attr: { type: 'button', 'aria-label': t('iconPickerModalColour0', hex), title: hex, 'aria-pressed': 'false' },
             });
             button.style.setProperty('--storyteller-icon-picker-swatch', hex);
             button.addEventListener('click', () => this.setColour(hex));
@@ -309,7 +310,7 @@ export class IconPickerModal extends Modal {
 
         this.hexInput = row.createEl('input', {
             cls: 'storyteller-icon-picker-hex',
-            attr: { type: 'text', placeholder: 'Hex code', 'aria-label': 'Colour as hex', spellcheck: 'false' },
+            attr: { type: 'text', placeholder: t('iconPickerModalHexCode'), 'aria-label': t('iconPickerModalColourAsHex'), spellcheck: 'false' },
         });
         this.hexInput.addEventListener('change', () => {
             const typed = this.hexInput.value.trim();
@@ -321,20 +322,20 @@ export class IconPickerModal extends Modal {
             if (parsed) {
                 this.setColour(parsed);
             } else {
-                new Notice('That is not a colour. Use a hex code such as #b03a2e.');
+                new Notice(t('iconPickerModalThatIsNotAColour'));
                 this.hexInput.value = this.colour ?? '';
             }
         });
 
         this.colourInput = row.createEl('input', {
             cls: 'storyteller-icon-picker-colour-input',
-            attr: { type: 'color', 'aria-label': 'Pick a colour' },
+            attr: { type: 'color', 'aria-label': t('iconPickerModalPickAColour') },
         });
         this.colourInput.addEventListener('input', () => this.setColour(this.colourInput.value));
 
         const none = row.createEl('button', {
             cls: 'storyteller-icon-picker-none',
-            text: 'No colour',
+            text: t('colorPickerNoColour'),
             attr: { type: 'button' },
         });
         none.addEventListener('click', () => this.setColour(null));
@@ -350,7 +351,7 @@ export class IconPickerModal extends Modal {
                     entries.push({
                         value: `ink:${symbol.id}`,
                         label: symbol.name,
-                        search: `${symbol.name} ${symbol.id} ${symbol.category} ${symbol.keywords.join(' ')}`.toLowerCase(),
+                        search: `${symbol.name} ${symbolEnglishName(symbol.id)} ${symbol.id} ${symbol.category} ${symbol.keywords.join(' ')}`.toLowerCase(),
                         kind: 'ink',
                     });
                 }
@@ -386,7 +387,7 @@ export class IconPickerModal extends Modal {
         if (!this.iconGrid) return;
         if (!this.catalogue) {
             this.iconGrid.replaceChildren();
-            this.iconCount.setText('Loading icons...');
+            this.iconCount.setText(t('iconPickerModalLoadingIcons'));
             this.iconMore.hidden = true;
             return;
         }
@@ -398,11 +399,11 @@ export class IconPickerModal extends Modal {
 
         this.iconGrid.replaceChildren(...shown.map(entry => this.iconCell(entry)));
         if (matches.length === 0) {
-            this.iconCount.setText('No icons match that search.');
+            this.iconCount.setText(t('iconPickerModalNoIconsMatchThatSearch'));
         } else if (matches.length > shown.length) {
-            this.iconCount.setText(`Showing ${shown.length} of ${matches.length}. Search to narrow the list.`);
+            this.iconCount.setText(t('iconPickerModalShowing0Of1Search', shown.length, matches.length));
         } else {
-            this.iconCount.setText(`${matches.length} ${matches.length === 1 ? 'icon' : 'icons'}`);
+            this.iconCount.setText(tPlural('iconPickerModalCountOne', 'iconPickerModalCountOther', matches.length));
         }
         this.iconMore.hidden = matches.length <= shown.length;
     }
@@ -425,8 +426,8 @@ export class IconPickerModal extends Modal {
             cls: 'storyteller-icon-picker-emoji-input',
             attr: {
                 type: 'text',
-                placeholder: 'Type or paste any emoji',
-                'aria-label': 'Type or paste any emoji',
+                placeholder: t('iconPickerModalTypeOrPasteAnyEmoji'),
+                'aria-label': t('iconPickerModalTypeOrPasteAnyEmoji'),
                 autocomplete: 'off',
                 spellcheck: 'false',
             },
@@ -461,7 +462,7 @@ export class IconPickerModal extends Modal {
             this.emojiHint.setText('');
             this.setValue(typed);
         } else {
-            this.emojiHint.setText('That is not an emoji. Paste an emoji or pick one below.');
+            this.emojiHint.setText(t('iconPickerModalThatIsNotAnEmoji'));
         }
     }
 
@@ -472,15 +473,15 @@ export class IconPickerModal extends Modal {
 
         const actions = panel.createDiv({
             cls: 'storyteller-icon-picker-actions',
-            attr: { role: 'group', 'aria-label': 'Image source' },
+            attr: { role: 'group', 'aria-label': t('iconPickerModalImageSource') },
         });
-        this.actionButton(actions, 'folder-open', 'From vault', () => this.pickFromVault());
-        this.actionButton(actions, 'upload', 'Upload from this device', () => this.uploadInput.click());
-        this.webToggle = this.actionButton(actions, 'globe', 'From the web', () => this.toggleWebForm());
+        this.actionButton(actions, 'folder-open', t('iconPickerModalFromVault'), () => this.pickFromVault());
+        this.actionButton(actions, 'upload', t('iconPickerModalUploadFromThisDevice'), () => this.uploadInput.click());
+        this.webToggle = this.actionButton(actions, 'globe', t('iconPickerModalFromTheWeb'), () => this.toggleWebForm());
         this.webToggle.setAttribute('aria-expanded', 'false');
         this.webToggle.setAttribute('aria-controls', `storyteller-icon-picker-${this.uid}-web`);
 
-        this.uploadInput = panel.createEl('input', { attr: { type: 'file', accept: 'image/*', 'aria-label': 'Upload an image' } });
+        this.uploadInput = panel.createEl('input', { attr: { type: 'file', accept: 'image/*', 'aria-label': t('iconPickerModalUploadAnImage') } });
         this.uploadInput.hidden = true;
         this.uploadInput.addEventListener('change', () => {
             const file = this.uploadInput.files?.[0];
@@ -500,8 +501,8 @@ export class IconPickerModal extends Modal {
             cls: 'storyteller-icon-picker-url',
             attr: {
                 type: 'url',
-                placeholder: 'https://example.com/dragon.png',
-                'aria-label': 'Image link',
+                placeholder: t('iconPickerModalHttpsExampleComDragonPng'),
+                'aria-label': t('iconPickerModalImageLink'),
                 inputmode: 'url',
                 autocomplete: 'off',
                 spellcheck: 'false',
@@ -514,15 +515,15 @@ export class IconPickerModal extends Modal {
         const toggle = this.webForm.createEl('label', { cls: 'storyteller-icon-picker-toggle' });
         this.saveCopy = toggle.createEl('input', { attr: { type: 'checkbox' } });
         this.saveCopy.checked = true;
-        toggle.createSpan({ text: 'Save a copy in my vault' });
+        toggle.createSpan({ text: t('iconPickerModalSaveACopyInMy') });
         this.webForm.createDiv({
             cls: 'storyteller-icon-picker-help',
-            text: `Copies are saved in ${this.uploadFolder()}, so they keep loading and export cleanly. Without a copy, the timeline loads the image from the site.`,
+            text: t('iconPickerModalCopiesAreSavedIn0', this.uploadFolder()),
         });
 
         this.useLinkButton = this.webForm.createEl('button', {
             cls: 'mod-cta',
-            text: 'Use this image',
+            text: t('iconPickerModalUseThisImage'),
             attr: { type: 'button' },
         });
         this.useLinkButton.disabled = true;
@@ -553,38 +554,38 @@ export class IconPickerModal extends Modal {
             if (!image) return;
             const path = image.filePath;
             if (parseIconValue(path)?.kind !== 'vault' || !this.app.vault.getAbstractFileByPath(path)) {
-                new Notice(UNSUPPORTED_IMAGE);
+                new Notice(unsupportedImage());
                 return;
             }
             this.setValue(path);
-            this.setStatus('Image selected from your vault.');
+            this.setStatus(t('iconPickerModalImageSelectedFromYourVault'));
         }).open();
     }
 
     private async uploadLocalFile(file: File): Promise<void> {
         if (this.busy) return;
         if (!file.type.startsWith('image/') && !IMAGE_NAME.test(file.name)) {
-            new Notice(UNSUPPORTED_IMAGE);
+            new Notice(unsupportedImage());
             return;
         }
         if (file.size > MAX_ICON_DOWNLOAD_BYTES) {
-            new Notice('That image is too large. Choose one that is under 20 megabytes.');
+            new Notice(t('iconPickerModalThatImageIsTooLarge'));
             return;
         }
         const name = uploadFileName(file.name, Date.now());
         const path = `${this.uploadFolder()}/${name}`;
         if (parseIconValue(path)?.kind !== 'vault') {
-            new Notice(UNSUPPORTED_IMAGE);
+            new Notice(unsupportedImage());
             return;
         }
-        this.setBusy(true, 'Saving image...');
+        this.setBusy(true, t('iconPickerModalSavingImage'));
         try {
             await this.saveToUploads(path, await file.arrayBuffer(), titleFromName(name));
             this.setValue(path);
-            this.setStatus(`Image uploaded: ${name}`);
+            this.setStatus(t('imageUploaded', name));
         } catch {
             this.setStatus('');
-            new Notice('Could not save that image in your vault. Try again.');
+            new Notice(t('iconPickerModalCouldNotSaveThatImage'));
         } finally {
             this.setBusy(false);
         }
@@ -600,7 +601,7 @@ export class IconPickerModal extends Modal {
             return;
         }
         if (!url) {
-            this.urlHint.setText('Enter a full web link to the image.');
+            this.urlHint.setText(t('iconPickerModalEnterAFullWebLink'));
             return;
         }
         this.urlHint.setText('');
@@ -610,7 +611,7 @@ export class IconPickerModal extends Modal {
         img.referrerPolicy = 'no-referrer';
         img.onerror = () => {
             this.urlPreview.replaceChildren();
-            this.urlHint.setText('No preview for that link. You can still use it if it is a direct image link.');
+            this.urlHint.setText(t('iconPickerModalNoPreviewForThatLink'));
         };
         img.src = url;
         this.urlPreview.appendChild(img);
@@ -620,7 +621,7 @@ export class IconPickerModal extends Modal {
         if (this.busy) return;
         const url = validateWebImageUrl(this.urlInput.value);
         if (!url) {
-            new Notice('Enter a full web link to the image.');
+            new Notice(t('iconPickerModalEnterAFullWebLink'));
             return;
         }
         if (!this.saveCopy.checked) {
@@ -628,12 +629,12 @@ export class IconPickerModal extends Modal {
             this.setStatus('Linked. The timeline loads this image from the site, and PNG export may not include it.');
             return;
         }
-        this.setBusy(true, 'Downloading image...');
+        this.setBusy(true, t('iconPickerModalDownloadingImage'));
         try {
             const path = await this.downloadWebImage(url);
             if (path) {
                 this.setValue(path);
-                this.setStatus(`Saved a copy in your vault: ${path}`);
+                this.setStatus(t('iconPickerModalSavedACopyInYour', path));
             } else {
                 this.setStatus('');
             }
@@ -648,26 +649,26 @@ export class IconPickerModal extends Modal {
         try {
             response = await requestUrl({ url, method: 'GET', throw: false });
         } catch {
-            new Notice('Could not reach that link. Check the address and your connection.');
+            new Notice(t('iconPickerModalCouldNotReachThatLink'));
             return null;
         }
         if (response.status >= 400) {
-            new Notice(`That site answered with an error (${response.status}). Check the link.`);
+            new Notice(t('iconPickerModalThatSiteAnsweredWithAn', response.status));
             return null;
         }
         const size = response.arrayBuffer.byteLength;
         if (size === 0) {
-            new Notice('That link returned an empty file.');
+            new Notice(t('iconPickerModalThatLinkReturnedAnEmpty'));
             return null;
         }
         if (size > MAX_ICON_DOWNLOAD_BYTES) {
-            new Notice('That image is too large to save. The limit is 20 megabytes.');
+            new Notice(t('iconPickerModalThatImageIsTooLarge2'));
             return null;
         }
         const contentType = headerValue(response.headers, 'content-type');
         const name = webImageFileName(url, contentType, Date.now());
         if (!name) {
-            new Notice('That link does not point to a picture. Try a direct link to an image file.');
+            new Notice(t('iconPickerModalThatLinkDoesNotPoint'));
             return null;
         }
         const path = `${this.uploadFolder()}/${name}`;
@@ -675,7 +676,7 @@ export class IconPickerModal extends Modal {
             await this.saveToUploads(path, response.arrayBuffer, titleFromName(name));
             return path;
         } catch {
-            new Notice('Could not save that image in your vault. Try again.');
+            new Notice(t('iconPickerModalCouldNotSaveThatImage'));
             return null;
         }
     }
@@ -705,11 +706,11 @@ export class IconPickerModal extends Modal {
         const panel = this.makePanel(body, 'recent');
         this.recentEmpty = panel.createDiv({
             cls: 'storyteller-icon-picker-empty',
-            text: 'No recent picks yet. Choose an icon and it will appear here.',
+            text: t('iconPickerModalNoRecentPicksYetChoose'),
         });
         this.recentGrid = panel.createDiv({
             cls: 'storyteller-icon-picker-grid',
-            attr: { role: 'group', 'aria-label': 'Recent icons' },
+            attr: { role: 'group', 'aria-label': t('iconPickerModalRecentIcons') },
         });
     }
 
@@ -811,7 +812,7 @@ export class IconPickerModal extends Modal {
     private refreshFooter(): void {
         if (!this.footerPreview) return;
         renderIconPreview(this.footerPreview, this.value, this.colour, this.app);
-        this.footerLabel.setText(this.value ? describeValue(this.value) : 'No icon chosen');
+        this.footerLabel.setText(this.value ? describeValue(this.value) : t('iconPickerModalNoIconChosen'));
         this.chooseButton.disabled = !this.value;
         this.contentEl.querySelectorAll<HTMLElement>('.storyteller-icon-picker-cell').forEach(cell => {
             this.markCell(cell, cell.dataset.value === this.value);
@@ -828,8 +829,8 @@ export class IconPickerModal extends Modal {
         renderIconPreview(chip, isImage ? this.value : null, null, this.app);
         this.imageCurrent.createSpan({
             text: isImage && this.value
-                ? `Selected image: ${shortenValue(this.value, 80)}`
-                : 'No image selected yet. Choose one below.',
+                ? t('iconPickerModalSelectedImage0', shortenValue(this.value, 80))
+                : t('iconPickerModalNoImageSelectedYetChoose'),
         });
     }
 
@@ -867,7 +868,7 @@ export function addIconSetting(
     target: { icon?: string; iconColor?: string }
 ): Setting {
     let clearButton: { setDisabled(disabled: boolean): unknown } | null = null;
-    const setting = new Setting(parent).setName('Icon or image');
+    const setting = new Setting(parent).setName(t('iconPickerModalIconOrImage'));
     const chip = setting.controlEl.createDiv({ cls: 'storyteller-icon-picker-chip' });
 
     const refresh = (): void => {
@@ -877,8 +878,8 @@ export function addIconSetting(
     };
 
     setting.addButton(button => button
-        .setButtonText('Choose')
-        .setTooltip('Choose an icon, emoji or image')
+        .setButtonText(t('iconPickerModalChoose'))
+        .setTooltip(t('iconPickerModalChooseAnIconEmojiOr'))
         .onClick(() => {
             new IconPickerModal(app, plugin, {
                 current: target.icon,
@@ -893,8 +894,8 @@ export function addIconSetting(
     setting.addButton(button => {
         clearButton = button;
         button
-            .setButtonText('Clear')
-            .setTooltip('Remove the icon')
+            .setButtonText(t('entityCustomFieldsEditorClear'))
+            .setTooltip(t('iconPickerModalRemoveTheIcon'))
             .onClick(() => {
                 target.icon = undefined;
                 target.iconColor = undefined;
@@ -916,12 +917,12 @@ function describeValue(value: string): string {
     const parsed = parseIconValue(value);
     switch (parsed?.kind) {
         case 'lucide': return `Icon: ${parsed.ref}`;
-        case 'ink': return `Map symbol: ${parsed.ref}`;
-        case 'pack': return `Icon pack: ${shortenValue(value, 60)}`;
+        case 'ink': return t('iconPickerModalMapSymbol', parsed.ref);
+        case 'pack': return t('iconPickerModalIconPack', shortenValue(value, 60));
         case 'emoji': return 'Emoji';
         case 'vault': return `Image: ${shortenValue(parsed.ref, 60)}`;
-        case 'url': return `Web image: ${shortenValue(parsed.ref, 60)}`;
-        case 'data': return 'Embedded image';
+        case 'url': return t('iconPickerModalWebImage', shortenValue(parsed.ref, 60));
+        case 'data': return t('iconPickerModalEmbeddedImage');
         default: return shortenValue(value, 60);
     }
 }

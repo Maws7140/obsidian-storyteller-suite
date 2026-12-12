@@ -146,7 +146,7 @@ export class EventModal extends ResponsiveModal {
                                             this.refresh(); // Refresh to show applied values
                                         } catch {
                                             
-                                            new Notice('Error applying default template');
+                                            new Notice(t('sceneDefaultTemplateError'));
                                         }
                                         resolve();
                                     })(); },
@@ -154,7 +154,7 @@ export class EventModal extends ResponsiveModal {
                                 ).open();
                             }).catch((error) => {
                                 
-                                new Notice('Failed to load template application dialog');
+                                new Notice(t('eventModalFailedToLoadTemplateApplication'));
                                 resolve();
                             });
                         });
@@ -175,11 +175,11 @@ export class EventModal extends ResponsiveModal {
         // --- Template Selector (for new events) ---
         if (this.isNew) {
             new Setting(contentEl)
-                .setName('Start from template')
-                .setDesc('Optionally start with a pre-configured event template')
+                .setName(t('sceneStartFromTemplate'))
+                .setDesc(t('eventModalOptionallyStartWithAPre'))
                 .addButton(button => button
-                    .setButtonText('Choose template')
-                    .setTooltip('Select an event template')
+                    .setButtonText(t('sceneChooseTemplate'))
+                    .setTooltip(t('eventModalSelectAnEventTemplate'))
                     .onClick(() => {
                         new TemplatePickerModal(
                             this.app,
@@ -198,11 +198,11 @@ export class EventModal extends ResponsiveModal {
                                                 (variableValues, entityFileNames) => { void (async () => {
                                                     try {
                                                         await this.applyTemplateToEventWithVariables(template, variableValues);
-                                                        new Notice(`Template "${template.name}" applied`);
+                                                        new Notice(t('templateApplied', template.name));
                                                         this.refresh();
                                                     } catch {
                                                         
-                                                        new Notice('Error applying template');
+                                                        new Notice(t('sceneTemplateError'));
                                                     }
                                                     resolve();
                                                 })(); },
@@ -214,7 +214,7 @@ export class EventModal extends ResponsiveModal {
                                     // No variables, apply directly
                                     await this.applyTemplateToEvent(template);
                                     this.refresh();
-                                    new Notice(`Template "${template.name}" applied`);
+                                    new Notice(t('templateApplied', template.name));
                                 }
                             })(); },
                             'event' // Filter to event templates only
@@ -240,8 +240,8 @@ export class EventModal extends ResponsiveModal {
 
         if (isVisible('dateTime')) {
             const dateSetting = new Setting(contentEl)
-                .setName('Date or range')
-                .setDesc('When the event actually occurred. Use the narrative section for when it is revealed.')
+                .setName(t('eventModalDateOrRange'))
+                .setDesc(t('eventModalWhenTheEventActuallyOccurred'))
                 .addText(text => text
                     .setPlaceholder(t('enterDateTime'))
                     .setValue(this.event.dateTime || '')
@@ -281,7 +281,7 @@ export class EventModal extends ResponsiveModal {
         if (isVisible('status')) {
             new Setting(contentEl)
                 .setName(t('status'))
-                .setDesc('A short project-specific state such as planned, occurred, or disputed')
+                .setDesc(t('eventModalAShortProjectSpecificState'))
                 .addText(text => text
                     .setValue(this.event.status || '')
                     .onChange(value => { this.event.status = value || undefined; }));
@@ -290,14 +290,14 @@ export class EventModal extends ResponsiveModal {
         // --- Gantt-style Fields ---
         const timelineSection = isVisible('timeline')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Timeline options',
-                description: 'Milestone styling, progress, and prerequisite events',
+                title: t('eventModalTimelineOptions'),
+                description: t('eventModalMilestoneStylingProgressAndPrerequisite'),
                 icon: 'git-commit-horizontal',
             })
             : null;
         if (timelineSection) new Setting(timelineSection)
-            .setName('Milestone')
-            .setDesc('Mark this event as a key story moment')
+            .setName(t('milestone'))
+            .setDesc(t('eventModalMarkThisEventAsA'))
             .addToggle(toggle => toggle
                 .setValue(this.event.isMilestone || false)
                 .onChange(value => { this.event.isMilestone = value; }));
@@ -307,8 +307,8 @@ export class EventModal extends ResponsiveModal {
         // picker alone has no way back to "no choice made".
         if (timelineSection) {
         const colorSetting = new Setting(timelineSection)
-            .setName('Timeline colour')
-            .setDesc('Overrides the lane colour, and the milestone gold, on the timeline')
+            .setName(t('eventModalTimelineColour'))
+            .setDesc(t('eventModalOverridesTheLaneColourAnd'))
             .addColorPicker(picker => picker
                 // Opens on whatever the event would have drawn as anyway, so
                 // the picker starts from the current appearance.
@@ -316,15 +316,15 @@ export class EventModal extends ResponsiveModal {
                 .onChange(value => { this.event.color = value; }));
         colorSetting.addExtraButton(button => button
             .setIcon('rotate-ccw')
-            .setTooltip('Use the default colour')
+            .setTooltip(t('eventModalUseTheDefaultColour'))
             .onClick(() => {
                 this.event.color = undefined;
                 this.onOpen();
             }));
 
         new Setting(timelineSection)
-            .setName('Progress')
-            .setDesc('Completion percentage (0-100)')
+            .setName(t('progress'))
+            .setDesc(t('eventModalCompletionPercentage0100'))
             .addSlider(slider => slider
                 .setLimits(0, 100, 5)
                 .setValue(this.event.progress || 0)
@@ -332,8 +332,8 @@ export class EventModal extends ResponsiveModal {
 
         // Dependencies (stored as stable event IDs with resolved display names)
         const dependenciesSetting = new Setting(timelineSection)
-            .setName('Dependencies')
-            .setDesc('Events that must occur before this one');
+            .setName(t('dependencies'))
+            .setDesc(t('eventModalEventsThatMustOccurBefore'));
         const dependenciesListEl = dependenciesSetting.controlEl.createDiv('storyteller-modal-list');
         const renderDependenciesList = () => {
             dependenciesListEl.empty();
@@ -346,7 +346,7 @@ export class EventModal extends ResponsiveModal {
                     itemEl.createSpan({ text: depLabel });
                     new ButtonComponent(itemEl)
                         .setClass('storyteller-modal-list-remove')
-                        .setTooltip(`Remove ${depLabel}`)
+                        .setTooltip(t('removeX', depLabel))
                         .setIcon('cross')
                         .onClick(() => {
                             this.removeDependency(index);
@@ -357,8 +357,8 @@ export class EventModal extends ResponsiveModal {
         };
         renderDependenciesList();
         dependenciesSetting.addButton(button => button
-            .setButtonText('Add dependency')
-            .setTooltip('Add event dependency')
+            .setButtonText(t('eventModalAddDependency'))
+            .setTooltip(t('eventModalAddEventDependency'))
             .setCta()
             .onClick(() => {
                 // Use EventSuggestModal (we'll need to create this or reuse existing suggest pattern)
@@ -367,7 +367,7 @@ export class EventModal extends ResponsiveModal {
                         const selectedId = selectedEvent.id || selectedEvent.name;
                         const currentId = this.event.id || this.event.name;
                         if (selectedId === currentId) {
-                            new Notice('An event cannot depend on itself.');
+                            new Notice(t('eventModalAnEventCannotDependOn'));
                             return;
                         }
                         if (!this.event.dependencies) {
@@ -381,7 +381,7 @@ export class EventModal extends ResponsiveModal {
                             this.event.dependencyNames.push(selectedEvent.name);
                             renderDependenciesList();
                         } else {
-                            new Notice(`Dependency "${selectedEvent.name}" already added.`);
+                            new Notice(t('eventModalDependency0AlreadyAdded', selectedEvent.name));
                         }
                     }
                 }).open();
@@ -403,8 +403,8 @@ export class EventModal extends ResponsiveModal {
         );
         const narrativeSection = isVisible('narrative')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Narrative',
-                description: 'Control when and how this event is revealed',
+                title: t('eventModalNarrative'),
+                description: t('eventModalControlWhenAndHowThis'),
                 icon: 'between-horizontal-start',
                 open: hasNarrative,
             })
@@ -413,8 +413,8 @@ export class EventModal extends ResponsiveModal {
         let flashForwardToggle: { setValue(value: boolean): unknown } | undefined;
         let flashbackToggle: { setValue(value: boolean): unknown } | undefined;
         new Setting(narrativeSection)
-            .setName('Flashback')
-            .setDesc('Mark this event as a flashback (occurs earlier than narrated)')
+            .setName(t('campaignSceneKindFlashback'))
+            .setDesc(t('eventModalMarkThisEventAsA2'))
             .addToggle(toggle => {
                 flashbackToggle = toggle;
                 return toggle
@@ -426,8 +426,8 @@ export class EventModal extends ResponsiveModal {
             });
 
         new Setting(narrativeSection)
-            .setName('Flash-forward')
-            .setDesc('Mark this event as a flash-forward (occurs later than narrated)')
+            .setName(t('eventModalFlashForward'))
+            .setDesc(t('eventModalMarkThisEventAsA3'))
             .addToggle(toggle => {
                 flashForwardToggle = toggle;
                 return toggle
@@ -439,8 +439,8 @@ export class EventModal extends ResponsiveModal {
             });
 
         new Setting(narrativeSection)
-            .setName('Narrative sequence')
-            .setDesc('Optional reading-order number used when several events share a narrative date')
+            .setName(t('eventModalNarrativeSequence'))
+            .setDesc(t('eventModalOptionalReadingOrderNumberUsed'))
             .addText(text => {
                 text.inputEl.type = 'number';
                 text.inputEl.min = '0';
@@ -452,8 +452,8 @@ export class EventModal extends ResponsiveModal {
             });
 
         const narrativeDateSetting = new Setting(narrativeSection)
-            .setName('Narrative date')
-            .setDesc('When this event is revealed or narrated; Narrative order positions it here')
+            .setName(t('eventModalNarrativeDate'))
+            .setDesc(t('eventModalWhenThisEventIsRevealed'))
             .addText(text => text
                 .setValue(this.event.narrativeMarkers?.narrativeDate || '')
                 .setPlaceholder('E.g., 2024-01-15')
@@ -465,10 +465,10 @@ export class EventModal extends ResponsiveModal {
         this.updateDateValidation(narrativeDateSetting, this.event.narrativeMarkers?.narrativeDate || '', true);
 
         const targetEventSetting = new Setting(narrativeSection)
-            .setName('Frame event')
-            .setDesc('The event from which this flashback/flash-forward is told');
+            .setName(t('eventModalFrameEvent'))
+            .setDesc(t('eventModalTheEventFromWhichThis'));
         const targetEventDisplay = targetEventSetting.controlEl.createSpan({
-            text: this.event.narrativeMarkers?.targetEvent || 'None',
+            text: this.event.narrativeMarkers?.targetEvent || t('noneOption'),
             cls: 'storyteller-modal-target-event'
         });
         const targetRef = this.event.narrativeMarkers?.targetEvent;
@@ -479,7 +479,7 @@ export class EventModal extends ResponsiveModal {
             });
         }
         targetEventSetting.addButton(button => button
-            .setButtonText('Select event')
+            .setButtonText(t('eventModalSelectEvent'))
             .onClick(() => {
                 new EventSuggestModal(this.app, this.plugin, (selectedEvent) => {
                     if (selectedEvent && selectedEvent.name) {
@@ -490,20 +490,20 @@ export class EventModal extends ResponsiveModal {
                 }).open();
             }))
             .addButton(button => button
-                .setButtonText('Clear')
+                .setButtonText(t('entityCustomFieldsEditorClear'))
                 .onClick(() => {
                     if (!this.event.narrativeMarkers) this.event.narrativeMarkers = {};
                     this.event.narrativeMarkers.targetEvent = undefined;
-                    targetEventDisplay.setText('None');
+                    targetEventDisplay.setText(t('noneOption'));
                 }));
 
         new Setting(narrativeSection)
-            .setName('Narrative context')
-            .setDesc('Description of how this event is narrated or framed in the story')
+            .setName(t('eventModalNarrativeContext'))
+            .setDesc(t('eventModalDescriptionOfHowThisEvent'))
             .addTextArea(text => {
                 text
                     .setValue(this.event.narrativeMarkers?.narrativeContext || '')
-                    .setPlaceholder('E.g., "told by the protagonist in a fever dream"')
+                    .setPlaceholder(t('eventModalEGToldByThe'))
                     .onChange(value => {
                         if (!this.event.narrativeMarkers) this.event.narrativeMarkers = {};
                         this.event.narrativeMarkers.narrativeContext = value || undefined;
@@ -519,8 +519,8 @@ export class EventModal extends ResponsiveModal {
         // so the timeline needs somewhere to read that from.
         const provenanceSection = isVisible('provenance')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Provenance',
-                description: 'Certainty, sources, claims, and disputes',
+                title: t('eventModalProvenance'),
+                description: t('eventModalCertaintySourcesClaimsAndDisputes'),
                 icon: 'scan-search',
                 open: Boolean(this.event.certainty || this.event.sources?.length || this.event.claimedBy?.length || this.event.disputedBy?.length),
             })
@@ -528,8 +528,8 @@ export class EventModal extends ResponsiveModal {
 
         if (provenanceSection) {
         new Setting(provenanceSection)
-            .setName('Certainty')
-            .setDesc('How firmly this event is established. Anything less than established draws faded on the timeline.')
+            .setName(t('eventModalCertainty'))
+            .setDesc(t('eventModalHowFirmlyThisEventIs'))
             .addDropdown(dropdown => dropdown
                 .addOptions({
                     established: 'Established',
@@ -546,12 +546,12 @@ export class EventModal extends ResponsiveModal {
                 }));
 
         new Setting(provenanceSection)
-            .setName('Sources')
-            .setDesc('Where the account of this event comes from, one per line')
+            .setName(t('eventModalSources'))
+            .setDesc(t('eventModalWhereTheAccountOfThis'))
             .addTextArea(text => {
                 text
                     .setValue((this.event.sources || []).join('\n'))
-                    .setPlaceholder('E.g., the abbey chronicle')
+                    .setPlaceholder(t('eventModalEGTheAbbeyChronicle'))
                     .onChange(value => {
                         const lines = value.split('\n').map(line => line.trim()).filter(Boolean);
                         this.event.sources = lines.length ? lines : undefined;
@@ -561,36 +561,36 @@ export class EventModal extends ResponsiveModal {
 
         const claimList = (label: string, description: string, read: () => string[], write: (names: string[]) => void) => {
             const setting = new Setting(provenanceSection).setName(label).setDesc(description);
-            const display = setting.controlEl.createSpan({ text: read().join(', ') || 'None' });
+            const display = setting.controlEl.createSpan({ text: read().join(', ') || t('noneOption') });
             setting.addButton(button => button
-                .setButtonText('Add character')
+                .setButtonText(t('addCharacter'))
                 .onClick(() => {
                     new CharacterSuggestModal(this.app, this.plugin, (character) => {
                         if (!character?.name) return;
                         const names = read();
                         if (names.includes(character.name)) return;
                         write([...names, character.name]);
-                        display.setText(read().join(', ') || 'None');
+                        display.setText(read().join(', ') || t('noneOption'));
                     }).open();
                 }))
                 .addButton(button => button
-                    .setButtonText('Clear')
+                    .setButtonText(t('entityCustomFieldsEditorClear'))
                     .onClick(() => {
                         write([]);
-                        display.setText('None');
+                        display.setText(t('noneOption'));
                     }));
         };
 
         claimList(
-            'Claimed by',
-            'Characters who say this happened. Not the same as who was there.',
+            t('eventModalClaimedBy'),
+            t('eventModalCharactersWhoSayThisHappened'),
             () => this.event.claimedBy || [],
             names => { this.event.claimedBy = names.length ? names : undefined; }
         );
 
         claimList(
-            'Disputed by',
-            'Characters who say this did not happen',
+            t('eventModalDisputedBy'),
+            t('eventModalCharactersWhoSayThisDid'),
             () => this.event.disputedBy || [],
             names => { this.event.disputedBy = names.length ? names : undefined; }
         );
@@ -598,8 +598,8 @@ export class EventModal extends ResponsiveModal {
 
         const mediaSection = isVisible('media') || isVisible('icon')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Media',
-                description: 'Cover image and associated gallery images',
+                title: t('eventModalMedia'),
+                description: t('eventModalCoverImageAndAssociatedGallery'),
                 icon: 'images',
                 open: Boolean(this.event.profileImagePath || this.event.images?.length || this.event.icon),
             })
@@ -637,8 +637,8 @@ export class EventModal extends ResponsiveModal {
         // --- Links ---
         const relationshipsSection = isVisible('characters') || isVisible('location')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'People and place',
-                description: 'Who was involved and where it happened',
+                title: t('eventModalPeopleAndPlace'),
+                description: t('eventModalWhoWasInvolvedAndWhere'),
                 icon: 'map-pin',
                 open: Boolean(this.event.characters?.length || this.event.location),
             })
@@ -785,28 +785,28 @@ export class EventModal extends ResponsiveModal {
         // --- Tags ---
         const organizationSection = isVisible('organization')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Organization',
-                description: 'Tags, groups, and timeline branches',
+                title: t('eventModalOrganization'),
+                description: t('eventModalTagsGroupsAndTimelineBranches'),
                 icon: 'tags',
                 open: Boolean(this.event.tags?.length || this.event.groups?.length || this.event.branches?.length),
             })
             : null;
         if (organizationSection) {
         const tagsSetting = new Setting(organizationSection)
-            .setName('Event tags')
-            .setDesc('Tags for categorization and filtering');
+            .setName(t('eventModalEventTags'))
+            .setDesc(t('eventModalTagsForCategorizationAndFiltering'));
         const tagsListEl = tagsSetting.controlEl.createDiv('storyteller-modal-list');
         const renderTagsList = () => {
             tagsListEl.empty();
             if (!this.event.tags || this.event.tags.length === 0) {
-                tagsListEl.createEl('span', { text: 'No tags', cls: 'storyteller-modal-list-empty' });
+                tagsListEl.createEl('span', { text: t('eventModalNoTags'), cls: 'storyteller-modal-list-empty' });
             } else {
                 this.event.tags.forEach((tag, index) => {
                     const itemEl = tagsListEl.createDiv('storyteller-modal-list-item');
                     itemEl.createSpan({ text: tag });
                     new ButtonComponent(itemEl)
                         .setClass('storyteller-modal-list-remove')
-                        .setTooltip(`Remove tag: ${tag}`)
+                        .setTooltip(t('eventModalRemoveTag0', tag))
                         .setIcon('cross')
                         .onClick(() => {
                             this.event.tags?.splice(index, 1);
@@ -817,13 +817,13 @@ export class EventModal extends ResponsiveModal {
         };
         renderTagsList();
         tagsSetting.addButton(button => button
-            .setButtonText('Add tag')
-            .setTooltip('Add a tag to this event')
+            .setButtonText(t('eventModalAddTag'))
+            .setTooltip(t('eventModalAddATagToThis'))
             .setCta()
             .onClick(() => {
                 new PromptModal(this.app, {
-                    title: 'Add Tag',
-                    label: 'Tag name',
+                    title: t('eventModalAddTag2'),
+                    label: t('campaignQuickTagName'),
                     defaultValue: '',
                     onSubmit: (tagName: string) => {
                         const trimmed = tagName.trim();
@@ -835,7 +835,7 @@ export class EventModal extends ResponsiveModal {
                                 this.event.tags.push(trimmed);
                                 renderTagsList();
                             } else {
-                                new Notice(`Tag "${trimmed}" already added.`);
+                                new Notice(t('eventModalTag0AlreadyAdded', trimmed));
                             }
                         }
                     }
@@ -850,7 +850,7 @@ export class EventModal extends ResponsiveModal {
         const forks = this.plugin.getTimelineForks();
         if (forks.length > 0) {
             organizationSection.createEl('p', {
-                text: 'Assign this event to alternate timeline forks',
+                text: t('eventModalAssignThisEventToAlternate'),
                 cls: 'storyteller-modal-description'
             });
             this.forkSelectorContainer = organizationSection.createDiv('storyteller-fork-selector-container');
@@ -864,8 +864,8 @@ export class EventModal extends ResponsiveModal {
         this.customFieldsEditor.renderDefinedFields(contentEl);
         if (isVisible('customFields')) {
             const customFieldsSection = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Additional properties specific to this project',
+                title: t('customFields'),
+                description: t('bookModalAdditionalPropertiesSpecificToThis'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys(this.event.customFields || {}).length),
             });
@@ -906,13 +906,13 @@ export class EventModal extends ResponsiveModal {
         const trimmed = value.trim();
         setting.settingEl.toggleClass('storyteller-setting-invalid', Boolean(trimmed) && !this.isValidDate(trimmed));
         if (!trimmed) {
-            setting.setDesc(optional ? 'Optional' : 'Undated events are saved but do not appear on the timeline.');
+            setting.setDesc(optional ? t('descriptionOptionalDesc') : t('eventModalUndatedEventsAreSavedBut'));
             return;
         }
         const parsed = parseTimelineDate(trimmed);
         setting.setDesc(this.isValidDate(trimmed)
-            ? (parsed.approximate ? 'Recognized as an approximate date.' : 'Recognized date.')
-            : `This date cannot be placed on the active timeline: ${parsed.error || 'unrecognized date'}`);
+            ? (parsed.approximate ? t('eventModalRecognizedAsAnApproximateDate') : t('eventModalRecognizedDate'))
+            : t('dateNotOnTimeline', parsed.error || t('unrecognizedDate')));
     }
 
     private isValidDate(value: string): boolean {
@@ -938,7 +938,7 @@ export class EventModal extends ResponsiveModal {
     private validateDateForSave(value: string | undefined, label: string): boolean {
         const trimmed = value?.trim();
         if (!trimmed || this.isValidDate(trimmed)) return true;
-        new Notice(`Fix the ${label} before saving. Storyteller cannot place "${trimmed}" on the timeline.`);
+        new Notice(t('eventModalFixThe0BeforeSaving', label, trimmed));
         return false;
     }
 
@@ -947,22 +947,22 @@ export class EventModal extends ResponsiveModal {
         const direction = markers?.isFlashback ? 'flashback' : markers?.isFlashforward ? 'flash-forward' : null;
         if (!direction) return true;
         if (!markers?.narrativeDate?.trim()) {
-            new Notice(`Add a narrative date so the ${direction} has a real position in Narrative order.`);
+            new Notice(t('eventModalAddANarrativeDateSo', direction));
             return false;
         }
         if (!this.event.dateTime?.trim()) {
-            new Notice(`Add the event's chronological date so Storyteller can determine the ${direction} direction.`);
+            new Notice(t('eventModalAddTheEventSChronological', direction));
             return false;
         }
         const occurred = this.datePosition(this.event.dateTime);
         const narrated = this.datePosition(markers.narrativeDate);
         if (occurred === undefined || narrated === undefined) return true;
         if (markers.isFlashback && occurred >= narrated) {
-            new Notice('A flashback must occur before its narrative date. Adjust one of the dates before saving.');
+            new Notice(t('eventModalAFlashbackMustOccurBefore'));
             return false;
         }
         if (markers.isFlashforward && occurred <= narrated) {
-            new Notice('A flash-forward must occur after its narrative date. Adjust one of the dates before saving.');
+            new Notice(t('eventModalAFlashForwardMustOccur'));
             return false;
         }
         return true;
@@ -994,14 +994,14 @@ export class EventModal extends ResponsiveModal {
 
         // Update Select/Change button text
         if (this.selectLocationButton !== undefined) {
-            this.selectLocationButton.setButtonText(this.event.location ? 'Change location' : 'Select location');
+            this.selectLocationButton.setButtonText(this.event.location ? t('eventModalChangeLocation') : t('eventModalSelectLocation'));
         }
 
         // Add clear button if location is set and button doesn't exist
         if (this.event.location && !existingClearButton) {
             this.locationSetting.addButton(button => button
                 .setIcon('cross')
-                .setTooltip('Clear location (set to none)')
+                .setTooltip(t('eventModalClearLocationSetToNone'))
                 .setClass('mod-warning')
                 .setClass('storyteller-clear-location-button') // Add class for identification
                 .onClick(() => {
@@ -1030,7 +1030,7 @@ export class EventModal extends ResponsiveModal {
             itemEl.createSpan({ text: item });
             new ButtonComponent(itemEl)
                 .setClass('storyteller-modal-list-remove')
-                .setTooltip(`Remove ${item}`)
+                .setTooltip(t('removeX', item))
                 .setIcon('cross')
                 .onClick(() => {
                     if (type === 'character' && this.event.characters) {
@@ -1062,10 +1062,10 @@ export class EventModal extends ResponsiveModal {
         );
 
         new Setting(container)
-            .setName('Timeline forks')
-            .setDesc('Add this event to alternate timelines')
+            .setName(t('eventModalTimelineForks'))
+            .setDesc(t('eventModalAddThisEventToAlternate'))
             .addDropdown(dropdown => {
-                dropdown.addOption('', '-- select a fork --');
+                dropdown.addOption('', t('eventModalSelectAFork'));
                 allForks.forEach(fork => {
                     // Only show forks that don't already contain this event
                     if (!selectedForkIds.has(fork.id)) {
@@ -1128,7 +1128,7 @@ export class EventModal extends ResponsiveModal {
 
     private async applyTemplateToEventWithVariables(template: Template, variableValues: Record<string, TemplateVariableValue>): Promise<void> {
         if (!template.entities.events || template.entities.events.length === 0) {
-            new Notice('This template does not contain any events');
+            new Notice(t('eventModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -1155,7 +1155,7 @@ export class EventModal extends ResponsiveModal {
 
     private async applyTemplateToEvent(template: Template): Promise<void> {
         if (!template.entities.events || template.entities.events.length === 0) {
-            new Notice('This template does not contain any events');
+            new Notice(t('eventModalThisTemplateDoesNotContain'));
             return;
         }
 

@@ -1,3 +1,4 @@
+import { enumLabel } from '../i18n/enumLabels';
 import { App, Modal, Setting, Notice, setIcon } from 'obsidian';
 import { TimelineTrack, Character, Location, Group } from '../types';
 import { t } from '../i18n/strings';
@@ -40,20 +41,20 @@ export class TrackManagerModal extends Modal {
         this.groups = this.plugin.getGroups();
 
         // Title
-        contentEl.createEl('h2', { text: t('manageTimelineTracks') || 'Manage Timeline Tracks' });
+        contentEl.createEl('h2', { text: t('manageTimelineTracks') });
 
         // Description
         contentEl.createDiv({
-            text: 'Timeline tracks allow you to view multiple filtered timelines simultaneously. Each track can show events for specific characters, locations, or custom criteria.',
+            text: t('trackManagerModalTimelineTracksAllowYouTo'),
             cls: 'storyteller-track-manager-desc'
         });
 
         // Add track button
         new Setting(contentEl)
-            .setName(t('addTrack') || 'Add Track')
-            .setDesc('Create a new timeline track')
+            .setName(t('addTrack'))
+            .setDesc(t('trackManagerModalCreateANewTimelineTrack'))
             .addButton(btn => btn
-                .setButtonText(t('add') || 'Add')
+                .setButtonText(t('add'))
                 .setCta()
                 .onClick(() => this.addNewTrack())
             );
@@ -65,12 +66,12 @@ export class TrackManagerModal extends Modal {
         // Buttons
         const buttonContainer = new Setting(contentEl);
         buttonContainer.addButton(btn => btn
-            .setButtonText(t('save') || 'Save')
+            .setButtonText(t('save'))
             .setCta()
             .onClick(() => this.save())
         );
         buttonContainer.addButton(btn => btn
-            .setButtonText(t('cancel') || 'Cancel')
+            .setButtonText(t('cancel'))
             .onClick(() => this.close())
         );
     }
@@ -97,7 +98,7 @@ export class TrackManagerModal extends Modal {
 
         if (this.tracks.length === 0) {
             this.trackListEl.createDiv({
-                text: 'No tracks created yet. Click "Add Track" to create your first timeline track.',
+                text: t('trackManagerModalNoTracksCreatedYetClick'),
                 cls: 'storyteller-empty-state'
             });
             return;
@@ -164,14 +165,14 @@ export class TrackManagerModal extends Modal {
 
         // Track type
         new Setting(detailsEl)
-            .setName(t('trackType') || 'Track Type')
+            .setName(t('trackType'))
             .addDropdown(dropdown => {
                 dropdown
-                    .addOption('global', 'Global (all events)')
-                    .addOption('character', 'Character-based')
-                    .addOption('location', 'Location-based')
-                    .addOption('group', 'Group-based')
-                    .addOption('custom', 'Custom filter')
+                    .addOption('global', t('timelineTrackModalGlobalAllEvents'))
+                    .addOption('character', t('trackManagerModalCharacterBased'))
+                    .addOption('location', t('trackManagerModalLocationBased'))
+                    .addOption('group', t('trackManagerModalGroupBased'))
+                    .addOption('custom', t('timelineTrackModalCustomFilter'))
                     .setValue(track.type)
                     .onChange(value => {
                         track.type = value as TimelineTrack['type'];
@@ -186,7 +187,7 @@ export class TrackManagerModal extends Modal {
 
         // Color picker
         new Setting(detailsEl)
-            .setName(t('trackColor') || 'Track Color')
+            .setName(t('trackColor'))
             .addColorPicker(color => {
                 color
                     .setValue(track.color || '#888888')
@@ -198,7 +199,7 @@ export class TrackManagerModal extends Modal {
 
         // Description
         new Setting(detailsEl)
-            .setName(t('description') || 'Description')
+            .setName(t('description'))
             .addTextArea(text => {
                 text
                     .setValue(track.description || '')
@@ -227,9 +228,9 @@ export class TrackManagerModal extends Modal {
         }
 
         new Setting(containerEl)
-            .setName(track.type.charAt(0).toUpperCase() + track.type.slice(1))
+            .setName(enumLabel('trackType', track.type))
             .addDropdown(dropdown => {
-                dropdown.addOption('', '-- select --');
+                dropdown.addOption('', t('templateApplicationModalSelect'));
                 options.forEach(opt => {
                     dropdown.addOption(opt.value, opt.label);
                 });
@@ -246,15 +247,15 @@ export class TrackManagerModal extends Modal {
             track.filterCriteria = {};
         }
 
-        containerEl.createEl('h4', { text: 'Filter criteria' });
+        containerEl.createEl('h4', { text: t('timelineTrackModalFilterCriteria') });
 
         // Characters filter
         new Setting(containerEl)
-            .setName(t('characters') || 'Characters')
-            .setDesc('Filter events by characters')
+            .setName(t('characters'))
+            .setDesc(t('trackManagerModalFilterEventsByCharacters'))
             .addText(text => {
                 text
-                    .setPlaceholder('Character names (comma-separated)')
+                    .setPlaceholder(t('trackManagerModalCharacterNamesCommaSeparated'))
                     .setValue((track.filterCriteria?.characters || []).join(', '))
                     .onChange(value => {
                         if (!track.filterCriteria) track.filterCriteria = {};
@@ -267,11 +268,11 @@ export class TrackManagerModal extends Modal {
 
         // Locations filter
         new Setting(containerEl)
-            .setName(t('locations') || 'Locations')
-            .setDesc('Filter events by locations')
+            .setName(t('locations'))
+            .setDesc(t('trackManagerModalFilterEventsByLocations'))
             .addText(text => {
                 text
-                    .setPlaceholder('Location names (comma-separated)')
+                    .setPlaceholder(t('trackManagerModalLocationNamesCommaSeparated'))
                     .setValue((track.filterCriteria?.locations || []).join(', '))
                     .onChange(value => {
                         if (!track.filterCriteria) track.filterCriteria = {};
@@ -284,11 +285,11 @@ export class TrackManagerModal extends Modal {
 
         // Tags filter
         new Setting(containerEl)
-            .setName(t('tags') || 'Tags')
-            .setDesc('Filter events by tags')
+            .setName(t('tags'))
+            .setDesc(t('trackManagerModalFilterEventsByTags'))
             .addText(text => {
                 text
-                    .setPlaceholder('Tags (comma-separated)')
+                    .setPlaceholder(t('eraManagerModalTagsCommaSeparated'))
                     .setValue((track.filterCriteria?.tags || []).join(', '))
                     .onChange(value => {
                         if (!track.filterCriteria) track.filterCriteria = {};
@@ -301,7 +302,7 @@ export class TrackManagerModal extends Modal {
 
         // Milestones only
         new Setting(containerEl)
-            .setName(t('milestonesOnly') || 'Milestones only')
+            .setName(t('milestonesOnly'))
             .addToggle(toggle => {
                 toggle
                     .setValue(track.filterCriteria?.milestonesOnly || false)
@@ -362,7 +363,7 @@ export class TrackManagerModal extends Modal {
 
     private save(): void {
         this.onSave(this.tracks);
-        new Notice('Timeline tracks saved');
+        new Notice(t('trackManagerModalTimelineTracksSaved'));
         this.close();
     }
 

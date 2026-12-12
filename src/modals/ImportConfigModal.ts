@@ -8,6 +8,7 @@ import StorytellerSuitePlugin from '../main';
 import { ImportManager } from '../import/ImportManager';
 import { ImportConfiguration, ParsedDocument, ConflictResolution, ContentPlacement, EntityMappingAction, DraftStrategy } from '../import/ImportTypes';
 import { EntityExtractor, ExtractedEntity } from '../import/EntityExtractor';
+import { t } from '../i18n/strings';
 
 /**
  * Import wizard step
@@ -73,10 +74,10 @@ export class ImportConfigModal extends Modal {
      * Step 1: Upload file
      */
     private renderUploadStep(): void {
-        this.titleEl.setText('Import story - upload file');
+        this.titleEl.setText(t('importConfigModalImportStoryUploadFile'));
 
         const desc = this.contentEl.createEl('p', {
-            text: 'Upload a file containing your story chapters.'
+            text: t('importConfigModalUploadAFileContainingYour')
         });
         desc.addClass('storyteller-import-description');
 
@@ -93,12 +94,12 @@ export class ImportConfigModal extends Modal {
         fileInput.setCssStyles({ display: 'none' }); // Hide the default file input
 
         const uploadButton = fileInputContainer.createEl('button', {
-            text: 'Choose file'
+            text: t('importConfigModalChooseFile')
         });
         uploadButton.addClass('mod-cta');
 
         const fileNameDisplay = fileInputContainer.createEl('div', {
-            text: 'No file selected'
+            text: t('importConfigModalNoFileSelected')
         });
         fileNameDisplay.addClass('storyteller-file-name');
 
@@ -113,9 +114,9 @@ export class ImportConfigModal extends Modal {
             if (!file) return;
 
             this.fileName = file.name;
-            fileNameDisplay.setText(`Selected: ${this.fileName}`);
+            fileNameDisplay.setText(t('importConfigModalSelected0', this.fileName));
 
-            new Notice('Parsing document...');
+            new Notice(t('importConfigModalParsingDocument'));
 
             try {
                 const lowerFileName = this.fileName.toLowerCase();
@@ -128,7 +129,7 @@ export class ImportConfigModal extends Modal {
                     if (docxParser) {
                         this.parsedDocument = await docxParser.parseAsync(arrayBuffer, this.fileName);
                     } else {
-                        new Notice('Docx parser not available.');
+                        new Notice(t('importConfigModalDocxParserNotAvailable'));
                         return;
                     }
                 } else if (lowerFileName.endsWith('.epub')) {
@@ -138,7 +139,7 @@ export class ImportConfigModal extends Modal {
                     if (epubParser) {
                         this.parsedDocument = await epubParser.parseAsync(arrayBuffer, this.fileName);
                     } else {
-                        new Notice('Epub parser not available.');
+                        new Notice(t('importConfigModalEpubParserNotAvailable'));
                         return;
                     }
                 } else if (lowerFileName.endsWith('.odt')) {
@@ -148,7 +149,7 @@ export class ImportConfigModal extends Modal {
                     if (odtParser) {
                         this.parsedDocument = await odtParser.parseAsync(arrayBuffer, this.fileName);
                     } else {
-                        new Notice('Odt parser not available.');
+                        new Notice(t('importConfigModalOdtParserNotAvailable'));
                         return;
                     }
                 } else if (lowerFileName.endsWith('.pdf')) {
@@ -158,7 +159,7 @@ export class ImportConfigModal extends Modal {
                     if (pdfParser) {
                         this.parsedDocument = await pdfParser.parseAsync(arrayBuffer, this.fileName);
                     } else {
-                        new Notice('PDF parser not available.');
+                        new Notice(t('importConfigModalPdfParserNotAvailable'));
                         return;
                     }
                 } else {
@@ -168,37 +169,37 @@ export class ImportConfigModal extends Modal {
                 }
 
                 if (this.parsedDocument) {
-                    new Notice(`Found ${this.parsedDocument.chapters.length} chapters`);
+                    new Notice(t('importConfigModalFound0Chapters', this.parsedDocument.chapters.length));
                     this.currentStep = 'review';
                     this.renderStep();
                 }
             } catch (error) {
                 
-                new Notice(`Error parsing file: ${error}`);
+                new Notice(t('errorParsingFile', String(error)));
             }
         })(); });
 
         // Instructions
         const instructions = this.contentEl.createEl('div');
         instructions.addClass('storyteller-import-instructions');
-        instructions.createEl('h3', { text: 'Supported formats:' });
+        instructions.createEl('h3', { text: t('importConfigModalSupportedFormats') });
         const ul = instructions.createEl('ul');
-        ul.createEl('li', { text: 'Plain text (.txt) with chapter markers like "chapter 1"' });
-        ul.createEl('li', { text: 'Markdown (.md) with heading hierarchy (# chapter 1)' });
-        ul.createEl('li', { text: 'Word documents (.docx) with heading styles' });
-        ul.createEl('li', { text: 'Epub e-books (.epub) - standard e-book format' });
-        ul.createEl('li', { text: 'PDF documents (.PDF) with chapter markers' });
-        ul.createEl('li', { text: 'HTML files (.HTML, .htm) with heading structure' });
-        ul.createEl('li', { text: 'Rich text format (.rtf) with chapter markers' });
-        ul.createEl('li', { text: 'Opendocument text (.odt) - libreoffice/openoffice' });
-        ul.createEl('li', { text: 'Fountain screenplays (.fountain) with act/scene structure' });
-        ul.createEl('li', { text: 'JSON (.JSON) with structured chapter data' });
+        ul.createEl('li', { text: t('importConfigModalPlainTextTxtWithChapter') });
+        ul.createEl('li', { text: t('importConfigModalMarkdownMdWithHeadingHierarchy') });
+        ul.createEl('li', { text: t('importConfigModalWordDocumentsDocxWithHeading') });
+        ul.createEl('li', { text: t('importConfigModalEpubEBooksEpubStandard') });
+        ul.createEl('li', { text: t('importConfigModalPdfDocumentsPdfWithChapter') });
+        ul.createEl('li', { text: t('importConfigModalHtmlFilesHtmlHtmWith') });
+        ul.createEl('li', { text: t('importConfigModalRichTextFormatRtfWith') });
+        ul.createEl('li', { text: t('importConfigModalOpendocumentTextOdtLibreofficeOpenoffice') });
+        ul.createEl('li', { text: t('importConfigModalFountainScreenplaysFountainWithAct') });
+        ul.createEl('li', { text: t('importConfigModalJsonJsonWithStructuredChapter') });
 
         // Buttons
         const buttonContainer = this.contentEl.createDiv('storyteller-modal-buttons');
         new Setting(buttonContainer)
             .addButton(btn => btn
-                .setButtonText('Cancel')
+                .setButtonText(t('cancel'))
                 .onClick(() => this.close())
             );
     }
@@ -217,24 +218,24 @@ export class ImportConfigModal extends Modal {
             );
         }
 
-        this.titleEl.setText('Import story - review chapters');
+        this.titleEl.setText(t('importConfigModalImportStoryReviewChapters'));
 
         // Metadata
         const metadata = this.contentEl.createDiv('storyteller-import-metadata');
         metadata.createEl('p', {
-            text: `Detected ${this.parsedDocument.chapters.length} chapters using "${this.parsedDocument.metadata.detectionMethod}"`
+            text: t('importConfigModalDetected0ChaptersUsing1', this.parsedDocument.chapters.length, this.parsedDocument.metadata.detectionMethod)
         });
         metadata.createEl('p', {
-            text: `Total words: ${this.parsedDocument.metadata.totalWords.toLocaleString()}`
+            text: t('importConfigModalTotalWords0', this.parsedDocument.metadata.totalWords.toLocaleString())
         });
         metadata.createEl('p', {
-            text: `Confidence: ${this.parsedDocument.metadata.confidence}%`
+            text: t('importConfigModalConfidence0', this.parsedDocument.metadata.confidence)
         });
 
         // Warnings
         if (this.parsedDocument.warnings.length > 0) {
             const warningsDiv = this.contentEl.createDiv('storyteller-import-warnings');
-            warningsDiv.createEl('h3', { text: 'Warnings:' });
+            warningsDiv.createEl('h3', { text: t('importConfigModalWarnings') });
             const warningsList = warningsDiv.createEl('ul');
             for (const warning of this.parsedDocument.warnings) {
                 warningsList.createEl('li', { text: warning });
@@ -249,7 +250,7 @@ export class ImportConfigModal extends Modal {
         chaptersHeader.setCssStyles({ alignItems: 'center' });
         chaptersHeader.setCssStyles({ marginBottom: '8px' });
         
-        chaptersHeader.createEl('h3', { text: 'Chapters:' });
+        chaptersHeader.createEl('h3', { text: t('importConfigModalChapters') });
         
         // Selection summary and controls
         const selectionControls = chaptersHeader.createDiv('storyteller-selection-controls');
@@ -259,15 +260,15 @@ export class ImportConfigModal extends Modal {
         
         const enabledCount = this.configuration.chapters.filter(c => c.enabled).length;
         const selectionSummary = selectionControls.createSpan('storyteller-selection-summary');
-        selectionSummary.setText(`${enabledCount}/${this.configuration.chapters.length} selected`);
+        selectionSummary.setText(t('importConfigModal01Selected', enabledCount, this.configuration.chapters.length));
         selectionSummary.setCssStyles({ fontSize: '0.9em' });
         selectionSummary.setCssStyles({ color: 'var(--text-muted)' });
         
-        const selectAllBtn = selectionControls.createEl('button', { text: 'Select all' });
+        const selectAllBtn = selectionControls.createEl('button', { text: t('importConfigModalSelectAll') });
         selectAllBtn.setCssStyles({ fontSize: '0.85em' });
         selectAllBtn.setCssStyles({ padding: '2px 8px' });
         
-        const selectNoneBtn = selectionControls.createEl('button', { text: 'Select none' });
+        const selectNoneBtn = selectionControls.createEl('button', { text: t('importConfigModalSelectNone') });
         selectNoneBtn.setCssStyles({ fontSize: '0.85em' });
         selectNoneBtn.setCssStyles({ padding: '2px 8px' });
 
@@ -282,7 +283,7 @@ export class ImportConfigModal extends Modal {
 
         const updateSelectionSummary = () => {
             const count = this.configuration!.chapters.filter(c => c.enabled).length;
-            selectionSummary.setText(`${count}/${this.configuration!.chapters.length} selected`);
+            selectionSummary.setText(t('importConfigModal01Selected', count, this.configuration!.chapters.length));
         };
 
         for (let i = 0; i < this.configuration.chapters.length; i++) {
@@ -321,7 +322,7 @@ export class ImportConfigModal extends Modal {
 
             // Chapter number input
             const numberLabel = editableRow.createSpan();
-            numberLabel.setText('Ch.');
+            numberLabel.setText(t('importConfigModalCh'));
             numberLabel.setCssStyles({ fontSize: '0.9em' });
             numberLabel.setCssStyles({ color: 'var(--text-muted)' });
 
@@ -342,7 +343,7 @@ export class ImportConfigModal extends Modal {
             nameInput.setCssStyles({ flex: '1' });
             nameInput.setCssStyles({ padding: '2px 6px' });
             nameInput.setCssStyles({ fontSize: '0.9em' });
-            nameInput.placeholder = 'Chapter name';
+            nameInput.placeholder = t('importConfigModalChapterName');
             nameInput.addEventListener('change', () => {
                 chapterConfig.targetName = nameInput.value.trim() || chapterConfig.sourceTitle;
             });
@@ -354,7 +355,7 @@ export class ImportConfigModal extends Modal {
             const originalTitle = parsedChapter.title !== chapterConfig.targetName 
                 ? ` (original: "${parsedChapter.title}")` 
                 : '';
-            infoLine.setText(`${parsedChapter.wordCount.toLocaleString()} words${originalTitle}`);
+            infoLine.setText(t('importConfigModal0Words1', parsedChapter.wordCount.toLocaleString(), originalTitle));
         }
 
         // Wire up select all/none buttons
@@ -378,25 +379,25 @@ export class ImportConfigModal extends Modal {
         const buttonContainer = this.contentEl.createDiv('storyteller-modal-buttons');
         new Setting(buttonContainer)
             .addButton(btn => btn
-                .setButtonText('Back')
+                .setButtonText(t('importConfigModalBack'))
                 .onClick(() => {
                     this.currentStep = 'upload';
                     this.renderStep();
                 })
             )
             .addButton(btn => btn
-                .setButtonText('Next')
+                .setButtonText(t('campaignNext'))
                 .setCta()
                 .onClick(() => {
                     // Validate at least one chapter is selected
                     const enabledCount = this.configuration!.chapters.filter(c => c.enabled).length;
                     if (enabledCount === 0) {
-                        new Notice('Please select at least one chapter to import.');
+                        new Notice(t('importConfigModalPleaseSelectAtLeastOne'));
                         return;
                     }
 
                     // Extract entities from enabled chapters
-                    new Notice('Analyzing text for characters and locations...');
+                    new Notice(t('importConfigModalAnalyzingTextForCharactersAnd'));
                     const enabledContent = this.configuration!.chapters
                         .filter(c => c.enabled)
                         .map(c => c.content)
@@ -438,7 +439,7 @@ export class ImportConfigModal extends Modal {
     private async renderEntitiesStep(): Promise<void> {
         if (!this.configuration) return;
 
-        this.titleEl.setText('Import story - entity mapping');
+        this.titleEl.setText(t('importConfigModalImportStoryEntityMapping'));
 
         const totalEntities = this.extractedCharacters.length + this.extractedLocations.length;
 
@@ -447,15 +448,15 @@ export class ImportConfigModal extends Modal {
             const noEntitiesDiv = this.contentEl.createDiv('storyteller-no-entities');
             noEntitiesDiv.setCssStyles({ padding: '20px' });
             noEntitiesDiv.setCssStyles({ textAlign: 'center' });
-            noEntitiesDiv.createEl('p', { text: 'No character or location names were detected in your text.' });
+            noEntitiesDiv.createEl('p', { text: t('importConfigModalNoCharacterOrLocationNames') });
             noEntitiesDiv.createEl('p', { 
-                text: 'You can continue without entity linking, or go back and check your chapters.',
+                text: t('importConfigModalYouCanContinueWithoutEntity'),
                 cls: 'setting-item-description'
             });
         } else {
             // Description
             const desc = this.contentEl.createEl('p', {
-                text: `Found ${this.extractedCharacters.length} potential characters and ${this.extractedLocations.length} potential locations. Choose how to handle each entity during import.`
+                text: t('importConfigModalFound0PotentialCharactersAnd', this.extractedCharacters.length, this.extractedLocations.length)
             });
             desc.setCssStyles({ marginBottom: '16px' });
 
@@ -488,14 +489,14 @@ export class ImportConfigModal extends Modal {
         const buttonContainer = this.contentEl.createDiv('storyteller-modal-buttons');
         new Setting(buttonContainer)
             .addButton(btn => btn
-                .setButtonText('Back')
+                .setButtonText(t('importConfigModalBack'))
                 .onClick(() => {
                     this.currentStep = 'review';
                     this.renderStep();
                 })
             )
             .addButton(btn => btn
-                .setButtonText('Skip entity linking')
+                .setButtonText(t('importConfigModalSkipEntityLinking'))
                 .onClick(() => {
                     // Set all to ignore
                     for (const mapping of this.configuration!.entityMappings) {
@@ -507,7 +508,7 @@ export class ImportConfigModal extends Modal {
                 })
             )
             .addButton(btn => btn
-                .setButtonText('Next')
+                .setButtonText(t('campaignNext'))
                 .setCta()
                 .onClick(() => {
                     // Enable entity extraction if any entities are set to create or link
@@ -571,7 +572,7 @@ export class ImportConfigModal extends Modal {
             infoSpan.setCssStyles({ color: 'var(--text-muted)' });
             const confidenceLabel = entity.confidence === 'high' ? 'High' : 
                                    entity.confidence === 'medium' ? 'Med' : 'Low';
-            infoSpan.setText(`${entity.occurrences}x | ${confidenceLabel} confidence`);
+            infoSpan.setText(t('importConfigModal0X1Confidence', entity.occurrences, confidenceLabel));
 
             // Action selection row
             const actionRow = entityItem.createDiv();
@@ -581,18 +582,18 @@ export class ImportConfigModal extends Modal {
             actionRow.setCssStyles({ flexWrap: 'wrap' });
 
             // Action dropdown
-            const actionLabel = actionRow.createSpan({ text: 'Action:' });
+            const actionLabel = actionRow.createSpan({ text: t('importConfigModalAction') });
             actionLabel.setCssStyles({ fontSize: '0.9em' });
 
             const actionSelect = actionRow.createEl('select');
             actionSelect.setCssStyles({ padding: '2px 6px' });
             actionSelect.setCssStyles({ fontSize: '0.9em' });
 
-            actionSelect.createEl('option', { value: 'ignore', text: 'Ignore' });
-            actionSelect.createEl('option', { value: 'create', text: 'Create new' });
+            actionSelect.createEl('option', { value: 'ignore', text: t('importConfigModalIgnore') });
+            actionSelect.createEl('option', { value: 'create', text: t('createNew') });
             
             if (existingEntities.length > 0) {
-                actionSelect.createEl('option', { value: 'link', text: 'Link to existing' });
+                actionSelect.createEl('option', { value: 'link', text: t('importConfigModalLinkToExisting') });
             }
 
             actionSelect.value = mapping.action;
@@ -603,7 +604,7 @@ export class ImportConfigModal extends Modal {
             linkContainer.setCssStyles({ gap: '4px' });
             linkContainer.setCssStyles({ alignItems: 'center' });
 
-            const linkLabel = linkContainer.createSpan({ text: 'to:' });
+            const linkLabel = linkContainer.createSpan({ text: t('importConfigModalTo') });
             linkLabel.setCssStyles({ fontSize: '0.9em' });
 
             const linkSelect = linkContainer.createEl('select');
@@ -639,7 +640,7 @@ export class ImportConfigModal extends Modal {
 
             // Context preview (collapsed by default)
             if (entity.contexts.length > 0) {
-                const contextToggle = entityItem.createEl('button', { text: 'Show context' });
+                const contextToggle = entityItem.createEl('button', { text: t('importConfigModalShowContext') });
                 contextToggle.setCssStyles({ fontSize: '0.8em' });
                 contextToggle.setCssStyles({ padding: '2px 6px' });
                 contextToggle.setCssStyles({ marginTop: '8px' });
@@ -661,7 +662,7 @@ export class ImportConfigModal extends Modal {
                 contextToggle.addEventListener('click', () => {
                     const isHidden = contextDiv.style.display === 'none';
                     contextDiv.setCssStyles({ display: isHidden ? 'block' : 'none' });
-                    contextToggle.setText(isHidden ? 'Hide context' : 'Show context');
+                    contextToggle.setText(isHidden ? t('importConfigModalHideContext') : t('importConfigModalShowContext'));
                 });
             }
         }
@@ -673,7 +674,7 @@ export class ImportConfigModal extends Modal {
     private renderConfigureStep(): void {
         if (!this.configuration) return;
 
-        this.titleEl.setText('Import story - configure options');
+        this.titleEl.setText(t('importConfigModalImportStoryConfigureOptions'));
 
         // Container for story target options
         const storyTargetContainer = this.contentEl.createDiv('storyteller-story-target-container');
@@ -688,15 +689,15 @@ export class ImportConfigModal extends Modal {
 
             // Create new story / Add to existing toggle
             new Setting(storyTargetContainer)
-                .setName('Import target')
-                .setDesc('Choose where to import the chapters')
+                .setName(t('importConfigModalImportTarget'))
+                .setDesc(t('importConfigModalChooseWhereToImportThe'))
                 .addDropdown(dropdown => {
                     dropdown
-                        .addOption('new', 'Create new story')
+                        .addOption('new', t('createNewStory'))
                         .setValue(this.configuration!.createNewStory ? 'new' : 'existing');
                     
                     if (hasExistingStories) {
-                        dropdown.addOption('existing', 'Add to existing story');
+                        dropdown.addOption('existing', t('importConfigModalAddToExistingStory'));
                     }
 
                     dropdown.onChange(value => {
@@ -716,8 +717,8 @@ export class ImportConfigModal extends Modal {
             if (this.configuration!.createNewStory) {
                 // Story name input for new story
                 new Setting(storyTargetContainer)
-                    .setName('Story name')
-                    .setDesc('Name for the new story')
+                    .setName(t('importConfigModalStoryName'))
+                    .setDesc(t('importConfigModalNameForTheNewStory'))
                     .addText(text => text
                         .setValue(this.configuration!.targetStoryName || '')
                         .onChange(value => {
@@ -727,8 +728,8 @@ export class ImportConfigModal extends Modal {
             } else {
                 // Existing story dropdown
                 new Setting(storyTargetContainer)
-                    .setName('Select story')
-                    .setDesc('Choose an existing story to add chapters to')
+                    .setName(t('importConfigModalSelectStory'))
+                    .setDesc(t('importConfigModalChooseAnExistingStoryTo'))
                     .addDropdown(dropdown => {
                         for (const story of existingStories) {
                             dropdown.addOption(story.id, story.name);
@@ -745,10 +746,10 @@ export class ImportConfigModal extends Modal {
 
         // Draft version (for naming)
         new Setting(this.contentEl)
-            .setName('Draft version')
-            .setDesc('Optional version label (e.g., "rough draft", "revised")')
+            .setName(t('importConfigModalDraftVersion'))
+            .setDesc(t('importConfigModalOptionalVersionLabelEG'))
             .addText(text => text
-                .setPlaceholder('E.g., rough draft')
+                .setPlaceholder(t('importConfigModalEGRoughDraft'))
                 .setValue(this.configuration!.draftVersion || '')
                 .onChange(value => {
                     this.configuration!.draftVersion = value;
@@ -762,13 +763,13 @@ export class ImportConfigModal extends Modal {
 
         // Draft strategy selector
         new Setting(this.contentEl)
-            .setName('Draft strategy')
-            .setDesc('How to organize multiple drafts of the same story')
+            .setName(t('importConfigModalDraftStrategy'))
+            .setDesc(t('importConfigModalHowToOrganizeMultipleDrafts'))
             .addDropdown(dropdown => dropdown
-                .addOption('separate-stories', 'Separate stories (create new story per draft)')
-                .addOption('version-tags', 'Version tags (tag chapters with draft version)')
-                .addOption('scene-status', 'Scene status (use status field for version)')
-                .addOption('custom-metadata', 'Custom metadata (add draftversion field)')
+                .addOption('separate-stories', t('importConfigModalSeparateStoriesCreateNewStory'))
+                .addOption('version-tags', t('importConfigModalVersionTagsTagChaptersWith'))
+                .addOption('scene-status', t('importConfigModalSceneStatusUseStatusField'))
+                .addOption('custom-metadata', t('importConfigModalCustomMetadataAddDraftversionField'))
                 .setValue(this.configuration!.draftStrategy)
                 .onChange(value => {
                     this.configuration!.draftStrategy = value as DraftStrategy;
@@ -777,11 +778,11 @@ export class ImportConfigModal extends Modal {
 
         // Content placement choice
         new Setting(this.contentEl)
-            .setName('Content placement')
-            .setDesc('Where to store the imported chapter content')
+            .setName(t('importConfigModalContentPlacement'))
+            .setDesc(t('importConfigModalWhereToStoreTheImported'))
             .addDropdown(dropdown => dropdown
-                .addOption('chapter-summary', 'Chapter summary (content in chapter file)')
-                .addOption('scene-files', 'Scene files (create scene for each chapter)')
+                .addOption('chapter-summary', t('importConfigModalChapterSummaryContentInChapter'))
+                .addOption('scene-files', t('importConfigModalSceneFilesCreateSceneFor'))
                 .setValue(this.configuration!.contentPlacement || 'chapter-summary')
                 .onChange(value => {
                     this.configuration!.contentPlacement = value as ContentPlacement;
@@ -790,12 +791,12 @@ export class ImportConfigModal extends Modal {
 
         // Conflict resolution
         new Setting(this.contentEl)
-            .setName('Conflict resolution')
-            .setDesc('How to handle chapters with duplicate names')
+            .setName(t('importConfigModalConflictResolution'))
+            .setDesc(t('importConfigModalHowToHandleChaptersWith'))
             .addDropdown(dropdown => dropdown
-                .addOption('rename', 'Rename (add number suffix)')
-                .addOption('skip', 'Skip conflicting chapters')
-                .addOption('overwrite', 'Overwrite existing chapters')
+                .addOption('rename', t('importConfigModalRenameAddNumberSuffix'))
+                .addOption('skip', t('importConfigModalSkipConflictingChapters'))
+                .addOption('overwrite', t('importConfigModalOverwriteExistingChapters'))
                 .setValue(this.configuration!.conflictResolution)
                 .onChange(value => {
                     this.configuration!.conflictResolution = value as ConflictResolution;
@@ -804,10 +805,10 @@ export class ImportConfigModal extends Modal {
 
         // Chapter tags
         new Setting(this.contentEl)
-            .setName('Tags')
-            .setDesc('Tags to apply to all imported chapters (comma-separated)')
+            .setName(t('tags'))
+            .setDesc(t('importConfigModalTagsToApplyToAll'))
             .addText(text => text
-                .setPlaceholder('E.g., imported, draft')
+                .setPlaceholder(t('importConfigModalEGImportedDraft'))
                 .onChange(value => {
                     const tags = value.split(',').map(t => t.trim()).filter(Boolean);
                     // Apply to all chapters
@@ -821,14 +822,14 @@ export class ImportConfigModal extends Modal {
         const buttonContainer = this.contentEl.createDiv('storyteller-modal-buttons');
         new Setting(buttonContainer)
             .addButton(btn => btn
-                .setButtonText('Back')
+                .setButtonText(t('importConfigModalBack'))
                 .onClick(() => {
                     this.currentStep = 'entities';
                     this.renderStep();
                 })
             )
             .addButton(btn => btn
-                .setButtonText('Next')
+                .setButtonText(t('campaignNext'))
                 .setCta()
                 .onClick(() => {
                     this.currentStep = 'confirm';
@@ -843,40 +844,40 @@ export class ImportConfigModal extends Modal {
     private renderConfirmStep(): void {
         if (!this.configuration) return;
 
-        this.titleEl.setText('Import story - confirm');
+        this.titleEl.setText(t('importConfigModalImportStoryConfirm'));
 
         // Summary
         const summary = this.contentEl.createDiv('storyteller-import-summary');
-        summary.createEl('h3', { text: 'Import summary:' });
+        summary.createEl('h3', { text: t('importConfigModalImportSummary') });
 
         const summaryList = summary.createEl('ul');
         
         // Show story target info
         if (this.configuration.createNewStory) {
-            summaryList.createEl('li', { text: `Story: ${this.configuration.targetStoryName} (new)` });
+            summaryList.createEl('li', { text: t('importConfigModalStory0New', this.configuration.targetStoryName ?? '') });
         } else {
             const existingStory = this.plugin.settings.stories?.find(s => s.id === this.configuration!.targetStoryId);
-            summaryList.createEl('li', { text: `Story: ${existingStory?.name || 'Unknown'} (existing)` });
+            summaryList.createEl('li', { text: t('importConfigStoryExisting', existingStory?.name || t('unknownLabel')) });
         }
         
         if (this.configuration.draftVersion) {
-            summaryList.createEl('li', { text: `Draft: ${this.configuration.draftVersion}` });
+            summaryList.createEl('li', { text: t('activeDraftLabel', this.configuration.draftVersion) });
         }
         
         // Show enabled chapters count
         const enabledChapters = this.configuration.chapters.filter(c => c.enabled);
-        summaryList.createEl('li', { text: `Chapters: ${enabledChapters.length} of ${this.configuration.chapters.length}` });
+        summaryList.createEl('li', { text: t('importConfigModalChapters0Of1', enabledChapters.length, this.configuration.chapters.length) });
         
         // Calculate words for enabled chapters only
         const enabledWords = enabledChapters.reduce((sum, ch) => sum + ch.content.split(/\s+/).length, 0);
-        summaryList.createEl('li', { text: `Total words: ${enabledWords.toLocaleString()}` });
+        summaryList.createEl('li', { text: t('importConfigModalTotalWords0', enabledWords.toLocaleString()) });
         
         // Content placement info
         const placementText = this.configuration.contentPlacement === 'scene-files'
-            ? 'Scene files (will create scenes)'
-            : 'Chapter summaries';
-        summaryList.createEl('li', { text: `Content: ${placementText}` });
-        summaryList.createEl('li', { text: `Conflict resolution: ${this.configuration.conflictResolution}` });
+            ? t('importConfigModalSceneFilesWillCreateScenes')
+            : t('importConfigModalChapterSummaries');
+        summaryList.createEl('li', { text: t('importConfigModalContent0', placementText) });
+        summaryList.createEl('li', { text: t('importConfigModalConflictResolution0', this.configuration.conflictResolution) });
 
         // Validation
         const validation = this.importManager.validateImport(this.configuration);
@@ -884,7 +885,7 @@ export class ImportConfigModal extends Modal {
         if (!validation.isValid) {
             const errorsDiv = this.contentEl.createDiv('storyteller-import-errors');
             errorsDiv.setCssStyles({ color: 'var(--text-error)' });
-            errorsDiv.createEl('h3', { text: '❌ Errors:' });
+            errorsDiv.createEl('h3', { text: t('importConfigModalErrors') });
             const errorsList = errorsDiv.createEl('ul');
             for (const error of validation.errors) {
                 errorsList.createEl('li', { text: error });
@@ -893,7 +894,7 @@ export class ImportConfigModal extends Modal {
 
         if (validation.warnings.length > 0) {
             const warningsDiv = this.contentEl.createDiv('storyteller-import-warnings');
-            warningsDiv.createEl('h3', { text: '⚠️ warnings:' });
+            warningsDiv.createEl('h3', { text: t('importConfigModalWarnings2') });
             const warningsList = warningsDiv.createEl('ul');
             for (const warning of validation.warnings) {
                 warningsList.createEl('li', { text: warning });
@@ -934,7 +935,7 @@ export class ImportConfigModal extends Modal {
         new Setting(buttonContainer)
             .addButton(btn => {
                 backButton = btn
-                    .setButtonText('Back')
+                    .setButtonText(t('importConfigModalBack'))
                     .onClick(() => {
                         this.currentStep = 'configure';
                         this.renderStep();
@@ -943,12 +944,12 @@ export class ImportConfigModal extends Modal {
             })
             .addButton(btn => {
                 const button = btn
-                    .setButtonText('Import')
+                    .setButtonText(t('importBtn'))
                     .setCta()
                     .onClick(async () => {
                         button.setDisabled(true);
                         backButton.setDisabled(true);
-                        button.setButtonText('Importing...');
+                        button.setButtonText(t('importConfigModalImporting'));
                         progressContainer.setCssStyles({ display: 'block' });
 
                         const result = await this.importManager.executeImport(
@@ -968,14 +969,14 @@ export class ImportConfigModal extends Modal {
                             const scenesMsg = result.stats.totalScenes > 0 
                                 ? ` and ${result.stats.totalScenes} scenes` 
                                 : '';
-                            new Notice(`Successfully imported ${result.stats.totalChapters} chapters${scenesMsg}!`);
+                            new Notice(t('importConfigModalSuccessfullyImported0Chapters1', result.stats.totalChapters, scenesMsg));
                             this.close();
                         } else {
-                            new Notice(`Import failed: ${result.error}`);
+                            new Notice(t('settingsImportFailed', result.error ?? ''));
                             progressContainer.setCssStyles({ display: 'none' });
                             button.setDisabled(false);
                             backButton.setDisabled(false);
-                            button.setButtonText('Import');
+                            button.setButtonText(t('importBtn'));
                         }
                     });
 

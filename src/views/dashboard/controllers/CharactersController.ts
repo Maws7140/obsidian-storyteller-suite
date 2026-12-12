@@ -58,7 +58,7 @@ function renderCharactersList(container: HTMLElement, context: DashboardControll
                 imgEl.src = context.getImageSrc(character.profileImagePath);
                 imgEl.alt = character.name;
             } catch {
-                imgContainer.createSpan({ text: '?', title: 'Error loading image' });
+                imgContainer.createSpan({ text: '?', title: t('errorLoadingImage') });
             }
         } else {
             imgContainer.createDiv({ cls: 'storyteller-pfp-placeholder', text: character.name.substring(0, 1) });

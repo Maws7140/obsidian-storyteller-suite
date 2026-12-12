@@ -16,6 +16,7 @@ import { deleteTargetLayer, layerItemCount } from './layerOps';
 import type { InkLayerStoreLike } from './layerOps';
 import type { InkDoc } from './model';
 import { makeEl } from './ui/ColorPicker';
+import { t, tPlural } from './i18n';
 
 /** A pointer drag shorter than this many pixels is a click, not a reorder. */
 const DRAG_THRESHOLD = 4;
@@ -57,16 +58,16 @@ export class InkLayersPanel {
 		this.store = store;
 		this.host = host;
 
-		this.el = makeEl(this.doc, 'section', 'ink-layers', { 'aria-label': 'Map Ink layers' });
+		this.el = makeEl(this.doc, 'section', 'ink-layers', { 'aria-label': t('inkLayersPanelMapInkLayers') });
 		const title = makeEl(this.doc, 'div', 'ink-layers-title');
-		title.textContent = 'Layers';
-		this.list = makeEl(this.doc, 'ul', 'ink-layers-list', { 'aria-label': 'Layers, top first' });
+		title.textContent = t('inkLayersPanelLayers');
+		this.list = makeEl(this.doc, 'ul', 'ink-layers-list', { 'aria-label': t('inkLayersPanelLayersTopFirst') });
 		this.live = makeEl(this.doc, 'div', 'ink-sr-only', { role: 'status', 'aria-live': 'polite' });
 
-		const add = makeEl(this.doc, 'button', 'ink-layers-add', { type: 'button', 'aria-label': 'Add layer' });
+		const add = makeEl(this.doc, 'button', 'ink-layers-add', { type: 'button', 'aria-label': t('inkLayersPanelAddLayer') });
 		this.addIcon(add, 'plus');
 		const addLabel = makeEl(this.doc, 'span', 'ink-layers-add-label');
-		addLabel.textContent = 'Add layer';
+		addLabel.textContent = t('inkLayersPanelAddLayer');
 		add.appendChild(addLabel);
 		add.addEventListener('click', () => this.addLayer());
 
@@ -144,8 +145,8 @@ export class InkLayersPanel {
 		});
 		row.addEventListener('keydown', event => this.onRowKey(event, id));
 
-		const handle = this.iconButton(id, 'handle', 'grip-vertical', `Reorder layer ${layer.name}`, () => undefined);
-		handle.setAttribute('title', 'Drag to reorder, or press Alt+Up or Alt+Down');
+		const handle = this.iconButton(id, 'handle', 'grip-vertical', t('inkLayersPanelReorderLayer', layer.name), () => undefined);
+		handle.setAttribute('title', t('inkLayersPanelDragToReorderOrPress'));
 		handle.addEventListener('pointerdown', event => this.onDragStart(event, id));
 		handle.addEventListener('pointermove', event => this.onDragMove(event));
 		handle.addEventListener('pointerup', event => this.onDragEnd(event));
@@ -154,7 +155,7 @@ export class InkLayersPanel {
 
 		row.appendChild(this.iconButton(id, 'eye',
 			layer.visible ? 'eye' : 'eye-off',
-			layer.visible ? `Hide layer ${layer.name}` : `Show layer ${layer.name}`,
+			layer.visible ? t('inkLayersPanelHideLayer', layer.name) : t('inkLayersPanelShowLayer', layer.name),
 			() => this.act(() => {
 				this.store.setLayerVisible(id, !layer.visible);
 				return `${id}:eye`;
@@ -162,7 +163,7 @@ export class InkLayersPanel {
 
 		row.appendChild(this.iconButton(id, 'lock',
 			layer.locked ? 'lock' : 'lock-open',
-			layer.locked ? `Unlock layer ${layer.name}` : `Lock layer ${layer.name}`,
+			layer.locked ? t('inkLayersPanelUnlockLayer', layer.name) : t('inkLayersPanelLockLayer', layer.name),
 			() => this.act(() => {
 				this.store.setLayerLocked(id, !layer.locked);
 				return `${id}:lock`;
@@ -170,12 +171,12 @@ export class InkLayersPanel {
 
 		row.appendChild(isEditing ? this.renameInput(id, layer.name) : this.nameButton(id, layer.name, isActive));
 
-		const count = makeEl(this.doc, 'span', 'ink-layer-count', { title: `${layerItemCount(doc, id)} items on this layer` });
+		const count = makeEl(this.doc, 'span', 'ink-layer-count', { title: t('inkLayersPanel0ItemsOnThisLayer', layerItemCount(doc, id)) });
 		count.textContent = String(layerItemCount(doc, id));
 		row.appendChild(count);
 
 		const onlyLayer = doc.layers.length < 2;
-		row.appendChild(this.iconButton(id, 'delete', 'trash-2', `Delete layer ${layer.name}`,
+		row.appendChild(this.iconButton(id, 'delete', 'trash-2', t('inkLayersPanelDeleteLayer', layer.name),
 			() => { void this.deleteLayer(id); }, onlyLayer));
 
 		return row;
@@ -184,7 +185,7 @@ export class InkLayersPanel {
 	private nameButton(id: string, name: string, isActive: boolean): HTMLButtonElement {
 		const attrs: Record<string, string> = {
 			type: 'button',
-			title: 'Double-click or press Enter to rename',
+			title: t('inkLayersPanelDoubleClickOrPressEnter'),
 		};
 		if (isActive) attrs['aria-current'] = 'true';
 		const btn = makeEl(this.doc, 'button', 'ink-layer-name', attrs);
@@ -215,7 +216,7 @@ export class InkLayersPanel {
 	private renameInput(id: string, name: string): HTMLInputElement {
 		const input = makeEl(this.doc, 'input', 'ink-input ink-layer-rename', {
 			type: 'text',
-			'aria-label': `Name of layer ${name}`,
+			'aria-label': t('inkLayersPanelNameOfLayer0', name),
 			maxlength: String(NAME_LIMIT),
 			'data-part': 'rename',
 		});
@@ -338,8 +339,8 @@ export class InkLayersPanel {
 		const target = deleteTargetLayer(doc, id);
 		const count = layerItemCount(doc, id);
 		const message = count > 0 && target
-			? `Delete the layer "${layer.name}"? Its ${count} ${count === 1 ? 'item' : 'items'} will move to "${target.name}".`
-			: `Delete the layer "${layer.name}"?`;
+			? tPlural('inkLayersPanelDeleteLayerOne', 'inkLayersPanelDeleteLayerOther', count, layer.name, target.name)
+			: t('inkLayersPanelDeleteTheLayer', layer.name);
 		const ok = await this.host.confirm(message);
 		if (!ok) return;
 		// The layer may have changed while the dialog was open.
@@ -349,7 +350,7 @@ export class InkLayersPanel {
 			this.store.deleteLayer(id);
 			return `${this.store.activeLayer()}:name`;
 		});
-		this.announce(`Deleted layer ${layer.name}.`);
+		this.announce(t('inkLayersPanelDeletedLayer', layer.name));
 	}
 
 	private onRowKey(event: KeyboardEvent, id: string): void {

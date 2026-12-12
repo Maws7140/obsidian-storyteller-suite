@@ -13,6 +13,7 @@
 import type { InkStyle } from './model';
 import type { Point, Segment } from './geometry';
 import { getSymbol } from './symbols';
+import { t, type TranslationKey } from './i18n';
 
 export type BrushCategory = 'natural' | 'manmade' | 'edges';
 
@@ -61,11 +62,19 @@ export interface BrushMarkupOptions {
 	lookupSymbol?: (id: string) => { body: string } | undefined;
 }
 
-const CATEGORY_NAMES: Record<BrushCategory, string> = {
-	natural: 'Natural',
-	manmade: 'Man-made',
-	edges: 'Edges',
+const CATEGORY_NAMES: Record<BrushCategory, () => string> = {
+	natural: () => t('inkBrushCategoryNatural'),
+	manmade: () => t('inkBrushCategoryManmade'),
+	edges: () => t('inkBrushCategoryEdges'),
 };
+
+/** English names and descriptions, kept so search finds a brush in every language. */
+const ENGLISH_TEXT = new Map<string, { name: string; description: string }>();
+
+/** The English name and description of a brush, or empty strings for an unknown id. */
+export function brushEnglishText(id: string): { name: string; description: string } {
+	return ENGLISH_TEXT.get(id) ?? { name: '', description: '' };
+}
 
 function brush(
 	id: string,
@@ -74,14 +83,18 @@ function brush(
 	keywords: string[],
 	description: string,
 	look: { stroke: string; width: number; oneSided?: boolean },
+	nameKey: TranslationKey,
+	descriptionKey: TranslationKey,
 ): InkBrush {
+	ENGLISH_TEXT.set(id, { name, description });
 	return {
 		id,
-		name,
+		// Display text follows the active language; search reads the English text above.
+		get name() { return t(nameKey); },
 		category,
 		keywords,
 		oneSided: look.oneSided === true,
-		description,
+		get description() { return t(descriptionKey); },
 		defaultStyle: { brush: id, stroke: look.stroke, strokeWidth: look.width },
 	};
 }
@@ -89,57 +102,57 @@ function brush(
 /** Every brush, in the order the picker shows them. */
 export const BRUSHES: readonly InkBrush[] = [
 	brush('cliff', 'Cliff', 'natural', ['cliff', 'drop', 'escarpment', 'edge', 'heights'],
-		'Heavy line with long ticks on the drop side.', { stroke: '#5c4a3a', width: 2, oneSided: true }),
+		'Heavy line with long ticks on the drop side.', { stroke: '#5c4a3a', width: 2, oneSided: true }, 'inkBrushCliffName', 'inkBrushCliffDescription'),
 	brush('ledge', 'Ledge', 'natural', ['ledge', 'step', 'shelf', 'terrace'],
-		'Thin line with short ticks on the lower side.', { stroke: '#5c4a3a', width: 1.5, oneSided: true }),
+		'Thin line with short ticks on the lower side.', { stroke: '#5c4a3a', width: 1.5, oneSided: true }, 'inkBrushLedgeName', 'inkBrushLedgeDescription'),
 	brush('ridge', 'Ridge', 'natural', ['ridge', 'spine', 'hills', 'hachure', 'mountain'],
-		'A spine with short ticks alternating on both sides.', { stroke: '#6b5a4a', width: 1.5 }),
+		'A spine with short ticks alternating on both sides.', { stroke: '#6b5a4a', width: 1.5 }, 'inkBrushRidgeName', 'inkBrushRidgeDescription'),
 	brush('chasm', 'Chasm', 'natural', ['chasm', 'gorge', 'rift', 'crevasse', 'ravine'],
-		'Two cliffs facing each other across a gap.', { stroke: '#3b2e24', width: 1.5 }),
+		'Two cliffs facing each other across a gap.', { stroke: '#3b2e24', width: 1.5 }, 'inkBrushChasmName', 'inkBrushChasmDescription'),
 	brush('rocky-shore', 'Rocky shore', 'natural', ['shore', 'coast', 'rocks', 'beach', 'reef'],
-		'A line with small rock blobs on one side.', { stroke: '#6b6258', width: 1.5, oneSided: true }),
+		'A line with small rock blobs on one side.', { stroke: '#6b6258', width: 1.5, oneSided: true }, 'inkBrushRockyShoreName', 'inkBrushRockyShoreDescription'),
 	brush('river', 'River', 'natural', ['river', 'waterway', 'flow'],
-		'Two wavy lines that run together.', { stroke: '#3b6fa8', width: 3 }),
+		'Two wavy lines that run together.', { stroke: '#3b6fa8', width: 3 }, 'inkBrushRiverName', 'inkBrushRiverDescription'),
 	brush('stream', 'Stream', 'natural', ['stream', 'creek', 'brook', 'rivulet'],
-		'One wavy line.', { stroke: '#5f8fc4', width: 1.6 }),
+		'One wavy line.', { stroke: '#5f8fc4', width: 1.6 }, 'inkBrushStreamName', 'inkBrushStreamDescription'),
 	brush('rapids', 'Rapids', 'natural', ['rapids', 'falls', 'white water', 'torrent', 'chute'],
-		'A wavy line with chevrons pointing downstream.', { stroke: '#2e7d9c', width: 1.5 }),
+		'A wavy line with chevrons pointing downstream.', { stroke: '#2e7d9c', width: 1.5 }, 'inkBrushRapidsName', 'inkBrushRapidsDescription'),
 	brush('treeline', 'Treeline', 'natural', ['treeline', 'trees', 'forest edge', 'woods', 'grove'],
-		'A line of small trees on one side.', { stroke: '#2e5e3a', width: 1.5, oneSided: true }),
+		'A line of small trees on one side.', { stroke: '#2e5e3a', width: 1.5, oneSided: true }, 'inkBrushTreelineName', 'inkBrushTreelineDescription'),
 	brush('marsh-edge', 'Marsh edge', 'natural', ['marsh', 'swamp', 'reeds', 'bog', 'fen'],
-		'A line with reed tufts on one side.', { stroke: '#4f6b3a', width: 1.5, oneSided: true }),
+		'A line with reed tufts on one side.', { stroke: '#4f6b3a', width: 1.5, oneSided: true }, 'inkBrushMarshEdgeName', 'inkBrushMarshEdgeDescription'),
 
 	brush('wall', 'Wall', 'manmade', ['wall', 'rampart', 'barrier'],
-		'A thick solid line.', { stroke: '#2b2b2b', width: 4 }),
+		'A thick solid line.', { stroke: '#2b2b2b', width: 4 }, 'inkBrushWallName', 'inkBrushWallDescription'),
 	brush('stone-wall', 'Stone wall', 'manmade', ['stone wall', 'masonry', 'blocks', 'bricks'],
-		'A line of outlined blocks.', { stroke: '#5f5a52', width: 3 }),
+		'A line of outlined blocks.', { stroke: '#5f5a52', width: 3 }, 'inkBrushStoneWallName', 'inkBrushStoneWallDescription'),
 	brush('castle-wall', 'Castle wall', 'manmade', ['castle', 'battlements', 'crenellations', 'fort', 'merlons'],
-		'A wall with square merlons on one side.', { stroke: '#4a4540', width: 3, oneSided: true }),
+		'A wall with square merlons on one side.', { stroke: '#4a4540', width: 3, oneSided: true }, 'inkBrushCastleWallName', 'inkBrushCastleWallDescription'),
 	brush('palisade', 'Palisade', 'manmade', ['palisade', 'stakes', 'stockade', 'pales'],
-		'A line with pointed stakes on one side.', { stroke: '#6b4f2e', width: 2.5, oneSided: true }),
+		'A line with pointed stakes on one side.', { stroke: '#6b4f2e', width: 2.5, oneSided: true }, 'inkBrushPalisadeName', 'inkBrushPalisadeDescription'),
 	brush('fence', 'Fence', 'manmade', ['fence', 'posts', 'paddock', 'pasture'],
-		'A thin line with square posts along it.', { stroke: '#7a5c3a', width: 1.5 }),
+		'A thin line with square posts along it.', { stroke: '#7a5c3a', width: 1.5 }, 'inkBrushFenceName', 'inkBrushFenceDescription'),
 	brush('bars', 'Bars', 'manmade', ['bars', 'portcullis', 'gate', 'grate', 'row of dots'],
-		'A row of thick dots.', { stroke: '#2b2b2b', width: 4 }),
+		'A row of thick dots.', { stroke: '#2b2b2b', width: 4 }, 'inkBrushBarsName', 'inkBrushBarsDescription'),
 	brush('ditch', 'Ditch', 'manmade', ['ditch', 'moat', 'trench', 'dyke'],
-		'Two thin lines with ticks between them.', { stroke: '#5c4a3a', width: 1.5 }),
+		'Two thin lines with ticks between them.', { stroke: '#5c4a3a', width: 1.5 }, 'inkBrushDitchName', 'inkBrushDitchDescription'),
 	brush('road', 'Road', 'manmade', ['road', 'highway', 'way', 'path', 'street'],
-		'Two lines close together.', { stroke: '#7a5c3a', width: 3 }),
+		'Two lines close together.', { stroke: '#7a5c3a', width: 3 }, 'inkBrushRoadName', 'inkBrushRoadDescription'),
 	brush('track', 'Track', 'manmade', ['track', 'dirt road', 'cart track'],
-		'One solid line.', { stroke: '#8b6b4a', width: 2 }),
+		'One solid line.', { stroke: '#8b6b4a', width: 2 }, 'inkBrushTrackName', 'inkBrushTrackDescription'),
 	brush('trail', 'Trail', 'manmade', ['trail', 'footpath', 'path'],
-		'A thin line with ticks across it.', { stroke: '#6b5a3e', width: 1.2 }),
+		'A thin line with ticks across it.', { stroke: '#6b5a3e', width: 1.2 }, 'inkBrushTrailName', 'inkBrushTrailDescription'),
 	brush('railway', 'Railway', 'manmade', ['railway', 'railroad', 'rail', 'tracks'],
-		'Two rails with ties across.', { stroke: '#3a3a3a', width: 2 }),
+		'Two rails with ties across.', { stroke: '#3a3a3a', width: 2 }, 'inkBrushRailwayName', 'inkBrushRailwayDescription'),
 	brush('border', 'Border', 'manmade', ['border', 'frontier', 'boundary'],
-		'A thin line with small dots along it.', { stroke: '#8e2c2c', width: 2 }),
+		'A thin line with small dots along it.', { stroke: '#8e2c2c', width: 2 }, 'inkBrushBorderName', 'inkBrushBorderDescription'),
 	brush('province-line', 'Province line', 'manmade', ['province', 'county', 'district', 'dash dot'],
-		'A dash and dot line.', { stroke: '#5f6368', width: 1.5 }),
+		'A dash and dot line.', { stroke: '#5f6368', width: 1.5 }, 'inkBrushProvinceLineName', 'inkBrushProvinceLineDescription'),
 
 	brush('offmap', 'Off-map edge', 'edges', ['off map', 'edge of the world', 'slanted breaks', 'map edge'],
-		'A thick line ending in slanted breaks.', { stroke: '#2b2b2b', width: 4 }),
+		'A thick line ending in slanted breaks.', { stroke: '#2b2b2b', width: 4 }, 'inkBrushOffmapName', 'inkBrushOffmapDescription'),
 	brush('unexplored', 'Unexplored', 'edges', ['unexplored', 'unknown', 'fading', 'mist', 'uncharted'],
-		'A line that fades into dashes and dots.', { stroke: '#5f6368', width: 2 }),
+		'A line that fades into dashes and dots.', { stroke: '#5f6368', width: 2 }, 'inkBrushUnexploredName', 'inkBrushUnexploredDescription'),
 ];
 
 const BY_ID = new Map<string, InkBrush>(BRUSHES.map(b => [b.id, b]));
@@ -154,7 +167,7 @@ export function brushesByCategory(): { category: BrushCategory; name: string; br
 	const order: BrushCategory[] = ['natural', 'manmade', 'edges'];
 	return order.map(category => ({
 		category,
-		name: CATEGORY_NAMES[category],
+		name: CATEGORY_NAMES[category](),
 		brushes: BRUSHES.filter(b => b.category === category),
 	}));
 }

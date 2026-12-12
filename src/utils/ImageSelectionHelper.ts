@@ -40,7 +40,7 @@ export function addImageSelectionButtons(
                 const path = selectedImage ? selectedImage.filePath : '';
                 onSelect(path || undefined);
                 if (descriptionEl) {
-                    descriptionEl.setText(`Current: ${path || 'None'}`);
+                    descriptionEl.setText(t('currentValue', path || t('none')));
                 }
                 
                 // Trigger tile generation for map images if enabled
@@ -51,11 +51,11 @@ export function addImageSelectionButtons(
                         const imageData = await app.vault.adapter.readBinary(path);
                         plugin.maybeTriggerTileGeneration(path, imageData, true).catch((error) => {
                             
-                            new Notice('Warning: Failed to start tile generation. Check console for details.');
+                            new Notice(t('imageSelectionHelperWarningFailedToStartTile'));
                         });
                     } catch {
                         
-                        new Notice('Warning: Could not read image for tile generation.');
+                        new Notice(t('imageSelectionHelperWarningCouldNotReadImage'));
                     }
                 }
             })(); }).open();
@@ -98,7 +98,7 @@ export function addImageSelectionButtons(
                             
                             plugin.maybeTriggerTileGeneration(filePath, arrayBuffer, true).catch((error) => {
                                 
-                                new Notice('Warning: Failed to start tile generation. Check console for details.');
+                                new Notice(t('imageSelectionHelperWarningFailedToStartTile'));
                             });
                         } else {
                         	// intentional
@@ -108,7 +108,7 @@ export function addImageSelectionButtons(
                         // Call callback with new path
                         onSelect(filePath);
                         if (descriptionEl) {
-                            descriptionEl.setText(`Current: ${filePath}`);
+                            descriptionEl.setText(t('currentValue', filePath));
                         }
                         
                         new Notice(t('imageUploaded', fileName));

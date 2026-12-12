@@ -105,7 +105,7 @@ export class EconomyListModal extends Modal {
 
         // Handle empty results
         if (filteredEconomies.length === 0) {
-            container.createEl('p', { text: t('noEconomiesFound') + (filter ? t('matchingFilter') : '') });
+            container.createEl('p', { text: filter ? t('noEconomiesFoundMatchingFilter') : t('noEconomiesFound') });
             return;
         }
 
@@ -158,9 +158,9 @@ export class EconomyListModal extends Modal {
                 .setClass('mod-warning') // Visual warning styling
                 .onClick(async () => {
                     if (await confirmWithModal(this.app, {
-                        title: t('confirm') || 'Confirm',
+                        title: t('confirm'),
                         body: t('confirmDeleteEconomy', economy.name),
-                        confirmText: t('delete') || 'Delete',
+                        confirmText: t('delete'),
                     })) {
                         if (economy.filePath) {
                             await this.plugin.deleteEconomy(economy.filePath);

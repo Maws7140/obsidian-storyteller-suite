@@ -55,7 +55,7 @@ export class CharacterSuggestModal extends FuzzySuggestModal<Character> {
 	}
 
 	getItemText(item: Character): string {
-		return item.name || 'Unnamed character';
+		return item.name || t('characterSuggestModalUnnamedCharacter');
 	}
 
 	onChooseItem(item: Character, evt: MouseEvent | KeyboardEvent): void {

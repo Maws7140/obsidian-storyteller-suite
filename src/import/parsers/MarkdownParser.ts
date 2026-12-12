@@ -10,6 +10,7 @@ import {
     ParsedChapter,
     ParsedScene
 } from '../ImportTypes';
+import { t } from '../../i18n/strings';
 
 /**
  * Scene break patterns for markdown
@@ -100,7 +101,7 @@ export class MarkdownParser implements DocumentParser {
         const warnings: string[] = [];
 
         if (chapters.length === 0) {
-            warnings.push('No chapters found. Document structure may not follow expected heading hierarchy.');
+            warnings.push(t('markdownParserNoChaptersFoundDocumentStructure'));
             return this.parseAsPlainText(content, fileName);
         }
 
@@ -109,7 +110,7 @@ export class MarkdownParser implements DocumentParser {
         if (numbers.length > 1) {
             const sequential = numbers.every((n, i) => i === 0 || n === numbers[i - 1] + 1);
             if (!sequential) {
-                warnings.push('Chapter numbering is not sequential. Please review chapter numbers.');
+                warnings.push(t('docxParserChapterNumberingIsNotSequential'));
             }
         }
 
@@ -322,10 +323,10 @@ export class MarkdownParser implements DocumentParser {
                 totalWords: countWords(content),
                 chapterCount: 1,
                 confidence: 50,
-                detectionMethod: 'No structure detected'
+                detectionMethod: t('markdownParserNoStructureDetected')
             },
             chapters: [chapter],
-            warnings: ['No markdown headings found. Treating entire activeDocument as one chapter.'],
+            warnings: [t('markdownParserNoMarkdownHeadingsFoundTreating')],
             format: this.format
         };
     }

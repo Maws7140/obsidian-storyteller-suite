@@ -4,6 +4,7 @@ import type StorytellerSuitePlugin from '../main';
 import { TimelineForkModal } from './TimelineForkModal';
 import { ResponsiveModal } from './ResponsiveModal';
 import { VIEW_TYPE_TIMELINE, TimelineView } from '../views/TimelineView';
+import { t, tPlural } from '../i18n/strings';
 
 /** Reads better than the stored value, and keeps the badge text in one place. */
 const STATUS_LABELS: Record<TimelineFork['status'], string> = {
@@ -36,18 +37,18 @@ export class TimelineForkListModal extends ResponsiveModal {
         super.onOpen();
         const { contentEl, footerEl } = this.createStructuredModalLayout();
 
-        contentEl.createEl('h2', { text: 'Timeline branches' });
+        contentEl.createEl('h2', { text: t('timelineForkListModalTimelineBranches') });
         contentEl.createEl('p', {
-            text: 'A branch is a what-if: the story up to a divergence, then somewhere else. Open one to read it on its own, or compare them side by side on the timeline.',
+            text: t('timelineForkListModalABranchIsAWhat'),
             cls: 'storyteller-modal-description'
         });
 
         const headerContainer = contentEl.createDiv('storyteller-list-header');
-        headerContainer.createEl('button', { text: '+ create new branch', cls: 'mod-cta' }, btn => {
+        headerContainer.createEl('button', { text: t('timelineForkListModalCreateNewBranch'), cls: 'mod-cta' }, btn => {
             btn.addEventListener('click', () => this.openForkModal(null));
         });
         headerContainer.createEl('span', {
-            text: `${this.forks.length} branch${this.forks.length === 1 ? '' : 'es'}`,
+            text: tPlural('branchCountOne', 'branchCountOther', this.forks.length),
             cls: 'storyteller-list-count'
         });
 
@@ -56,7 +57,7 @@ export class TimelineForkListModal extends ResponsiveModal {
 
         footerEl.createDiv({ cls: 'storyteller-modal-button-spacer', attr: { 'aria-hidden': 'true' } });
         if (this.forks.length > 1) {
-            this.createFooterButton(footerEl, 'Compare all', () => { void this.openOnTimeline('__compare__'); });
+            this.createFooterButton(footerEl, t('timelineForkListModalCompareAll'), () => { void this.openOnTimeline('__compare__'); });
         }
         this.createFooterButton(footerEl, 'Close', () => this.close());
     }
@@ -66,7 +67,7 @@ export class TimelineForkListModal extends ResponsiveModal {
 
         if (!this.forks.length) {
             this.listContainer.createEl('p', {
-                text: 'No branches yet. Click "create new branch" to split the story at an event.',
+                text: t('timelineForkListModalNoBranchesYetClickCreate'),
                 cls: 'storyteller-empty-state'
             });
             return;
@@ -84,14 +85,14 @@ export class TimelineForkListModal extends ResponsiveModal {
             // colour the branch draws in on the timeline, not a selection mark.
             const swatch = headerRow.createDiv('storyteller-fork-swatch');
             if (fork.color) swatch.setCssStyles({ backgroundColor: fork.color });
-            headerRow.createEl('h3', { text: fork.name || '(Unnamed branch)' });
+            headerRow.createEl('h3', { text: fork.name || t('timelineForkListModalUnnamedBranch') });
             headerRow.createEl('span', {
                 text: STATUS_LABELS[fork.status] || fork.status,
                 cls: `storyteller-fork-status-badge is-${fork.status}`
             });
 
             content.createDiv('storyteller-fork-meta', div => {
-                div.createEl('strong', { text: 'Diverges: ' });
+                div.createEl('strong', { text: t('timelineForkListModalDiverges') });
                 const where = fork.divergenceEvent || 'unspecified event';
                 const when = fork.divergenceDate ? ` (${fork.divergenceDate})` : '';
                 div.createSpan({ text: `${where}${when}` });
@@ -102,14 +103,14 @@ export class TimelineForkListModal extends ResponsiveModal {
             const parent = fork.parentTimelineId ? byId.get(fork.parentTimelineId) : undefined;
             if (parent) {
                 content.createDiv('storyteller-fork-meta', div => {
-                    div.createEl('strong', { text: 'Branched from: ' });
+                    div.createEl('strong', { text: t('timelineForkListModalBranchedFrom') });
                     div.createSpan({ text: parent.name });
                 });
             }
 
             content.createDiv('storyteller-fork-meta', div => {
                 const count = fork.linkedEvents?.length || 0;
-                div.createEl('strong', { text: 'Own events: ' });
+                div.createEl('strong', { text: t('timelineForkListModalOwnEvents') });
                 div.createSpan({ text: String(count) });
             });
 
@@ -125,15 +126,15 @@ export class TimelineForkListModal extends ResponsiveModal {
 
             const actions = content.createDiv('storyteller-fork-actions');
 
-            actions.createEl('button', { text: 'Show on timeline', cls: 'storyteller-fork-action-btn' }, btn => {
+            actions.createEl('button', { text: t('timelineForkListModalShowOnTimeline'), cls: 'storyteller-fork-action-btn' }, btn => {
                 btn.addEventListener('click', () => { void this.openOnTimeline(fork.id); });
             });
 
-            actions.createEl('button', { text: 'Edit', cls: 'storyteller-fork-action-btn' }, btn => {
+            actions.createEl('button', { text: t('edit'), cls: 'storyteller-fork-action-btn' }, btn => {
                 btn.addEventListener('click', () => this.openForkModal(fork));
             });
 
-            actions.createEl('button', { text: 'Delete', cls: 'storyteller-fork-action-btn mod-warning' }, btn => {
+            actions.createEl('button', { text: t('delete'), cls: 'storyteller-fork-action-btn mod-warning' }, btn => {
                 btn.addEventListener('click', () => { void (async () => {
                     if (!await this.confirmDelete(fork.name)) return;
                     await this.plugin.deleteTimelineFork(fork.id);
@@ -155,7 +156,7 @@ export class TimelineForkListModal extends ResponsiveModal {
         await this.plugin.activateTimelineView();
         const leaf = this.app.workspace.getLeavesOfType(VIEW_TYPE_TIMELINE)[0];
         if (!(leaf?.view instanceof TimelineView)) {
-            new Notice('Could not open the timeline view');
+            new Notice(t('timelineForkListModalCouldNotOpenTheTimeline'));
             return;
         }
         await leaf.view.showBranch(selection);
@@ -192,16 +193,16 @@ export class TimelineForkListModal extends ResponsiveModal {
     private async confirmDelete(forkName: string): Promise<boolean> {
         return new Promise<boolean>(resolve => {
             const confirmModal = new Modal(this.app);
-            confirmModal.contentEl.createEl('h3', { text: 'Delete branch?' });
+            confirmModal.contentEl.createEl('h3', { text: t('timelineForkListModalDeleteBranch') });
             confirmModal.contentEl.createEl('p', {
-                text: `Delete "${forkName}"? The events it holds stay in the vault, but the branch that gathered them does not.`
+                text: t('timelineForkListModalDelete0TheEventsIt', forkName)
             });
 
             const buttons = confirmModal.contentEl.createDiv('modal-button-container');
-            buttons.createEl('button', { text: 'Cancel' }, btn => {
+            buttons.createEl('button', { text: t('cancel') }, btn => {
                 btn.addEventListener('click', () => { resolve(false); confirmModal.close(); });
             });
-            buttons.createEl('button', { text: 'Delete', cls: 'mod-warning' }, btn => {
+            buttons.createEl('button', { text: t('delete'), cls: 'mod-warning' }, btn => {
                 btn.addEventListener('click', () => { resolve(true); confirmModal.close(); });
             });
 

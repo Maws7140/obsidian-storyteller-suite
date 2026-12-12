@@ -17,6 +17,7 @@ import {
     Scene,
     Chapter
 } from '../types';
+import { t } from '../i18n/strings';
 
 export const VIEW_TYPE_ANALYTICS = 'storyteller-analytics-view';
 
@@ -51,7 +52,7 @@ export class AnalyticsDashboardView extends ItemView {
     }
 
     getDisplayText(): string {
-        return 'Writing analytics';
+        return t('writingAnalytics');
     }
 
     getIcon(): string {
@@ -77,7 +78,7 @@ export class AnalyticsDashboardView extends ItemView {
         const header = this.contentContainer.createDiv('storyteller-analytics-header');
 
         // Title
-        header.createEl('h2', { text: 'Writing analytics' });
+        header.createEl('h2', { text: t('writingAnalytics') });
 
         // Toolbar
         const toolbar = header.createDiv('storyteller-analytics-toolbar');
@@ -85,7 +86,7 @@ export class AnalyticsDashboardView extends ItemView {
         // Refresh button
         const refreshBtn = toolbar.createEl('button', {
             cls: 'mod-cta',
-            text: 'Refresh analytics'
+            text: t('analyticsDashboardViewRefreshAnalytics')
         });
         refreshBtn.addEventListener('click', () => { void (async () => {
             await this.refreshAnalytics();
@@ -94,7 +95,7 @@ export class AnalyticsDashboardView extends ItemView {
 
         // Export button
         const exportBtn = toolbar.createEl('button', {
-            text: 'Export report'
+            text: t('conflictViewModalExportReport')
         });
         exportBtn.addEventListener('click', () => {
             this.exportAnalyticsReport();
@@ -116,7 +117,7 @@ export class AnalyticsDashboardView extends ItemView {
             await this.plugin.saveSettings();
         } catch {
             
-            new Notice('Failed to refresh analytics');
+            new Notice(t('analyticsDashboardViewFailedToRefreshAnalytics'));
         } finally {
             this.refreshing = false;
         }
@@ -302,11 +303,11 @@ export class AnalyticsDashboardView extends ItemView {
 
     renderOverview(container: HTMLElement): void {
         const section = container.createDiv('storyteller-analytics-section');
-        section.createEl('h3', { text: 'Overview' });
+        section.createEl('h3', { text: t('analyticsDashboardViewOverview') });
 
         const grid = section.createDiv('storyteller-analytics-grid');
 
-        this.createStatCard(grid, 'Total Words', this.analytics?.totalWords?.toLocaleString() || '0', 'file-text');
+        this.createStatCard(grid, t('totalWords'), this.analytics?.totalWords?.toLocaleString() || '0', 'file-text');
         this.createStatCard(grid, 'Characters', this.analytics?.characterScreenTime?.length.toString() || '0', 'users');
         this.createStatCard(grid, 'Events', this.analytics?.totalEvents?.toString() || '0', 'calendar');
         this.createStatCard(grid, 'POVs', this.analytics?.povStats?.length.toString() || '0', 'eye');
@@ -322,20 +323,20 @@ export class AnalyticsDashboardView extends ItemView {
 
     renderCharacterScreenTime(container: HTMLElement): void {
         const section = container.createDiv('storyteller-analytics-section');
-        section.createEl('h3', { text: 'Character screen time' });
+        section.createEl('h3', { text: t('analyticsDashboardViewCharacterScreenTime') });
 
         if (!this.analytics?.characterScreenTime || this.analytics.characterScreenTime.length === 0) {
-            section.createEl('p', { text: 'No character data available' });
+            section.createEl('p', { text: t('analyticsDashboardViewNoCharacterDataAvailable') });
             return;
         }
 
         const table = section.createEl('table', { cls: 'storyteller-analytics-table' });
         const thead = table.createEl('thead');
         const headerRow = thead.createEl('tr');
-        headerRow.createEl('th', { text: 'Character' });
-        headerRow.createEl('th', { text: 'Appearances' });
-        headerRow.createEl('th', { text: 'Percentage' });
-        headerRow.createEl('th', { text: 'Bar' });
+        headerRow.createEl('th', { text: t('character') });
+        headerRow.createEl('th', { text: t('analyticsDashboardViewAppearances') });
+        headerRow.createEl('th', { text: t('analyticsDashboardViewPercentage') });
+        headerRow.createEl('th', { text: t('analyticsDashboardViewBar') });
 
         const tbody = table.createEl('tbody');
         this.analytics.characterScreenTime.forEach(char => {
@@ -353,10 +354,10 @@ export class AnalyticsDashboardView extends ItemView {
 
     renderEventDistribution(container: HTMLElement): void {
         const section = container.createDiv('storyteller-analytics-section');
-        section.createEl('h3', { text: 'Event distribution' });
+        section.createEl('h3', { text: t('analyticsDashboardViewEventDistribution') });
 
         if (!this.analytics?.eventDistribution || this.analytics.eventDistribution.length === 0) {
-            section.createEl('p', { text: 'No event data available' });
+            section.createEl('p', { text: t('analyticsDashboardViewNoEventDataAvailable') });
             return;
         }
 
@@ -368,17 +369,17 @@ export class AnalyticsDashboardView extends ItemView {
             const bar = item.createDiv('storyteller-bar');
             const fill = bar.createDiv('storyteller-bar-fill');
             fill.setCssStyles({ height: `${(dist.count / maxCount) * 100}%` });
-            fill.setAttribute('title', `${dist.count} events`);
+            fill.setAttribute('title', t('timelineCalendarPanel0Events', dist.count));
             item.createDiv('storyteller-bar-label').setText(dist.category);
         });
     }
 
     renderPOVStats(container: HTMLElement): void {
         const section = container.createDiv('storyteller-analytics-section');
-        section.createEl('h3', { text: 'Point of view distribution' });
+        section.createEl('h3', { text: t('analyticsDashboardViewPointOfViewDistribution') });
 
         if (!this.analytics?.povStats || this.analytics.povStats.length === 0) {
-            section.createEl('p', { text: 'No pov data available', cls: 'storyteller-analytics-empty' });
+            section.createEl('p', { text: t('analyticsDashboardViewNoPovDataAvailable'), cls: 'storyteller-analytics-empty' });
             return;
         }
 
@@ -396,10 +397,10 @@ export class AnalyticsDashboardView extends ItemView {
 
     renderWritingVelocity(container: HTMLElement): void {
         const section = container.createDiv('storyteller-analytics-section');
-        section.createEl('h3', { text: 'Writing velocity' });
+        section.createEl('h3', { text: t('analyticsDashboardViewWritingVelocity') });
 
         if (!this.analytics?.velocity || this.analytics.velocity.length === 0) {
-            section.createEl('p', { text: 'No writing session data available. Start tracking your writing sessions!' });
+            section.createEl('p', { text: t('analyticsDashboardViewNoWritingSessionDataAvailable') });
             return;
         }
 
@@ -411,26 +412,26 @@ export class AnalyticsDashboardView extends ItemView {
             const bar = item.createDiv('storyteller-velocity-bar');
             const fill = bar.createDiv('storyteller-velocity-fill');
             fill.setCssStyles({ height: `${(day.wordsWritten / maxWords) * 100}%` });
-            fill.setAttribute('title', `${day.wordsWritten} words on ${day.date}`);
+            fill.setAttribute('title', t('analyticsDashboardView0WordsOn1', day.wordsWritten, day.date));
             item.createDiv('storyteller-velocity-label').setText(day.date.split('-')[2]);
         });
     }
 
     renderForeshadowing(container: HTMLElement): void {
         const section = container.createDiv('storyteller-analytics-section');
-        section.createEl('h3', { text: 'Foreshadowing tracker' });
+        section.createEl('h3', { text: t('analyticsDashboardViewForeshadowingTracker') });
 
         const toolbar = section.createDiv('storyteller-section-toolbar');
         const addBtn = toolbar.createEl('button', { cls: 'mod-cta storyteller-analytics-add-btn' });
         const addIcon = addBtn.createSpan();
         setIcon(addIcon, 'plus');
-        addBtn.createSpan({ text: 'Add Foreshadowing' });
+        addBtn.createSpan({ text: t('analyticsDashboardViewAddForeshadowing') });
         addBtn.addEventListener('click', () => {
             this.addForeshadowing();
         });
 
         if (!this.analytics?.foreshadowing || this.analytics.foreshadowing.length === 0) {
-            section.createEl('p', { text: 'No foreshadowing tracked yet' });
+            section.createEl('p', { text: t('analyticsDashboardViewNoForeshadowingTrackedYet') });
             return;
         }
 
@@ -443,13 +444,13 @@ export class AnalyticsDashboardView extends ItemView {
             const badgeIcon = badge.createSpan();
             if (pair.status === 'resolved') {
                 setIcon(badgeIcon, 'check');
-                badge.createSpan({ text: 'Resolved' });
+                badge.createSpan({ text: t('analyticsDashboardViewResolved') });
             } else if (pair.status === 'planted') {
                 setIcon(badgeIcon, 'sprout');
-                badge.createSpan({ text: 'Planted' });
+                badge.createSpan({ text: t('analyticsDashboardViewPlanted') });
             } else {
                 setIcon(badgeIcon, 'x');
-                badge.createSpan({ text: 'Abandoned' });
+                badge.createSpan({ text: t('campaignThreadStateAbandoned') });
             }
             const body = item.createDiv('storyteller-foreshadow-body');
             body.createSpan({ text: pair.setup, cls: 'storyteller-foreshadow-setup' });
@@ -464,11 +465,11 @@ export class AnalyticsDashboardView extends ItemView {
 
     renderWritingSessions(container: HTMLElement): void {
         const section = container.createDiv('storyteller-analytics-section');
-        section.createEl('h3', { text: 'Recent writing sessions' });
+        section.createEl('h3', { text: t('analyticsDashboardViewRecentWritingSessions') });
 
         const sessions = this.plugin.settings.writingSessions || [];
         if (sessions.length === 0) {
-            section.createEl('p', { text: 'No writing sessions tracked yet' });
+            section.createEl('p', { text: t('analyticsDashboardViewNoWritingSessionsTrackedYet') });
             return;
         }
 
@@ -482,7 +483,7 @@ export class AnalyticsDashboardView extends ItemView {
             const wordsEl = item.createSpan({ cls: 'storyteller-session-words' });
             const wordIcon = wordsEl.createSpan();
             setIcon(wordIcon, 'pencil');
-            wordsEl.createSpan({ text: `${session.wordsWritten.toLocaleString()} words` });
+            wordsEl.createSpan({ text: t('wordsOnly', session.wordsWritten.toLocaleString()) });
         });
     }
 
@@ -496,14 +497,14 @@ export class AnalyticsDashboardView extends ItemView {
             await this.plugin.saveSettings();
 
             this.renderAnalytics();
-            new Notice('Foreshadowing added');
+            new Notice(t('analyticsDashboardViewForeshadowingAdded'));
         })(); });
         modal.open();
     }
 
     exportAnalyticsReport(): void {
         if (!this.analytics) {
-            new Notice('No analytics data to export');
+            new Notice(t('analyticsDashboardViewNoAnalyticsDataToExport'));
             return;
         }
 
@@ -514,10 +515,10 @@ export class AnalyticsDashboardView extends ItemView {
         const filePath = `${fileName}`;
 
         this.app.vault.create(filePath, report).then(() => {
-            new Notice(`Analytics report exported to ${fileName}`);
+            new Notice(t('analyticsDashboardViewAnalyticsReportExportedTo0', fileName));
         }).catch(err => {
             
-            new Notice('Failed to export analytics report');
+            new Notice(t('analyticsDashboardViewFailedToExportAnalyticsReport'));
         });
     }
 
@@ -578,28 +579,28 @@ class ForeshadowingModal extends Modal {
     onOpen(): void {
         const { contentEl } = this;
         contentEl.empty();
-        contentEl.createEl('h2', { text: 'Add foreshadowing' });
+        contentEl.createEl('h2', { text: t('analyticsDashboardViewAddForeshadowing2') });
 
         new Setting(contentEl)
-            .setName('Setup/hint')
-            .setDesc('The foreshadowing element or hint')
+            .setName(t('analyticsDashboardViewSetupHint'))
+            .setDesc(t('analyticsDashboardViewTheForeshadowingElementOrHint'))
             .addText(text => text
                 .setValue(this.pair.setup)
                 .onChange(value => this.pair.setup = value));
 
         new Setting(contentEl)
-            .setName('Payoff (optional)')
-            .setDesc('The resolution or reveal')
+            .setName(t('analyticsDashboardViewPayoffOptional'))
+            .setDesc(t('analyticsDashboardViewTheResolutionOrReveal'))
             .addText(text => text
                 .setValue(this.pair.payoff || '')
                 .onChange(value => this.pair.payoff = value));
 
         new Setting(contentEl)
-            .setName('Status')
+            .setName(t('status'))
             .addDropdown(dropdown => dropdown
-                .addOption('planted', 'Planted')
-                .addOption('resolved', 'Resolved')
-                .addOption('abandoned', 'Abandoned')
+                .addOption('planted', t('analyticsDashboardViewPlanted'))
+                .addOption('resolved', t('analyticsDashboardViewResolved'))
+                .addOption('abandoned', t('campaignThreadStateAbandoned'))
                 .setValue(this.pair.status)
                 .onChange(value => {
                     if (isForeshadowingStatus(value)) {
@@ -609,18 +610,18 @@ class ForeshadowingModal extends Modal {
 
         new Setting(contentEl)
             .addButton(button => button
-                .setButtonText('Save')
+                .setButtonText(t('save'))
                 .setCta()
                 .onClick(() => {
                     if (!this.pair.setup) {
-                        new Notice('Setup is required');
+                        new Notice(t('analyticsDashboardViewSetupIsRequired'));
                         return;
                     }
                     this.onSubmit(this.pair);
                     this.close();
                 }))
             .addButton(button => button
-                .setButtonText('Cancel')
+                .setButtonText(t('cancel'))
                 .onClick(() => this.close()));
     }
 

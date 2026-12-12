@@ -115,11 +115,11 @@ export class MagicSystemModal extends ResponsiveModal {
                                     (variableValues, entityFileNames) => { void (async () => {
                                         try {
                                             await this.applyTemplateToMagicSystemWithVariables(defaultTemplate, variableValues);
-                                            new Notice('Default template applied');
+                                            new Notice(t('sceneDefaultTemplateApplied'));
                                             this.refresh();
                                         } catch {
                                             
-                                            new Notice('Error applying default template');
+                                            new Notice(t('sceneDefaultTemplateError'));
                                         }
                                         resolve();
                                     })(); }
@@ -130,10 +130,10 @@ export class MagicSystemModal extends ResponsiveModal {
                         // No variables, apply directly
                         try {
                             await this.applyTemplateToMagicSystem(defaultTemplate);
-                            new Notice('Default template applied');
+                            new Notice(t('sceneDefaultTemplateApplied'));
                         } catch {
                             
-                            new Notice('Error applying default template');
+                            new Notice(t('sceneDefaultTemplateError'));
                         }
                     }
                 }
@@ -170,7 +170,7 @@ export class MagicSystemModal extends ResponsiveModal {
                                                         this.refresh();
                                                     } catch {
                                                         
-                                                        new Notice('Error applying template');
+                                                        new Notice(t('sceneTemplateError'));
                                                     }
                                                     resolve();
                                                 })(); }
@@ -283,8 +283,8 @@ export class MagicSystemModal extends ResponsiveModal {
         const definedFieldCount = sanitizeCustomFieldDefinitions('magicSystem', this.plugin.getCustomFieldDefinitions('magicSystem')).length;
         const yourFields = definedFieldCount > 0
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Your fields',
-                description: 'Fields you defined for magic systems in settings',
+                title: t('bookModalYourFields'),
+                description: t('magicSystemModalFieldsYouDefinedForMagic'),
                 icon: 'list-checks',
                 open: true,
             })
@@ -295,8 +295,8 @@ export class MagicSystemModal extends ResponsiveModal {
 
         const howItWorks = (this.shows('rules') || this.shows('source') || this.shows('costs') || this.shows('limitations'))
             ? createCollapsibleModalSection(contentEl, {
-                title: 'How it works',
-                description: 'Rules, source, costs, and limitations',
+                title: t('magicSystemModalHowItWorks'),
+                description: t('magicSystemModalRulesSourceCostsAndLimitations'),
                 icon: 'sparkles',
                 open: Boolean(this.magicSystem.rules || this.magicSystem.source || this.magicSystem.costs || this.magicSystem.limitations),
             })
@@ -361,8 +361,8 @@ export class MagicSystemModal extends ResponsiveModal {
 
         const learning = (this.shows('training') || this.shows('rarity') || this.shows('powerLevel'))
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Learning',
-                description: 'Training, rarity, and power level',
+                title: t('magicSystemModalLearning'),
+                description: t('magicSystemModalTrainingRarityAndPowerLevel'),
                 icon: 'graduation-cap',
                 open: Boolean(this.magicSystem.training || (this.magicSystem.rarity && this.magicSystem.rarity !== 'common') || (this.magicSystem.powerLevel && this.magicSystem.powerLevel !== 'moderate')),
             })
@@ -422,8 +422,8 @@ export class MagicSystemModal extends ResponsiveModal {
 
         const history = this.shows('history')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'History',
-                description: 'How this magic came to be',
+                title: t('history'),
+                description: t('magicSystemModalHowThisMagicCameTo'),
                 icon: 'scroll-text',
                 open: Boolean(this.magicSystem.history),
             })
@@ -446,8 +446,8 @@ export class MagicSystemModal extends ResponsiveModal {
 
         if (this.shows('customFields')) {
             const customFieldsSection = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Free-form name and value pairs',
+                title: t('customFields'),
+                description: t('compendiumEntryModalFreeFormNameAndValue'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys(this.magicSystem.customFields || {}).length),
             });
@@ -492,7 +492,7 @@ export class MagicSystemModal extends ResponsiveModal {
 
     private async applyTemplateToMagicSystem(template: Template): Promise<void> {
         if (!template.entities.magicSystems || template.entities.magicSystems.length === 0) {
-            new Notice('This template does not contain any magic systems');
+            new Notice(t('magicSystemModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -502,7 +502,7 @@ export class MagicSystemModal extends ResponsiveModal {
 
     private async applyTemplateToMagicSystemWithVariables(template: Template, variableValues: Record<string, TemplateVariableValue>): Promise<void> {
         if (!template.entities.magicSystems || template.entities.magicSystems.length === 0) {
-            new Notice('This template does not contain any magic systems');
+            new Notice(t('magicSystemModalThisTemplateDoesNotContain'));
             return;
         }
 

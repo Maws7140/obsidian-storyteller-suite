@@ -3,6 +3,7 @@ import { TimelineTrack } from '../types';
 import StorytellerSuitePlugin from '../main';
 import { TimelineTrackManager } from '../utils/TimelineTrackManager';
 import { ResponsiveModal } from './ResponsiveModal';
+import { t } from '../i18n/strings';
 
 export type TrackModalSubmitCallback = (track: TimelineTrack) => Promise<void>;
 export type TrackModalDeleteCallback = (track: TimelineTrack) => Promise<void>;
@@ -48,15 +49,15 @@ export class TimelineTrackModal extends ResponsiveModal {
         const { contentEl, footerEl } = this.createStructuredModalLayout();
 
         contentEl.createEl('h2', {
-            text: this.isNew ? 'Create Timeline Track' : `Edit Track: ${this.track.name}`
+            text: this.isNew ? t('timelineTrackModalCreateTimelineTrack') : t('timelineTrackModalEditTrack0', this.track.name)
         });
 
         // Name
         new Setting(contentEl)
-            .setName('Track name')
-            .setDesc('Name of this timeline track')
+            .setName(t('timelineTrackModalTrackName'))
+            .setDesc(t('timelineTrackModalNameOfThisTimelineTrack'))
             .addText(text => text
-                .setPlaceholder('E.g., "main character", "political events", "location: Castle"')
+                .setPlaceholder(t('timelineTrackModalEGMainCharacterPolitical'))
                 .setValue(this.track.name)
                 .onChange(value => {
                     this.track.name = value;
@@ -65,15 +66,15 @@ export class TimelineTrackModal extends ResponsiveModal {
 
         // Type
         new Setting(contentEl)
-            .setName('Track type')
-            .setDesc('Category of this track')
+            .setName(t('timelineTrackModalTrackType'))
+            .setDesc(t('timelineTrackModalCategoryOfThisTrack'))
             .addDropdown(dropdown => {
                 dropdown
-                    .addOption('global', 'Global (all events)')
-                    .addOption('character', 'Character-specific')
-                    .addOption('location', 'Location-specific')
-                    .addOption('group', 'Group-specific')
-                    .addOption('custom', 'Custom filter')
+                    .addOption('global', t('timelineTrackModalGlobalAllEvents'))
+                    .addOption('character', t('timelineTrackModalCharacterSpecific'))
+                    .addOption('location', t('timelineTrackModalLocationSpecific'))
+                    .addOption('group', t('timelineTrackModalGroupSpecific'))
+                    .addOption('custom', t('timelineTrackModalCustomFilter'))
                     .setValue(this.track.type || 'custom')
                     .onChange(value => {
                         this.track.type = value as TimelineTrack['type'];
@@ -83,10 +84,10 @@ export class TimelineTrackModal extends ResponsiveModal {
         // Entity ID (for character/location/group types)
         if (this.track.type && ['character', 'location', 'group'].includes(this.track.type)) {
             new Setting(contentEl)
-                .setName('Entity ID')
-                .setDesc(`ID of the ${this.track.type} this track is for`)
+                .setName(t('timelineTrackModalEntityId'))
+                .setDesc(t('timelineTrackModalIdOfThe0This', this.track.type))
                 .addText(text => text
-                    .setPlaceholder('Enter entity ID')
+                    .setPlaceholder(t('timelineTrackModalEnterEntityId'))
                     .setValue(this.track.entityId || '')
                     .onChange(value => {
                         this.track.entityId = value || undefined;
@@ -95,11 +96,11 @@ export class TimelineTrackModal extends ResponsiveModal {
 
         // Color
         new Setting(contentEl)
-            .setName('Track color')
-            .setDesc('Color for this track (hex or CSS color)')
+            .setName(t('timelineTrackModalTrackColor'))
+            .setDesc(t('timelineTrackModalColorForThisTrackHex'))
             .addText(text => {
                 text
-                    .setPlaceholder('#Rrggbb or hsl(h, s%, l%)')
+                    .setPlaceholder(t('timelineTrackModalRrggbbOrHslHS'))
                     .setValue(this.track.color || '')
                     .onChange(value => {
                         this.track.color = value || TimelineTrackManager.generateTrackColor(0);
@@ -107,8 +108,8 @@ export class TimelineTrackModal extends ResponsiveModal {
                 text.inputEl.setCssStyles({ width: '150px' });
             })
             .addButton(button => button
-                .setButtonText('Random')
-                .setTooltip('Generate random color')
+                .setButtonText(t('eraModalRandom'))
+                .setTooltip(t('eraModalGenerateRandomColor'))
                 .onClick(() => {
                     const randomColor = TimelineTrackManager.generateTrackColor(Math.floor(Math.random() * 10));
                     this.track.color = randomColor;
@@ -116,17 +117,17 @@ export class TimelineTrackModal extends ResponsiveModal {
                     if (inputEl) {
                         inputEl.value = randomColor;
                     }
-                    new Notice(`Color set to ${randomColor}`);
+                    new Notice(t('eraModalColorSetTo0', randomColor));
                 }));
 
         // Description
         new Setting(contentEl)
-            .setName('Description')
-            .setDesc('What this track shows')
+            .setName(t('description'))
+            .setDesc(t('timelineTrackModalWhatThisTrackShows'))
             .setClass('storyteller-modal-setting-vertical')
             .addTextArea(text => {
                 text
-                    .setPlaceholder('Describe what events should appear in this track...')
+                    .setPlaceholder(t('timelineTrackModalDescribeWhatEventsShouldAppear'))
                     .setValue(this.track.description || '')
                     .onChange(value => {
                         this.track.description = value || undefined;
@@ -136,9 +137,9 @@ export class TimelineTrackModal extends ResponsiveModal {
             });
 
         // Filter Criteria Section
-        contentEl.createEl('h3', { text: 'Filter criteria' });
+        contentEl.createEl('h3', { text: t('timelineTrackModalFilterCriteria') });
         contentEl.createEl('p', {
-            text: 'Define which events should appear in this track. Events matching any of the selected criteria will be included.',
+            text: t('timelineTrackModalDefineWhichEventsShouldAppear'),
             cls: 'storyteller-modal-description'
         });
 
@@ -148,10 +149,10 @@ export class TimelineTrackModal extends ResponsiveModal {
 
         // Character filter
         new Setting(contentEl)
-            .setName('Characters')
-            .setDesc('Show events with these characters (comma-separated)')
+            .setName(t('characters'))
+            .setDesc(t('timelineTrackModalShowEventsWithTheseCharacters'))
             .addText(text => text
-                .setPlaceholder('Character1, character2')
+                .setPlaceholder(t('timelineTrackModalCharacter1Character2'))
                 .setValue(this.track.filterCriteria?.characters?.join(', ') || '')
                 .onChange(value => {
                     if (!this.track.filterCriteria) this.track.filterCriteria = {};
@@ -162,10 +163,10 @@ export class TimelineTrackModal extends ResponsiveModal {
 
         // Location filter
         new Setting(contentEl)
-            .setName('Locations')
-            .setDesc('Show events at these locations (comma-separated)')
+            .setName(t('locations'))
+            .setDesc(t('timelineTrackModalShowEventsAtTheseLocations'))
             .addText(text => text
-                .setPlaceholder('Location1, location2')
+                .setPlaceholder(t('timelineTrackModalLocation1Location2'))
                 .setValue(this.track.filterCriteria?.locations?.join(', ') || '')
                 .onChange(value => {
                     if (!this.track.filterCriteria) this.track.filterCriteria = {};
@@ -176,10 +177,10 @@ export class TimelineTrackModal extends ResponsiveModal {
 
         // Group filter
         new Setting(contentEl)
-            .setName('Groups')
-            .setDesc('Show events in these groups (comma-separated)')
+            .setName(t('groups'))
+            .setDesc(t('timelineTrackModalShowEventsInTheseGroups'))
             .addText(text => text
-                .setPlaceholder('Group1, group2')
+                .setPlaceholder(t('timelineTrackModalGroup1Group2'))
                 .setValue(this.track.filterCriteria?.groups?.join(', ') || '')
                 .onChange(value => {
                     if (!this.track.filterCriteria) this.track.filterCriteria = {};
@@ -190,10 +191,10 @@ export class TimelineTrackModal extends ResponsiveModal {
 
         // Tag filter
         new Setting(contentEl)
-            .setName('Tags')
-            .setDesc('Show events with these tags (comma-separated)')
+            .setName(t('tags'))
+            .setDesc(t('timelineTrackModalShowEventsWithTheseTags'))
             .addText(text => text
-                .setPlaceholder('Tag1, tag2')
+                .setPlaceholder(t('timelineTrackModalTag1Tag2'))
                 .setValue(this.track.filterCriteria?.tags?.join(', ') || '')
                 .onChange(value => {
                     if (!this.track.filterCriteria) this.track.filterCriteria = {};
@@ -204,8 +205,8 @@ export class TimelineTrackModal extends ResponsiveModal {
 
         // Milestones only
         new Setting(contentEl)
-            .setName('Milestones only')
-            .setDesc('Show only milestone events')
+            .setName(t('milestonesOnly'))
+            .setDesc(t('timelineTrackModalShowOnlyMilestoneEvents'))
             .addToggle(toggle => toggle
                 .setValue(this.track.filterCriteria?.milestonesOnly || false)
                 .onChange(value => {
@@ -215,8 +216,8 @@ export class TimelineTrackModal extends ResponsiveModal {
 
         // Visible Toggle
         new Setting(contentEl)
-            .setName('Visible in track selector')
-            .setDesc('Show this track in the track selector dropdown')
+            .setName(t('timelineTrackModalVisibleInTrackSelector'))
+            .setDesc(t('timelineTrackModalShowThisTrackInThe'))
             .addToggle(toggle => toggle
                 .setValue(this.track.visible !== false)
                 .onChange(value => {
@@ -225,8 +226,8 @@ export class TimelineTrackModal extends ResponsiveModal {
 
         // Sort Order
         new Setting(contentEl)
-            .setName('Sort order')
-            .setDesc('Lower numbers appear first in the track selector')
+            .setName(t('eraModalSortOrder'))
+            .setDesc(t('timelineTrackModalLowerNumbersAppearFirstIn'))
             .addText(text => text
                 .setPlaceholder('0')
                 .setValue(this.track.sortOrder?.toString() || '')
@@ -238,23 +239,23 @@ export class TimelineTrackModal extends ResponsiveModal {
 
         // Action Buttons
         if (!this.isNew && this.onDelete) {
-            this.createFooterButton(footerEl, 'Delete Track', async () => {
+            this.createFooterButton(footerEl, t('timelineTrackModalDeleteTrack2'), async () => {
                 const confirm = await new Promise<boolean>(resolve => {
                     const confirmModal = new Modal(this.app);
-                    confirmModal.contentEl.createEl('h3', { text: 'Delete track?' });
+                    confirmModal.contentEl.createEl('h3', { text: t('timelineTrackModalDeleteTrack') });
                     confirmModal.contentEl.createEl('p', {
-                        text: `Are you sure you want to delete "${this.track.name}"? This action cannot be undone.`
+                        text: t('eraListModalAreYouSureYouWant', this.track.name)
                     });
 
                     const btnContainer = confirmModal.contentEl.createDiv('modal-button-container');
-                    btnContainer.createEl('button', { text: 'Cancel' }, cancelBtn => {
+                    btnContainer.createEl('button', { text: t('cancel') }, cancelBtn => {
                         cancelBtn.addEventListener('click', () => {
                             resolve(false);
                             confirmModal.close();
                         });
                     });
                     btnContainer.createEl('button', {
-                        text: 'Delete',
+                        text: t('delete'),
                         cls: 'mod-warning'
                     }, deleteBtn => {
                         deleteBtn.addEventListener('click', () => {
@@ -276,20 +277,20 @@ export class TimelineTrackModal extends ResponsiveModal {
         this.createFooterButton(footerEl, 'Cancel', () => {
             this.close();
         });
-        this.createFooterButton(footerEl, this.isNew ? 'Create Track' : 'Save Changes', async () => {
+        this.createFooterButton(footerEl, this.isNew ? t('timelineTrackModalCreateTrack') : t('templateVariableEditorModalSaveChanges'), async () => {
             const validation = TimelineTrackManager.validateTrack(this.track);
             if (!validation.valid) {
-                new Notice(`Validation failed:\n${validation.errors.join('\n')}`);
+                new Notice(t('eraModalValidationFailed0', validation.errors.join('\n')));
                 return;
             }
 
             try {
                 await this.onSubmit(this.track);
-                new Notice(`Track "${this.track.name}" ${this.isNew ? 'created' : 'updated'} successfully`);
+                new Notice(t(this.isNew ? 'trackSaved' : 'trackUpdated', this.track.name));
                 this.close();
             } catch {
                 
-                new Notice('Error saving track. Check console for details.');
+                new Notice(t('timelineTrackModalErrorSavingTrackCheckConsole'));
             }
         }, { cta: true });
     }

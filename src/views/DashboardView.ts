@@ -1,5 +1,6 @@
  
  
+import { enumLabel } from '../i18n/enumLabels';
 import { ItemView, WorkspaceLeaf, Setting, Notice, App, ButtonComponent, TFile, debounce, Modal, Menu, setIcon } from 'obsidian'; // Added debounce
 import StorytellerSuitePlugin from '../main';
 import { t, tPlural } from '../i18n/strings';
@@ -29,6 +30,7 @@ import { TemplateEditorModal } from '../modals/TemplateEditorModal';
 import { EconomyDetailModal } from '../modals/EconomyDetailModal';
 import { WritingViewRenderers } from './WritingViewRenderers';
 import type { CompileEngine as CompileEngineType } from '../compile';
+import { storedWorkflowText } from '../compile/presetText';
 import { confirmWithModal } from '../modals/ui/ConfirmModal';
 import { DashboardRefreshCoordinator } from './dashboard/DashboardRefreshCoordinator';
 import { DashboardMutationRunner } from './dashboard/DashboardMutationRunner';
@@ -1314,7 +1316,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (locations.length === 0) {
-            listContainer.createEl('p', { text: t('noLocationsFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noLocationsFoundMatchingFilter') : t('noLocationsFound') });
             return;
         }
         this.renderLocationList(locations, listContainer, container);
@@ -1378,7 +1380,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container storyteller-events-list-container');
         if (events.length === 0) {
-            listContainer.createEl('p', { text: t('noEventsFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noEventsFoundMatchingFilter') : t('noEventsFound') });
             return;
         }
         this.renderEventList(events, listContainer, container, locations);
@@ -1621,7 +1623,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (maps.length === 0) {
-            listContainer.createEl('p', { text: 'No maps found.' + (this.currentFilter ? ' Try a different search.' : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noMapsFoundFiltered') : t('noMapsFoundDot') });
             return;
         }
 
@@ -1863,7 +1865,7 @@ export class DashboardView extends ItemView {
                 .setName(t('filterByGroup'))
                 .setDesc(t('selectEntityTypes'))
                 .addDropdown(dropdown => {
-                    dropdown.addOption('', t('all') || 'All');
+                    dropdown.addOption('', t('all'));
                     groups.forEach(g => { dropdown.addOption(g.id, g.name); });
                     dropdown.onChange(async (value) => {
                         currentFilters.groups = value ? [value] : [];
@@ -2076,7 +2078,7 @@ export class DashboardView extends ItemView {
 
         const gridContainer = container.createDiv('storyteller-gallery-grid');
         if (images.length === 0) {
-            gridContainer.createEl('p', { text: t('noImagesFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            gridContainer.createEl('p', { text: this.currentFilter ? t('noImagesFoundMatchingFilter') : t('noImagesFound') });
             return;
         }
         // Pass refreshCallback to renderGalleryGrid
@@ -2494,7 +2496,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (references.length === 0) {
-            const emptyMsg = listContainer.createEl('p', { text: t('noReferencesFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            const emptyMsg = listContainer.createEl('p', { text: this.currentFilter ? t('noReferencesFoundMatchingFilter') : t('noReferencesFound') });
             emptyMsg.addClass('storyteller-empty-state');
             return;
         }
@@ -2759,7 +2761,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (chapters.length === 0) {
-            listContainer.createEl('p', { text: t('noChaptersFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noChaptersFoundMatchingFilter') : t('noChaptersFound') });
             return;
         }
 
@@ -2853,7 +2855,7 @@ export class DashboardView extends ItemView {
         const listContainer = container.createDiv('storyteller-list-container');
         
         if (allScenes.length === 0) {
-            listContainer.createEl('p', { text: 'No scenes found.' + (this.currentFilter ? ' Matching current filter.' : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noScenesFoundFiltered') : t('noScenesFoundDot') });
             return;
         }
 
@@ -2935,7 +2937,7 @@ export class DashboardView extends ItemView {
             const scenesContainer = chapterGroup.createDiv('storyteller-chapter-scenes');
             
             if (scenes.length === 0) {
-                scenesContainer.createEl('p', { cls: 'storyteller-no-scenes', text: 'No scenes in this chapter' });
+                scenesContainer.createEl('p', { cls: 'storyteller-no-scenes', text: t('writingListRendererNoScenesInThisChapter') });
             } else {
                 scenes.forEach(sc => {
                     this.renderSceneItem(scenesContainer, sc, false);
@@ -3057,7 +3059,7 @@ export class DashboardView extends ItemView {
             const assignBtn = actionsEl.createEl('button', { cls: 'storyteller-assign-chapter-btn', text: t('assign') });
             assignBtn.onclick = async () => {
                 const select = container.createEl('select', { cls: 'storyteller-chapter-assign-select' });
-                select.createEl('option', { value: '', text: 'Select chapter...' });
+                select.createEl('option', { value: '', text: t('writingListRendererSelectChapter') });
                 chapters.forEach(ch => {
                     select.createEl('option', { value: ch.id || ch.name, text: t('chapterDotName', ch.number ?? '?', ch.name) });
                 });
@@ -3111,7 +3113,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (scenes.length === 0) {
-            listContainer.createEl('p', { text: 'No scenes found.' + (this.currentFilter ? ' Matching current filter.' : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noScenesFoundFiltered') : t('noScenesFoundDot') });
             return;
         }
 
@@ -3573,7 +3575,7 @@ export class DashboardView extends ItemView {
                     imgEl.alt = character.name;
                 } catch {
                     
-                    imgContainer.createSpan({ text: '?', title: 'Error loading image' }); // Placeholder on error
+                    imgContainer.createSpan({ text: '?', title: t('errorLoadingImage') }); // Placeholder on error
                 }
             } else {
                 // Optional: Placeholder icon/initials if no image
@@ -3649,7 +3651,7 @@ export class DashboardView extends ItemView {
                     imgEl.alt = location.name;
                 } catch {
                     
-                    pfpContainer.createSpan({ text: '?', title: 'Error loading image' });
+                    pfpContainer.createSpan({ text: '?', title: t('errorLoadingImage') });
                 }
             } else {
                 // Placeholder: First letter of name
@@ -3727,7 +3729,7 @@ export class DashboardView extends ItemView {
                     imgEl.alt = event.name;
                 } catch {
                     
-                    pfpContainer.createSpan({ text: '?', title: 'Error loading image' });
+                    pfpContainer.createSpan({ text: '?', title: t('errorLoadingImage') });
                 }
             } else {
                 // Placeholder: First letter of name
@@ -3768,7 +3770,7 @@ export class DashboardView extends ItemView {
                             ).open();
                         });
                     } catch {
-                        imagesRow.createSpan({ text: '?', title: 'Error loading image' });
+                        imagesRow.createSpan({ text: '?', title: t('errorLoadingImage') });
                     }
                 });
             }
@@ -3831,7 +3833,7 @@ export class DashboardView extends ItemView {
             // --- Image Element ---
             const imgEl = imgWrapper.createEl('img', { cls: 'storyteller-gallery-item-image' }); // Add class for styling
             imgEl.src = this.getImageSrc(image.filePath);
-            imgEl.alt = image.title || image.filePath.split('/').pop() || 'Gallery image'; // Provide alt text
+            imgEl.alt = image.title || image.filePath.split('/').pop() || t('dashboardViewGalleryImage'); // Provide alt text
             imgEl.loading = 'lazy'; // Improve performance for many images
 
             // --- Title Element ---
@@ -3963,10 +3965,12 @@ export class DashboardView extends ItemView {
         if (!source) return fallback;
 
         const cloned = this.cloneCompileWorkflow(source);
+        const stored = storedWorkflowText(source);
         return {
             ...cloned,
             id: `workflow-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-            name: `${source.name} Copy`
+            name: `${stored.name} Copy`,
+            description: stored.description
         };
     }
 
@@ -4123,7 +4127,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (cultures.length === 0) {
-            listContainer.createEl('p', { text: t('noCulturesFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noCulturesFoundMatchingFilter') : t('noCulturesFound') });
             return;
         }
 
@@ -4230,7 +4234,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (economies.length === 0) {
-            listContainer.createEl('p', { text: t('noEconomiesFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noEconomiesFoundMatchingFilter') : t('noEconomiesFound') });
             return;
         }
 
@@ -4371,7 +4375,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (magicSystems.length === 0) {
-            listContainer.createEl('p', { text: t('noMagicSystemsFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noMagicSystemsFoundMatchingFilter') : t('noMagicSystemsFound') });
             return;
         }
 
@@ -4475,7 +4479,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (entries.length === 0) {
-            listContainer.createEl('p', { text: 'No compendium entries found.' + (this.currentFilter ? ' (matching filter)' : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noCompendiumEntriesFoundFiltered') : t('noCompendiumEntriesFound') });
             return;
         }
 
@@ -4609,7 +4613,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (books.length === 0) {
-            listContainer.createEl('p', { text: 'No books found.' + (f ? ' (filter active)' : '') });
+            listContainer.createEl('p', { text: f ? t('noBooksFoundFiltered') : t('noBooksFoundPlain') });
             return;
         }
 
@@ -4828,7 +4832,7 @@ export class DashboardView extends ItemView {
         genreSelect.setCssStyles({ borderRadius: '4px' });
         genreSelect.createEl('option', { text: t('allGenres'), value: '' });
         const genres: TemplateGenre[] = ['fantasy', 'scifi', 'mystery', 'horror', 'romance', 'historical', 'western', 'thriller', 'custom'];
-        genres.forEach(g => genreSelect.createEl('option', { text: g.charAt(0).toUpperCase() + g.slice(1), value: g }));
+        genres.forEach(g => genreSelect.createEl('option', { text: enumLabel('genre', g), value: g }));
         genreSelect.value = this.templateFilter.genre?.[0] || '';
         genreSelect.addEventListener('change', () => {
             this.templateFilter.genre = genreSelect.value ? [genreSelect.value as TemplateGenre] : undefined;

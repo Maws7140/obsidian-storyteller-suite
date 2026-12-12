@@ -14,6 +14,7 @@ import { GREGORIAN_CALENDAR } from './builtins';
 import { toAbsolute } from './CalendarEngine';
 import { parseToAbsoluteDay } from './CalendarDateText';
 import { parseReferenceDate } from '../utils/DateParsing';
+import { t } from '../i18n/strings';
 
 const DAY_MS = 86_400_000;
 
@@ -60,5 +61,5 @@ export function todayTextProblem(text: string, calendar: CalendarSystem): string
     const trimmed = text.trim();
     if (!trimmed || parseTodayText(trimmed, calendar)) return null;
     const example = calendar.id === GREGORIAN_CALENDAR.id ? '2026-03-15 or 44 BCE' : `a date in ${calendar.name}, 2026-03-15 or 44 BCE`;
-    return `Could not read "${trimmed}" as a date. Use a form such as ${example}.`;
+    return t('referenceTodayCouldNotReadAsA', trimmed, example);
 }

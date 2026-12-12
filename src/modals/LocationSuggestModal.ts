@@ -14,7 +14,7 @@ export class LocationSuggestModal extends FuzzySuggestModal<Location> {
 		this.plugin = plugin;
 		this.onChoose = onChoose;
 		this.setPlaceholder(t('selectEventLocationPh'));
-        this.setInstructions([{ command: 'Shift + Enter', purpose: 'Clear selection (No Location)' }]);
+        this.setInstructions([{ command: 'Shift + Enter', purpose: t('locationSuggestModalClearSelectionNoLocation') }]);
 	}
 
     // Override onOpen to fetch data asynchronously *before* getItems is needed
@@ -52,7 +52,7 @@ export class LocationSuggestModal extends FuzzySuggestModal<Location> {
 	}
 
 	getItemText(item: Location): string {
-        return item.name || 'Unnamed location';
+        return item.name || t('locationSuggestModalUnnamedLocation');
 	}
 
 	onChooseItem(item: Location, evt: MouseEvent | KeyboardEvent): void {

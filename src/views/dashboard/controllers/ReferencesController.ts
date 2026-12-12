@@ -41,7 +41,7 @@ async function renderReferencesList(container: HTMLElement, context: DashboardCo
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (references.length === 0) {
-        const emptyMsg = listContainer.createEl('p', { text: t('noReferencesFound') + (filter ? t('matchingFilter') : '') });
+        const emptyMsg = listContainer.createEl('p', { text: filter ? t('noReferencesFoundMatchingFilter') : t('noReferencesFound') });
         emptyMsg.addClass('storyteller-empty-state');
         return;
     }

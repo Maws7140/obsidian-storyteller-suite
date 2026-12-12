@@ -69,7 +69,7 @@ export class PlotItemListModal extends Modal {
         );
 
         if (filteredItems.length === 0) {
-            container.createEl('p', { text: t('noItemsFound') + (filter ? t('matchingFilter') : '') });
+            container.createEl('p', { text: filter ? t('noItemsFoundMatchingFilter') : t('noItemsFound') });
             return;
         }
 
@@ -116,9 +116,9 @@ export class PlotItemListModal extends Modal {
                 .setClass('mod-warning')
                 .onClick(async () => {
                     if (await confirmWithModal(this.app, {
-                        title: t('confirm') || 'Confirm',
+                        title: t('confirm'),
                         body: t('confirmDeleteItemTrash', item.name),
-                        confirmText: t('delete') || 'Delete',
+                        confirmText: t('delete'),
                     })) {
                         if (item.filePath) {
                             await this.plugin.deletePlotItem(item.filePath);

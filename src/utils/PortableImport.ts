@@ -1,6 +1,8 @@
 import { Notice } from 'obsidian';
 import type { CalendarRegistry } from '../calendar/CalendarRegistry';
 import type { PortableTimelineDocument } from '../calendar/TimelineDocuments';
+import { t } from '../i18n/strings';
+import { themeDisplayName } from '../calendar/themes';
 
 /** File types the import picker offers: theme and dating-system documents, or any JSON. */
 export const PORTABLE_DOCUMENT_ACCEPT = '.storytl.json,.storycal.json,.json,application/json';
@@ -39,17 +41,17 @@ export async function importPortableFile(registry: CalendarRegistry): Promise<Po
     const text = await pickTextFile(PORTABLE_DOCUMENT_ACCEPT);
     if (text === null) return null;
     if (!text.trim()) {
-        new Notice('Import failed: the file is empty or could not be read.');
+        new Notice(t('portableImportImportFailedTheFileIs'));
         return null;
     }
     try {
         const imported = await registry.importText(text, 'copy');
         new Notice(imported.kind === 'storyteller-calendar'
-            ? `Dating system imported: ${imported.calendar.name}`
-            : `Timeline theme imported: ${imported.theme.name}`);
+            ? t('portableImportDatingSystemImported0', imported.calendar.name)
+            : t('portableImportTimelineThemeImported0', themeDisplayName(imported.theme)));
         return imported;
     } catch (error) {
-        new Notice(`Import failed: ${error instanceof Error ? error.message : String(error)}`);
+        new Notice(t('portableImportFailed', error instanceof Error ? error.message : String(error)));
         return null;
     }
 }

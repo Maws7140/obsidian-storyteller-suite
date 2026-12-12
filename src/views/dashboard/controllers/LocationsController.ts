@@ -42,7 +42,7 @@ function renderLocationsList(container: HTMLElement, context: DashboardControlle
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (locations.length === 0) {
-        listContainer.createEl('p', { text: t('noLocationsFound') + (filter ? t('matchingFilter') : '') });
+        listContainer.createEl('p', { text: filter ? t('noLocationsFoundMatchingFilter') : t('noLocationsFound') });
         return listContainer;
     }
 
@@ -55,7 +55,7 @@ function renderLocationsList(container: HTMLElement, context: DashboardControlle
                 imgEl.src = context.getImageSrc(location.profileImagePath);
                 imgEl.alt = location.name;
             } catch {
-                pfpContainer.createSpan({ text: '?', title: 'Error loading image' });
+                pfpContainer.createSpan({ text: '?', title: t('errorLoadingImage') });
             }
         } else {
             pfpContainer.createDiv({ cls: 'storyteller-pfp-placeholder', text: location.name.substring(0, 1).toUpperCase() });

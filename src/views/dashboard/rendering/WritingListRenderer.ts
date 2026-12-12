@@ -39,7 +39,7 @@ export async function renderWritingChapterSceneList(container: HTMLElement, cont
     const listContainer = container.createDiv('storyteller-list-container');
     if (chapters.length === 0) {
         // Keep going: scenes that are not in a chapter yet are listed below under "Unassigned".
-        listContainer.createEl('p', { text: t('noChaptersFound') + (context.currentFilter ? t('matchingFilter') : '') });
+        listContainer.createEl('p', { text: context.currentFilter ? t('noChaptersFoundMatchingFilter') : t('noChaptersFound') });
     }
 
     chapters.sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
@@ -130,7 +130,7 @@ export async function renderWritingChapterSceneList(container: HTMLElement, cont
 
         const scenesContainer = chapterGroup.createDiv('storyteller-chapter-scenes');
         if (chapterScenes.length === 0) {
-            scenesContainer.createEl('p', { cls: 'storyteller-no-scenes', text: 'No scenes in this chapter' });
+            scenesContainer.createEl('p', { cls: 'storyteller-no-scenes', text: t('writingListRendererNoScenesInThisChapter') });
         } else {
             chapterScenes.forEach(scene => {
                 renderWritingSceneItem(scenesContainer, scene, true, context);
@@ -279,7 +279,7 @@ function renderWritingSceneItem(
         const assignButton = actionsEl.createEl('button', { cls: 'storyteller-assign-chapter-btn', text: t('assign') });
         assignButton.onclick = async () => {
             const select = container.createEl('select', { cls: 'storyteller-chapter-assign-select' });
-            select.createEl('option', { value: '', text: 'Select chapter...' });
+            select.createEl('option', { value: '', text: t('writingListRendererSelectChapter') });
             chapters.forEach(chapter => {
                 select.createEl('option', { value: chapter.id || chapter.name, text: t('chapterDotName', chapter.number ?? '?', chapter.name) });
             });

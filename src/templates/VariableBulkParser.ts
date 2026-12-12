@@ -1,3 +1,4 @@
+import { t } from '../i18n/strings';
 /**
  * Bulk parsing and serialization for template variables.
  *
@@ -83,17 +84,17 @@ function coerceDefaultValue(
 
     if (type === 'number') {
         const num = Number(text);
-        if (!Number.isFinite(num)) return { error: `default "${text}" is not a number` };
+        if (!Number.isFinite(num)) return { error: t('variableBulkParserDefaultNotNumber', text) };
         return { value: num };
     }
     if (type === 'boolean') {
         const lowered = text.toLowerCase();
         if (['true', 'yes', '1'].includes(lowered)) return { value: true };
         if (['false', 'no', '0'].includes(lowered)) return { value: false };
-        return { error: `default "${text}" is not a boolean` };
+        return { error: t('variableBulkParserDefaultNotBoolean', text) };
     }
     if (type === 'date' && !/^\d{4}-\d{2}-\d{2}$/.test(text)) {
-        return { error: `default "${text}" is not a yyyy-mm-dd date` };
+        return { error: t('variableBulkParserDefaultNotDate', text) };
     }
     return { value: text };
 }
@@ -113,12 +114,12 @@ function buildVariable(fields: {
     const name = typeof fields.name === 'string' ? fields.name.trim() : '';
     if (!name) return { error: 'missing variable name' };
     if (!VARIABLE_NAME_PATTERN.test(name)) {
-        return { error: `"${name}" is not a valid name (letters, numbers and underscore; cannot start with a number)` };
+        return { error: t('variableBulkParserInvalidName', name) };
     }
 
     const rawType = typeof fields.type === 'string' ? fields.type.trim().toLowerCase() : '';
     if (rawType && !VARIABLE_TYPES.includes(rawType as TemplateVariable['type'])) {
-        return { error: `unknown type "${rawType}" (expected ${VARIABLE_TYPES.join(', ')})` };
+        return { error: t('variableBulkParserUnknownType', rawType, VARIABLE_TYPES.join(', ')) };
     }
     const type = (rawType || 'text') as TemplateVariable['type'];
 
@@ -131,10 +132,10 @@ function buildVariable(fields: {
     if (options && options.length === 0) options = undefined;
 
     if (type === 'select' && !options) {
-        return { error: `select variable "${name}" needs options (separate them with ;)` };
+        return { error: t('variableBulkParserSelectNeedsOptions', name) };
     }
     if (type !== 'select' && options) {
-        return { error: `only select variables take options, but "${name}" is ${type}` };
+        return { error: t('variableBulkParserOnlySelectTakesOptions', name, type) };
     }
 
     // JSON and YAML carry real types already; delimited input arrives as strings
@@ -149,7 +150,7 @@ function buildVariable(fields: {
     }
 
     if (type === 'select' && defaultValue !== undefined && options && !options.includes(String(defaultValue))) {
-        return { error: `default "${String(defaultValue)}" is not one of the options for "${name}"` };
+        return { error: t('variableBulkParserDefaultNotOption', String(defaultValue), name) };
     }
 
     const label = typeof fields.label === 'string' && fields.label.trim()

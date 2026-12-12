@@ -8,6 +8,7 @@ import type {
 } from '../types';
 import type StorytellerSuitePlugin from '../main';
 import { ResponsiveModal } from './ResponsiveModal';
+import { t } from '../i18n/strings';
 
 export type SensoryProfileModalSubmitCallback = (profile: LocationSensoryProfile) => Promise<void>;
 
@@ -66,7 +67,7 @@ export class SensoryProfileModal extends ResponsiveModal {
         contentEl.empty();
 
         contentEl.createEl('h2', {
-            text: `Sensory Profile: ${this.locationName}`
+            text: t('sensoryProfileModalSensoryProfile0', this.locationName)
         });
 
         // Tabs for different sections
@@ -74,12 +75,12 @@ export class SensoryProfileModal extends ResponsiveModal {
         const tabContent = contentEl.createDiv('storyteller-sensory-tab-content');
 
         const tabs = [
-            { id: 'senses', label: 'Five Senses', render: () => this.renderSensoryDetails(tabContent) },
-            { id: 'atmosphere', label: 'Atmosphere & Mood', render: () => this.renderAtmosphere(tabContent) },
-            { id: 'colors', label: 'Colors', render: () => this.renderColors(tabContent) },
-            { id: 'sounds', label: 'Sounds', render: () => this.renderSounds(tabContent) },
-            { id: 'time', label: 'Time Variations', render: () => this.renderTimeVariations(tabContent) },
-            { id: 'seasonal', label: 'Seasonal', render: () => this.renderSeasonalVariations(tabContent) }
+            { id: 'senses', label: t('sensoryProfileModalFiveSenses2'), render: () => this.renderSensoryDetails(tabContent) },
+            { id: 'atmosphere', label: t('sensoryProfileModalAtmosphereMood3'), render: () => this.renderAtmosphere(tabContent) },
+            { id: 'colors', label: t('groupModalColors'), render: () => this.renderColors(tabContent) },
+            { id: 'sounds', label: t('sensoryProfileModalSounds'), render: () => this.renderSounds(tabContent) },
+            { id: 'time', label: t('sensoryProfileModalTimeVariations'), render: () => this.renderTimeVariations(tabContent) },
+            { id: 'seasonal', label: t('sensoryProfileModalSeasonal'), render: () => this.renderSeasonalVariations(tabContent) }
         ];
 
         // Create tab buttons
@@ -101,21 +102,21 @@ export class SensoryProfileModal extends ResponsiveModal {
         // Save button
         new Setting(contentEl)
             .addButton(button => button
-                .setButtonText('Save')
+                .setButtonText(t('save'))
                 .setCta()
                 .onClick(async () => {
                     await this.onSubmit(this.profile);
                     this.close();
-                    new Notice('Sensory profile saved');
+                    new Notice(t('sensoryProfileModalSensoryProfileSaved'));
                 }))
             .addButton(button => button
-                .setButtonText('Cancel')
+                .setButtonText(t('cancel'))
                 .onClick(() => this.close()));
     }
 
     renderSensoryDetails(container: HTMLElement): void {
         container.empty();
-        container.createEl('h3', { text: 'Five senses' });
+        container.createEl('h3', { text: t('sensoryProfileModalFiveSenses') });
 
         if (!this.profile.sensoryDetails) {
             this.profile.sensoryDetails = {};
@@ -123,8 +124,8 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Sight
         new Setting(container)
-            .setName('Sight')
-            .setDesc('Visual details, colors, lighting, what can be seen')
+            .setName(t('sensoryProfileModalSight'))
+            .setDesc(t('sensoryProfileModalVisualDetailsColorsLightingWhat'))
             .addTextArea(text => {
                 text.setValue(this.profile.sensoryDetails?.sight || '')
                     .onChange(value => {
@@ -136,8 +137,8 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Sound
         new Setting(container)
-            .setName('Sound')
-            .setDesc('What can be heard - ambient noise, echoes, silence')
+            .setName(t('sensoryProfileModalSound'))
+            .setDesc(t('sensoryProfileModalWhatCanBeHeardAmbient'))
             .addTextArea(text => {
                 text.setValue(this.profile.sensoryDetails?.sound || '')
                     .onChange(value => {
@@ -149,8 +150,8 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Smell
         new Setting(container)
-            .setName('Smell')
-            .setDesc('Scents, odors, fragrances in the air')
+            .setName(t('sensoryProfileModalSmell'))
+            .setDesc(t('sensoryProfileModalScentsOdorsFragrancesInThe'))
             .addTextArea(text => {
                 text.setValue(this.profile.sensoryDetails?.smell || '')
                     .onChange(value => {
@@ -162,8 +163,8 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Touch
         new Setting(container)
-            .setName('Touch')
-            .setDesc('Textures, temperature, physical sensations')
+            .setName(t('sensoryProfileModalTouch'))
+            .setDesc(t('sensoryProfileModalTexturesTemperaturePhysicalSensations'))
             .addTextArea(text => {
                 text.setValue(this.profile.sensoryDetails?.touch || '')
                     .onChange(value => {
@@ -175,8 +176,8 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Taste
         new Setting(container)
-            .setName('Taste')
-            .setDesc('Flavors in the air, tastes (if applicable)')
+            .setName(t('sensoryProfileModalTaste'))
+            .setDesc(t('sensoryProfileModalFlavorsInTheAirTastes'))
             .addTextArea(text => {
                 text.setValue(this.profile.sensoryDetails?.taste || '')
                     .onChange(value => {
@@ -189,7 +190,7 @@ export class SensoryProfileModal extends ResponsiveModal {
 
     renderAtmosphere(container: HTMLElement): void {
         container.empty();
-        container.createEl('h3', { text: 'Atmosphere & mood' });
+        container.createEl('h3', { text: t('sensoryProfileModalAtmosphereMood') });
 
         if (!this.profile.atmosphere) {
             this.profile.atmosphere = { mood: '', intensity: 5 };
@@ -200,11 +201,11 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Atmosphere mood
         new Setting(container)
-            .setName('Atmosphere mood')
-            .setDesc('Overall feeling of the place')
+            .setName(t('sensoryProfileModalAtmosphereMood2'))
+            .setDesc(t('sensoryProfileModalOverallFeelingOfThePlace'))
             .addText(text => text
                 .setValue(this.profile.atmosphere?.mood || '')
-                .setPlaceholder('E.g., mysterious, peaceful, tense')
+                .setPlaceholder(t('sensoryProfileModalEGMysteriousPeacefulTense'))
                 .onChange(value => {
                     if (!this.profile.atmosphere) this.profile.atmosphere = { mood: '', intensity: 5 };
                     this.profile.atmosphere.mood = value;
@@ -212,11 +213,11 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Atmosphere emotion
         new Setting(container)
-            .setName('Dominant emotion')
-            .setDesc('Primary emotion evoked')
+            .setName(t('sensoryProfileModalDominantEmotion'))
+            .setDesc(t('sensoryProfileModalPrimaryEmotionEvoked'))
             .addText(text => text
                 .setValue(this.profile.atmosphere?.emotion || '')
-                .setPlaceholder('E.g., fear, wonder, nostalgia')
+                .setPlaceholder(t('sensoryProfileModalEGFearWonderNostalgia'))
                 .onChange(value => {
                     if (!this.profile.atmosphere) this.profile.atmosphere = { mood: '', intensity: 5 };
                     this.profile.atmosphere.emotion = value;
@@ -224,8 +225,8 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Atmosphere intensity
         new Setting(container)
-            .setName('Atmosphere intensity')
-            .setDesc('How strong is the atmosphere? (1-10)')
+            .setName(t('sensoryProfileModalAtmosphereIntensity'))
+            .setDesc(t('sensoryProfileModalHowStrongIsTheAtmosphere'))
             .addSlider(slider => slider
                 .setLimits(1, 10, 1)
                 .setValue(this.profile.atmosphere?.intensity || 5)
@@ -236,11 +237,11 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Mood primary
         new Setting(container)
-            .setName('Primary mood')
-            .setDesc('Main mood of the location')
+            .setName(t('sensoryProfileModalPrimaryMood'))
+            .setDesc(t('sensoryProfileModalMainMoodOfTheLocation'))
             .addText(text => text
                 .setValue(this.profile.mood?.primary || '')
-                .setPlaceholder('E.g., somber, cheerful, oppressive')
+                .setPlaceholder(t('sensoryProfileModalEGSomberCheerfulOppressive'))
                 .onChange(value => {
                     if (!this.profile.mood) this.profile.mood = { primary: '', intensity: 5 };
                     this.profile.mood.primary = value;
@@ -248,11 +249,11 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Mood secondary
         new Setting(container)
-            .setName('Secondary mood')
-            .setDesc('Secondary mood (optional)')
+            .setName(t('sensoryProfileModalSecondaryMood'))
+            .setDesc(t('sensoryProfileModalSecondaryMoodOptional'))
             .addText(text => text
                 .setValue(this.profile.mood?.secondary || '')
-                .setPlaceholder('E.g., hopeful, melancholic')
+                .setPlaceholder(t('sensoryProfileModalEGHopefulMelancholic'))
                 .onChange(value => {
                     if (!this.profile.mood) this.profile.mood = { primary: '', intensity: 5 };
                     this.profile.mood.secondary = value;
@@ -260,8 +261,8 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Mood intensity
         new Setting(container)
-            .setName('Mood intensity')
-            .setDesc('How strong is the mood? (1-10)')
+            .setName(t('sensoryProfileModalMoodIntensity'))
+            .setDesc(t('sensoryProfileModalHowStrongIsTheMood'))
             .addSlider(slider => slider
                 .setLimits(1, 10, 1)
                 .setValue(this.profile.mood?.intensity || 5)
@@ -273,7 +274,7 @@ export class SensoryProfileModal extends ResponsiveModal {
 
     renderColors(container: HTMLElement): void {
         container.empty();
-        container.createEl('h3', { text: 'Color palette' });
+        container.createEl('h3', { text: t('sensoryProfileModalColorPalette') });
 
         if (!this.profile.colors) {
             this.profile.colors = { dominant: [], accent: [], temperature: 'neutral' };
@@ -281,11 +282,11 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Dominant colors
         new Setting(container)
-            .setName('Dominant colors')
-            .setDesc('Main colors (comma-separated)')
+            .setName(t('sensoryProfileModalDominantColors'))
+            .setDesc(t('sensoryProfileModalMainColorsCommaSeparated'))
             .addText(text => text
                 .setValue(this.profile.colors?.dominant?.join(', ') || '')
-                .setPlaceholder('E.g., deep blue, silver, black')
+                .setPlaceholder(t('sensoryProfileModalEGDeepBlueSilver'))
                 .onChange(value => {
                     if (!this.profile.colors) this.profile.colors = { dominant: [], accent: [], temperature: 'neutral' };
                     this.profile.colors.dominant = value.split(',').map(c => c.trim()).filter(c => c);
@@ -293,11 +294,11 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Accent colors
         new Setting(container)
-            .setName('Accent colors')
-            .setDesc('Secondary/highlight colors (comma-separated)')
+            .setName(t('sensoryProfileModalAccentColors'))
+            .setDesc(t('sensoryProfileModalSecondaryHighlightColorsCommaSeparated'))
             .addText(text => text
                 .setValue(this.profile.colors?.accent?.join(', ') || '')
-                .setPlaceholder('E.g., gold, crimson')
+                .setPlaceholder(t('sensoryProfileModalEGGoldCrimson'))
                 .onChange(value => {
                     if (!this.profile.colors) this.profile.colors = { dominant: [], accent: [], temperature: 'neutral' };
                     this.profile.colors.accent = value.split(',').map(c => c.trim()).filter(c => c);
@@ -305,12 +306,12 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Color temperature
         new Setting(container)
-            .setName('Color temperature')
-            .setDesc('Overall warmth or coolness')
+            .setName(t('sensoryProfileModalColorTemperature'))
+            .setDesc(t('sensoryProfileModalOverallWarmthOrCoolness'))
             .addDropdown(dropdown => dropdown
-                .addOption('warm', 'Warm (reds, oranges, yellows)')
-                .addOption('cool', 'Cool (blues, greens, purples)')
-                .addOption('neutral', 'Neutral (grays, browns)')
+                .addOption('warm', t('sensoryProfileModalWarmRedsOrangesYellows'))
+                .addOption('cool', t('sensoryProfileModalCoolBluesGreensPurples'))
+                .addOption('neutral', t('sensoryProfileModalNeutralGraysBrowns'))
                 .setValue(this.profile.colors?.temperature || 'neutral')
                 .onChange(value => {
                     if (!this.profile.colors) this.profile.colors = { dominant: [], accent: [], temperature: 'neutral' };
@@ -320,7 +321,7 @@ export class SensoryProfileModal extends ResponsiveModal {
 
     renderSounds(container: HTMLElement): void {
         container.empty();
-        container.createEl('h3', { text: 'Sound profile' });
+        container.createEl('h3', { text: t('sensoryProfileModalSoundProfile') });
 
         if (!this.profile.sounds) {
             this.profile.sounds = { ambient: [], soundLevel: 'moderate' };
@@ -328,14 +329,14 @@ export class SensoryProfileModal extends ResponsiveModal {
 
         // Sound level
         new Setting(container)
-            .setName('Overall sound level')
-            .setDesc('How loud is this place generally?')
+            .setName(t('sensoryProfileModalOverallSoundLevel'))
+            .setDesc(t('sensoryProfileModalHowLoudIsThisPlace'))
             .addDropdown(dropdown => dropdown
-                .addOption('silent', 'Silent')
-                .addOption('quiet', 'Quiet')
-                .addOption('moderate', 'Moderate')
-                .addOption('noisy', 'Noisy')
-                .addOption('deafening', 'Deafening')
+                .addOption('silent', t('sensoryProfileModalSilent'))
+                .addOption('quiet', t('sensoryProfileModalQuiet'))
+                .addOption('moderate', t('sensoryProfileModalModerate'))
+                .addOption('noisy', t('sensoryProfileModalNoisy'))
+                .addOption('deafening', t('sensoryProfileModalDeafening'))
                 .setValue(this.profile.sounds?.soundLevel || 'moderate')
                 .onChange(value => {
                     if (!this.profile.sounds) this.profile.sounds = { ambient: [], soundLevel: 'moderate' };
@@ -343,7 +344,7 @@ export class SensoryProfileModal extends ResponsiveModal {
                 }));
 
         // Ambient sounds section
-        container.createEl('h4', { text: 'Ambient sounds' });
+        container.createEl('h4', { text: t('sensoryProfileModalAmbientSounds') });
 
         const soundsList = container.createDiv('storyteller-sounds-list');
         this.renderSoundsList(soundsList);
@@ -351,7 +352,7 @@ export class SensoryProfileModal extends ResponsiveModal {
         // Add sound button
         new Setting(container)
             .addButton(button => button
-                .setButtonText('+ add ambient sound')
+                .setButtonText(t('sensoryProfileModalAddAmbientSound'))
                 .setCta()
                 .onClick(() => {
                     if (!this.profile.sounds) this.profile.sounds = { ambient: [], soundLevel: 'moderate' };
@@ -365,7 +366,7 @@ export class SensoryProfileModal extends ResponsiveModal {
         container.empty();
 
         if (!this.profile.sounds?.ambient || this.profile.sounds.ambient.length === 0) {
-            container.createEl('p', { text: 'No ambient sounds yet', cls: 'storyteller-empty-message' });
+            container.createEl('p', { text: t('sensoryProfileModalNoAmbientSoundsYet'), cls: 'storyteller-empty-message' });
             return;
         }
 
@@ -373,10 +374,10 @@ export class SensoryProfileModal extends ResponsiveModal {
             const soundItem = container.createDiv('storyteller-sound-item');
 
             new Setting(soundItem)
-                .setName(`Sound ${index + 1}`)
+                .setName(t('sensoryProfileModalSound0', index + 1))
                 .addText(text => text
                     .setValue(sound.name)
-                    .setPlaceholder('E.g., distant thunder, chirping birds')
+                    .setPlaceholder(t('sensoryProfileModalEGDistantThunderChirping'))
                     .onChange(value => {
                         if (this.profile.sounds?.ambient) {
                             this.profile.sounds.ambient[index].name = value;
@@ -384,11 +385,11 @@ export class SensoryProfileModal extends ResponsiveModal {
                     }));
 
             new Setting(soundItem)
-                .setName('Volume')
+                .setName(t('sensoryProfileModalVolume'))
                 .addDropdown(dropdown => dropdown
-                    .addOption('quiet', 'Quiet')
-                    .addOption('moderate', 'Moderate')
-                    .addOption('loud', 'Loud')
+                    .addOption('quiet', t('sensoryProfileModalQuiet'))
+                    .addOption('moderate', t('sensoryProfileModalModerate'))
+                    .addOption('loud', t('sensoryProfileModalLoud'))
                     .setValue(sound.volume || 'moderate')
                     .onChange(value => {
                         if (this.profile.sounds?.ambient) {
@@ -397,7 +398,7 @@ export class SensoryProfileModal extends ResponsiveModal {
                     }))
                 .addExtraButton(button => button
                     .setIcon('trash')
-                    .setTooltip('Remove')
+                    .setTooltip(t('campaignRemove'))
                     .onClick(() => {
                         if (this.profile.sounds?.ambient) {
                             this.profile.sounds.ambient.splice(index, 1);
@@ -406,11 +407,11 @@ export class SensoryProfileModal extends ResponsiveModal {
                     }));
 
             new Setting(soundItem)
-                .setName('Frequency')
+                .setName(t('sensoryProfileModalFrequency'))
                 .addDropdown(dropdown => dropdown
-                    .addOption('constant', 'Constant')
-                    .addOption('intermittent', 'Intermittent')
-                    .addOption('rare', 'Rare')
+                    .addOption('constant', t('sensoryProfileModalConstant'))
+                    .addOption('intermittent', t('sensoryProfileModalIntermittent'))
+                    .addOption('rare', t('sensoryProfileModalRare'))
                     .setValue(sound.frequency || 'constant')
                     .onChange(value => {
                         if (this.profile.sounds?.ambient) {
@@ -422,8 +423,8 @@ export class SensoryProfileModal extends ResponsiveModal {
 
     renderTimeVariations(container: HTMLElement): void {
         container.empty();
-        container.createEl('h3', { text: 'Time of day variations' });
-        container.createEl('p', { text: 'How does this location change throughout the day?', cls: 'setting-item-description' });
+        container.createEl('h3', { text: t('sensoryProfileModalTimeOfDayVariations') });
+        container.createEl('p', { text: t('sensoryProfileModalHowDoesThisLocationChange'), cls: 'setting-item-description' });
 
         if (!this.profile.timeVariations) {
             this.profile.timeVariations = [];
@@ -435,7 +436,7 @@ export class SensoryProfileModal extends ResponsiveModal {
         // Add time variation button
         new Setting(container)
             .addButton(button => button
-                .setButtonText('+ add time variation')
+                .setButtonText(t('sensoryProfileModalAddTimeVariation'))
                 .setCta()
                 .onClick(() => {
                     if (!this.profile.timeVariations) this.profile.timeVariations = [];
@@ -452,7 +453,7 @@ export class SensoryProfileModal extends ResponsiveModal {
         container.empty();
 
         if (!this.profile.timeVariations || this.profile.timeVariations.length === 0) {
-            container.createEl('p', { text: 'No time variations yet', cls: 'storyteller-empty-message' });
+            container.createEl('p', { text: t('sensoryProfileModalNoTimeVariationsYet'), cls: 'storyteller-empty-message' });
             return;
         }
 
@@ -460,16 +461,16 @@ export class SensoryProfileModal extends ResponsiveModal {
             const timeItem = container.createDiv('storyteller-time-item');
 
             new Setting(timeItem)
-                .setName(`Time Period ${index + 1}`)
+                .setName(t('sensoryProfileModalTimePeriod0', index + 1))
                 .addDropdown(dropdown => dropdown
-                    .addOption('dawn', 'Dawn')
-                    .addOption('morning', 'Morning')
-                    .addOption('noon', 'Noon')
-                    .addOption('afternoon', 'Afternoon')
-                    .addOption('evening', 'Evening')
-                    .addOption('dusk', 'Dusk')
-                    .addOption('night', 'Night')
-                    .addOption('midnight', 'Midnight')
+                    .addOption('dawn', t('sensoryProfileModalDawn'))
+                    .addOption('morning', t('sensoryProfileModalMorning'))
+                    .addOption('noon', t('sensoryProfileModalNoon'))
+                    .addOption('afternoon', t('sensoryProfileModalAfternoon'))
+                    .addOption('evening', t('sensoryProfileModalEvening'))
+                    .addOption('dusk', t('sensoryProfileModalDusk'))
+                    .addOption('night', t('sensoryProfileModalNight'))
+                    .addOption('midnight', t('sensoryProfileModalMidnight'))
                     .setValue(timeVar.timeOfDay)
                     .onChange(value => {
                         if (this.profile.timeVariations) {
@@ -478,7 +479,7 @@ export class SensoryProfileModal extends ResponsiveModal {
                     }))
                 .addExtraButton(button => button
                     .setIcon('trash')
-                    .setTooltip('Remove')
+                    .setTooltip(t('campaignRemove'))
                     .onClick(() => {
                         if (this.profile.timeVariations) {
                             this.profile.timeVariations.splice(index, 1);
@@ -487,10 +488,10 @@ export class SensoryProfileModal extends ResponsiveModal {
                     }));
 
             new Setting(timeItem)
-                .setName('Mood change')
+                .setName(t('sensoryProfileModalMoodChange'))
                 .addText(text => text
                     .setValue(timeVar.mood || '')
-                    .setPlaceholder('E.g., eerie, tranquil')
+                    .setPlaceholder(t('sensoryProfileModalEGEerieTranquil'))
                     .onChange(value => {
                         if (this.profile.timeVariations) {
                             this.profile.timeVariations[index].mood = value;
@@ -498,11 +499,11 @@ export class SensoryProfileModal extends ResponsiveModal {
                     }));
 
             new Setting(timeItem)
-                .setName('Visual changes')
+                .setName(t('sensoryProfileModalVisualChanges'))
                 .addTextArea(text => {
                     if (!timeVar.changes) timeVar.changes = {};
                     text.setValue(timeVar.changes.sight || '')
-                        .setPlaceholder('How does it look different?')
+                        .setPlaceholder(t('sensoryProfileModalHowDoesItLookDifferent'))
                         .onChange(value => {
                             if (this.profile.timeVariations && this.profile.timeVariations[index].changes) {
                                 this.profile.timeVariations[index].changes!.sight = value;
@@ -515,8 +516,8 @@ export class SensoryProfileModal extends ResponsiveModal {
 
     renderSeasonalVariations(container: HTMLElement): void {
         container.empty();
-        container.createEl('h3', { text: 'Seasonal variations' });
-        container.createEl('p', { text: 'How does this location change with the seasons?', cls: 'setting-item-description' });
+        container.createEl('h3', { text: t('sensoryProfileModalSeasonalVariations') });
+        container.createEl('p', { text: t('sensoryProfileModalHowDoesThisLocationChange2'), cls: 'setting-item-description' });
 
         if (!this.profile.seasonalVariations) {
             this.profile.seasonalVariations = [];
@@ -528,7 +529,7 @@ export class SensoryProfileModal extends ResponsiveModal {
         // Add seasonal variation button
         new Setting(container)
             .addButton(button => button
-                .setButtonText('+ add seasonal variation')
+                .setButtonText(t('sensoryProfileModalAddSeasonalVariation'))
                 .setCta()
                 .onClick(() => {
                     if (!this.profile.seasonalVariations) this.profile.seasonalVariations = [];
@@ -545,7 +546,7 @@ export class SensoryProfileModal extends ResponsiveModal {
         container.empty();
 
         if (!this.profile.seasonalVariations || this.profile.seasonalVariations.length === 0) {
-            container.createEl('p', { text: 'No seasonal variations yet', cls: 'storyteller-empty-message' });
+            container.createEl('p', { text: t('sensoryProfileModalNoSeasonalVariationsYet'), cls: 'storyteller-empty-message' });
             return;
         }
 
@@ -553,10 +554,10 @@ export class SensoryProfileModal extends ResponsiveModal {
             const seasonItem = container.createDiv('storyteller-season-item');
 
             new Setting(seasonItem)
-                .setName(`Season ${index + 1}`)
+                .setName(t('sensoryProfileModalSeason0', index + 1))
                 .addText(text => text
                     .setValue(seasonVar.season)
-                    .setPlaceholder('E.g., winter, summer, monsoon')
+                    .setPlaceholder(t('sensoryProfileModalEGWinterSummerMonsoon'))
                     .onChange(value => {
                         if (this.profile.seasonalVariations) {
                             this.profile.seasonalVariations[index].season = value;
@@ -564,7 +565,7 @@ export class SensoryProfileModal extends ResponsiveModal {
                     }))
                 .addExtraButton(button => button
                     .setIcon('trash')
-                    .setTooltip('Remove')
+                    .setTooltip(t('campaignRemove'))
                     .onClick(() => {
                         if (this.profile.seasonalVariations) {
                             this.profile.seasonalVariations.splice(index, 1);
@@ -573,10 +574,10 @@ export class SensoryProfileModal extends ResponsiveModal {
                     }));
 
             new Setting(seasonItem)
-                .setName('Mood change')
+                .setName(t('sensoryProfileModalMoodChange'))
                 .addText(text => text
                     .setValue(seasonVar.mood || '')
-                    .setPlaceholder('E.g., bleak, vibrant')
+                    .setPlaceholder(t('sensoryProfileModalEGBleakVibrant'))
                     .onChange(value => {
                         if (this.profile.seasonalVariations) {
                             this.profile.seasonalVariations[index].mood = value;
@@ -584,7 +585,7 @@ export class SensoryProfileModal extends ResponsiveModal {
                     }));
 
             new Setting(seasonItem)
-                .setName('Changes')
+                .setName(t('sensoryProfileModalChanges'))
                 .addTextArea(text => {
                     if (!seasonVar.changes) seasonVar.changes = {};
                     const desc = [
@@ -594,7 +595,7 @@ export class SensoryProfileModal extends ResponsiveModal {
                     ].filter(Boolean).join('\n');
 
                     text.setValue(desc)
-                        .setPlaceholder('Describe seasonal changes...')
+                        .setPlaceholder(t('sensoryProfileModalDescribeSeasonalChanges'))
                         .onChange(value => {
                             // Store as sight for simplicity
                             if (this.profile.seasonalVariations && this.profile.seasonalVariations[index].changes) {

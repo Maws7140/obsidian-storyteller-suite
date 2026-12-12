@@ -3,6 +3,7 @@ import type StorytellerSuitePlugin from '../main';
 import { CalendarRegistry } from '../calendar/CalendarRegistry';
 import { CALENDAR_SCHEMA_VERSION, type CalendarSystem, type MonthDef } from '../calendar/types';
 import { daysInYear, monthsInYear } from '../calendar/CalendarEngine';
+import { t } from '../i18n/strings';
 
 type Done = () => void;
 
@@ -23,15 +24,15 @@ export class CalendarManagerModal extends Modal {
     private render(): void {
         const { contentEl } = this;
         contentEl.empty();
-        contentEl.createEl('h2', { text: 'Dating systems' });
+        contentEl.createEl('h2', { text: t('calendarManagerModalDatingSystems') });
         contentEl.createEl('p', {
-            text: 'Build calendars from months, leap patterns, intercalary months, seasonal cycles, and holidays.',
+            text: t('calendarManagerModalBuildCalendarsFromMonthsLeap'),
         });
 
         new Setting(contentEl)
-            .setName('New dating system')
-            .setDesc('Start with a simple editable calendar.')
-            .addButton(button => button.setButtonText('Create').setCta().onClick(() => {
+            .setName(t('calendarManagerModalNewDatingSystem'))
+            .setDesc(t('calendarManagerModalStartWithASimpleEditable'))
+            .addButton(button => button.setButtonText(t('create')).setCta().onClick(() => {
                 this.openEditor(newCalendar());
             }));
 
@@ -46,23 +47,23 @@ export class CalendarManagerModal extends Modal {
             ].filter(Boolean).join(' · ');
             const row = new Setting(contentEl).setName(calendar.name).setDesc(detail);
             if (calendar.id !== activeId) {
-                row.addButton(button => button.setButtonText('Use').onClick(async () => {
+                row.addButton(button => button.setButtonText(t('campaignUse')).onClick(async () => {
                     await this.registry.setActiveCalendar(calendar.id);
                     this.onChange?.();
                     this.render();
                 }));
             }
-            row.addExtraButton(button => button.setIcon('copy').setTooltip('Duplicate').onClick(() => {
+            row.addExtraButton(button => button.setIcon('copy').setTooltip(t('duplicate')).onClick(() => {
                 const copy = clone(calendar);
                 copy.id = uniqueCalendarId(`${calendar.id}-copy`, this.registry.listCalendars());
                 copy.name = `${calendar.name} copy`;
                 this.openEditor(copy);
             }));
             if (!builtIn) {
-                row.addExtraButton(button => button.setIcon('pencil').setTooltip('Edit').onClick(() => {
+                row.addExtraButton(button => button.setIcon('pencil').setTooltip(t('edit')).onClick(() => {
                     this.openEditor(clone(calendar));
                 }));
-                row.addExtraButton(button => button.setIcon('trash-2').setTooltip('Delete').onClick(async () => {
+                row.addExtraButton(button => button.setIcon('trash-2').setTooltip(t('delete')).onClick(async () => {
                     await this.registry.deleteCalendar(calendar.id);
                     this.onChange?.();
                     this.render();
@@ -103,39 +104,39 @@ class CalendarEditorModal extends Modal {
     private render(): void {
         const { contentEl } = this;
         contentEl.empty();
-        contentEl.createEl('h2', { text: 'Calendar designer' });
+        contentEl.createEl('h2', { text: t('calendarManagerModalCalendarDesigner') });
         this.section('Identity');
-        new Setting(contentEl).setName('Name').addText(text => text.setValue(this.draft.name).onChange(value => {
+        new Setting(contentEl).setName(t('name')).addText(text => text.setValue(this.draft.name).onChange(value => {
             this.draft.name = value;
         }));
-        new Setting(contentEl).setName('Description').addTextArea(text => {
+        new Setting(contentEl).setName(t('description')).addTextArea(text => {
             text.setValue(this.draft.description || '').onChange(value => { this.draft.description = value; });
             text.inputEl.rows = 2;
         });
-        new Setting(contentEl).setName('Calendar kind').addDropdown(dropdown => dropdown
-            .addOption('custom', 'Custom')
-            .addOption('solar', 'Solar')
-            .addOption('lunar', 'Lunar')
-            .addOption('lunisolar', 'Lunisolar')
+        new Setting(contentEl).setName(t('calendarManagerModalCalendarKind')).addDropdown(dropdown => dropdown
+            .addOption('custom', t('custom'))
+            .addOption('solar', t('calendarManagerModalSolar'))
+            .addOption('lunar', t('calendarManagerModalLunar'))
+            .addOption('lunisolar', t('calendarManagerModalLunisolar'))
             .setValue(this.draft.calendarKind || 'custom')
             .onChange(value => { this.draft.calendarKind = value as CalendarSystem['calendarKind']; }));
-        new Setting(contentEl).setName('Era label').setDesc('Shown after formatted years, such as AH or CE.')
+        new Setting(contentEl).setName(t('calendarManagerModalEraLabel')).setDesc(t('calendarManagerModalShownAfterFormattedYearsSuch'))
             .addText(text => text.setValue(this.draft.epochLabel || '').onChange(value => { this.draft.epochLabel = value; }));
-        new Setting(contentEl).setName('Epoch absolute day')
-            .setDesc('Where year 1, month 1, day 1 falls on Storyteller’s shared timeline. Gregorian 0001-01-01 is 0.')
+        new Setting(contentEl).setName(t('calendarManagerModalEpochAbsoluteDay'))
+            .setDesc(t('calendarManagerModalWhereYear1Month1'))
             .addText(text => text.setValue(String(this.draft.epochAbsoluteDay)).onChange(value => {
                 this.draft.epochAbsoluteDay = integer(value, 0);
             }));
 
         this.section('Months');
         this.draft.months.forEach((month, index) => this.renderMonth(month, index));
-        new Setting(contentEl).addButton(button => button.setButtonText('Add month').onClick(() => {
+        new Setting(contentEl).addButton(button => button.setButtonText(t('calendarManagerModalAddMonth')).onClick(() => {
             this.draft.months.push({ name: `Month ${this.draft.months.length + 1}`, days: 30 });
             this.render();
         }));
 
         this.section('Week');
-        new Setting(contentEl).setName('Weekday names').setDesc('Comma-separated; leave blank for no week cycle.')
+        new Setting(contentEl).setName(t('calendarManagerModalWeekdayNames')).setDesc(t('calendarManagerModalCommaSeparatedLeaveBlankFor'))
             .addTextArea(text => {
                 text.setValue(this.draft.week?.days.join(', ') || '').onChange(value => {
                     const days = csv(value);
@@ -150,8 +151,8 @@ class CalendarEditorModal extends Modal {
             });
         const week = this.draft.week;
         if (week?.days.length) {
-            new Setting(contentEl).setName('First day falls on')
-                .setDesc('The weekday of the first day of year 1. Every later weekday follows from it.')
+            new Setting(contentEl).setName(t('calendarManagerModalFirstDayFallsOn'))
+                .setDesc(t('calendarManagerModalTheWeekdayOfTheFirst'))
                 .addDropdown(dropdown => {
                     week.days.forEach((day, index) => { dropdown.addOption(String(index), day); });
                     dropdown.setValue(String(Math.min(week.firstWeekday ?? 0, week.days.length - 1)));
@@ -172,7 +173,7 @@ class CalendarEditorModal extends Modal {
         contentEl.createEl('p', { text: previewYears.join('  ·  ') });
 
         const actions = new Setting(contentEl);
-        actions.addButton(button => button.setButtonText('Save calendar').setCta().onClick(async () => {
+        actions.addButton(button => button.setButtonText(t('calendarManagerModalSaveCalendar')).setCta().onClick(async () => {
             const error = validateCalendar(this.draft);
             if (error) {
                 new Notice(error);
@@ -181,9 +182,9 @@ class CalendarEditorModal extends Modal {
             await this.registry.saveCalendar(this.draft);
             this.onSave();
             this.close();
-            new Notice(`${this.draft.name} saved`);
+            new Notice(t('calendarManagerModal0Saved', this.draft.name));
         }));
-        actions.addButton(button => button.setButtonText('Cancel').onClick(() => this.close()));
+        actions.addButton(button => button.setButtonText(t('cancel')).onClick(() => this.close()));
     }
 
     private section(title: string): void {
@@ -192,11 +193,11 @@ class CalendarEditorModal extends Modal {
 
     private renderMonth(month: MonthDef, index: number): void {
         new Setting(this.contentEl)
-            .setName(`Month ${index + 1}`)
-            .addText(text => text.setPlaceholder('Name').setValue(month.name).onChange(value => { month.name = value; }))
-            .addText(text => text.setPlaceholder('Abbreviation').setValue(month.abbr || '').onChange(value => { month.abbr = value || undefined; }))
-            .addText(text => text.setPlaceholder('Days').setValue(String(month.days)).onChange(value => { month.days = positive(value, 1); }))
-            .addExtraButton(button => button.setIcon('trash-2').setTooltip('Delete month').onClick(() => {
+            .setName(t('calendarManagerModalMonth0', index + 1))
+            .addText(text => text.setPlaceholder(t('name')).setValue(month.name).onChange(value => { month.name = value; }))
+            .addText(text => text.setPlaceholder(t('calendarManagerModalAbbreviation')).setValue(month.abbr || '').onChange(value => { month.abbr = value || undefined; }))
+            .addText(text => text.setPlaceholder(t('calendarManagerModalDays')).setValue(String(month.days)).onChange(value => { month.days = positive(value, 1); }))
+            .addExtraButton(button => button.setIcon('trash-2').setTooltip(t('calendarManagerModalDeleteMonth')).onClick(() => {
                 this.draft.months.splice(index, 1);
                 this.render();
             }));
@@ -206,10 +207,10 @@ class CalendarEditorModal extends Modal {
         this.section('Leap rule');
         const rule = this.draft.leapRule;
         const mode = rule?.cycleYears ? 'pattern' : rule?.everyYears ? 'periodic' : 'none';
-        new Setting(this.contentEl).setName('Rule type').addDropdown(dropdown => dropdown
-            .addOption('none', 'None')
-            .addOption('periodic', 'Every n years')
-            .addOption('pattern', 'Patterned cycle')
+        new Setting(this.contentEl).setName(t('calendarManagerModalRuleType')).addDropdown(dropdown => dropdown
+            .addOption('none', t('noneOption'))
+            .addOption('periodic', t('calendarManagerModalEveryNYears'))
+            .addOption('pattern', t('calendarManagerModalPatternedCycle'))
             .setValue(mode)
             .onChange(value => {
                 if (value === 'none') this.draft.leapRule = undefined;
@@ -219,22 +220,22 @@ class CalendarEditorModal extends Modal {
             }));
         if (!rule) return;
         if (mode === 'periodic') {
-            new Setting(this.contentEl).setName('Every n years').addText(text => text.setValue(String(rule.everyYears || 4)).onChange(value => {
+            new Setting(this.contentEl).setName(t('calendarManagerModalEveryNYears')).addText(text => text.setValue(String(rule.everyYears || 4)).onChange(value => {
                 rule.everyYears = positive(value, 1);
             }));
         } else {
-            new Setting(this.contentEl).setName('Cycle length in years').addText(text => text.setValue(String(rule.cycleYears || 1)).onChange(value => {
+            new Setting(this.contentEl).setName(t('calendarManagerModalCycleLengthInYears')).addText(text => text.setValue(String(rule.cycleYears || 1)).onChange(value => {
                 rule.cycleYears = positive(value, 1);
             }));
-            new Setting(this.contentEl).setName('Leap years in cycle').setDesc('Comma-separated, 1-based positions.')
+            new Setting(this.contentEl).setName(t('calendarManagerModalLeapYearsInCycle')).setDesc(t('calendarManagerModalCommaSeparated1BasedPositions'))
                 .addText(text => text.setValue((rule.leapYears || []).join(', ')).onChange(value => {
                     rule.leapYears = integerCsv(value);
                 }));
         }
-        new Setting(this.contentEl).setName('Extra days').addText(text => text.setValue(String(rule.extraDays)).onChange(value => {
+        new Setting(this.contentEl).setName(t('calendarManagerModalExtraDays')).addText(text => text.setValue(String(rule.extraDays)).onChange(value => {
             rule.extraDays = positive(value, 1);
         }));
-        new Setting(this.contentEl).setName('Month receiving extra days').addDropdown(dropdown => {
+        new Setting(this.contentEl).setName(t('calendarManagerModalMonthReceivingExtraDays')).addDropdown(dropdown => {
             this.draft.months.forEach((month, index) => { dropdown.addOption(String(index), month.name); });
             dropdown.setValue(String(rule.monthIndex ?? Math.max(0, this.draft.months.length - 1))).onChange(value => {
                 rule.monthIndex = integer(value, 0);
@@ -243,48 +244,48 @@ class CalendarEditorModal extends Modal {
     }
 
     private renderIntercalaryMonths(): void {
-        this.section('Intercalary months');
+        this.section(t('calendarManagerModalIntercalaryMonths'));
         for (const [index, month] of (this.draft.intercalaryMonths || []).entries()) {
-            const row = new Setting(this.contentEl).setName(`Inserted month ${index + 1}`)
-                .addText(text => text.setPlaceholder('Name').setValue(month.name).onChange(value => { month.name = value; }))
-                .addText(text => text.setPlaceholder('Days').setValue(String(month.days)).onChange(value => { month.days = positive(value, 1); }))
-                .addExtraButton(button => button.setIcon('trash-2').setTooltip('Delete').onClick(() => {
+            const row = new Setting(this.contentEl).setName(t('calendarManagerModalInsertedMonth0', index + 1))
+                .addText(text => text.setPlaceholder(t('name')).setValue(month.name).onChange(value => { month.name = value; }))
+                .addText(text => text.setPlaceholder(t('calendarManagerModalDays')).setValue(String(month.days)).onChange(value => { month.days = positive(value, 1); }))
+                .addExtraButton(button => button.setIcon('trash-2').setTooltip(t('delete')).onClick(() => {
                     this.draft.intercalaryMonths?.splice(index, 1);
                     this.render();
                 }));
             row.addDropdown(dropdown => {
-                dropdown.addOption('-1', 'Before first month');
-                this.draft.months.forEach((base, baseIndex) => { dropdown.addOption(String(baseIndex), `After ${base.name}`); });
+                dropdown.addOption('-1', t('calendarManagerModalBeforeFirstMonth'));
+                this.draft.months.forEach((base, baseIndex) => { dropdown.addOption(String(baseIndex), t('calendarManagerModalAfter0', base.name)); });
                 dropdown.setValue(String(month.afterMonth)).onChange(value => { month.afterMonth = integer(value, -1); });
             });
-            new Setting(this.contentEl).setName(`${month.name} recurrence`)
-                .setDesc('Cycle length and 1-based years in that cycle.')
-                .addText(text => text.setPlaceholder('Cycle years').setValue(String(month.cycleYears)).onChange(value => { month.cycleYears = positive(value, 1); }))
-                .addText(text => text.setPlaceholder('Years, e.g. 3, 6').setValue(month.years.join(', ')).onChange(value => { month.years = integerCsv(value); }));
+            new Setting(this.contentEl).setName(t('calendarManagerModal0Recurrence', month.name))
+                .setDesc(t('calendarManagerModalCycleLengthAnd1Based'))
+                .addText(text => text.setPlaceholder(t('calendarManagerModalCycleYears')).setValue(String(month.cycleYears)).onChange(value => { month.cycleYears = positive(value, 1); }))
+                .addText(text => text.setPlaceholder(t('calendarManagerModalYearsEG36')).setValue(month.years.join(', ')).onChange(value => { month.years = integerCsv(value); }));
         }
-        new Setting(this.contentEl).addButton(button => button.setButtonText('Add intercalary month').onClick(() => {
+        new Setting(this.contentEl).addButton(button => button.setButtonText(t('calendarManagerModalAddIntercalaryMonth')).onClick(() => {
             (this.draft.intercalaryMonths ||= []).push({ name: 'Intercalary month', days: 30, afterMonth: this.draft.months.length - 1, cycleYears: 3, years: [3] });
             this.render();
         }));
     }
 
     private renderCycles(): void {
-        this.section('Seasonal and named cycles');
+        this.section(t('calendarManagerModalSeasonalAndNamedCycles'));
         for (const [index, cycle] of (this.draft.cycles || []).entries()) {
-            new Setting(this.contentEl).setName(`Cycle ${index + 1}`)
-                .addText(text => text.setPlaceholder('Name').setValue(cycle.name).onChange(value => { cycle.name = value; }))
+            new Setting(this.contentEl).setName(t('calendarManagerModalCycle0', index + 1))
+                .addText(text => text.setPlaceholder(t('name')).setValue(cycle.name).onChange(value => { cycle.name = value; }))
                 .addColorPicker(picker => picker.setValue(cycle.color || '#3b82f6').onChange(value => { cycle.color = value; }))
                 .addDropdown(dropdown => {
-                    dropdown.addOption('', 'No parent');
-                    (this.draft.cycles || []).filter(other => other !== cycle).forEach(other => { dropdown.addOption(other.name, `Inside ${other.name}`); });
+                    dropdown.addOption('', t('calendarManagerModalNoParent'));
+                    (this.draft.cycles || []).filter(other => other !== cycle).forEach(other => { dropdown.addOption(other.name, t('calendarManagerModalInside0', other.name)); });
                     dropdown.setValue(cycle.parentCycle || '').onChange(value => { cycle.parentCycle = value || undefined; });
                 })
-                .addExtraButton(button => button.setIcon('trash-2').setTooltip('Delete').onClick(() => {
+                .addExtraButton(button => button.setIcon('trash-2').setTooltip(t('delete')).onClick(() => {
                     this.draft.cycles?.splice(index, 1);
                     this.render();
                 }));
-            new Setting(this.contentEl).setName(`${cycle.name} entries`)
-                .setDesc('One per line: Name | zero-based start day of year.')
+            new Setting(this.contentEl).setName(t('calendarManagerModal0Entries', cycle.name))
+                .setDesc(t('calendarManagerModalOnePerLineNameZero'))
                 .addTextArea(text => {
                     text.setValue(cycle.entries.map(entry => `${entry.name} | ${entry.startDayOfYear}`).join('\n')).onChange(value => {
                         cycle.entries = value.split(/\r?\n/).map(line => {
@@ -295,40 +296,40 @@ class CalendarEditorModal extends Modal {
                     text.inputEl.rows = Math.min(8, Math.max(3, cycle.entries.length));
                 });
         }
-        new Setting(this.contentEl).addButton(button => button.setButtonText('Add cycle').onClick(() => {
+        new Setting(this.contentEl).addButton(button => button.setButtonText(t('calendarManagerModalAddCycle')).onClick(() => {
             (this.draft.cycles ||= []).push({ name: `Cycle ${(this.draft.cycles?.length || 0) + 1}`, color: '#3b82f6', entries: [{ name: 'First period', startDayOfYear: 0 }] });
             this.render();
         }));
     }
 
     private renderHolidays(): void {
-        this.section('Holidays and observances');
+        this.section(t('calendarManagerModalHolidaysAndObservances'));
         for (const [index, holiday] of (this.draft.holidays || []).entries()) {
-            new Setting(this.contentEl).setName(`Holiday ${index + 1}`)
-                .addText(text => text.setPlaceholder('Name').setValue(holiday.name).onChange(value => { holiday.name = value; }))
+            new Setting(this.contentEl).setName(t('calendarManagerModalHoliday0', index + 1))
+                .addText(text => text.setPlaceholder(t('name')).setValue(holiday.name).onChange(value => { holiday.name = value; }))
                 .addDropdown(dropdown => {
                     this.draft.months.forEach((month, monthIndex) => { dropdown.addOption(String(monthIndex), month.name); });
                     dropdown.setValue(String(holiday.month)).onChange(value => { holiday.month = integer(value, 0); });
                 })
-                .addText(text => text.setPlaceholder('Day').setValue(String(holiday.day)).onChange(value => { holiday.day = positive(value, 1); }))
-                .addText(text => text.setPlaceholder('Duration').setValue(String(holiday.length || 1)).onChange(value => { holiday.length = positive(value, 1); }))
+                .addText(text => text.setPlaceholder(t('calendarManagerModalDay')).setValue(String(holiday.day)).onChange(value => { holiday.day = positive(value, 1); }))
+                .addText(text => text.setPlaceholder(t('campaignDuration')).setValue(String(holiday.length || 1)).onChange(value => { holiday.length = positive(value, 1); }))
                 .addColorPicker(picker => picker.setValue(holiday.color || '#f59e0b').onChange(value => { holiday.color = value; }))
-                .addExtraButton(button => button.setIcon('trash-2').setTooltip('Delete').onClick(() => {
+                .addExtraButton(button => button.setIcon('trash-2').setTooltip(t('delete')).onClick(() => {
                     this.draft.holidays?.splice(index, 1);
                     this.render();
                 }));
         }
-        new Setting(this.contentEl).addButton(button => button.setButtonText('Add holiday').onClick(() => {
+        new Setting(this.contentEl).addButton(button => button.setButtonText(t('calendarManagerModalAddHoliday')).onClick(() => {
             (this.draft.holidays ||= []).push({ name: 'Holiday', month: 0, day: 1, length: 1, color: '#f59e0b' });
             this.render();
         }));
     }
 
     private renderYearOverrides(): void {
-        this.section('Exceptional years');
+        this.section(t('calendarManagerModalExceptionalYears'));
         new Setting(this.contentEl)
-            .setName('Year overrides')
-            .setDesc('Enter one override per line, for example: 1450 | frost=30, thaw=32. This replaces the month layout for that year.')
+            .setName(t('calendarManagerModalYearOverrides'))
+            .setDesc(t('calendarManagerModalEnterOneOverridePerLine'))
             .addTextArea(text => {
                 text.setValue(formatOverrides(this.draft)).onChange(value => { this.draft.yearOverrides = parseOverrides(value); });
                 text.inputEl.rows = Math.max(3, Math.min(8, (this.draft.yearOverrides?.length || 0) + 2));
@@ -353,11 +354,11 @@ function newCalendar(): CalendarSystem {
 }
 
 function validateCalendar(calendar: CalendarSystem): string | null {
-    if (!calendar.name.trim()) return 'Give the calendar a name.';
-    if (!calendar.months.length) return 'Add at least one month.';
-    if (calendar.months.some(month => !month.name.trim() || month.days < 1)) return 'Every month needs a name and at least one day.';
+    if (!calendar.name.trim()) return t('calendarManagerModalGiveTheCalendarAName');
+    if (!calendar.months.length) return t('calendarManagerModalAddAtLeastOneMonth');
+    if (calendar.months.some(month => !month.name.trim() || month.days < 1)) return t('calendarManagerModalEveryMonthNeedsAName');
     if (calendar.cycles?.some(cycle => !cycle.name.trim() || !cycle.entries.length || cycle.entries[0].startDayOfYear !== 0)) {
-        return 'Every cycle needs a name and an entry beginning on day 0.';
+        return t('calendarManagerModalEveryCycleNeedsAName');
     }
     return null;
 }

@@ -12,6 +12,7 @@ import {
     ParsedChapter,
     ParsedScene
 } from '../ImportTypes';
+import { t } from '../../i18n/strings';
 
 /**
  * Count words in text
@@ -88,7 +89,7 @@ export class HtmlParser implements DocumentParser {
                     detectionMethod: 'HTML parse failed'
                 },
                 chapters: [],
-                warnings: [`Failed to parse HTML: ${error}`],
+                warnings: [t('htmlParserFailedToParseHtml', String(error))],
                 format: this.format
             };
         }
@@ -116,7 +117,7 @@ export class HtmlParser implements DocumentParser {
                     totalWords: 0,
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'No body found'
+                    detectionMethod: t('htmlParserNoBodyFound')
                 },
                 chapters: [{
                     title: fileName.replace(/\.(html|htm)$/i, ''),
@@ -124,7 +125,7 @@ export class HtmlParser implements DocumentParser {
                     content: doc.documentElement?.textContent || '',
                     wordCount: countWords(doc.documentElement?.textContent || '')
                 }],
-                warnings: ['No body element found in HTML.'],
+                warnings: [t('htmlParserNoBodyElementFoundIn')],
                 format: this.format
             };
         }
@@ -141,7 +142,7 @@ export class HtmlParser implements DocumentParser {
                     totalWords: countWords(textContent),
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'No headings found'
+                    detectionMethod: t('docxParserNoHeadingsFound')
                 },
                 chapters: [{
                     title: title,
@@ -152,7 +153,7 @@ export class HtmlParser implements DocumentParser {
                         ? this.detectScenes(textContent) 
                         : undefined
                 }],
-                warnings: ['No heading structure found. Document imported as single chapter.'],
+                warnings: [t('docxParserNoHeadingStructureFoundDocument')],
                 format: this.format
             };
         }
@@ -165,14 +166,14 @@ export class HtmlParser implements DocumentParser {
 
         if (chapters.length === 0) {
             const textContent = this.extractTextContent(body);
-            warnings.push('No chapters could be extracted from heading structure.');
+            warnings.push(t('htmlParserNoChaptersCouldBeExtracted'));
             return {
                 metadata: {
                     title,
                     totalWords: countWords(textContent),
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'No chapters extracted'
+                    detectionMethod: t('docxParserNoChaptersExtracted')
                 },
                 chapters: [{
                     title: title,
@@ -190,7 +191,7 @@ export class HtmlParser implements DocumentParser {
         if (numbers.length > 1) {
             const sequential = numbers.every((n, i) => i === 0 || n === numbers[i - 1] + 1);
             if (!sequential) {
-                warnings.push('Chapter numbering is not sequential.');
+                warnings.push(t('htmlParserChapterNumberingIsNotSequential'));
             }
         }
 

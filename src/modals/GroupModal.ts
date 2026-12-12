@@ -54,7 +54,7 @@ export class GroupModal extends ResponsiveModal {
             };
         } else {
             const activeStory = this.plugin.getActiveStory();
-            if (!activeStory) throw new Error('No active story selected');
+            if (!activeStory) throw new Error(t('noActiveStorySelected'));
             this.group = {
                 id: '',
                 storyId: activeStory.id,
@@ -94,8 +94,8 @@ export class GroupModal extends ResponsiveModal {
      */
     private renderDefinedFieldsSection(contentEl: HTMLElement): void {
         const body = createCollapsibleModalSection(contentEl, {
-            title: 'Your fields',
-            description: 'Typed fields you defined in settings for groups',
+            title: t('bookModalYourFields'),
+            description: t('groupModalTypedFieldsYouDefinedIn'),
             icon: 'list-checks',
             open: true,
         });
@@ -124,11 +124,11 @@ export class GroupModal extends ResponsiveModal {
                                     (variableValues, entityFileNames) => { void (async () => {
                                         try {
                                             await this.applyTemplateToGroupWithVariables(defaultTemplate, variableValues);
-                                            new Notice('Default template applied');
+                                            new Notice(t('sceneDefaultTemplateApplied'));
                                             this.refresh();
                                         } catch {
                                             
-                                            new Notice('Error applying default template');
+                                            new Notice(t('sceneDefaultTemplateError'));
                                         }
                                         resolve();
                                     })(); }
@@ -139,10 +139,10 @@ export class GroupModal extends ResponsiveModal {
                         // No variables, apply directly
                         try {
                             await this.applyTemplateToGroup(defaultTemplate);
-                            new Notice('Default template applied');
+                            new Notice(t('sceneDefaultTemplateApplied'));
                         } catch {
                             
-                            new Notice('Error applying default template');
+                            new Notice(t('sceneDefaultTemplateError'));
                         }
                     }
                 }
@@ -163,11 +163,11 @@ export class GroupModal extends ResponsiveModal {
         // --- Template Selector (for new groups) ---
         if (this.isNew) {
             new Setting(contentEl)
-                .setName('Start from template')
-                .setDesc('Optionally start with a pre-configured group template')
+                .setName(t('sceneStartFromTemplate'))
+                .setDesc(t('groupModalOptionallyStartWithAPre'))
                 .addButton(button => button
-                    .setButtonText('Choose template')
-                    .setTooltip('Select a group template')
+                    .setButtonText(t('sceneChooseTemplate'))
+                    .setTooltip(t('groupModalSelectAGroupTemplate'))
                     .onClick(() => {
                         new TemplatePickerModal(
                             this.app,
@@ -186,11 +186,11 @@ export class GroupModal extends ResponsiveModal {
                                                 (variableValues, entityFileNames) => { void (async () => {
                                                     try {
                                                         await this.applyTemplateToGroupWithVariables(template, variableValues);
-                                                        new Notice(`Template "${template.name}" applied`);
+                                                        new Notice(t('templateApplied', template.name));
                                                         this.refresh();
                                                     } catch {
                                                         
-                                                        new Notice('Error applying template');
+                                                        new Notice(t('sceneTemplateError'));
                                                     }
                                                     resolve();
                                                 })(); }
@@ -201,7 +201,7 @@ export class GroupModal extends ResponsiveModal {
                                     // No variables, apply directly
                                     await this.applyTemplateToGroup(template);
                                     this.refresh();
-                                    new Notice(`Template "${template.name}" applied`);
+                                    new Notice(t('templateApplied', template.name));
                                 }
                             })(); },
                             'group'
@@ -228,7 +228,7 @@ export class GroupModal extends ResponsiveModal {
             const profileImageSetting = new Setting(contentEl)
                 .setName(t('profileImage'))
                 .then(s => {
-                    imagePathDesc = s.descEl.createEl('small', { text: `Current: ${this.group.profileImagePath || 'None'}` });
+                    imagePathDesc = s.descEl.createEl('small', { text: t('currentValue', this.group.profileImagePath || t('none')) });
                     s.descEl.addClass('storyteller-modal-setting-vertical');
                 });
         
@@ -261,17 +261,17 @@ export class GroupModal extends ResponsiveModal {
 
         // Group Type
         new Setting(contentEl)
-            .setName('Group type')
-            .setDesc('Type of group or organization')
+            .setName(t('groupModalGroupType'))
+            .setDesc(t('groupModalTypeOfGroupOrOrganization'))
             .addDropdown(dropdown => dropdown
-                .addOption('collection', 'Simple collection')
-                .addOption('faction', 'Faction')
-                .addOption('organization', 'Organization')
-                .addOption('guild', 'Guild')
-                .addOption('political', 'Political')
-                .addOption('military', 'Military')
-                .addOption('religious', 'Religious')
-                .addOption('custom', 'Custom')
+                .addOption('collection', t('groupModalSimpleCollection'))
+                .addOption('faction', t('campaignTagKindFaction'))
+                .addOption('organization', t('eventModalOrganization'))
+                .addOption('guild', t('groupModalGuild'))
+                .addOption('political', t('groupModalPolitical'))
+                .addOption('military', t('groupModalMilitary'))
+                .addOption('religious', t('groupModalReligious'))
+                .addOption('custom', t('custom'))
                 .setValue(this.group.groupType || 'collection')
                 .onChange(value => {
                     this.group.groupType = value as Group['groupType'];
@@ -286,8 +286,8 @@ export class GroupModal extends ResponsiveModal {
         const colorTagsVisible = this.shows('color') || this.shows('tags');
         const colorTagsBody = colorTagsVisible
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Color and tags',
-                description: 'The group color and the tags used to find it',
+                title: t('groupModalColorAndTags'),
+                description: t('groupModalTheGroupColorAndThe'),
                 icon: 'tags',
                 open: Boolean(this.group.color || this.group.tags?.length),
             })
@@ -307,8 +307,8 @@ export class GroupModal extends ResponsiveModal {
         // Tags
         if (colorTagsBody && this.shows('tags')) {
             new Setting(colorTagsBody)
-                .setName(t('tags') || 'Tags')
-                .setDesc('Comma-separated tags')
+                .setName(t('tags'))
+                .setDesc(t('groupModalCommaSeparatedTags'))
                 .addText(text => text
                     .setPlaceholder(t('tagsPh'))
                     .setValue((this.group.tags || []).join(', '))
@@ -320,8 +320,8 @@ export class GroupModal extends ResponsiveModal {
         const membersVisible = ['memberCharacters', 'memberLocations', 'memberEvents', 'memberItems'].some(k => this.shows(k));
         const membersBody = membersVisible
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Members',
-                description: 'Characters, locations, events, and items in this group',
+                title: t('members'),
+                description: t('groupModalCharactersLocationsEventsAndItems'),
                 icon: 'users',
                 open: this.group.members.length > 0,
             })
@@ -333,8 +333,8 @@ export class GroupModal extends ResponsiveModal {
             const factionVisible = ['history', 'structure', 'goals', 'resources', 'strength', 'status'].some(k => this.shows(k));
             const factionBody = factionVisible
                 ? createCollapsibleModalSection(contentEl, {
-                    title: 'Faction details',
-                    description: 'Origin, structure, goals, resources, and strength',
+                    title: t('groupModalFactionDetails'),
+                    description: t('groupModalOriginStructureGoalsResourcesAnd'),
                     icon: 'scroll-text',
                     open: Boolean(this.group.history || this.group.structure || this.group.goals || this.group.resources || this.group.strength || this.group.status),
                 })
@@ -343,8 +343,8 @@ export class GroupModal extends ResponsiveModal {
             // History
             if (factionBody && this.shows('history')) {
                 new Setting(factionBody)
-                    .setName('History')
-                    .setDesc('Origin and historical background')
+                    .setName(t('history'))
+                    .setDesc(t('groupModalOriginAndHistoricalBackground'))
                     .addTextArea(text => {
                         text.setValue(this.group.history || '')
                             .onChange(value => { this.group.history = value; });
@@ -355,8 +355,8 @@ export class GroupModal extends ResponsiveModal {
             // Structure
             if (factionBody && this.shows('structure')) {
                 new Setting(factionBody)
-                    .setName('Structure')
-                    .setDesc('Organizational hierarchy and leadership')
+                    .setName(t('groupModalStructure'))
+                    .setDesc(t('groupModalOrganizationalHierarchyAndLeadership'))
                     .addTextArea(text => {
                         text.setValue(this.group.structure || '')
                             .onChange(value => { this.group.structure = value; });
@@ -367,8 +367,8 @@ export class GroupModal extends ResponsiveModal {
             // Goals
             if (factionBody && this.shows('goals')) {
                 new Setting(factionBody)
-                    .setName('Goals')
-                    .setDesc('Objectives and motivations')
+                    .setName(t('campaignThreadGoals'))
+                    .setDesc(t('groupModalObjectivesAndMotivations'))
                     .addTextArea(text => {
                         text.setValue(this.group.goals || '')
                             .onChange(value => { this.group.goals = value; });
@@ -379,8 +379,8 @@ export class GroupModal extends ResponsiveModal {
             // Resources
             if (factionBody && this.shows('resources')) {
                 new Setting(factionBody)
-                    .setName('Resources')
-                    .setDesc('Available assets and capabilities')
+                    .setName(t('campaignResources'))
+                    .setDesc(t('groupModalAvailableAssetsAndCapabilities'))
                     .addTextArea(text => {
                         text.setValue(this.group.resources || '')
                             .onChange(value => { this.group.resources = value; });
@@ -391,8 +391,8 @@ export class GroupModal extends ResponsiveModal {
             // Strength
             if (factionBody && this.shows('strength')) {
                 new Setting(factionBody)
-                    .setName('Strength')
-                    .setDesc('Overall power level or description')
+                    .setName(t('groupModalStrength'))
+                    .setDesc(t('groupModalOverallPowerLevelOrDescription'))
                     .addText(text => text
                         .setValue(this.group.strength || '')
                         .onChange(value => { this.group.strength = value; })
@@ -402,8 +402,8 @@ export class GroupModal extends ResponsiveModal {
             // Status
             if (factionBody && this.shows('status')) {
                 new Setting(factionBody)
-                    .setName('Status')
-                    .setDesc('Current state (active, dormant, disbanded, etc.)')
+                    .setName(t('status'))
+                    .setDesc(t('groupModalCurrentStateActiveDormantDisbanded'))
                     .addText(text => text
                         .setValue(this.group.status || '')
                         .onChange(value => { this.group.status = value; })
@@ -412,16 +412,16 @@ export class GroupModal extends ResponsiveModal {
 
             if (this.shows('powerInfluence')) {
                 const powerBody = createCollapsibleModalSection(contentEl, {
-                    title: 'Power and influence',
-                    description: 'Military, economic, and political strength on a 0 to 100 scale',
+                    title: t('groupModalPowerAndInfluence'),
+                    description: t('groupModalMilitaryEconomicAndPoliticalStrength'),
                     icon: 'swords',
                     open: this.group.militaryPower !== undefined || this.group.economicPower !== undefined || this.group.politicalInfluence !== undefined,
                 });
 
                 // Military Power
                 new Setting(powerBody)
-                    .setName('Military power')
-                    .setDesc('Military strength (0-100)')
+                    .setName(t('groupModalMilitaryPower'))
+                    .setDesc(t('groupModalMilitaryStrength0100'))
                     .addSlider(slider => slider
                         .setLimits(0, 100, 1)
                         .setValue(this.group.militaryPower || 50)
@@ -430,8 +430,8 @@ export class GroupModal extends ResponsiveModal {
 
                 // Economic Power
                 new Setting(powerBody)
-                    .setName('Economic power')
-                    .setDesc('Economic influence (0-100)')
+                    .setName(t('groupModalEconomicPower'))
+                    .setDesc(t('groupModalEconomicInfluence0100'))
                     .addSlider(slider => slider
                         .setLimits(0, 100, 1)
                         .setValue(this.group.economicPower || 50)
@@ -440,8 +440,8 @@ export class GroupModal extends ResponsiveModal {
 
                 // Political Influence
                 new Setting(powerBody)
-                    .setName('Political influence')
-                    .setDesc('Political power (0-100)')
+                    .setName(t('groupModalPoliticalInfluence'))
+                    .setDesc(t('groupModalPoliticalPower0100'))
                     .addSlider(slider => slider
                         .setLimits(0, 100, 1)
                         .setValue(this.group.politicalInfluence || 50)
@@ -451,16 +451,16 @@ export class GroupModal extends ResponsiveModal {
 
             if (this.shows('identity')) {
                 const identityBody = createCollapsibleModalSection(contentEl, {
-                    title: 'Identity and symbols',
-                    description: 'Colors, emblem, motto, and territories',
+                    title: t('groupModalIdentityAndSymbols'),
+                    description: t('groupModalColorsEmblemMottoAndTerritories'),
                     icon: 'sparkles',
                     open: Boolean(this.group.colors?.length || this.group.emblem || this.group.motto || this.group.territories?.length),
                 });
 
                 // Colors
                 new Setting(identityBody)
-                    .setName('Colors')
-                    .setDesc('Faction colors (comma-separated)')
+                    .setName(t('groupModalColors'))
+                    .setDesc(t('groupModalFactionColorsCommaSeparated'))
                     .addText(text => text
                         .setValue((this.group.colors || []).join(', '))
                         .onChange(value => {
@@ -470,8 +470,8 @@ export class GroupModal extends ResponsiveModal {
 
                 // Emblem
                 new Setting(identityBody)
-                    .setName('Emblem')
-                    .setDesc('Symbol or emblem description')
+                    .setName(t('groupModalEmblem'))
+                    .setDesc(t('groupModalSymbolOrEmblemDescription'))
                     .addText(text => text
                         .setValue(this.group.emblem || '')
                         .onChange(value => { this.group.emblem = value; })
@@ -479,8 +479,8 @@ export class GroupModal extends ResponsiveModal {
 
                 // Motto
                 new Setting(identityBody)
-                    .setName('Motto')
-                    .setDesc('Slogan or motto')
+                    .setName(t('groupModalMotto'))
+                    .setDesc(t('groupModalSloganOrMotto'))
                     .addText(text => text
                         .setValue(this.group.motto || '')
                         .onChange(value => { this.group.motto = value; })
@@ -488,8 +488,8 @@ export class GroupModal extends ResponsiveModal {
 
                 // Territories
                 new Setting(identityBody)
-                    .setName('Territories')
-                    .setDesc('Controlled territories (comma-separated)')
+                    .setName(t('groupModalTerritories'))
+                    .setDesc(t('groupModalControlledTerritoriesCommaSeparated'))
                     .addTextArea(text => {
                         text.setValue((this.group.territories || []).join(', '))
                             .onChange(value => {
@@ -503,8 +503,8 @@ export class GroupModal extends ResponsiveModal {
             const relationshipsVisible = ['groupRelationships', 'linkedCulture', 'parentGroup', 'subgroups'].some(k => this.shows(k));
             const relationshipsBody = relationshipsVisible
                 ? createCollapsibleModalSection(contentEl, {
-                    title: 'Relationships',
-                    description: 'Inter-group ties, the culture, parent group, and subgroups',
+                    title: t('characterModalRelationships'),
+                    description: t('groupModalInterGroupTiesTheCulture'),
                     icon: 'link',
                     open: Boolean(this.group.groupRelationships?.length || this.group.linkedCulture || this.group.parentGroup || this.group.subgroups?.length),
                 })
@@ -522,10 +522,10 @@ export class GroupModal extends ResponsiveModal {
             // Linked Culture
             if (relationshipsBody && this.shows('linkedCulture')) {
                 new Setting(relationshipsBody)
-                    .setName('Linked culture')
-                    .setDesc('Associated culture')
+                    .setName(t('groupModalLinkedCulture'))
+                    .setDesc(t('groupModalAssociatedCulture'))
                     .addDropdown(dropdown => {
-                        dropdown.addOption('', 'None');
+                        dropdown.addOption('', t('noneOption'));
                         this.allCultures.forEach(c => { dropdown.addOption(c.name, c.name); });
                         dropdown.setValue(this.group.linkedCulture || '')
                             .onChange(value => { this.group.linkedCulture = value || undefined; });
@@ -535,10 +535,10 @@ export class GroupModal extends ResponsiveModal {
             // Parent Group
             if (relationshipsBody && this.shows('parentGroup')) {
                 new Setting(relationshipsBody)
-                    .setName('Parent group')
-                    .setDesc('Larger organization this group belongs to')
+                    .setName(t('groupModalParentGroup'))
+                    .setDesc(t('groupModalLargerOrganizationThisGroupBelongs'))
                     .addDropdown(dropdown => {
-                        dropdown.addOption('', 'None');
+                        dropdown.addOption('', t('noneOption'));
                         this.allGroups
                             .filter(g => g.id !== this.group.id)
                             .forEach(g => { dropdown.addOption(g.name, g.name); });
@@ -550,8 +550,8 @@ export class GroupModal extends ResponsiveModal {
             // Subgroups
             if (relationshipsBody && this.shows('subgroups')) {
                 new Setting(relationshipsBody)
-                    .setName('Subgroups')
-                    .setDesc('Smaller groups within this organization (comma-separated)')
+                    .setName(t('groupModalSubgroups'))
+                    .setDesc(t('groupModalSmallerGroupsWithinThisOrganization'))
                     .addTextArea(text => {
                         text.setValue((this.group.subgroups || []).join(', '))
                             .onChange(value => {
@@ -566,8 +566,8 @@ export class GroupModal extends ResponsiveModal {
         // Only the free-form rows follow the Custom fields switch.
         if (this.shows('customFields')) {
             const customFieldsBody = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Additional properties specific to this project',
+                title: t('customFields'),
+                description: t('bookModalAdditionalPropertiesSpecificToThis'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys(this.group.customFields || {}).length),
             });
@@ -577,9 +577,9 @@ export class GroupModal extends ResponsiveModal {
         if (!this.isNew && this.onDelete) {
             this.createFooterButton(footerEl, t('deleteGroup'), async () => {
                 if (await confirmWithModal(this.app, {
-                    title: t('confirm') || 'Confirm',
+                    title: t('confirm'),
                     body: t('confirmDeleteGroup', this.group.name),
-                    confirmText: t('delete') || 'Delete',
+                    confirmText: t('delete'),
                 })) {
                     await this.onDelete!(this.group.id);
                     this.close();
@@ -746,14 +746,13 @@ export class GroupModal extends ResponsiveModal {
 
         // Notify user of repairs and broken links
         if (repairedLinks.length > 0) {
-            new Notice(`Repaired ${repairedLinks.length} entity link(s) in group "${this.group.name}"`);
+            new Notice(t('groupModalRepaired0EntityLinkS', repairedLinks.length, this.group.name));
             
         }
 
         if (brokenLinks.length > 0) {
             new Notice(
-                `Removed ${brokenLinks.length} broken link(s) from group "${this.group.name}". ` +
-                `Check console for details.`,
+                t('groupBrokenLinksRemoved', brokenLinks.length, this.group.name),
                 5000
             );
             
@@ -762,19 +761,19 @@ export class GroupModal extends ResponsiveModal {
 
     private renderGroupRelationshipEditor(container: HTMLElement): void {
         container.empty();
-        container.createEl('h4', { text: 'Inter-group relationships', cls: 'storyteller-subsection-header' });
+        container.createEl('h4', { text: t('groupModalInterGroupRelationships'), cls: 'storyteller-subsection-header' });
 
         if (!this.group.groupRelationships || this.group.groupRelationships.length === 0) {
             container.createEl('p', {
-                text: 'No inter-group relationships yet.',
+                text: t('groupModalNoInterGroupRelationshipsYet'),
                 cls: 'storyteller-modal-list-empty'
             });
         } else {
             this.group.groupRelationships.forEach((rel, index) => {
                 new Setting(container)
-                    .setName(`Relationship ${index + 1}`)
+                    .setName(t('groupModalRelationship0', index + 1))
                     .addDropdown(dropdown => {
-                        dropdown.addOption('', 'Select group...');
+                        dropdown.addOption('', t('selectGroupFilter'));
                         this.allGroups
                             .filter(g => g.id !== this.group.id)
                             .forEach(g => { dropdown.addOption(g.name, g.name); });
@@ -783,18 +782,18 @@ export class GroupModal extends ResponsiveModal {
                     })
                     .addDropdown(dropdown => {
                         dropdown
-                            .addOption('allied', 'Allied')
-                            .addOption('friendly', 'Friendly')
-                            .addOption('neutral', 'Neutral')
-                            .addOption('rival', 'Rival')
-                            .addOption('hostile', 'Hostile')
-                            .addOption('at-war', 'At war')
+                            .addOption('allied', t('campaignStandingAllied'))
+                            .addOption('friendly', t('campaignStandingFriendly'))
+                            .addOption('neutral', t('neutral'))
+                            .addOption('rival', t('rival'))
+                            .addOption('hostile', t('campaignStandingHostile'))
+                            .addOption('at-war', t('groupModalAtWar'))
                             .setValue(rel.relationshipType || 'neutral')
                             .onChange(value => { rel.relationshipType = value as 'allied' | 'friendly' | 'neutral' | 'rival' | 'hostile' | 'at-war'; });
                     })
                     .addButton(btn => btn
                         .setIcon('trash')
-                        .setTooltip('Remove')
+                        .setTooltip(t('campaignRemove'))
                         .onClick(() => {
                             this.group.groupRelationships = this.group.groupRelationships!.filter((_, i) => i !== index);
                             this.renderGroupRelationshipEditor(container);
@@ -804,7 +803,7 @@ export class GroupModal extends ResponsiveModal {
 
         new Setting(container)
             .addButton(btn => btn
-                .setButtonText('Add group relationship')
+                .setButtonText(t('groupModalAddGroupRelationship'))
                 .onClick(() => {
                     if (!this.group.groupRelationships) this.group.groupRelationships = [];
                     this.group.groupRelationships.push({
@@ -1029,7 +1028,7 @@ export class GroupModal extends ResponsiveModal {
 
     private async applyTemplateToGroup(template: Template): Promise<void> {
         if (!template.entities.groups || template.entities.groups.length === 0) {
-            new Notice('This template does not contain any groups');
+            new Notice(t('groupModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -1039,7 +1038,7 @@ export class GroupModal extends ResponsiveModal {
 
     private async applyTemplateToGroupWithVariables(template: Template, variableValues: TemplateVariableValues): Promise<void> {
         if (!template.entities.groups || template.entities.groups.length === 0) {
-            new Notice('This template does not contain any groups');
+            new Notice(t('groupModalThisTemplateDoesNotContain'));
             return;
         }
 

@@ -6,6 +6,7 @@
 import { TFile, Notice } from 'obsidian';
 import type StorytellerSuitePlugin from '../main';
 import type { DailyWritingStats, Story } from '../types';
+import { t } from '../i18n/strings';
 
 /**
  * Session writing statistics
@@ -301,7 +302,7 @@ export class WordCountTracker {
     private notifyDailyGoalReached(todayStats: DailyWritingStats): void {
         if (!this.plugin.settings.notifyOnGoalReached) return;
 
-        new Notice(`Daily writing goal reached! ${todayStats.wordsWritten} words written today.`);
+        new Notice(t('dailyGoalReached', todayStats.wordsWritten));
     }
 
     /**
@@ -315,7 +316,7 @@ export class WordCountTracker {
         if (!todayStats) return;
 
         if (todayStats.wordsWritten >= this.plugin.settings.dailyWordCountGoal) {
-            new Notice(`🎉 Daily writing goal reached! ${todayStats.wordsWritten} words written today.`);
+            new Notice(t('dailyGoalReachedCelebrate', todayStats.wordsWritten));
         }
     }
 

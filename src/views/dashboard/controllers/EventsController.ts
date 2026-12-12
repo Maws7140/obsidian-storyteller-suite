@@ -49,7 +49,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
 
     const listContainer = container.createDiv('storyteller-list-container storyteller-events-list-container');
     if (events.length === 0) {
-        listContainer.createEl('p', { text: t('noEventsFound') + (filter ? t('matchingFilter') : '') });
+        listContainer.createEl('p', { text: filter ? t('noEventsFoundMatchingFilter') : t('noEventsFound') });
         return;
     }
 

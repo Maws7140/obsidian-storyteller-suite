@@ -47,7 +47,7 @@ async function renderBooksList(container: HTMLElement, context: DashboardControl
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (books.length === 0) {
-        listContainer.createEl('p', { text: 'No books found.' + (filter ? ' (filter active)' : '') });
+        listContainer.createEl('p', { text: filter ? t('noBooksFoundFiltered') : t('noBooksFoundPlain') });
         return;
     }
 

@@ -105,7 +105,7 @@ export class MagicSystemListModal extends Modal {
 
         // Handle empty results
         if (filteredMagicSystems.length === 0) {
-            container.createEl('p', { text: t('noMagicSystemsFound') + (filter ? t('matchingFilter') : '') });
+            container.createEl('p', { text: filter ? t('noMagicSystemsFoundMatchingFilter') : t('noMagicSystemsFound') });
             return;
         }
 
@@ -156,9 +156,9 @@ export class MagicSystemListModal extends Modal {
                 .setClass('mod-warning') // Visual warning styling
                 .onClick(async () => {
                     if (await confirmWithModal(this.app, {
-                        title: t('confirm') || 'Confirm',
+                        title: t('confirm'),
                         body: t('confirmDeleteMagicSystem', magicSystem.name),
-                        confirmText: t('delete') || 'Delete',
+                        confirmText: t('delete'),
                     })) {
                         if (magicSystem.filePath) {
                             await this.plugin.deleteMagicSystem(magicSystem.filePath);

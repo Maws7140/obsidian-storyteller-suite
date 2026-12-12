@@ -1,4 +1,5 @@
 import type { Event, Scene, Chapter, Reference } from '../types';
+import { t } from '../i18n/strings';
 
 /**
  * Tagged entity that can be converted to a timeline event
@@ -323,15 +324,15 @@ export class TagEventGenerator {
             const warnings: string[] = [];
 
             if (!event.dateTime) {
-                warnings.push('No date found - event will appear at default position');
+                warnings.push(t('tagEventGeneratorNoDateFoundEventWill'));
             }
 
             if (!event.description || event.description.trim() === '') {
-                warnings.push('No description available');
+                warnings.push(t('tagEventGeneratorNoDescriptionAvailable'));
             }
 
             if (!event.characters || event.characters.length === 0) {
-                warnings.push('No characters linked');
+                warnings.push(t('tagEventGeneratorNoCharactersLinked'));
             }
 
             return {

@@ -3,6 +3,7 @@ import type StorytellerSuitePlugin from '../main';
 import type { CausalityLink, Event } from '../types';
 import { EventSuggestModal } from './EventSuggestModal';
 import { setButtonDestructive } from '../utils/ButtonStyles';
+import { t } from '../i18n/strings';
 
 export type CausalityLinkModalSubmitCallback = (link: CausalityLink) => Promise<void>;
 export type CausalityLinkModalDeleteCallback = (link: CausalityLink) => Promise<void>;
@@ -50,27 +51,27 @@ export class CausalityLinkModal extends Modal {
         contentEl.empty();
 
         contentEl.createEl('h2', {
-            text: this.isNew ? 'Create Causality Link' : 'Edit Causality Link'
+            text: this.isNew ? t('causalityLinkModalCreateCausalityLink') : t('causalityLinkModalEditCausalityLink')
         });
 
         contentEl.createEl('p', {
-            text: 'Define a cause-and-effect relationship between two events.',
+            text: t('causalityLinkModalDefineACauseAndEffect'),
             cls: 'storyteller-modal-subtitle'
         });
 
         // Cause Event
         this.causeEventSetting = new Setting(contentEl)
-            .setName('Cause event')
-            .setDesc('The event that causes the effect');
+            .setName(t('causalityLinkModalCauseEvent'))
+            .setDesc(t('causalityLinkModalTheEventThatCausesThe'));
 
         this.causeEventSetting.addText(text => text
-            .setPlaceholder('Select the cause event...')
+            .setPlaceholder(t('causalityLinkModalSelectTheCauseEvent'))
             .setValue(this.link.causeEvent)
             .onChange(value => this.link.causeEvent = value)
         );
 
         this.causeEventSetting.addButton(button => button
-            .setButtonText('Select')
+            .setButtonText(t('select'))
             .onClick(async () => {
                 new EventSuggestModal(
                     this.app,
@@ -90,17 +91,17 @@ export class CausalityLinkModal extends Modal {
 
         // Effect Event
         this.effectEventSetting = new Setting(contentEl)
-            .setName('Effect event')
-            .setDesc('The event that is caused');
+            .setName(t('causalityLinkModalEffectEvent'))
+            .setDesc(t('causalityLinkModalTheEventThatIsCaused'));
 
         this.effectEventSetting.addText(text => text
-            .setPlaceholder('Select the effect event...')
+            .setPlaceholder(t('causalityLinkModalSelectTheEffectEvent'))
             .setValue(this.link.effectEvent)
             .onChange(value => this.link.effectEvent = value)
         );
 
         this.effectEventSetting.addButton(button => button
-            .setButtonText('Select')
+            .setButtonText(t('select'))
             .onClick(async () => {
                 new EventSuggestModal(
                     this.app,
@@ -115,14 +116,14 @@ export class CausalityLinkModal extends Modal {
 
         // Link Type
         new Setting(contentEl)
-            .setName('Link type')
-            .setDesc('The nature of the causal relationship')
+            .setName(t('causalityLinkModalLinkType'))
+            .setDesc(t('causalityLinkModalTheNatureOfTheCausal'))
             .addDropdown(dropdown => dropdown
                 .addOptions({
-                    'direct': 'Direct - Event A directly causes Event B',
-                    'indirect': 'Indirect - Event A leads to Event B through intermediary steps',
-                    'conditional': 'Conditional - Event A enables Event B under certain conditions',
-                    'catalyst': 'Catalyst - Event A triggers or accelerates Event B'
+                    'direct': t('causalityLinkModalDirectEventADirectlyCauses'),
+                    'indirect': t('causalityLinkModalIndirectEventALeadsTo'),
+                    'conditional': t('causalityLinkModalConditionalEventAEnablesEvent'),
+                    'catalyst': t('causalityLinkModalCatalystEventATriggersOr')
                 })
                 .setValue(this.link.linkType)
                 .onChange(value => this.link.linkType = value as 'direct' | 'indirect' | 'conditional' | 'catalyst')
@@ -130,14 +131,14 @@ export class CausalityLinkModal extends Modal {
 
         // Strength
         new Setting(contentEl)
-            .setName('Causal strength')
-            .setDesc('How strong is the causal relationship?')
+            .setName(t('causalityLinkModalCausalStrength'))
+            .setDesc(t('causalityLinkModalHowStrongIsTheCausal'))
             .addDropdown(dropdown => dropdown
                 .addOptions({
-                    'weak': 'Weak - Minor influence',
-                    'moderate': 'Moderate - Significant influence',
-                    'strong': 'Strong - Major influence',
-                    'absolute': 'Absolute - Event B cannot occur without Event A'
+                    'weak': t('causalityLinkModalWeakMinorInfluence'),
+                    'moderate': t('causalityLinkModalModerateSignificantInfluence'),
+                    'strong': t('causalityLinkModalStrongMajorInfluence'),
+                    'absolute': t('causalityLinkModalAbsoluteEventBCannotOccur')
                 })
                 .setValue(this.link.strength || 'strong')
                 .onChange(value => this.link.strength = value as 'weak' | 'moderate' | 'strong' | 'absolute')
@@ -145,8 +146,8 @@ export class CausalityLinkModal extends Modal {
 
         // Description
         new Setting(contentEl)
-            .setName('Description')
-            .setDesc('Describe how the cause event leads to the effect event')
+            .setName(t('description'))
+            .setDesc(t('causalityLinkModalDescribeHowTheCauseEvent'))
             .setClass('storyteller-modal-setting-vertical')
             .addTextArea(text => {
                 text.setValue(this.link.description || '')
@@ -163,19 +164,19 @@ export class CausalityLinkModal extends Modal {
         const buttonsSetting = new Setting(contentEl);
 
         buttonsSetting.addButton(button => button
-            .setButtonText('Save')
+            .setButtonText(t('save'))
             .setCta()
             .onClick(async () => {
                 if (!this.link.causeEvent) {
-                    new Notice('Cause event is required');
+                    new Notice(t('causalityLinkModalCauseEventIsRequired'));
                     return;
                 }
                 if (!this.link.effectEvent) {
-                    new Notice('Effect event is required');
+                    new Notice(t('causalityLinkModalEffectEventIsRequired'));
                     return;
                 }
                 if (this.link.causeEvent === this.link.effectEvent) {
-                    new Notice('Cause and effect events must be different');
+                    new Notice(t('causalityLinkModalCauseAndEffectEventsMust'));
                     return;
                 }
                 await this.onSubmit(this.link);
@@ -184,13 +185,13 @@ export class CausalityLinkModal extends Modal {
         );
 
         buttonsSetting.addButton(button => button
-            .setButtonText('Cancel')
+            .setButtonText(t('cancel'))
             .onClick(() => this.close())
         );
 
         if (!this.isNew && this.onDelete) {
             buttonsSetting.addButton(button => setButtonDestructive(button
-                .setButtonText('Delete'))
+                .setButtonText(t('delete')))
                 .onClick(async () => {
                     if (this.onDelete) {
                         await this.onDelete(this.link);
@@ -218,7 +219,7 @@ export class CausalityLinkModal extends Modal {
      */
     private updatePreview(previewDiv: HTMLElement): void {
         previewDiv.empty();
-        previewDiv.createEl('h4', { text: 'Relationship preview:' });
+        previewDiv.createEl('h4', { text: t('causalityLinkModalRelationshipPreview') });
 
         const previewText = previewDiv.createEl('div', { cls: 'storyteller-causality-preview-text' });
 
@@ -237,12 +238,12 @@ export class CausalityLinkModal extends Modal {
         };
 
         const previewCard = previewText.createDiv({ cls: 'storyteller-causality-preview-card' });
-        previewCard.createEl('strong', { text: this.link.causeEvent || '[Cause Event]' });
+        previewCard.createEl('strong', { text: this.link.causeEvent || t('causalityLinkModalCauseEvent2') });
         previewCard.createDiv({
             cls: 'storyteller-causality-preview-arrow',
             text: `${strengthEmoji[this.link.strength || 'strong']} ${typeDesc[this.link.linkType]} ${strengthEmoji[this.link.strength || 'strong']}`
         });
-        previewCard.createEl('strong', { text: this.link.effectEvent || '[Effect Event]' });
+        previewCard.createEl('strong', { text: this.link.effectEvent || t('causalityLinkModalEffectEvent2') });
     }
 
     onClose(): void {

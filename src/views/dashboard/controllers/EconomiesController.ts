@@ -46,7 +46,7 @@ async function renderEconomiesList(container: HTMLElement, context: DashboardCon
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (economies.length === 0) {
-        listContainer.createEl('p', { text: t('noEconomiesFound') + (filter ? t('matchingFilter') : '') });
+        listContainer.createEl('p', { text: filter ? t('noEconomiesFoundMatchingFilter') : t('noEconomiesFound') });
         return;
     }
 

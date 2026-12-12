@@ -40,7 +40,7 @@ async function renderCompendiumList(container: HTMLElement, context: DashboardCo
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (entries.length === 0) {
-        listContainer.createEl('p', { text: 'No compendium entries found.' + (filter ? ' (matching filter)' : '') });
+        listContainer.createEl('p', { text: filter ? t('noCompendiumEntriesFoundFiltered') : t('noCompendiumEntriesFound') });
         return;
     }
 

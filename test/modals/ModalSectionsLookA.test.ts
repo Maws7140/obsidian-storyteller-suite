@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
+import { sourceHasText } from '../helpers/localizedSource';
 
 /**
  * Source-scan checks for the entity modals restyled into collapsible sections
@@ -76,7 +77,7 @@ describe.each(SPECS)('$file sections', ({ file, keys, titles }) => {
 
     it('creates every expected section title', () => {
         for (const title of titles) {
-            expect(source, `${file} title "${title}"`).toContain(`title: '${title}'`);
+            expect(sourceHasText(source, 'title: ', title), `${file} title "${title}"`).toBe(true);
         }
     });
 

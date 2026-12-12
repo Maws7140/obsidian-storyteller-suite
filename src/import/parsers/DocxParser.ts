@@ -10,6 +10,7 @@ import {
     ParsedDocument,
     ParsedChapter
 } from '../ImportTypes';
+import { t } from '../../i18n/strings';
 
 /**
  * Count words in text
@@ -108,7 +109,7 @@ export class DocxParser implements DocumentParser {
                     detectionMethod: 'DOCX parse failed'
                 },
                 chapters: [],
-                warnings: [`Failed to parse DOCX file: ${error}. Make sure mammoth is installed.`],
+                warnings: [t('docxParserFailedToParseDocxFile', String(error))],
                 format: this.format
             };
         }
@@ -125,7 +126,7 @@ export class DocxParser implements DocumentParser {
                     totalWords: 0,
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'Empty document'
+                    detectionMethod: t('docxParserEmptyDocument')
                 },
                 chapters: [{
                     title: fileName.replace(/\.docx$/i, ''),
@@ -133,7 +134,7 @@ export class DocxParser implements DocumentParser {
                     content: '',
                     wordCount: 0
                 }],
-                warnings: ['Document appears to be empty or could not be parsed.'],
+                warnings: [t('docxParserDocumentAppearsToBeEmpty')],
                 format: this.format
             };
         }
@@ -154,7 +155,7 @@ export class DocxParser implements DocumentParser {
                     totalWords: countWords(textContent),
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'No headings found'
+                    detectionMethod: t('docxParserNoHeadingsFound')
                 },
                 chapters: [{
                     title: fileName.replace(/\.docx$/i, ''),
@@ -162,7 +163,7 @@ export class DocxParser implements DocumentParser {
                     content: textContent,
                     wordCount: countWords(textContent)
                 }],
-                warnings: ['No heading structure found. Document imported as single chapter.'],
+                warnings: [t('docxParserNoHeadingStructureFoundDocument')],
                 format: this.format
             };
         }
@@ -176,7 +177,7 @@ export class DocxParser implements DocumentParser {
         const warnings: string[] = [];
 
         if (chapters.length === 0) {
-            warnings.push('No chapters could be extracted from activeDocument structure.');
+            warnings.push(t('docxParserNoChaptersCouldBeExtracted'));
             const textContent = doc.body.textContent || '';
             return {
                 metadata: {
@@ -184,7 +185,7 @@ export class DocxParser implements DocumentParser {
                     totalWords: countWords(textContent),
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'No chapters extracted'
+                    detectionMethod: t('docxParserNoChaptersExtracted')
                 },
                 chapters: [{
                     title: fileName.replace(/\.docx$/i, ''),
@@ -202,7 +203,7 @@ export class DocxParser implements DocumentParser {
         if (numbers.length > 1) {
             const sequential = numbers.every((n, i) => i === 0 || n === numbers[i - 1] + 1);
             if (!sequential) {
-                warnings.push('Chapter numbering is not sequential. Please review chapter numbers.');
+                warnings.push(t('docxParserChapterNumberingIsNotSequential'));
             }
         }
 

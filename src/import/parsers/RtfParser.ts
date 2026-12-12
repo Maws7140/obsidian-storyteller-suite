@@ -13,6 +13,7 @@ import {
     ParsedChapter,
     ParsedScene
 } from '../ImportTypes';
+import { t } from '../../i18n/strings';
 
 /**
  * Count words in text
@@ -98,7 +99,7 @@ export class RtfParser implements DocumentParser {
                     detectionMethod: 'RTF parse failed'
                 },
                 chapters: [],
-                warnings: [`Failed to parse RTF: ${error}`],
+                warnings: [t('rtfParserFailedToParseRtf', String(error))],
                 format: this.format
             };
         }
@@ -257,7 +258,7 @@ export class RtfParser implements DocumentParser {
 
         // If no chapters found, treat entire activeDocument as one chapter
         if (chapterMatches.length === 0) {
-            warnings.push('No chapter markers found. Treating entire activeDocument as one chapter.');
+            warnings.push(t('plainTextParserNoChapterMarkersFoundTreating'));
             const scenes = this.detectScenes(text);
             return {
                 metadata: {
@@ -265,7 +266,7 @@ export class RtfParser implements DocumentParser {
                     totalWords: countWords(text),
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'No chapters detected'
+                    detectionMethod: t('pdfParserNoChaptersDetected')
                 },
                 chapters: [{
                     title: fileName.replace(/\.rtf$/i, ''),
@@ -293,7 +294,7 @@ export class RtfParser implements DocumentParser {
             const chapterContent = chapterLines.join('\n').trim();
 
             if (chapterContent.length === 0) {
-                warnings.push(`Chapter "${match.title}" is empty and was skipped.`);
+                warnings.push(t('rtfParserChapterEmptySkipped', match.title));
                 continue;
             }
 
@@ -316,7 +317,7 @@ export class RtfParser implements DocumentParser {
                 totalWords,
                 chapterCount: chapters.length,
                 confidence: 75,
-                detectionMethod: 'Chapter markers'
+                detectionMethod: t('rtfParserChapterMarkers')
             },
             chapters,
             warnings,

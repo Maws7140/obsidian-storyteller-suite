@@ -19,6 +19,7 @@ import type { InkPreset } from './styles';
 import { getSymbol, symbolSvg } from './symbols';
 import { brushPreviewSvg, getBrush } from './brushes';
 import { makeEl } from './ui/ColorPicker';
+import { t } from './i18n';
 
 export interface InkLegendOptions {
 	/** Toggle label and panel heading. Defaults to "Legend". */
@@ -47,7 +48,6 @@ const DEFAULT_STROKE = '#2b2b2b';
 const DEFAULT_FILL = '#c9a66b';
 const SYMBOL_SIZE = 20;
 const SYMBOL_STROKE = 1.75;
-const EMPTY_TEXT = 'Nothing drawn yet.';
 
 /** Ids for clip paths in area swatches. Each swatch needs its own id on the page. */
 let clipCounter = 0;
@@ -247,7 +247,7 @@ export function legendEntries(doc: InkDoc, presets: readonly InkPreset[]): Legen
 		groups.set(key, {
 			section: isLine ? 'lines' : 'areas',
 			key,
-			name: preset ? preset.name : (isLine ? 'Custom line' : 'Custom area'),
+			name: preset ? preset.name : (isLine ? t('inkCustomLine') : t('inkCustomArea')),
 			count: 1,
 			swatch: isLine ? lineSwatch(item.style) : areaSwatch(item.style),
 		});
@@ -352,7 +352,7 @@ export class InkLegend {
 		const entries = this.current ? legendEntries(this.current, this.presets()) : [];
 		if (entries.length === 0) {
 			const empty = makeEl(this.doc, 'p', 'ink-legend-empty');
-			empty.textContent = EMPTY_TEXT;
+			empty.textContent = t('inkLegendNothingDrawnYet');
 			this.body.appendChild(empty);
 			return;
 		}
@@ -377,7 +377,7 @@ export class InkLegend {
 		row.appendChild(swatch);
 		row.appendChild(name);
 		if (entry.count > 1) {
-			const count = makeEl(this.doc, 'span', 'ink-legend-count', { 'aria-label': `${entry.count} used` });
+			const count = makeEl(this.doc, 'span', 'ink-legend-count', { 'aria-label': t('inkLegend0Used', entry.count) });
 			count.textContent = `×${entry.count}`;
 			row.appendChild(count);
 		}

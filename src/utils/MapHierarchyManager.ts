@@ -3,6 +3,7 @@ import { StoryMap, Location } from '../types';
 import StorytellerSuitePlugin from '../main';
 import { MapManager } from './MapManager';
 import { LocationService } from '../services/LocationService';
+import { t } from '../i18n/strings';
 
 /**
  * Map Hierarchy Manager - Handles map parent/child relationships and navigation
@@ -109,7 +110,7 @@ export class MapHierarchyManager {
         const map = await this.mapManager.getMapById(mapId);
 
         if (!map) {
-            return { valid: false, errors: [`Map not found: ${mapId}`] };
+            return { valid: false, errors: [t('mapViewMapNotFound0', mapId)] };
         }
 
         // Inspect parent references directly: getMapPath intentionally truncates cycles.
@@ -118,7 +119,7 @@ export class MapHierarchyManager {
         while (current) {
             const key = current.id || current.name;
             if (visited.has(key)) {
-                errors.push(`Circular reference detected in hierarchy for map: ${map.name}`);
+                errors.push(t('mapHierarchyManagerCircularReferenceDetectedInHierarchy', map.name));
                 break;
             }
             visited.add(key);
@@ -131,7 +132,7 @@ export class MapHierarchyManager {
         if (map.parentMapId) {
             const parent = await this.mapManager.getMapById(map.parentMapId);
             if (!parent) {
-                errors.push(`Parent map not found: ${map.parentMapId} for map: ${map.name}`);
+                errors.push(t('mapHierarchyManagerParentMapNotFoundFor', map.parentMapId, map.name));
             }
         }
 
@@ -140,9 +141,9 @@ export class MapHierarchyManager {
             for (const childId of map.childMapIds) {
                 const child = await this.mapManager.getMapById(childId);
                 if (!child) {
-                    errors.push(`Child map not found: ${childId} referenced by map: ${map.name}`);
+                    errors.push(t('mapHierarchyManagerChildMapNotFoundReferenced', childId, map.name));
                 } else if (child.parentMapId !== (map.id || map.name)) {
-                    errors.push(`Child map ${child.name} has mismatched parent reference`);
+                    errors.push(t('mapHierarchyManagerChildMapHasMismatchedParent', child.name));
                 }
             }
         }
@@ -151,11 +152,11 @@ export class MapHierarchyManager {
         if (map.correspondingLocationId) {
             const location = await this.locationService.getLocation(map.correspondingLocationId);
             if (!location) {
-                errors.push(`Corresponding location not found: ${map.correspondingLocationId} for map: ${map.name}`);
+                errors.push(t('mapHierarchyManagerCorrespondingLocationNotFoundFor', map.correspondingLocationId, map.name));
             } else {
                 // Check if location's correspondingMapId points back to this map
                 if (location.correspondingMapId && location.correspondingMapId !== (map.id || map.name)) {
-                    errors.push(`Location ${location.name} has mismatched map reference`);
+                    errors.push(t('mapHierarchyManagerMismatchedMap', location.name));
                 }
             }
         }

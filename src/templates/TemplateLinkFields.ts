@@ -9,6 +9,7 @@
  */
 
 import type { TemplateEntityType, TemplateLinkValueKind } from './TemplateTypes';
+import { t } from '../i18n/strings';
 
 export interface TemplateLinkFieldDefinition {
     /** Field written on the created source entity */
@@ -29,36 +30,36 @@ export interface TemplateLinkFieldDefinition {
  */
 export const TEMPLATE_LINK_FIELDS: Partial<Record<TemplateEntityType, readonly TemplateLinkFieldDefinition[]>> = {
     character: [
-        { field: 'currentLocationId', label: 'Current location', targetType: 'location', multiple: false, valueKind: 'id' },
-        { field: 'locations', label: 'Locations', targetType: 'location', multiple: true, valueKind: 'name' },
-        { field: 'magicSystems', label: 'Magic systems', targetType: 'magicSystem', multiple: true, valueKind: 'id' },
-        { field: 'groups', label: 'Groups', targetType: 'group', multiple: true, valueKind: 'id' },
-        { field: 'cultures', label: 'Cultures', targetType: 'culture', multiple: true, valueKind: 'id' }
+        { field: 'currentLocationId', get label() { return t('templateLinkFieldsCurrentLocation'); }, targetType: 'location', multiple: false, valueKind: 'id' },
+        { field: 'locations', get label() { return t('templateLinkFieldsLocations'); }, targetType: 'location', multiple: true, valueKind: 'name' },
+        { field: 'magicSystems', get label() { return t('templateLinkFieldsMagicSystems'); }, targetType: 'magicSystem', multiple: true, valueKind: 'id' },
+        { field: 'groups', get label() { return t('templateLinkFieldsGroups'); }, targetType: 'group', multiple: true, valueKind: 'id' },
+        { field: 'cultures', get label() { return t('templateLinkFieldsCultures'); }, targetType: 'culture', multiple: true, valueKind: 'id' }
     ],
     item: [
-        { field: 'currentLocation', label: 'Current location', targetType: 'location', multiple: false, valueKind: 'name' },
-        { field: 'owners', label: 'Current owners', targetType: 'character', multiple: true, valueKind: 'name' },
-        { field: 'creator', label: 'Creator', targetType: 'character', multiple: false, valueKind: 'name' },
-        { field: 'groups', label: 'Groups', targetType: 'group', multiple: true, valueKind: 'id' }
+        { field: 'currentLocation', get label() { return t('templateLinkFieldsCurrentLocation'); }, targetType: 'location', multiple: false, valueKind: 'name' },
+        { field: 'owners', get label() { return t('templateLinkFieldsCurrentOwners'); }, targetType: 'character', multiple: true, valueKind: 'name' },
+        { field: 'creator', get label() { return t('templateLinkFieldsCreator'); }, targetType: 'character', multiple: false, valueKind: 'name' },
+        { field: 'groups', get label() { return t('templateLinkFieldsGroups'); }, targetType: 'group', multiple: true, valueKind: 'id' }
     ],
     event: [
-        { field: 'location', label: 'Location', targetType: 'location', multiple: false, valueKind: 'name' },
-        { field: 'characters', label: 'Characters', targetType: 'character', multiple: true, valueKind: 'name' },
-        { field: 'groups', label: 'Groups', targetType: 'group', multiple: true, valueKind: 'id' }
+        { field: 'location', get label() { return t('templateLinkFieldsLocation'); }, targetType: 'location', multiple: false, valueKind: 'name' },
+        { field: 'characters', get label() { return t('templateLinkFieldsCharacters'); }, targetType: 'character', multiple: true, valueKind: 'name' },
+        { field: 'groups', get label() { return t('templateLinkFieldsGroups'); }, targetType: 'group', multiple: true, valueKind: 'id' }
     ],
     scene: [
-        { field: 'linkedCharacters', label: 'Characters', targetType: 'character', multiple: true, valueKind: 'name' },
-        { field: 'linkedLocations', label: 'Locations', targetType: 'location', multiple: true, valueKind: 'name' },
-        { field: 'linkedEvents', label: 'Events', targetType: 'event', multiple: true, valueKind: 'name' },
-        { field: 'linkedItems', label: 'Items', targetType: 'item', multiple: true, valueKind: 'name' },
-        { field: 'linkedGroups', label: 'Groups', targetType: 'group', multiple: true, valueKind: 'id' }
+        { field: 'linkedCharacters', get label() { return t('templateLinkFieldsCharacters'); }, targetType: 'character', multiple: true, valueKind: 'name' },
+        { field: 'linkedLocations', get label() { return t('templateLinkFieldsLocations'); }, targetType: 'location', multiple: true, valueKind: 'name' },
+        { field: 'linkedEvents', get label() { return t('templateLinkFieldsEvents'); }, targetType: 'event', multiple: true, valueKind: 'name' },
+        { field: 'linkedItems', get label() { return t('templateLinkFieldsItems'); }, targetType: 'item', multiple: true, valueKind: 'name' },
+        { field: 'linkedGroups', get label() { return t('templateLinkFieldsGroups'); }, targetType: 'group', multiple: true, valueKind: 'id' }
     ],
     magicSystem: [
-        { field: 'linkedCharacters', label: 'Characters', targetType: 'character', multiple: true, valueKind: 'name' },
-        { field: 'linkedLocations', label: 'Locations', targetType: 'location', multiple: true, valueKind: 'name' },
-        { field: 'linkedCultures', label: 'Cultures', targetType: 'culture', multiple: true, valueKind: 'name' },
-        { field: 'linkedEvents', label: 'Events', targetType: 'event', multiple: true, valueKind: 'name' },
-        { field: 'linkedItems', label: 'Items', targetType: 'item', multiple: true, valueKind: 'name' }
+        { field: 'linkedCharacters', get label() { return t('templateLinkFieldsCharacters'); }, targetType: 'character', multiple: true, valueKind: 'name' },
+        { field: 'linkedLocations', get label() { return t('templateLinkFieldsLocations'); }, targetType: 'location', multiple: true, valueKind: 'name' },
+        { field: 'linkedCultures', get label() { return t('templateLinkFieldsCultures'); }, targetType: 'culture', multiple: true, valueKind: 'name' },
+        { field: 'linkedEvents', get label() { return t('templateLinkFieldsEvents'); }, targetType: 'event', multiple: true, valueKind: 'name' },
+        { field: 'linkedItems', get label() { return t('templateLinkFieldsItems'); }, targetType: 'item', multiple: true, valueKind: 'name' }
     ]
 };
 

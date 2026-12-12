@@ -8,11 +8,12 @@
 import type { InkHost } from './host';
 import type { InkStoreLike, InkToolId } from './storeTypes';
 import { searchSymbols, symbolsByCategory, symbolSvg, type InkSymbol } from './symbols';
-import { BRUSHES, brushPreviewSvg, brushesByCategory, getBrush } from './brushes';
+import { BRUSHES, brushEnglishText, brushPreviewSvg, brushesByCategory, getBrush } from './brushes';
 import type { InkBrush } from './brushes';
 import type { InkStyle } from './model';
 import { DEFAULT_PATH_STYLE, DEFAULT_STYLE } from './styles';
 import { ColorPicker, makeEl } from './ui/ColorPicker';
+import { t } from './i18n';
 
 export interface InkToolDef {
 	id: InkToolId;
@@ -25,15 +26,15 @@ export interface InkToolDef {
 
 /** The drawing tools in toolbar order. Pan is also held on Space. */
 export const INK_TOOLS: readonly InkToolDef[] = [
-	{ id: 'select', name: 'Select', shortcut: 'V', icon: 'mouse-pointer-2' },
-	{ id: 'pan', name: 'Pan', shortcut: 'H', icon: 'hand' },
-	{ id: 'stamp', name: 'Stamp', shortcut: 'S', icon: 'stamp' },
-	{ id: 'text', name: 'Text', shortcut: 'T', icon: 'type' },
-	{ id: 'path', name: 'Path', shortcut: 'L', icon: 'spline' },
-	{ id: 'area', name: 'Area', shortcut: 'A', icon: 'pentagon' },
-	{ id: 'freehand', name: 'Freehand', shortcut: 'B', icon: 'pen-tool' },
-	{ id: 'rect', name: 'Rectangle', shortcut: 'R', icon: 'square' },
-	{ id: 'ellipse', name: 'Ellipse', shortcut: 'E', icon: 'circle' },
+	{ id: 'select', get name() { return t('inkToolbarSelect'); }, shortcut: 'V', icon: 'mouse-pointer-2' },
+	{ id: 'pan', get name() { return t('inkToolbarPan'); }, shortcut: 'H', icon: 'hand' },
+	{ id: 'stamp', get name() { return t('inkToolbarStamp'); }, shortcut: 'S', icon: 'stamp' },
+	{ id: 'text', get name() { return t('inkToolbarText'); }, shortcut: 'T', icon: 'type' },
+	{ id: 'path', get name() { return t('inkToolbarPath'); }, shortcut: 'L', icon: 'spline' },
+	{ id: 'area', get name() { return t('inkToolbarArea'); }, shortcut: 'A', icon: 'pentagon' },
+	{ id: 'freehand', get name() { return t('inkToolbarFreehand'); }, shortcut: 'B', icon: 'pen-tool' },
+	{ id: 'rect', get name() { return t('inkToolbarRectangle'); }, shortcut: 'R', icon: 'square' },
+	{ id: 'ellipse', get name() { return t('inkToolbarEllipse'); }, shortcut: 'E', icon: 'circle' },
 ];
 
 /** Tools whose style takes a brush, and the item kind each one edits. */
@@ -85,9 +86,12 @@ export function brushStylePatch(kind: BrushKind, current: InkStyle, brushId: str
 
 function matchesBrush(brush: InkBrush, query: string): boolean {
 	const q = query.toLowerCase();
+	const english = brushEnglishText(brush.id);
 	return brush.name.toLowerCase().includes(q)
+		|| english.name.toLowerCase().includes(q)
 		|| brush.keywords.some(k => k.toLowerCase().includes(q))
-		|| brush.description.toLowerCase().includes(q);
+		|| brush.description.toLowerCase().includes(q)
+		|| english.description.toLowerCase().includes(q);
 }
 
 export class InkToolbar {
@@ -121,7 +125,7 @@ export class InkToolbar {
 		this.el = makeEl(doc, 'div', 'ink-toolbar', {
 			role: 'toolbar',
 			'aria-orientation': 'vertical',
-			'aria-label': 'Map Ink tools',
+			'aria-label': t('inkToolbarMapInkTools'),
 		});
 
 		for (const tool of INK_TOOLS) {
@@ -143,8 +147,8 @@ export class InkToolbar {
 
 		this.undoButton = makeEl(doc, 'button', 'ink-tool', {
 			type: 'button',
-			'aria-label': 'Undo (Ctrl+Z)',
-			'data-tooltip': 'Undo (Ctrl+Z)',
+			'aria-label': t('inkToolbarUndoCtrlZ'),
+			'data-tooltip': t('inkToolbarUndoCtrlZ'),
 		});
 		this.addIcon(this.undoButton, 'undo-2');
 		this.undoButton.addEventListener('click', () => this.store.undo());
@@ -152,8 +156,8 @@ export class InkToolbar {
 
 		this.redoButton = makeEl(doc, 'button', 'ink-tool', {
 			type: 'button',
-			'aria-label': 'Redo (Ctrl+Shift+Z)',
-			'data-tooltip': 'Redo (Ctrl+Shift+Z)',
+			'aria-label': t('inkToolbarRedoCtrlShiftZ'),
+			'data-tooltip': t('inkToolbarRedoCtrlShiftZ'),
 		});
 		this.addIcon(this.redoButton, 'redo-2');
 		this.redoButton.addEventListener('click', () => this.store.redo());
@@ -161,20 +165,20 @@ export class InkToolbar {
 
 		this.flyout = makeEl(doc, 'div', 'ink-stamp-flyout', {
 			role: 'dialog',
-			'aria-label': 'Choose a stamp',
+			'aria-label': t('inkToolbarChooseAStamp'),
 		});
 		this.flyout.hidden = true;
 		this.search = makeEl(doc, 'input', 'ink-stamp-search', {
 			type: 'search',
-			'aria-label': 'Search stamps',
-			placeholder: 'Search stamps',
+			'aria-label': t('inkToolbarSearchStamps'),
+			placeholder: t('inkToolbarSearchStamps'),
 			autocomplete: 'off',
 		});
 		this.search.addEventListener('input', () => {
 			this.query = this.search.value.trim();
 			this.renderGrid();
 		});
-		this.flyout.appendChild(this.colourRow('Stamp colour'));
+		this.flyout.appendChild(this.colourRow(t('inkInspectorStampColour')));
 		this.flyout.appendChild(this.search);
 		this.grid = makeEl(doc, 'div', 'ink-stamp-scroll');
 		this.flyout.appendChild(this.grid);
@@ -183,20 +187,20 @@ export class InkToolbar {
 
 		this.brushFlyout = makeEl(doc, 'div', 'ink-brush-flyout', {
 			role: 'dialog',
-			'aria-label': 'Choose a brush',
+			'aria-label': t('inkToolbarChooseABrush'),
 		});
 		this.brushFlyout.hidden = true;
 		this.brushSearch = makeEl(doc, 'input', 'ink-brush-search', {
 			type: 'search',
-			'aria-label': 'Search brushes',
-			placeholder: 'Search brushes',
+			'aria-label': t('inkToolbarSearchBrushes'),
+			placeholder: t('inkToolbarSearchBrushes'),
 			autocomplete: 'off',
 		});
 		this.brushSearch.addEventListener('input', () => {
 			this.brushQuery = this.brushSearch.value.trim();
 			this.renderBrushes();
 		});
-		this.brushFlyout.appendChild(this.colourRow('Brush colour'));
+		this.brushFlyout.appendChild(this.colourRow(t('inkToolbarBrushColour')));
 		this.brushFlyout.appendChild(this.brushSearch);
 		this.brushScroll = makeEl(doc, 'div', 'ink-brush-scroll');
 		this.brushFlyout.appendChild(this.brushScroll);
@@ -239,7 +243,7 @@ export class InkToolbar {
 	private colourRow(label: string): HTMLElement {
 		const row = makeEl(this.doc, 'div', 'ink-flyout-colour');
 		const name = makeEl(this.doc, 'span', 'ink-flyout-colour-label');
-		name.textContent = 'Colour';
+		name.textContent = t('inkToolbarColour');
 		row.appendChild(name);
 		const quick = makeEl(this.doc, 'div', 'ink-flyout-swatches');
 		const swatches: Array<{ colour: string; button: HTMLButtonElement }> = [];
@@ -310,7 +314,7 @@ export class InkToolbar {
 			const found = searchSymbols(this.query);
 			if (found.length === 0) {
 				const none = makeEl(this.doc, 'p', 'ink-hint');
-				none.textContent = `No stamps match "${this.query}".`;
+				none.textContent = t('inkToolbarNoStampsMatch0', this.query);
 				this.grid.appendChild(none);
 			} else {
 				this.grid.appendChild(this.symbolGrid(found));
@@ -353,7 +357,7 @@ export class InkToolbar {
 			const found = BRUSHES.filter(brush => matchesBrush(brush, query));
 			if (found.length === 0) {
 				const none = makeEl(this.doc, 'p', 'ink-brush-empty');
-				none.textContent = `No brushes match "${query}".`;
+				none.textContent = t('inkToolbarNoBrushesMatch0', query);
 				this.brushScroll.appendChild(none);
 			} else {
 				for (const brush of found) this.brushScroll.appendChild(this.brushOption(brush.id, brush.name, brush.name));

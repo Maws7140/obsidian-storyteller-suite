@@ -13,6 +13,7 @@ import {
     TemplateEntityType
 } from '../templates/TemplateTypes';
 import { EntityToTemplateConverter, ConversionOptions } from '../templates/EntityToTemplateConverter';
+import { t } from '../i18n/strings';
 
 type TemplateSourceEntity = { name?: string } & Record<string, unknown>;
 
@@ -56,25 +57,25 @@ export class CreateTemplateFromEntityModal extends ResponsiveModal {
         const { contentEl } = this;
 
         contentEl.empty();
-        contentEl.createEl('h2', { text: `Create Template from ${this.entity.name || 'Entity'}` });
+        contentEl.createEl('h2', { text: t('createTemplateFromEntityTitle', this.entity.name || t('entityFallbackName')) });
 
         // Template name
         new Setting(contentEl)
-            .setName('Template name')
-            .setDesc('Name for this template')
+            .setName(t('createTemplateFromEntityModalTemplateName'))
+            .setDesc(t('createTemplateFromEntityModalNameForThisTemplate'))
             .addText(text => text
-                .setPlaceholder('Enter template name')
+                .setPlaceholder(t('createTemplateFromEntityModalEnterTemplateName'))
                 .setValue(this.templateName)
                 .onChange(value => this.templateName = value)
             );
 
         // Description
         new Setting(contentEl)
-            .setName('Description')
-            .setDesc('Describe what this template is for')
+            .setName(t('description'))
+            .setDesc(t('createTemplateFromEntityModalDescribeWhatThisTemplateIs'))
             .addTextArea(text => {
                 text
-                    .setPlaceholder('Enter description')
+                    .setPlaceholder(t('createTemplateFromEntityModalEnterDescription'))
                     .setValue(this.description)
                     .onChange(value => this.description = value);
                 text.inputEl.rows = 4;
@@ -83,51 +84,51 @@ export class CreateTemplateFromEntityModal extends ResponsiveModal {
 
         // Genre
         new Setting(contentEl)
-            .setName('Genre')
-            .setDesc('Genre classification for this template')
+            .setName(t('genre'))
+            .setDesc(t('createTemplateFromEntityModalGenreClassificationForThisTemplate'))
             .addDropdown(dropdown => dropdown
-                .addOption('fantasy', 'Fantasy')
-                .addOption('scifi', 'Sci-fi')
-                .addOption('mystery', 'Mystery')
-                .addOption('horror', 'Horror')
-                .addOption('romance', 'Romance')
-                .addOption('historical', 'Historical')
-                .addOption('western', 'Western')
-                .addOption('thriller', 'Thriller')
-                .addOption('custom', 'Custom')
+                .addOption('fantasy', t('createTemplateFromEntityModalFantasy'))
+                .addOption('scifi', t('createTemplateFromEntityModalSciFi'))
+                .addOption('mystery', t('createTemplateFromEntityModalMystery'))
+                .addOption('horror', t('createTemplateFromEntityModalHorror'))
+                .addOption('romance', t('createTemplateFromEntityModalRomance'))
+                .addOption('historical', t('createTemplateFromEntityModalHistorical'))
+                .addOption('western', t('createTemplateFromEntityModalWestern'))
+                .addOption('thriller', t('createTemplateFromEntityModalThriller'))
+                .addOption('custom', t('custom'))
                 .setValue(this.genre)
                 .onChange(value => this.genre = value as TemplateGenre)
             );
 
         // Category
         new Setting(contentEl)
-            .setName('Category')
-            .setDesc('Template scope')
+            .setName(t('category'))
+            .setDesc(t('createTemplateFromEntityModalTemplateScope'))
             .addDropdown(dropdown => dropdown
-                .addOption('single-entity', 'Single entity')
-                .addOption('entity-set', 'Entity set')
-                .addOption('full-world', 'Full world')
+                .addOption('single-entity', t('createTemplateFromEntityModalSingleEntity'))
+                .addOption('entity-set', t('createTemplateFromEntityModalEntitySet'))
+                .addOption('full-world', t('createTemplateFromEntityModalFullWorld'))
                 .setValue(this.category)
                 .onChange(value => this.category = value as TemplateCategory)
             );
 
         // Tags
         new Setting(contentEl)
-            .setName('Tags')
-            .setDesc('Comma-separated tags for searching (e.g., king, ruler, noble)')
+            .setName(t('tags'))
+            .setDesc(t('createTemplateFromEntityModalCommaSeparatedTagsForSearching'))
             .addText(text => text
-                .setPlaceholder('Tag1, tag2, tag3')
+                .setPlaceholder(t('createTemplateFromEntityModalTag1Tag2Tag3'))
                 .setValue(this.tags)
                 .onChange(value => this.tags = value)
             );
 
         // Section header
-        contentEl.createEl('h3', { text: 'Include options' });
+        contentEl.createEl('h3', { text: t('createTemplateFromEntityModalIncludeOptions') });
 
         // Include relationships
         new Setting(contentEl)
-            .setName('Include relationships')
-            .setDesc('Include entity relationships in the template')
+            .setName(t('createTemplateFromEntityModalIncludeRelationships'))
+            .setDesc(t('createTemplateFromEntityModalIncludeEntityRelationshipsInThe'))
             .addToggle(toggle => toggle
                 .setValue(this.includeRelationships)
                 .onChange(value => {
@@ -141,8 +142,8 @@ export class CreateTemplateFromEntityModal extends ResponsiveModal {
 
         // Include custom fields
         new Setting(contentEl)
-            .setName('Include custom fields')
-            .setDesc('Include custom fields defined on this entity')
+            .setName(t('createTemplateFromEntityModalIncludeCustomFields'))
+            .setDesc(t('createTemplateFromEntityModalIncludeCustomFieldsDefinedOn'))
             .addToggle(toggle => toggle
                 .setValue(this.includeCustomFields)
                 .onChange(value => this.includeCustomFields = value)
@@ -150,8 +151,8 @@ export class CreateTemplateFromEntityModal extends ResponsiveModal {
 
         // Include profile images
         new Setting(contentEl)
-            .setName('Include profile image')
-            .setDesc('Include the entity\'s profile image in the template')
+            .setName(t('createTemplateFromEntityModalIncludeProfileImage'))
+            .setDesc(t('createTemplateFromEntityModalIncludeTheEntitySProfile'))
             .addToggle(toggle => toggle
                 .setValue(this.includeProfileImages)
                 .onChange(value => this.includeProfileImages = value)
@@ -160,11 +161,11 @@ export class CreateTemplateFromEntityModal extends ResponsiveModal {
         // Buttons
         const buttonContainer = contentEl.createDiv({ cls: 'modal-button-container' });
 
-        const cancelButton = buttonContainer.createEl('button', { text: 'Cancel' });
+        const cancelButton = buttonContainer.createEl('button', { text: t('cancel') });
         cancelButton.addEventListener('click', () => this.close());
 
         const createButton = buttonContainer.createEl('button', {
-            text: 'Create template',
+            text: t('createTemplateFromEntityModalCreateTemplate'),
             cls: 'mod-cta'
         });
         createButton.addEventListener('click', () => { void this.handleCreate(); });
@@ -184,8 +185,8 @@ export class CreateTemplateFromEntityModal extends ResponsiveModal {
         }
 
         new Setting(this.relationshipOptionsContainer)
-            .setName('Make relationships generic')
-            .setDesc('Make relationships optional/generic (recommended for reusable templates)')
+            .setName(t('createTemplateFromEntityModalMakeRelationshipsGeneric'))
+            .setDesc(t('createTemplateFromEntityModalMakeRelationshipsOptionalGenericRecommen'))
             .addToggle(toggle => toggle
                 .setValue(this.genericizeRelationships)
                 .onChange(value => this.genericizeRelationships = value)
@@ -198,12 +199,12 @@ export class CreateTemplateFromEntityModal extends ResponsiveModal {
     private async handleCreate(): Promise<void> {
         // Validate inputs
         if (!this.templateName || this.templateName.trim() === '') {
-            new Notice('Please enter a template name');
+            new Notice(t('createTemplateFromEntityModalPleaseEnterATemplateName'));
             return;
         }
 
         if (!this.description || this.description.trim() === '') {
-            new Notice('Please enter a description');
+            new Notice(t('createTemplateFromEntityModalPleaseEnterADescription'));
             return;
         }
 
@@ -246,12 +247,12 @@ export class CreateTemplateFromEntityModal extends ResponsiveModal {
             // Call onSubmit callback
             this.onSubmit(template);
 
-            new Notice(`Template "${template.name}" created successfully!`);
+            new Notice(t('createTemplateFromEntityModalTemplate0CreatedSuccessfully', template.name));
             this.close();
         } catch (error) {
             
             const message = error instanceof Error ? error.message : String(error);
-            new Notice(`Failed to create template: ${message}`);
+            new Notice(t('createTemplateFromEntityModalFailedToCreateTemplate0', message));
         }
     }
 }

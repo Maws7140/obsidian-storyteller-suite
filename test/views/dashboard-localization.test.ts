@@ -101,7 +101,8 @@ describe('dashboard localization', () => {
         // workflows), so they must stay identical in every locale.
         expect(dashboardSource).toContain("createDraft(activeStory, 'First Draft')");
         expect(dashboardSource).toContain("name: 'Custom Workflow'");
-        expect(dashboardSource).toContain('`${source.name} Copy`');
+        expect(dashboardSource).toContain("name: `${stored.name} Copy`");
+        expect(dashboardSource).toContain("storedWorkflowText(source)");
     });
 
     it('has a Chinese translation for every dashboard key', () => {

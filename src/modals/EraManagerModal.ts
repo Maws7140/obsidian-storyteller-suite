@@ -1,6 +1,6 @@
 import { App, Modal, Setting, Notice, setIcon } from 'obsidian';
 import { TimelineEra, Event } from '../types';
-import { t } from '../i18n/strings';
+import { t, tPlural } from '../i18n/strings';
 import StorytellerSuitePlugin from '../main';
 import { parseTimelineDate } from '../utils/DateParsing';
 
@@ -37,30 +37,30 @@ export class EraManagerModal extends Modal {
         this.events = await this.plugin.listEvents();
 
         // Title
-        contentEl.createEl('h2', { text: t('manageTimelineEras') || 'Manage Timeline Eras & Periods' });
+        contentEl.createEl('h2', { text: t('manageTimelineEras') });
 
         // Description
         contentEl.createDiv({
-            text: 'Organize your timeline into eras, periods, or story arcs. Eras can be nested and events are automatically assigned based on dates.',
+            text: t('eraManagerModalOrganizeYourTimelineIntoEras'),
             cls: 'storyteller-era-manager-desc'
         });
 
         // Add era button
         new Setting(contentEl)
-            .setName(t('addEra') || 'Add Era')
-            .setDesc('Create a new timeline era or period')
+            .setName(t('addEra'))
+            .setDesc(t('eraManagerModalCreateANewTimelineEra'))
             .addButton(btn => btn
-                .setButtonText(t('add') || 'Add')
+                .setButtonText(t('add'))
                 .setCta()
                 .onClick(() => this.addNewEra())
             );
 
         // Auto-assign events button
         new Setting(contentEl)
-            .setName('Auto-assign events')
-            .setDesc('Automatically assign events to eras based on their dates')
+            .setName(t('eraManagerModalAutoAssignEvents'))
+            .setDesc(t('eraManagerModalAutomaticallyAssignEventsToEras'))
             .addButton(btn => btn
-                .setButtonText('Auto-assign')
+                .setButtonText(t('eraManagerModalAutoAssign'))
                 .onClick(() => this.autoAssignEvents())
             );
 
@@ -71,12 +71,12 @@ export class EraManagerModal extends Modal {
         // Buttons
         const buttonContainer = new Setting(contentEl);
         buttonContainer.addButton(btn => btn
-            .setButtonText(t('save') || 'Save')
+            .setButtonText(t('save'))
             .setCta()
             .onClick(() => this.save())
         );
         buttonContainer.addButton(btn => btn
-            .setButtonText(t('cancel') || 'Cancel')
+            .setButtonText(t('cancel'))
             .onClick(() => this.close())
         );
 
@@ -107,7 +107,7 @@ export class EraManagerModal extends Modal {
 
         if (this.eras.length === 0) {
             this.eraListEl.createDiv({
-                text: 'No eras created yet. Click "Add Era" to create your first timeline period.',
+                text: t('eraManagerModalNoErasCreatedYetClick'),
                 cls: 'storyteller-empty-state'
             });
             return;
@@ -157,10 +157,10 @@ export class EraManagerModal extends Modal {
         const abbreviationInput = headerEl.createEl('input', {
             type: 'text',
             value: era.abbreviation || '',
-            placeholder: 'Abbreviation',
+            placeholder: t('calendarManagerModalAbbreviation'),
             cls: 'storyteller-era-name-input'
         });
-        abbreviationInput.setAttr('aria-label', `Abbreviation for ${era.name}`);
+        abbreviationInput.setAttr('aria-label', t('eraManagerModalAbbreviationFor', era.name));
         abbreviationInput.addEventListener('change', () => {
             era.abbreviation = abbreviationInput.value.trim() || undefined;
         });
@@ -174,7 +174,7 @@ export class EraManagerModal extends Modal {
         // Event count badge
         const eventCount = this.getEventCountForEra(era);
         headerEl.createSpan({
-            text: `${eventCount} event${eventCount !== 1 ? 's' : ''}`,
+            text: tPlural('eventCountOne', 'eventCountOther', eventCount),
             cls: 'storyteller-era-event-badge'
         });
 
@@ -204,15 +204,15 @@ export class EraManagerModal extends Modal {
 
         // Era type
         new Setting(detailsEl)
-            .setName(t('eraType') || 'Era Type')
+            .setName(t('eraType'))
             .addDropdown(dropdown => {
                 dropdown
-                    .addOption('act', 'Act')
-                    .addOption('arc', 'Story arc')
-                    .addOption('period', 'Time period')
-                    .addOption('season', 'Season')
-                    .addOption('chapter', 'Chapter group')
-                    .addOption('custom', 'Custom')
+                    .addOption('act', t('eraManagerModalAct'))
+                    .addOption('arc', t('eraManagerModalStoryArc'))
+                    .addOption('period', t('eraManagerModalTimePeriod'))
+                    .addOption('season', t('eraManagerModalSeason'))
+                    .addOption('chapter', t('eraManagerModalChapterGroup'))
+                    .addOption('custom', t('custom'))
                     .setValue(era.type || 'period')
                     .onChange(value => {
                         era.type = value as TimelineEra['type'];
@@ -221,11 +221,11 @@ export class EraManagerModal extends Modal {
 
         // Start date
         new Setting(detailsEl)
-            .setName(t('startDate') || 'Start Date')
+            .setName(t('startDate'))
             .addText(text => {
                 text
                     .setValue(era.startDate)
-                    .setPlaceholder('Example: 2024-01-01 or 1500 BCE')
+                    .setPlaceholder(t('eraManagerModalExample20240101Or'))
                     .onChange(value => {
                         era.startDate = value;
                         this.updateDateBadge(era, dateRangeBadge);
@@ -234,11 +234,11 @@ export class EraManagerModal extends Modal {
 
         // End date
         new Setting(detailsEl)
-            .setName(t('endDate') || 'End Date')
+            .setName(t('endDate'))
             .addText(text => {
                 text
                     .setValue(era.endDate)
-                    .setPlaceholder('Example: 2024-12-31 or 1400 BCE')
+                    .setPlaceholder(t('eraManagerModalExample20241231Or'))
                     .onChange(value => {
                         era.endDate = value;
                         this.updateDateBadge(era, dateRangeBadge);
@@ -247,7 +247,7 @@ export class EraManagerModal extends Modal {
 
         // Color picker
         new Setting(detailsEl)
-            .setName(t('eraColor') || 'Era Color')
+            .setName(t('eraColor'))
             .addColorPicker(color => {
                 color
                     .setValue(era.color || '#888888')
@@ -259,7 +259,7 @@ export class EraManagerModal extends Modal {
 
         // Description
         new Setting(detailsEl)
-            .setName(t('description') || 'Description')
+            .setName(t('description'))
             .addTextArea(text => {
                 text
                     .setValue(era.description || '')
@@ -276,11 +276,11 @@ export class EraManagerModal extends Modal {
 
         // Tags
         new Setting(detailsEl)
-            .setName(t('tags') || 'Tags')
-            .setDesc('Filter events by tags for this era')
+            .setName(t('tags'))
+            .setDesc(t('eraManagerModalFilterEventsByTagsFor'))
             .addText(text => {
                 text
-                    .setPlaceholder('Tags (comma-separated)')
+                    .setPlaceholder(t('eraManagerModalTagsCommaSeparated'))
                     .setValue((era.tags || []).join(', '))
                     .onChange(value => {
                         era.tags = value
@@ -295,10 +295,10 @@ export class EraManagerModal extends Modal {
         const parentOptions = this.eras.filter(e => e.id !== era.id && !e.parentEraId);
 
         new Setting(containerEl)
-            .setName('Parent era')
-            .setDesc('Nest this era within another era')
+            .setName(t('eraManagerModalParentEra'))
+            .setDesc(t('eraManagerModalNestThisEraWithinAnother'))
             .addDropdown(dropdown => {
-                dropdown.addOption('', '-- none (top level) --');
+                dropdown.addOption('', t('eraManagerModalNoneTopLevel'));
                 parentOptions.forEach(parent => {
                     dropdown.addOption(parent.id, parent.name);
                 });
@@ -313,7 +313,7 @@ export class EraManagerModal extends Modal {
 
     private updateDateBadge(era: TimelineEra, badge: HTMLElement): void {
         if (!era.startDate && !era.endDate) {
-            badge.setText('No dates');
+            badge.setText(t('eraManagerModalNoDates'));
             badge.addClass('storyteller-era-date-badge-empty');
         } else {
             const start = era.startDate || '?';
@@ -376,7 +376,7 @@ export class EraManagerModal extends Modal {
         });
 
         this.renderEraList();
-        new Notice(`Auto-assigned ${assignedCount} events to eras`);
+        new Notice(t('eraManagerModalAutoAssigned0EventsTo', assignedCount));
     }
 
     private deleteEra(eraId: string): void {
@@ -402,21 +402,21 @@ export class EraManagerModal extends Modal {
             if (era.startDate) {
                 const parsed = parseTimelineDate(era.startDate);
                 if (parsed.error) {
-                    new Notice(`Invalid start date for "${era.name}": ${parsed.error}`);
+                    new Notice(t('eraManagerModalInvalidStartDateFor0', era.name, parsed.error));
                     return;
                 }
             }
             if (era.endDate) {
                 const parsed = parseTimelineDate(era.endDate);
                 if (parsed.error) {
-                    new Notice(`Invalid end date for "${era.name}": ${parsed.error}`);
+                    new Notice(t('eraManagerModalInvalidEndDateFor0', era.name, parsed.error));
                     return;
                 }
             }
         }
 
         this.onSave(this.eras);
-        new Notice('Timeline eras saved');
+        new Notice(t('eraManagerModalTimelineErasSaved'));
         this.close();
     }
 

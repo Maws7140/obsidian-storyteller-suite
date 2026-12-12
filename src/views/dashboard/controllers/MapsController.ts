@@ -68,7 +68,7 @@ async function renderMapsList(container: HTMLElement, context: DashboardControll
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (maps.length === 0) {
-        listContainer.createEl('p', { text: 'No maps found.' + (filter ? ' Try a different search.' : '') });
+        listContainer.createEl('p', { text: filter ? t('noMapsFoundFiltered') : t('noMapsFoundDot') });
         return;
     }
 

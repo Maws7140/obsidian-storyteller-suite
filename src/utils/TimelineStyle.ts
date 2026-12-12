@@ -13,6 +13,7 @@ import type {
     TimelineTheme,
     TimelineThemeColors,
 } from '../calendar/TimelineDocuments';
+import { t } from '../i18n/strings';
 
 export type TimelineColorRole = keyof TimelineThemeColors;
 
@@ -25,27 +26,27 @@ interface ColorRoleSpec {
 }
 
 export const TIMELINE_COLOR_ROLES: Record<TimelineColorRole, ColorRoleSpec> = {
-    background: { variable: '--sts-timeline-background', fallback: '#111827', label: 'Background', description: 'Canvas behind everything.' },
-    surface: { variable: '--sts-timeline-surface', fallback: '#1f2937', label: 'Surface', description: 'Event chips, cards and the axis header.' },
-    sidebar: { variable: '--sts-timeline-sidebar', fallback: '#18202d', label: 'Lane sidebar', description: 'Behind the lane names.' },
-    grid: { variable: '--sts-timeline-grid', fallback: '#374151', label: 'Grid', description: 'Gridlines, borders and the axis line.' },
-    gridStrong: { variable: '--sts-timeline-grid-strong', fallback: '#4b5563', label: 'Period lines', description: 'Month and year dividers in the vertical view.' },
-    text: { variable: '--sts-timeline-text', fallback: '#e5e7eb', label: 'Text', description: 'Event names and labels.' },
-    mutedText: { variable: '--sts-timeline-text-muted', fallback: '#9ca3af', label: 'Muted text', description: 'Axis dates and secondary details.' },
-    accentText: { variable: '--sts-timeline-text-accent', fallback: '#a78bfa', label: 'Accent text', description: 'Period labels and uncoloured era names.' },
-    onAccent: { variable: '--sts-timeline-text-on-accent', fallback: '#ffffff', label: 'Text on bars', description: 'Labels drawn on coloured Gantt bars.' },
-    accent: { variable: '--sts-timeline-accent', fallback: '#7c3aed', label: 'Accent', description: 'Selection, edit-mode handles and the main lane.' },
-    now: { variable: '--sts-timeline-now', fallback: '#ef4444', label: 'Today line', description: 'The dashed line at the current date.' },
-    conflictError: { variable: '--sts-timeline-conflict-error', fallback: '#ef4444', label: 'Conflict', description: 'Labels of events with a blocking conflict.' },
-    conflictWarning: { variable: '--sts-timeline-conflict-warning', fallback: '#eab308', label: 'Conflict warning', description: 'Labels of events with a possible conflict.' },
-    connector: { variable: '--sts-timeline-connector', fallback: '#8b5cf6', label: 'Connectors', description: 'Dependency arrows and narrative links.' },
-    flashback: { variable: '--sts-timeline-flashback', fallback: '#a78bfa', label: 'Flashback badge', description: 'Rewind badge on flashback events.' },
-    flashforward: { variable: '--sts-timeline-flashforward', fallback: '#f59e0b', label: 'Flash-forward badge', description: 'Fast-forward badge on flash-forward events.' },
-    era: { variable: '--sts-timeline-era', fallback: '#8b5cf6', label: 'Era band', description: 'Eras that have no colour of their own.' },
-    holiday: { variable: '--sts-timeline-holiday', fallback: '#f59e0b', label: 'Holiday band', description: 'Holidays that have no colour of their own.' },
-    milestone: { variable: '--sts-timeline-milestone', fallback: '#d9a520', label: 'Milestone star', description: 'Milestones without a colour of their own.' },
-    milestoneEdge: { variable: '--sts-timeline-milestone-edge', fallback: '#8a6410', label: 'Milestone rim', description: 'Outline that keeps the star legible on pale backgrounds.' },
-    slot: { variable: '--sts-timeline-slot', fallback: '#0b0f16', label: 'Date slots', description: 'Hollow dots you can drop an event on in edit mode.' },
+    background: { variable: '--sts-timeline-background', fallback: '#111827', get label() { return t('timelineStyleBackground'); }, get description() { return t('timelineStyleCanvasBehindEverything'); } },
+    surface: { variable: '--sts-timeline-surface', fallback: '#1f2937', get label() { return t('timelineStyleSurface'); }, get description() { return t('timelineStyleEventChipsCardsAndTheAxisHeader'); } },
+    sidebar: { variable: '--sts-timeline-sidebar', fallback: '#18202d', get label() { return t('timelineStyleLaneSidebar'); }, get description() { return t('timelineStyleBehindTheLaneNames'); } },
+    grid: { variable: '--sts-timeline-grid', fallback: '#374151', get label() { return t('timelineStyleGrid'); }, get description() { return t('timelineStyleGridlinesBordersAndTheAxisLine'); } },
+    gridStrong: { variable: '--sts-timeline-grid-strong', fallback: '#4b5563', get label() { return t('timelineStylePeriodLines'); }, get description() { return t('timelineStyleMonthAndYearDividersInTheVertical'); } },
+    text: { variable: '--sts-timeline-text', fallback: '#e5e7eb', get label() { return t('timelineStyleText'); }, get description() { return t('timelineStyleEventNamesAndLabels'); } },
+    mutedText: { variable: '--sts-timeline-text-muted', fallback: '#9ca3af', get label() { return t('timelineStyleMutedText'); }, get description() { return t('timelineStyleAxisDatesAndSecondaryDetails'); } },
+    accentText: { variable: '--sts-timeline-text-accent', fallback: '#a78bfa', get label() { return t('timelineStyleAccentText'); }, get description() { return t('timelineStylePeriodLabelsAndUncolouredEraNames'); } },
+    onAccent: { variable: '--sts-timeline-text-on-accent', fallback: '#ffffff', get label() { return t('timelineStyleTextOnBars'); }, get description() { return t('timelineStyleLabelsDrawnOnColouredGanttBars'); } },
+    accent: { variable: '--sts-timeline-accent', fallback: '#7c3aed', get label() { return t('timelineStyleAccent'); }, get description() { return t('timelineStyleSelectionEditModeHandlesAndTheMain'); } },
+    now: { variable: '--sts-timeline-now', fallback: '#ef4444', get label() { return t('timelineStyleTodayLine'); }, get description() { return t('timelineStyleTheDashedLineAtTheCurrentDate'); } },
+    conflictError: { variable: '--sts-timeline-conflict-error', fallback: '#ef4444', get label() { return t('timelineStyleConflict'); }, get description() { return t('timelineStyleLabelsOfEventsWithABlockingConflict'); } },
+    conflictWarning: { variable: '--sts-timeline-conflict-warning', fallback: '#eab308', get label() { return t('timelineStyleConflictWarning'); }, get description() { return t('timelineStyleLabelsOfEventsWithAPossibleConflict'); } },
+    connector: { variable: '--sts-timeline-connector', fallback: '#8b5cf6', get label() { return t('timelineStyleConnectors'); }, get description() { return t('timelineStyleDependencyArrowsAndNarrativeLinks'); } },
+    flashback: { variable: '--sts-timeline-flashback', fallback: '#a78bfa', get label() { return t('timelineStyleFlashbackBadge'); }, get description() { return t('timelineStyleRewindBadgeOnFlashbackEvents'); } },
+    flashforward: { variable: '--sts-timeline-flashforward', fallback: '#f59e0b', get label() { return t('timelineStyleFlashForwardBadge'); }, get description() { return t('timelineStyleFastForwardBadgeOnFlashForwardEvents'); } },
+    era: { variable: '--sts-timeline-era', fallback: '#8b5cf6', get label() { return t('timelineStyleEraBand'); }, get description() { return t('timelineStyleErasThatHaveNoColourOfTheir'); } },
+    holiday: { variable: '--sts-timeline-holiday', fallback: '#f59e0b', get label() { return t('timelineStyleHolidayBand'); }, get description() { return t('timelineStyleHolidaysThatHaveNoColourOfTheir'); } },
+    milestone: { variable: '--sts-timeline-milestone', fallback: '#d9a520', get label() { return t('timelineStyleMilestoneStar'); }, get description() { return t('timelineStyleMilestonesWithoutAColourOfTheirOwn'); } },
+    milestoneEdge: { variable: '--sts-timeline-milestone-edge', fallback: '#8a6410', get label() { return t('timelineStyleMilestoneRim'); }, get description() { return t('timelineStyleOutlineThatKeepsTheStarLegibleOn'); } },
+    slot: { variable: '--sts-timeline-slot', fallback: '#0b0f16', get label() { return t('timelineStyleDateSlots'); }, get description() { return t('timelineStyleHollowDotsYouCanDropAnEvent'); } },
 };
 
 export const TIMELINE_FONT_VARIABLE = '--sts-timeline-font';

@@ -2,6 +2,7 @@ import type { DateTime } from 'luxon';
 import type { Event, TimelineEra } from '../types';
 import { parseTimelineDate } from './DateParsing';
 import type StorytellerSuitePlugin from '../main';
+import { t } from '../i18n/strings';
 
 function eventBoundaryText(value: string, boundary: 'start' | 'end'): string {
     const parts = value.split(/\s+(?:to|through|until|thru)\s+|\s*\.\.\s*|\s+[–—]\s+/i).map(part => part.trim()).filter(Boolean);
@@ -64,7 +65,7 @@ export class EraManager {
         // Validate
         const validation = EraManager.validateEra(era);
         if (!validation.valid) {
-            throw new Error(`Invalid era: ${validation.errors.join(', ')}`);
+            throw new Error(t('eraManagerInvalidEra', validation.errors.join(', ')));
         }
 
         // Ensure unique ID
@@ -104,7 +105,7 @@ export class EraManager {
         // Validate
         const validation = EraManager.validateEra(updatedEra);
         if (!validation.valid) {
-            throw new Error(`Invalid era: ${validation.errors.join(', ')}`);
+            throw new Error(t('eraManagerInvalidEra', validation.errors.join(', ')));
         }
 
         eras[eraIndex] = updatedEra;
@@ -532,30 +533,30 @@ export class EraManager {
         const errors: string[] = [];
 
         if (!era.name || era.name.trim() === '') {
-            errors.push('Era name is required');
+            errors.push(t('eraManagerEraNameIsRequired'));
         }
 
         if (!era.startDate || era.startDate.trim() === '') {
-            errors.push('Start date is required');
+            errors.push(t('eraManagerStartDateIsRequired'));
         }
 
         if (!era.endDate || era.endDate.trim() === '') {
-            errors.push('End date is required');
+            errors.push(t('eraManagerEndDateIsRequired'));
         }
 
         const startParsed = parseTimelineDate(era.startDate);
         const endParsed = parseTimelineDate(era.endDate);
 
         if (startParsed.error) {
-            errors.push(`Invalid start date: ${startParsed.error}`);
+            errors.push(t('eraManagerInvalidStartDate', startParsed.error));
         }
 
         if (endParsed.error) {
-            errors.push(`Invalid end date: ${endParsed.error}`);
+            errors.push(t('eraManagerInvalidEndDate', endParsed.error));
         }
 
         if (startParsed.start && endParsed.start && startParsed.start > endParsed.start) {
-            errors.push('Start date must be before or equal to end date');
+            errors.push(t('eraManagerStartDateMustBeBefore'));
         }
 
         return {
@@ -572,7 +573,7 @@ export class EraManager {
         const endParsed = parseTimelineDate(era.endDate);
 
         if (!startParsed.start || !endParsed.start) {
-            return 'Unknown duration';
+            return t('eraManagerUnknownDuration');
         }
 
         const diff = endParsed.start.diff(startParsed.start, ['years', 'months', 'days']);

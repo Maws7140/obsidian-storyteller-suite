@@ -131,7 +131,7 @@ export class SceneModal extends ResponsiveModal {
                                                 (variableValues, entityFileNames) => { void (async () => {
                                                     try {
                                                         await this.applyTemplateToSceneWithVariables(template, variableValues);
-                                                        new Notice(`Template "${template.name}" applied`);
+                                                        new Notice(t('templateApplied', template.name));
                                                         this.refresh();
                                                     } catch {
                                                         
@@ -147,7 +147,7 @@ export class SceneModal extends ResponsiveModal {
                                     // No variables, apply directly
                                     await this.applyTemplateToScene(template);
                                     this.refresh();
-                                    new Notice(`Template "${template.name}" applied`);
+                                    new Notice(t('templateApplied', template.name));
                                 }
                             })(); },
                             'scene'
@@ -332,7 +332,7 @@ export class SceneModal extends ResponsiveModal {
         // Content
         if (contentSection && this.shows('content')) {
             new Setting(contentSection)
-                .setName(t('content') || 'Content')
+                .setName(t('content'))
                 .setClass('storyteller-modal-setting-vertical')
                 .addTextArea((ta: TextAreaComponent) => {
                     ta.setPlaceholder(t('writeScenePh'))
@@ -598,7 +598,7 @@ export class SceneModal extends ResponsiveModal {
 
         if (mediaSection && this.shows('tags')) {
             new Setting(mediaSection)
-                .setName(t('tags') || 'Tags')
+                .setName(t('tags'))
                 .addText(text => text
                     .setPlaceholder(t('tagsPh'))
                     .setValue((this.scene.tags || []).join(', '))
@@ -612,9 +612,9 @@ export class SceneModal extends ResponsiveModal {
         if (!this.isNew && this.onDelete) {
             this.createFooterButton(footerEl, t('delete'), async () => {
                 if (this.scene.filePath && await confirmWithModal(this.app, {
-                    title: t('confirm') || 'Confirm',
+                    title: t('confirm'),
                     body: t('confirmDeleteScene', this.scene.name),
-                    confirmText: t('delete') || 'Delete',
+                    confirmText: t('delete'),
                 })) {
                     await this.onDelete!(this.scene);
                     this.close();
