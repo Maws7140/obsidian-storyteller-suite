@@ -5,6 +5,9 @@
 - Keep plugin settings reachable if startup fails on mobile.
 - Interpret short negative years such as `-335-01-02` as historical BCE dates, while preserving expanded ISO years written by timeline editing.
 - Clean up Obsidian review findings without raising the minimum Obsidian version (1.7.2). CI and release builds now require zero Obsidian lint errors and warnings.
+- Complete the Chinese interface translation and drop roughly 400 translation entries that no screen uses any more, so translators work from a smaller, accurate file.
+- Restore folder placeholder hints that translations in several languages had dropped, so the `{storyName}`, `{storySlug}`, `{storyId}` and `{bookName}` options are documented in every language that covers them.
+- Add locale integrity and translation runtime tests plus `npm run i18n:report`, and document which text is stored in notes and therefore stays English.
 
 ## 2.0.1
 

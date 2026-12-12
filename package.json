@@ -8,6 +8,7 @@
 		"build": "tsc -p tsconfig.json --noEmit && node esbuild.config.mjs production",
 		"lint:obsidian": "node scripts/check-obsidian-review.mjs",
 		"lint:obsidian:review": "npm run lint:obsidian",
+		"i18n:report": "node scripts/i18n-report.mjs",
 		"test": "vitest run --reporter=default",
 		"test:watch": "vitest",
 		"test:e2e": "cross-env PATH=\"%PATH%;C:\\Program Files\\7-Zip\" wdio run wdio.conf.mjs",
