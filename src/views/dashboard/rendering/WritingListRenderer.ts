@@ -2,6 +2,7 @@ import { App, ButtonComponent, TFile, setIcon } from 'obsidian';
 import type StorytellerSuitePlugin from '../../../main';
 import type { Chapter, Scene } from '../../../types';
 import { sceneMatchesFilter, scenePreview } from '../../../utils/ScenePreview';
+import { t, tPlural } from '../../../i18n/strings';
 
 interface WritingListRendererContext {
     app: App;
@@ -38,7 +39,7 @@ export async function renderWritingChapterSceneList(container: HTMLElement, cont
     const listContainer = container.createDiv('storyteller-list-container');
     if (chapters.length === 0) {
         // Keep going: scenes that are not in a chapter yet are listed below under "Unassigned".
-        listContainer.createEl('p', { text: `No chapters found.${context.currentFilter ? ' Matching current filter.' : ''}` });
+        listContainer.createEl('p', { text: t('noChaptersFound') + (context.currentFilter ? t('matchingFilter') : '') });
     }
 
     chapters.sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
@@ -61,18 +62,18 @@ export async function renderWritingChapterSceneList(container: HTMLElement, cont
             }
         } else {
             const badge = pfpContainer.createDiv({ cls: 'storyteller-pfp-placeholder', text: (chapter.number ?? '?').toString() });
-            badge.title = 'Chapter number';
+            badge.title = t('chapterNumber');
         }
 
         const infoEl = chapterHeader.createDiv('storyteller-list-item-info');
-        const title = chapter.number != null ? `Chapter ${chapter.number}: ${chapter.name}` : chapter.name;
+        const title = chapter.number != null ? t('chapterNumbered', chapter.number, chapter.name) : chapter.name;
         const chapterScenes = allScenes.filter(scene => scene.chapterId === chapter.id || scene.chapterName === chapter.name);
 
         const titleRow = infoEl.createDiv('storyteller-chapter-title-row');
         const chapterTitle = titleRow.createEl('strong', { text: title });
         if (chapter.filePath) {
             chapterTitle.addClass('storyteller-chapter-name-link');
-            chapterTitle.title = 'Click to open note';
+            chapterTitle.title = t('clickToOpenNote');
             chapterTitle.addEventListener('click', event => {
                 event.stopPropagation();
                 const file = context.app.vault.getAbstractFileByPath(chapter.filePath!);
@@ -84,12 +85,12 @@ export async function renderWritingChapterSceneList(container: HTMLElement, cont
 
         const inlineEditButton = titleRow.createEl('button', { cls: 'storyteller-chapter-inline-edit' });
         setIcon(inlineEditButton, 'pencil');
-        inlineEditButton.title = 'Edit chapter';
+        inlineEditButton.title = t('editChapter');
         inlineEditButton.addEventListener('click', event => {
             event.stopPropagation();
             void import('../../../modals/ChapterModal').then(({ ChapterModal }) => {
                 new ChapterModal(context.app, context.plugin, chapter, async (updated) => {
-                    await context.persistChapter(updated, `Chapter "${updated.name}" updated.`, 'writing-inline-chapter-updated');
+                    await context.persistChapter(updated, t('updated', t('chapter'), updated.name), 'writing-inline-chapter-updated');
                 }, async (toDelete) => {
                     if (toDelete.filePath) {
                         await context.removeChapter(toDelete.filePath, 'writing-inline-chapter-deleted');
@@ -98,7 +99,7 @@ export async function renderWritingChapterSceneList(container: HTMLElement, cont
             });
         });
 
-        titleRow.createSpan({ cls: 'storyteller-chapter-scene-count', text: `${chapterScenes.length} scene${chapterScenes.length !== 1 ? 's' : ''}` });
+        titleRow.createSpan({ cls: 'storyteller-chapter-scene-count', text: tPlural('sceneCountOne', 'sceneCountOther', chapterScenes.length) });
         if (chapter.bookName) {
             titleRow.createSpan({ cls: 'storyteller-meta-badge storyteller-book-badge', text: chapter.bookName });
         }
@@ -112,7 +113,7 @@ export async function renderWritingChapterSceneList(container: HTMLElement, cont
         context.addEditButton(actionsEl, () => {
             void import('../../../modals/ChapterModal').then(({ ChapterModal }) => {
                 new ChapterModal(context.app, context.plugin, chapter, async (updated) => {
-                    await context.persistChapter(updated, `Chapter "${updated.name}" updated.`, 'writing-chapter-updated');
+                    await context.persistChapter(updated, t('updated', t('chapter'), updated.name), 'writing-chapter-updated');
                 }, async (toDelete) => {
                     if (toDelete.filePath) {
                         await context.removeChapter(toDelete.filePath, 'writing-chapter-deleted-from-modal');
@@ -138,14 +139,14 @@ export async function renderWritingChapterSceneList(container: HTMLElement, cont
 
         const addSceneButton = scenesContainer.createDiv('storyteller-add-scene-btn');
         setIcon(addSceneButton.createSpan(), 'plus');
-        addSceneButton.createSpan({ text: ' Add scene to this chapter' });
+        addSceneButton.createSpan({ text: t('addSceneToChapter') });
         addSceneButton.onclick = () => {
             void import('../../../modals/SceneModal').then(({ SceneModal }) => {
                 const newScene = { chapterId: chapter.id, chapterName: chapter.name } as unknown as Scene;
                 new SceneModal(context.app, context.plugin, newScene, async (scene) => {
                     scene.chapterId = chapter.id;
                     scene.chapterName = chapter.name;
-                    await context.persistScene(scene, `Scene "${scene.name}" created in chapter "${chapter.name}".`, 'writing-scene-created-in-chapter');
+                    await context.persistScene(scene, t('sceneCreatedInChapter', scene.name, chapter.name), 'writing-scene-created-in-chapter');
                 }).open();
             });
         };
@@ -183,8 +184,8 @@ export async function renderWritingChapterSceneList(container: HTMLElement, cont
 
         const infoEl = unassignedHeader.createDiv('storyteller-list-item-info');
         const titleRow = infoEl.createDiv('storyteller-chapter-title-row');
-        titleRow.createEl('strong', { text: 'Unassigned scenes' });
-        titleRow.createSpan({ cls: 'storyteller-chapter-scene-count', text: `${unassignedScenes.length} scene${unassignedScenes.length !== 1 ? 's' : ''}` });
+        titleRow.createEl('strong', { text: t('unassignedScenes') });
+        titleRow.createSpan({ cls: 'storyteller-chapter-scene-count', text: tPlural('sceneCountOne', 'sceneCountOther', unassignedScenes.length) });
 
         const scenesContainer = unassignedGroup.createDiv('storyteller-chapter-scenes');
         unassignedScenes.forEach(scene => {
@@ -234,7 +235,7 @@ function renderWritingSceneItem(
     if (scene.filePath) {
         const sceneFilePath = scene.filePath;
         nameEl.addClass('storyteller-scene-name-link');
-        nameEl.title = 'Click to open note';
+        nameEl.title = t('clickToOpenNote');
         nameEl.addEventListener('click', () => {
             const file = context.app.vault.getAbstractFileByPath(sceneFilePath);
             if (file instanceof TFile) {
@@ -264,7 +265,7 @@ function renderWritingSceneItem(
         const pct = Math.round(((Number(scene.intensity) + 10) / 20) * 100);
         const fill = barWrap.createDiv('storyteller-intensity-fill');
         fill.setCssStyles({ width: `${pct}%` });
-        fill.title = `Intensity: ${scene.intensity}`;
+        fill.title = t('sceneIntensity', scene.intensity);
     }
 
     const preview = scenePreview(scene);
@@ -275,19 +276,19 @@ function renderWritingSceneItem(
 
     const actionsEl = itemEl.createDiv('storyteller-list-item-actions');
     if (showChapterAssign && chapters && !scene.chapterId && !scene.chapterName) {
-        const assignButton = actionsEl.createEl('button', { cls: 'storyteller-assign-chapter-btn', text: 'Assign' });
+        const assignButton = actionsEl.createEl('button', { cls: 'storyteller-assign-chapter-btn', text: t('assign') });
         assignButton.onclick = async () => {
             const select = container.createEl('select', { cls: 'storyteller-chapter-assign-select' });
             select.createEl('option', { value: '', text: 'Select chapter...' });
             chapters.forEach(chapter => {
-                select.createEl('option', { value: chapter.id || chapter.name, text: `${chapter.number ?? '?'}. ${chapter.name}` });
+                select.createEl('option', { value: chapter.id || chapter.name, text: t('chapterDotName', chapter.number ?? '?', chapter.name) });
             });
             select.onchange = async () => {
                 const selectedChapter = chapters.find(chapter => (chapter.id || chapter.name) === select.value);
                 if (selectedChapter) {
                     scene.chapterId = selectedChapter.id;
                     scene.chapterName = selectedChapter.name;
-                    await context.persistScene(scene, `Scene assigned to chapter "${selectedChapter.name}"`, 'scene-assigned-to-chapter');
+                    await context.persistScene(scene, t('sceneAssignedToChapter', selectedChapter.name), 'scene-assigned-to-chapter');
                 }
             };
             assignButton.replaceWith(select);
@@ -298,7 +299,7 @@ function renderWritingSceneItem(
     context.addEditButton(actionsEl, () => {
         void import('../../../modals/SceneModal').then(({ SceneModal }) => {
             new SceneModal(context.app, context.plugin, scene, async (updated) => {
-                await context.persistScene(updated, `Scene "${updated.name}" updated.`, 'scene-item-updated');
+                await context.persistScene(updated, t('updated', t('scene'), updated.name), 'scene-item-updated');
             }, async (toDelete) => {
                 if (toDelete.filePath) {
                     await context.removeScene(toDelete.filePath, 'scene-item-deleted-from-modal');

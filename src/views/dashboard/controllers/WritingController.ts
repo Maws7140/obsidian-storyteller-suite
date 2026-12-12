@@ -1,13 +1,16 @@
 import { setIcon } from 'obsidian';
 import type { DashboardTabController, DashboardWritingViewMode } from './types';
 import type { WritingPanelMode } from '../../WritingViewRenderers';
+import { t } from '../../../i18n/strings';
 
-const WRITING_MODES: Array<{ id: DashboardWritingViewMode; icon: string; label: string }> = [
-    { id: 'list', icon: 'list', label: 'List' },
-    { id: 'board', icon: 'columns-3', label: 'Board' },
-    { id: 'arc', icon: 'activity', label: 'Arc' },
-    { id: 'heatmap', icon: 'grid', label: 'Heatmap' },
-    { id: 'holes', icon: 'shield-alert', label: 'Holes' },
+type ModeKey = Parameters<typeof t>[0];
+
+const WRITING_MODES: Array<{ id: DashboardWritingViewMode; icon: string; labelKey: ModeKey }> = [
+    { id: 'list', icon: 'list', labelKey: 'viewModeList' },
+    { id: 'board', icon: 'columns-3', labelKey: 'viewModeBoard' },
+    { id: 'arc', icon: 'activity', labelKey: 'viewModeArc' },
+    { id: 'heatmap', icon: 'grid', labelKey: 'viewModeHeatmap' },
+    { id: 'holes', icon: 'shield-alert', labelKey: 'viewModeHoles' },
 ];
 
 export const writingController: DashboardTabController = {
@@ -52,21 +55,21 @@ export const writingController: DashboardTabController = {
             const modeInfo = WRITING_MODES.find(mode => mode.id === panelMode) ?? WRITING_MODES[1];
             setIcon(popOutBtn.createSpan(''), modeInfo.icon);
             const label = popOutBtn.createSpan({ cls: 'storyteller-popout-label' });
-            label.setText(`Open ${modeInfo.label}`);
+            label.setText(t('openX', t(modeInfo.labelKey)));
             setIcon(popOutBtn.createSpan(''), 'panel-right-open');
-            popOutBtn.title = `Open ${modeInfo.label} in panel`;
+            popOutBtn.title = t('openXInPanel', t(modeInfo.labelKey));
         };
 
         if (context.isSimplifiedMobileDashboard()) {
             const modeSelect = switcher.createEl('select', {
                 cls: 'storyteller-writing-mode-select',
                 attr: {
-                    'aria-label': 'Writing view mode'
+                    'aria-label': t('writingViewMode')
                 }
             });
 
             WRITING_MODES.forEach(mode => {
-                const option = modeSelect.createEl('option', { text: mode.label });
+                const option = modeSelect.createEl('option', { text: t(mode.labelKey) });
                 option.value = mode.id;
             });
 
@@ -83,7 +86,7 @@ export const writingController: DashboardTabController = {
                     cls: `storyteller-switcher-btn${context.getWritingViewMode() === mode.id ? ' is-active' : ''}`
                 });
                 setIcon(button.createSpan(), mode.icon);
-                button.createSpan({ text: mode.label });
+                button.createSpan({ text: t(mode.labelKey) });
                 button.onclick = async () => {
                     context.setWritingViewMode(mode.id);
                     switcher.querySelectorAll('.storyteller-switcher-btn:not(.storyteller-switcher-popout)')
@@ -105,7 +108,7 @@ export const writingController: DashboardTabController = {
 
         context.renderHeaderControls(
             container,
-            'Writing',
+            t('writing'),
             async (filter: string) => {
                 context.setCurrentFilter(filter);
                 await renderActive();
@@ -117,24 +120,24 @@ export const writingController: DashboardTabController = {
                             action: async () => {
                                 await context.plugin.saveChapter(chapter);
                             },
-                            successNotice: `Chapter "${chapter.name}" created.`,
+                            successNotice: t('created', t('chapter'), chapter.name),
                             refreshMode: 'immediate',
                             refreshDetail: 'writing-chapter-created',
                         });
                     }).open();
                 });
             },
-            'Add Chapter',
+            t('addChapter'),
             (setting) => {
                 setting.addButton(button => {
-                    button.setButtonText('Add scene').onClick(() => {
+                    button.setButtonText(t('addScene')).onClick(() => {
                         void import('../../../modals/SceneModal').then(({ SceneModal }) => {
                             new SceneModal(context.app, context.plugin, null, async (scene) => {
                                 await context.mutationRunner.runCreate({
                                     action: async () => {
                                         await context.plugin.saveScene(scene);
                                     },
-                                    successNotice: `Scene "${scene.name}" created.`,
+                                    successNotice: t('created', t('scene'), scene.name),
                                     refreshMode: 'immediate',
                                     refreshDetail: 'writing-scene-created',
                                 });
@@ -143,14 +146,14 @@ export const writingController: DashboardTabController = {
                     });
                 });
                 setting.addButton(button => {
-                    button.setIcon('layout-dashboard').setTooltip('Open story board canvas').onClick(async () => {
+                    button.setIcon('layout-dashboard').setTooltip(t('openStoryBoardCanvas')).onClick(async () => {
                         await context.plugin.openStoryBoard();
                     });
                 });
             },
             (menu) => {
                 menu.addItem(item => {
-                    item.setTitle('Add scene');
+                    item.setTitle(t('addScene'));
                     item.setIcon('plus-circle');
                     item.onClick(() => {
                         void import('../../../modals/SceneModal').then(({ SceneModal }) => {
@@ -159,7 +162,7 @@ export const writingController: DashboardTabController = {
                                     action: async () => {
                                         await context.plugin.saveScene(scene);
                                     },
-                                    successNotice: `Scene "${scene.name}" created.`,
+                                    successNotice: t('created', t('scene'), scene.name),
                                     refreshMode: 'immediate',
                                     refreshDetail: 'writing-scene-created-menu',
                                 });
@@ -168,7 +171,7 @@ export const writingController: DashboardTabController = {
                     });
                 });
                 menu.addItem(item => {
-                    item.setTitle('Open story board');
+                    item.setTitle(t('openStoryBoard'));
                     item.setIcon('layout-dashboard');
                     item.onClick(() => {
                         void context.plugin.openStoryBoard();

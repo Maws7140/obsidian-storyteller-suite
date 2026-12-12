@@ -1,12 +1,13 @@
 import { Notice, setIcon } from 'obsidian';
 import type { IndentedSceneRef, StoryDraft } from '../../../types';
 import type { DashboardControllerContext, DashboardTabController } from './types';
+import { t, tPlural } from '../../../i18n/strings';
 
 export const booksController: DashboardTabController = {
     id: 'books',
     async render(container, context) {
         container.empty();
-        context.renderHeaderControls(container, 'Books', async (filter: string) => {
+        context.renderHeaderControls(container, t('books'), async (filter: string) => {
             context.setCurrentFilter(filter);
             await renderBooksList(container, context);
         }, () => {
@@ -16,13 +17,13 @@ export const booksController: DashboardTabController = {
                         action: async () => {
                             await context.plugin.saveBook(book);
                         },
-                        successNotice: `Book "${book.name}" created.`,
+                        successNotice: t('created', t('book'), book.name),
                         refreshMode: 'immediate',
                         refreshDetail: 'book-created',
                     });
                 }).open();
             });
-        }, 'New Book');
+        }, t('newBook'));
 
         await renderBooksList(container, context);
     },
@@ -77,15 +78,15 @@ async function renderBooksList(container: HTMLElement, context: DashboardControl
         const titleRow = infoEl.createDiv('storyteller-list-item-title');
         titleRow.createEl('strong', { text: book.name, cls: 'storyteller-list-item-name' });
         if (book.series) titleRow.createSpan({ cls: 'storyteller-meta-badge storyteller-book-badge', text: book.series });
-        if (book.bookNumber != null) titleRow.createSpan({ cls: 'storyteller-meta-badge', text: `Book ${book.bookNumber}` });
+        if (book.bookNumber != null) titleRow.createSpan({ cls: 'storyteller-meta-badge', text: t('bookNumbered', book.bookNumber) });
         if (book.status) {
             const statusSlug = book.status.toLowerCase().replace(/\s+/g, '-');
             titleRow.createSpan({ cls: `storyteller-meta-badge storyteller-book-status-${statusSlug}`, text: book.status });
         }
 
         const statsRow = infoEl.createDiv('storyteller-list-item-extra');
-        statsRow.createSpan({ cls: 'storyteller-meta-badge', text: `${bookChapters.length} chapter${bookChapters.length !== 1 ? 's' : ''}` });
-        statsRow.createSpan({ cls: 'storyteller-meta-badge', text: `${bookSceneCount} scene${bookSceneCount !== 1 ? 's' : ''}` });
+        statsRow.createSpan({ cls: 'storyteller-meta-badge', text: tPlural('chapterCountOne', 'chapterCountOther', bookChapters.length) });
+        statsRow.createSpan({ cls: 'storyteller-meta-badge', text: tPlural('sceneCountOne', 'sceneCountOther', bookSceneCount) });
         if (book.genre) statsRow.createSpan({ cls: 'storyteller-meta-badge', text: book.genre });
 
         if (book.description) {
@@ -97,7 +98,7 @@ async function renderBooksList(container: HTMLElement, context: DashboardControl
 
         const compileBtn = actionsEl.createEl('button', { cls: 'storyteller-action-btn' });
         setIcon(compileBtn, 'book-open');
-        compileBtn.title = 'Compile this book into a draft';
+        compileBtn.title = t('compileBookIntoDraft');
         compileBtn.addEventListener('click', () => { void (async () => {
             const sceneRefs: IndentedSceneRef[] = [];
             for (const chapter of bookChapters) {
@@ -109,7 +110,7 @@ async function renderBooksList(container: HTMLElement, context: DashboardControl
                 }
             }
             if (sceneRefs.length === 0) {
-                new Notice(`No scenes found for "${book.name}". Add chapters and scenes first.`);
+                new Notice(t('bookHasNoScenes', book.name));
                 return;
             }
             const now = new Date().toISOString();
@@ -125,7 +126,7 @@ async function renderBooksList(container: HTMLElement, context: DashboardControl
             if (!context.plugin.settings.storyDrafts) context.plugin.settings.storyDrafts = [];
             context.plugin.settings.storyDrafts.push(draft);
             await context.plugin.saveSettings();
-            new Notice(`Draft created for "${book.name}" with ${sceneRefs.length} scenes. Switch to the Compile tab.`);
+            new Notice(t('bookDraftCreated', book.name, sceneRefs.length));
         })(); });
 
         context.addEditButton(actionsEl, () => {
@@ -135,7 +136,7 @@ async function renderBooksList(container: HTMLElement, context: DashboardControl
                         action: async () => {
                             await context.plugin.saveBook(updated);
                         },
-                        successNotice: `Book "${updated.name}" saved.`,
+                        successNotice: t('bookSaved', updated.name),
                         refreshMode: 'immediate',
                         refreshDetail: 'book-updated',
                     });
@@ -150,7 +151,7 @@ async function renderBooksList(container: HTMLElement, context: DashboardControl
         context.addDeleteButton(actionsEl, async () => {
             if (book.filePath) {
                 await context.mutationRunner.runDelete({
-                    confirmMessage: `Delete book "${book.name}"? Chapters will be unlinked.`,
+                    confirmMessage: t('deleteBookConfirm', book.name),
                     action: async () => {
                         await context.plugin.deleteBook(book.filePath!);
                     },
@@ -166,9 +167,9 @@ async function renderBooksList(container: HTMLElement, context: DashboardControl
             for (const chapter of bookChapters) {
                 const chapterSceneCount = allScenes.filter(scene => scene.chapterId === chapter.id).length;
                 const chRow = chaptersContainer.createDiv('storyteller-book-chapter-row');
-                chRow.createSpan({ cls: 'storyteller-book-chapter-num', text: chapter.number != null ? `Ch.${chapter.number}` : '—' });
+                chRow.createSpan({ cls: 'storyteller-book-chapter-num', text: chapter.number != null ? t('chapterAbbrev', chapter.number) : '—' });
                 chRow.createSpan({ cls: 'storyteller-book-chapter-name', text: chapter.name });
-                chRow.createSpan({ cls: 'storyteller-meta-badge', text: `${chapterSceneCount}sc` });
+                chRow.createSpan({ cls: 'storyteller-meta-badge', text: t('sceneCountShort', chapterSceneCount) });
             }
         }
     }

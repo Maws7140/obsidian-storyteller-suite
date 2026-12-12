@@ -22,7 +22,7 @@ export const charactersController: DashboardTabController = {
                     action: async () => {
                         await context.plugin.saveCharacter(char);
                     },
-                    successNotice: `Character "${char.name}" created.`,
+                    successNotice: t('created', t('character'), char.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'character-created',
                 });
@@ -87,7 +87,7 @@ function renderCharactersList(container: HTMLElement, context: DashboardControll
                     action: async () => {
                         await context.plugin.saveCharacter(updatedData);
                     },
-                    successNotice: `Character "${updatedData.name}" updated.`,
+                    successNotice: t('updated', t('character'), updatedData.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'character-updated',
                 });
@@ -96,7 +96,7 @@ function renderCharactersList(container: HTMLElement, context: DashboardControll
         context.addDeleteButton(actionsEl, async () => {
             if (character.filePath) {
                 await context.mutationRunner.runDelete({
-                    confirmMessage: `Are you sure you want to delete "${character.name}"? This will move the file to system trash.`,
+                    confirmMessage: t('deleteTrashConfirm', character.name),
                     action: async () => {
                         await context.plugin.deleteCharacter(character.filePath!);
                     },

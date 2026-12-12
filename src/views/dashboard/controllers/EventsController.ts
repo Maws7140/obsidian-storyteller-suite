@@ -16,7 +16,7 @@ export const eventsController: DashboardTabController = {
                     action: async () => {
                         await context.plugin.saveEvent(eventData);
                     },
-                    successNotice: `Event "${eventData.name}" created.`,
+                    successNotice: t('created', t('event'), eventData.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'event-created',
                 });
@@ -70,7 +70,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
 
         const infoEl = itemEl.createDiv('storyteller-list-item-info');
         infoEl.createEl('strong', { text: event.name });
-        if (event.dateTime) infoEl.createEl('span', { text: ` (${event.dateTime})`, cls: 'storyteller-timeline-date' });
+        if (event.dateTime) infoEl.createEl('span', { text: t('inParens', event.dateTime), cls: 'storyteller-timeline-date' });
         if (event.description) infoEl.createEl('p', { text: event.description.substring(0, 100) + (event.description.length > 100 ? '...' : '') });
 
         if (event.images && Array.isArray(event.images) && event.images.length > 0) {
@@ -95,7 +95,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
         }
 
         const extraInfoEl = infoEl.createDiv('storyteller-list-item-extra');
-        if (event.isMilestone) extraInfoEl.createSpan({ cls: 'storyteller-meta-badge storyteller-event-milestone-badge', text: 'Milestone' });
+        if (event.isMilestone) extraInfoEl.createSpan({ cls: 'storyteller-meta-badge storyteller-event-milestone-badge', text: t('milestone') });
         if (event.status) {
             const statusSlug = event.status.toLowerCase().replace(/\s+/g, '-');
             extraInfoEl.createSpan({ cls: `storyteller-meta-badge storyteller-event-status-badge storyteller-event-status-${statusSlug}`, text: event.status });
@@ -112,7 +112,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
                     action: async () => {
                         await context.plugin.saveEvent(updatedData);
                     },
-                    successNotice: `Event "${updatedData.name}" updated.`,
+                    successNotice: t('updated', t('event'), updatedData.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'event-updated',
                 });
@@ -121,7 +121,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
         context.addDeleteButton(actionsEl, async () => {
             if (event.filePath) {
                 await context.mutationRunner.runDelete({
-                    confirmMessage: `Are you sure you want to delete "${event.name}"?`,
+                    confirmMessage: t('deleteConfirm', event.name),
                     action: async () => {
                         await context.plugin.deleteEvent(event.filePath!);
                     },

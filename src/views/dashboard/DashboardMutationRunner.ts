@@ -1,5 +1,6 @@
 import { App, Notice } from 'obsidian';
 import { confirmWithModal } from '../../modals/ui/ConfirmModal';
+import { t } from '../../i18n/strings';
 import { DashboardRefreshCoordinator } from './DashboardRefreshCoordinator';
 
 type RefreshMode = 'immediate' | 'settled' | 'none';
@@ -32,7 +33,7 @@ export class DashboardMutationRunner {
 
     async runDelete<T>(options: DeleteMutationOptions<T>): Promise<T | null> {
         const confirmed = await confirmWithModal(this.app, {
-            title: 'Confirm Delete',
+            title: t('confirmDeleteTitle'),
             body: options.confirmMessage,
             confirmText: options.confirmText,
         });

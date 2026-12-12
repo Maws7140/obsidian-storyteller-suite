@@ -8,6 +8,7 @@
 - Complete the Chinese interface translation and drop roughly 400 translation entries that no screen uses any more, so translators work from a smaller, accurate file.
 - Restore folder placeholder hints that translations in several languages had dropped, so the `{storyName}`, `{storySlug}`, `{storyId}` and `{bookName}` options are documented in every language that covers them.
 - Add locale integrity and translation runtime tests plus `npm run i18n:report`, and document which text is stored in notes and therefore stays English.
+- Translate the dashboard: every tab, notice, tooltip, empty state and count in the dashboard view, its tab controllers and the writing list now reads from the translation files. Counts use singular and plural forms, and names saved into your story data (draft titles, workflow names) stay unchanged.
 
 ## 2.0.1
 

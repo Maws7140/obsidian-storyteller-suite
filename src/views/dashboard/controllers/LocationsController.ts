@@ -22,7 +22,7 @@ export const locationsController: DashboardTabController = {
                     action: async () => {
                         await context.plugin.saveLocation(loc);
                     },
-                    successNotice: `Location "${loc.name}" created.`,
+                    successNotice: t('created', t('location'), loc.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'location-created',
                 });
@@ -87,7 +87,7 @@ function renderLocationsList(container: HTMLElement, context: DashboardControlle
                     action: async () => {
                         await context.plugin.saveLocation(updatedData);
                     },
-                    successNotice: `Location "${updatedData.name}" updated.`,
+                    successNotice: t('updated', t('location'), updatedData.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'location-updated',
                 });
@@ -96,7 +96,7 @@ function renderLocationsList(container: HTMLElement, context: DashboardControlle
         context.addDeleteButton(actionsEl, async () => {
             if (location.filePath) {
                 await context.mutationRunner.runDelete({
-                    confirmMessage: `Are you sure you want to delete "${location.name}"?`,
+                    confirmMessage: t('deleteConfirm', location.name),
                     action: async () => {
                         await context.plugin.deleteLocation(location.filePath!);
                     },

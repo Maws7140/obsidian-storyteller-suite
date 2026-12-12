@@ -18,7 +18,7 @@ const languageRegistry: Record<string, Record<string, string>> = {
 export type Lang = 'en' | 'zh' | 'es' | 'fr' | 'de' | 'pt' | 'ja' | 'ko' | 'it' | 'ru' | 'nl' | 'pl' | 'tr' | 'ar' | 'sv' | 'no' | 'da' | 'fi' | 'cs' | 'hu' | 'el' | 'he';
 
 // Type definitions based on English JSON keys
-type TranslationKey = keyof typeof enJson;
+export type TranslationKey = keyof typeof enJson;
 
 // Language display names (in English for the language selector)
 const languageNames: Record<string, string> = {
@@ -123,6 +123,21 @@ function handlePluralization(key: string, template: string, ...args: (string | n
  * @param key Translation key
  * @param args Arguments to replace in template strings ({0}, {1}, etc.)
  */
+/**
+ * Plural-aware lookup. Picks `oneKey` when the count is exactly 1 and
+ * `otherKey` otherwise, then passes the count as {0} followed by any extra
+ * arguments. Locales provide both forms, so no language needs English-style
+ * plural rules at runtime.
+ */
+export function tPlural(
+  oneKey: TranslationKey,
+  otherKey: TranslationKey,
+  count: number,
+  ...args: (string | number)[]
+): string {
+  return t(count === 1 ? oneKey : otherKey, count, ...args);
+}
+
 export function t<K extends TranslationKey>(key: K, ...args: (string | number)[]): string {
   const locale = locales[current];
   let template: string | undefined;

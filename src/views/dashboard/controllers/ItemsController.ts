@@ -1,7 +1,7 @@
 import { Notice, Setting } from 'obsidian';
 import { PlotItemModal } from '../../../modals/PlotItemModal';
 import { getOwners } from '../../../utils/ItemOwnership';
-import { t } from '../../../i18n/strings';
+import { t, tPlural } from '../../../i18n/strings';
 import type { PlotItem } from '../../../types';
 import type { DashboardControllerContext, DashboardTabController } from './types';
 
@@ -39,7 +39,7 @@ export const itemsController: DashboardTabController = {
                     .setCta()
                     .onClick(() => {
                         if (!context.plugin.getActiveStory()) {
-                            new Notice('Select or create a story first.');
+                            new Notice(t('selectOrCreateStoryFirst'));
                             return;
                         }
                         new PlotItemModal(context.app, context.plugin, null, async (item: PlotItem) => {
@@ -47,14 +47,14 @@ export const itemsController: DashboardTabController = {
                                 action: async () => {
                                     await context.plugin.savePlotItem(item);
                                 },
-                                successNotice: `Item "${item.name}" created.`,
+                                successNotice: t('created', t('item'), item.name),
                                 refreshMode: 'immediate',
                                 refreshDetail: 'plot-item-created',
                             });
                         }).open();
                     });
                 if (!hasActiveStory) {
-                    button.setDisabled(true).setTooltip('Select or create a story first.');
+                    button.setDisabled(true).setTooltip(t('selectOrCreateStoryFirst'));
                 }
             });
 
@@ -104,10 +104,10 @@ async function renderItemsList(container: HTMLElement, context: DashboardControl
 
         const extraInfoEl = infoEl.createDiv('storyteller-list-item-extra');
         const ownerNames = getOwners(item);
-        if (ownerNames.length > 0) extraInfoEl.createSpan({ text: `Owner: ${ownerNames.join(', ')}` });
+        if (ownerNames.length > 0) extraInfoEl.createSpan({ text: t('itemOwner', ownerNames.join(', ')) });
         if (item.currentLocation) {
             if (ownerNames.length > 0) extraInfoEl.appendText(' • ');
-            extraInfoEl.createSpan({ text: `Location: ${context.resolveLocationName(item.currentLocation, locations)}` });
+            extraInfoEl.createSpan({ text: t('itemLocationLabel', context.resolveLocationName(item.currentLocation, locations)) });
         }
         if (item.economicValue) {
             if (ownerNames.length > 0 || item.currentLocation) extraInfoEl.appendText(' • ');
@@ -116,8 +116,8 @@ async function renderItemsList(container: HTMLElement, context: DashboardControl
         const tagCount = (item.magicSystems?.length ?? 0) + (item.linkedCultures?.length ?? 0);
         if (tagCount > 0) {
             const parts: string[] = [];
-            if (item.magicSystems?.length) parts.push(`${item.magicSystems.length} magic`);
-            if (item.linkedCultures?.length) parts.push(`${item.linkedCultures.length} culture${item.linkedCultures.length > 1 ? 's' : ''}`);
+            if (item.magicSystems?.length) parts.push(t('itemMagicCount', item.magicSystems.length));
+            if (item.linkedCultures?.length) parts.push(tPlural('cultureCountOne', 'cultureCountOther', item.linkedCultures.length));
             if (ownerNames.length > 0 || item.currentLocation || item.economicValue) extraInfoEl.appendText(' • ');
             extraInfoEl.createSpan({ cls: 'storyteller-item-tags', text: parts.join(' · ') });
         }
@@ -129,7 +129,7 @@ async function renderItemsList(container: HTMLElement, context: DashboardControl
                     action: async () => {
                         await context.plugin.savePlotItem(updatedData);
                     },
-                    successNotice: `Item "${updatedData.name}" updated.`,
+                    successNotice: t('updated', t('item'), updatedData.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'plot-item-updated',
                 });
@@ -138,7 +138,7 @@ async function renderItemsList(container: HTMLElement, context: DashboardControl
         context.addDeleteButton(actionsEl, async () => {
             if (item.filePath) {
                 await context.mutationRunner.runDelete({
-                    confirmMessage: `Are you sure you want to delete "${item.name}"?`,
+                    confirmMessage: t('deleteConfirm', item.name),
                     action: async () => {
                         await context.plugin.deletePlotItem(item.filePath!);
                     },

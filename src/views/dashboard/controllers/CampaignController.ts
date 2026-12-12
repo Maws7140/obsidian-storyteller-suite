@@ -1,13 +1,14 @@
 import { setIcon } from 'obsidian';
 import type { CampaignSession } from '../../../types';
 import type { DashboardControllerContext, DashboardTabController } from './types';
+import { t } from '../../../i18n/strings';
 
 export const campaignController: DashboardTabController = {
     id: 'campaign',
     async render(container, context) {
         container.empty();
 
-        context.renderHeaderControls(container, 'Campaign', async (filter: string) => {
+        context.renderHeaderControls(container, t('campaignTab'), async (filter: string) => {
             context.setCurrentFilter(filter);
             await renderCampaignList(container, context);
         }, () => {
@@ -16,11 +17,11 @@ export const campaignController: DashboardTabController = {
                     context.queueDashboardRefresh('campaign-session-created-or-updated');
                 })(); }).open();
             });
-        }, 'New Session');
+        }, t('newSession'));
 
         const headerRow = container.querySelector('.storyteller-header-controls');
         if (headerRow) {
-            const graphBtn = headerRow.createEl('button', { cls: 'storyteller-header-secondary-btn', text: 'Scene graph' });
+            const graphBtn = headerRow.createEl('button', { cls: 'storyteller-header-secondary-btn', text: t('sceneGraph') });
             setIcon(graphBtn.createSpan(), 'git-branch');
             graphBtn.addEventListener('click', () => {
                 void context.plugin.activateSceneGraphView();
@@ -50,7 +51,7 @@ async function renderCampaignList(container: HTMLElement, context: DashboardCont
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (filtered.length === 0) {
-        listContainer.createEl('p', { text: 'No sessions found. Click "new session" to start a campaign.' });
+        listContainer.createEl('p', { text: t('noSessionsFound') });
         return;
     }
 
@@ -68,13 +69,13 @@ async function renderCampaignList(container: HTMLElement, context: DashboardCont
         titleRow.createSpan({ cls: `storyteller-meta-badge storyteller-campaign-status-${statusSlug}`, text: session.status ?? 'active' });
 
         const extraEl = infoEl.createDiv('storyteller-list-item-extra');
-        if (session.currentSceneName) extraEl.createSpan({ cls: 'storyteller-meta-badge', text: `Scene: ${session.currentSceneName}` });
-        if (session.partyCharacterNames?.length) extraEl.createSpan({ cls: 'storyteller-meta-badge', text: `Party: ${session.partyCharacterNames.join(', ')}` });
+        if (session.currentSceneName) extraEl.createSpan({ cls: 'storyteller-meta-badge', text: t('sessionSceneLabel', session.currentSceneName) });
+        if (session.partyCharacterNames?.length) extraEl.createSpan({ cls: 'storyteller-meta-badge', text: t('sessionPartyLabel', session.partyCharacterNames.join(', ')) });
         if (session.modified) extraEl.createSpan({ cls: 'storyteller-meta-badge', text: new Date(session.modified).toLocaleDateString() });
 
         const actionsEl = itemEl.createDiv('storyteller-list-item-actions');
 
-        const resumeBtn = actionsEl.createEl('button', { cls: 'storyteller-list-item-btn mod-cta', text: 'Resume' });
+        const resumeBtn = actionsEl.createEl('button', { cls: 'storyteller-list-item-btn mod-cta', text: t('resume') });
         resumeBtn.addEventListener('click', () => {
             void context.plugin.activateCampaignView(session);
         });
@@ -82,7 +83,7 @@ async function renderCampaignList(container: HTMLElement, context: DashboardCont
         if (session.filePath) {
             const openBtn = actionsEl.createEl('button', { cls: 'storyteller-list-item-btn' });
             setIcon(openBtn, 'file-text');
-            openBtn.setAttribute('aria-label', 'Open session note');
+            openBtn.setAttribute('aria-label', t('openSessionNote'));
             openBtn.addEventListener('click', () => {
                 const file = context.app.vault.getAbstractFileByPath(session.filePath!);
                 if (file) void context.app.workspace.openLinkText(file.name, '', true);
@@ -90,10 +91,10 @@ async function renderCampaignList(container: HTMLElement, context: DashboardCont
 
             const delBtn = actionsEl.createEl('button', { cls: 'storyteller-list-item-btn mod-warning' });
             setIcon(delBtn, 'trash');
-            delBtn.setAttribute('aria-label', 'Delete session');
+            delBtn.setAttribute('aria-label', t('deleteSession'));
             delBtn.addEventListener('click', () => { void (async () => {
                 await context.mutationRunner.runDelete({
-                    confirmMessage: `Delete session "${session.name}"?`,
+                    confirmMessage: t('deleteSessionConfirm', session.name),
                     action: async () => {
                         await context.plugin.deleteSession(session.filePath!);
                     },
