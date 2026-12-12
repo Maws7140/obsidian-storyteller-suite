@@ -11,9 +11,8 @@ import { encounterFlag } from '../utils/DiceRoller';
 import { CalendarRegistry } from '../calendar/CalendarRegistry';
 import type { CalendarSystem } from '../calendar/types';
 import { durationProblem } from '../campaign/CampaignTime';
+import { t as tr } from '../i18n/strings';
 
-const SCENE_LENGTH_HELP = 'In-world time a campaign spends here before moving on, when its time moves.';
-const TIME_TAKEN_HELP = 'In-world time this takes when the campaign\'s time moves. A choice uses it in place of the scene length; an encounter adds it.';
 import {
     serializeBranches, serializeEncounterTable,
     extractBranchesFromMarkdown, extractEncounterTableFromMarkdown
@@ -85,12 +84,12 @@ export class BranchEditorModal extends Modal {
         this.compendiumOptions = compendiumEntries.status === 'fulfilled' ? compendiumEntries.value : [];
 
         // Title
-        contentEl.createEl('h2', { text: 'Branch & encounter editor' });
+        contentEl.createEl('h2', { text: tr('branchTitle') });
 
         // Tab bar
         const tabBar = contentEl.createDiv('storyteller-tab-bar');
-        const choicesTab = tabBar.createEl('button', { cls: 'storyteller-tab-btn', text: 'Choices' });
-        const encounterTab = tabBar.createEl('button', { cls: 'storyteller-tab-btn', text: 'Encounter table' });
+        const choicesTab = tabBar.createEl('button', { cls: 'storyteller-tab-btn', text: tr('branchTabChoices') });
+        const encounterTab = tabBar.createEl('button', { cls: 'storyteller-tab-btn', text: tr('branchTabEncounter') });
 
         const tabBody = contentEl.createDiv('storyteller-tab-body');
 
@@ -112,10 +111,10 @@ export class BranchEditorModal extends Modal {
 
         // Save / Cancel
         const footer = contentEl.createDiv('storyteller-modal-footer');
-        const cancelBtn = footer.createEl('button', { cls: 'storyteller-modal-btn', text: 'Cancel' });
+        const cancelBtn = footer.createEl('button', { cls: 'storyteller-modal-btn', text: tr('cancel') });
         cancelBtn.addEventListener('click', () => this.close());
 
-        const saveBtn = footer.createEl('button', { cls: 'storyteller-modal-btn mod-cta', text: 'Save' });
+        const saveBtn = footer.createEl('button', { cls: 'storyteller-modal-btn mod-cta', text: tr('save') });
         saveBtn.addEventListener('click', () => { void this.save(); });
     }
 
@@ -123,18 +122,18 @@ export class BranchEditorModal extends Modal {
 
     private renderChoicesTab(container: HTMLElement): void {
         const lengthSetting = new Setting(container)
-            .setName('Scene length')
-            .setDesc(SCENE_LENGTH_HELP);
+            .setName(tr('sceneLength'))
+            .setDesc(tr('sceneLengthHelp'));
         lengthSetting.addText(text => text
-            .setPlaceholder('Like 2 hours')
+            .setPlaceholder(tr('sceneLengthPh'))
             .setValue(this.sceneLength ?? '')
             .onChange(value => {
                 this.sceneLength = value.trim() || undefined;
-                lengthSetting.descEl.setText(durationProblem(value, this.calendar) ?? SCENE_LENGTH_HELP);
+                lengthSetting.descEl.setText(durationProblem(value, this.calendar) ?? tr('sceneLengthHelp'));
             }));
 
         if (this.branches.length === 0) {
-            container.createEl('p', { cls: 'storyteller-modal-list-empty', text: 'No choices yet. Click "add choice" to begin.' });
+            container.createEl('p', { cls: 'storyteller-modal-list-empty', text: tr('branchNoChoices') });
         }
 
         const listEl = container.createDiv('storyteller-branch-editor-list');
@@ -142,7 +141,7 @@ export class BranchEditorModal extends Modal {
 
         new Setting(container)
             .addButton(btn => btn
-                .setButtonText('Add choice')
+                .setButtonText(tr('branchAddChoice'))
                 .setIcon('plus')
                 .onClick(() => {
                     this.branches.push({ id: `branch-${Date.now()}`, label: 'New choice' });
@@ -159,7 +158,7 @@ export class BranchEditorModal extends Modal {
 
             // Reorder buttons
             const reorder = card.createDiv('storyteller-branch-reorder');
-            const upBtn = reorder.createEl('button', { attr: { 'aria-label': 'Move up' } });
+            const upBtn = reorder.createEl('button', { attr: { 'aria-label': tr('moveUp') } });
             setIcon(upBtn, 'arrow-up');
             upBtn.disabled = i === 0;
             upBtn.addEventListener('click', () => {
@@ -168,7 +167,7 @@ export class BranchEditorModal extends Modal {
                     this.renderBranchList(container);
                 }
             });
-            const downBtn = reorder.createEl('button', { attr: { 'aria-label': 'Move down' } });
+            const downBtn = reorder.createEl('button', { attr: { 'aria-label': tr('moveDown') } });
             setIcon(downBtn, 'arrow-down');
             downBtn.disabled = i === this.branches.length - 1;
             downBtn.addEventListener('click', () => {
@@ -182,18 +181,18 @@ export class BranchEditorModal extends Modal {
 
             // Label
             new Setting(fields)
-                .setName('Label')
+                .setName(tr('label'))
                 .addText(t => t.setValue(branch.label).onChange(v => { branch.label = v; }));
 
             // Target scene
             new Setting(fields)
-                .setName('Target scene')
-                .addText(t => t.setValue(branch.target ?? '').setPlaceholder('Scene name').onChange(v => { branch.target = v || undefined; }));
+                .setName(tr('branchTargetScene'))
+                .addText(t => t.setValue(branch.target ?? '').setPlaceholder(tr('branchSceneNamePh')).onChange(v => { branch.target = v || undefined; }));
             new Setting(fields)
-                .setName('Target scene (linked)')
-                .setDesc('Uses scene ID to stay valid after renames.')
+                .setName(tr('branchTargetSceneLinked'))
+                .setDesc(tr('branchUsesSceneId'))
                 .addDropdown(dd => {
-                    dd.addOption('', 'None');
+                    dd.addOption('', tr('none'));
                     for (const scene of this.sceneOptions) {
                         if (!scene.id) continue;
                         dd.addOption(scene.id, scene.name);
@@ -211,34 +210,34 @@ export class BranchEditorModal extends Modal {
 
             // Dice condition (collapsible toggle)
             const diceToggle = fields.createEl('details', { cls: 'storyteller-branch-dice-details' });
-            diceToggle.createEl('summary', { text: 'Dice condition' });
+            diceToggle.createEl('summary', { text: tr('branchDiceCondition') });
             if (branch.dice) diceToggle.setAttribute('open', '');
 
             const diceRow = diceToggle.createDiv('storyteller-branch-dice-row');
 
             new Setting(diceRow)
-                .setName('Dice')
+                .setName(tr('branchDice'))
                 .addDropdown(dd => {
-                    dd.addOption('', 'None');
+                    dd.addOption('', tr('none'));
                     for (const d of DICE_TYPES) dd.addOption(d, d);
                     dd.setValue(branch.dice ?? '');
                     dd.onChange(v => { branch.dice = (v || undefined) as SceneBranch['dice']; });
                 });
 
             new Setting(diceRow)
-                .setName('Stat')
+                .setName(tr('branchStat'))
                 .addDropdown(dd => {
-                    dd.addOption('', 'None');
+                    dd.addOption('', tr('none'));
                     for (const s of STAT_TYPES) dd.addOption(s, s.toUpperCase());
                     dd.setValue(branch.stat ?? '');
                     dd.onChange(v => { branch.stat = (v || undefined) as SceneBranch['stat']; });
                 });
 
             new Setting(diceRow)
-                .setName('Threshold (≥)')
+                .setName(tr('branchThreshold'))
                 .addText(t => t
                     .setValue(branch.threshold != null ? String(branch.threshold) : '')
-                    .setPlaceholder('E.g. 14')
+                    .setPlaceholder(tr('branchThresholdPh'))
                     .onChange(v => {
                         const n = parseInt(v);
                         branch.threshold = isNaN(n) ? undefined : n;
@@ -246,12 +245,12 @@ export class BranchEditorModal extends Modal {
                 );
 
             new Setting(diceRow)
-                .setName('On fail')
-                .addText(t => t.setValue(branch.fail ?? '').setPlaceholder('Scene name (or blank)').onChange(v => { branch.fail = v || undefined; }));
+                .setName(tr('branchOnFail'))
+                .addText(t => t.setValue(branch.fail ?? '').setPlaceholder(tr('branchFailScenePh')).onChange(v => { branch.fail = v || undefined; }));
             new Setting(diceRow)
-                .setName('Fail scene (linked)')
+                .setName(tr('branchFailSceneLinked'))
                 .addDropdown(dd => {
-                    dd.addOption('', 'None');
+                    dd.addOption('', tr('none'));
                     for (const scene of this.sceneOptions) {
                         if (!scene.id) continue;
                         dd.addOption(scene.id, scene.name);
@@ -268,28 +267,28 @@ export class BranchEditorModal extends Modal {
                 });
 
             new Setting(diceRow)
-                .setName('Fail mode')
+                .setName(tr('branchFailMode'))
                 .addDropdown(dd => {
-                    dd.addOption('loop', 'Loop (try again)');
-                    dd.addOption('scene', 'Go to fail scene');
-                    dd.addOption('continue', 'Narrate and continue');
+                    dd.addOption('loop', tr('branchFailModeLoop'));
+                    dd.addOption('scene', tr('branchFailModeScene'));
+                    dd.addOption('continue', tr('branchFailModeContinue'));
                     dd.setValue(branch.failMode ?? 'loop');
                     dd.onChange(v => { branch.failMode = v as SceneBranch['failMode']; });
                 });
 
             // Item gate
             new Setting(fields)
-                .setName('Requires item')
-                .addText(t => t.setValue(branch.requiresItem ?? '').setPlaceholder('Item name').onChange(v => { branch.requiresItem = v || undefined; }));
+                .setName(tr('branchRequiresItem'))
+                .addText(t => t.setValue(branch.requiresItem ?? '').setPlaceholder(tr('branchItemNamePh')).onChange(v => { branch.requiresItem = v || undefined; }));
 
             new Setting(fields)
-                .setName('Requires character')
-                .addText(t => t.setValue(branch.requiresCharacter ?? '').setPlaceholder('Character name').onChange(v => { branch.requiresCharacter = v || undefined; }));
+                .setName(tr('branchRequiresCharacter'))
+                .addText(t => t.setValue(branch.requiresCharacter ?? '').setPlaceholder(tr('branchCharacterNamePh')).onChange(v => { branch.requiresCharacter = v || undefined; }));
             new Setting(fields)
-                .setName('Requires character (linked)')
-                .setDesc('Uses character ID to survive renames.')
+                .setName(tr('branchRequiresCharacterLinked'))
+                .setDesc(tr('branchUsesCharacterId'))
                 .addDropdown(dd => {
-                    dd.addOption('', 'None');
+                    dd.addOption('', tr('none'));
                     for (const character of this.characterOptions) {
                         if (!character.id) continue;
                         dd.addOption(character.id, character.name);
@@ -306,20 +305,20 @@ export class BranchEditorModal extends Modal {
                 });
 
             new Setting(fields)
-                .setName('Requires flag')
-                .addText(t => t.setValue(branch.requiresFlag ?? '').setPlaceholder('Flag').onChange(v => { branch.requiresFlag = v || undefined; }));
+                .setName(tr('branchRequiresFlag'))
+                .addText(t => t.setValue(branch.requiresFlag ?? '').setPlaceholder(tr('branchFlagPh')).onChange(v => { branch.requiresFlag = v || undefined; }));
 
             new Setting(fields)
-                .setName('Requires flag not set')
-                .setDesc('Block the choice while this flag is set. An encounter result sets one, such as the wolves row.')
-                .addText(t => t.setValue(branch.requiresNoFlag ?? '').setPlaceholder('Flag').onChange(v => { branch.requiresNoFlag = v || undefined; }));
+                .setName(tr('branchRequiresFlagNotSet'))
+                .setDesc(tr('branchRequiresFlagNotSetDesc'))
+                .addText(t => t.setValue(branch.requiresNoFlag ?? '').setPlaceholder(tr('branchFlagPh')).onChange(v => { branch.requiresNoFlag = v || undefined; }));
 
             new Setting(fields)
-                .setName('Requires stat min')
-                .setDesc('Only used when stat is set.')
+                .setName(tr('branchRequiresStatMin'))
+                .setDesc(tr('branchRequiresStatMinDesc'))
                 .addText(t => t
                     .setValue(branch.requiresStatMin != null ? String(branch.requiresStatMin) : '')
-                    .setPlaceholder('E.g. 12')
+                    .setPlaceholder(tr('branchRequiresStatPh'))
                     .onChange(v => {
                         const n = parseInt(v);
                         branch.requiresStatMin = isNaN(n) ? undefined : n;
@@ -327,10 +326,10 @@ export class BranchEditorModal extends Modal {
                 );
 
             new Setting(fields)
-                .setName('Requires group standing')
-                .setDesc('Minimum faction/group standing needed to show or take this choice.')
+                .setName(tr('branchRequiresStanding'))
+                .setDesc(tr('branchRequiresStandingDesc'))
                 .addDropdown(dd => {
-                    dd.addOption('', 'None');
+                    dd.addOption('', tr('none'));
                     for (const group of this.groupOptions) {
                         dd.addOption(group.id, group.name);
                     }
@@ -346,7 +345,7 @@ export class BranchEditorModal extends Modal {
                 })
                 .addText(t => t
                     .setValue(branch.requiresGroupStandingMin != null ? String(branch.requiresGroupStandingMin) : '')
-                    .setPlaceholder('Min standing')
+                    .setPlaceholder(tr('branchMinStandingPh'))
                     .onChange(v => {
                         const n = parseInt(v);
                         branch.requiresGroupStandingMin = isNaN(n) ? undefined : n;
@@ -354,10 +353,10 @@ export class BranchEditorModal extends Modal {
                 );
 
             new Setting(fields)
-                .setName('Requires discovered lore')
-                .setDesc('Compendium entry that must already be revealed.')
+                .setName(tr('branchRequiresLore'))
+                .setDesc(tr('branchRequiresLoreDesc'))
                 .addDropdown(dd => {
-                    dd.addOption('', 'None');
+                    dd.addOption('', tr('none'));
                     for (const entry of this.compendiumOptions) {
                         if (!entry.id) continue;
                         dd.addOption(entry.id, entry.name);
@@ -373,26 +372,26 @@ export class BranchEditorModal extends Modal {
                     });
                 });
 
-            this.renderOutcomeSettings(fields, branch, 'Outcomes');
+            this.renderOutcomeSettings(fields, branch, tr('branchOutcomes'));
 
             new Setting(fields)
-                .setName('Rolls encounter')
-                .setDesc("Roll this scene's encounter table when the choice succeeds. A row that leads to a scene goes there instead of the target.")
+                .setName(tr('branchRollsEncounter'))
+                .setDesc(tr('branchRollsEncounterDesc'))
                 .addToggle(toggle => {
                     toggle.setValue(Boolean(branch.rollsEncounter));
                     toggle.onChange(value => { branch.rollsEncounter = value || undefined; });
                 });
 
             new Setting(fields)
-                .setName('Hidden')
-                .setDesc('Hide this branch from players in campaign play mode.')
+                .setName(tr('branchHidden'))
+                .setDesc(tr('branchHiddenDesc'))
                 .addToggle(toggle => {
                     toggle.setValue(Boolean(branch.hidden));
                     toggle.onChange(value => { branch.hidden = value || undefined; });
                 });
 
             // Delete button
-            const delBtn = card.createEl('button', { cls: 'storyteller-branch-editor-delete', attr: { 'aria-label': 'Delete' } });
+            const delBtn = card.createEl('button', { cls: 'storyteller-branch-editor-delete', attr: { 'aria-label': tr('delete') } });
             setIcon(delBtn, 'trash');
             delBtn.addEventListener('click', () => {
                 this.branches.splice(i, 1);
@@ -415,28 +414,28 @@ export class BranchEditorModal extends Modal {
 
         const outcomeFields = outcomeToggle.createDiv('storyteller-branch-dice-row');
         new Setting(outcomeFields)
-            .setName('Grants item')
-            .addText(t => t.setValue(branch.grantsItem ?? '').setPlaceholder('Item name').onChange(v => { branch.grantsItem = v || undefined; }));
+            .setName(tr('branchGrantsItem'))
+            .addText(t => t.setValue(branch.grantsItem ?? '').setPlaceholder(tr('branchItemNamePh')).onChange(v => { branch.grantsItem = v || undefined; }));
         new Setting(outcomeFields)
-            .setName('Removes item')
-            .addText(t => t.setValue(branch.removesItem ?? '').setPlaceholder('Item name').onChange(v => { branch.removesItem = v || undefined; }));
+            .setName(tr('branchRemovesItem'))
+            .addText(t => t.setValue(branch.removesItem ?? '').setPlaceholder(tr('branchItemNamePh')).onChange(v => { branch.removesItem = v || undefined; }));
         new Setting(outcomeFields)
-            .setName('Grants character')
-            .addText(t => t.setValue(branch.grantsCharacter ?? '').setPlaceholder('Character name').onChange(v => { branch.grantsCharacter = v || undefined; }));
+            .setName(tr('branchGrantsCharacter'))
+            .addText(t => t.setValue(branch.grantsCharacter ?? '').setPlaceholder(tr('branchCharacterNamePh')).onChange(v => { branch.grantsCharacter = v || undefined; }));
         new Setting(outcomeFields)
-            .setName('Removes character')
-            .addText(t => t.setValue(branch.removesCharacter ?? '').setPlaceholder('Character name').onChange(v => { branch.removesCharacter = v || undefined; }));
+            .setName(tr('branchRemovesCharacter'))
+            .addText(t => t.setValue(branch.removesCharacter ?? '').setPlaceholder(tr('branchCharacterNamePh')).onChange(v => { branch.removesCharacter = v || undefined; }));
         new Setting(outcomeFields)
-            .setName('Sets flag')
-            .addText(t => t.setValue(branch.setsFlag ?? '').setPlaceholder('Flag').onChange(v => { branch.setsFlag = v || undefined; }));
+            .setName(tr('branchSetsFlag'))
+            .addText(t => t.setValue(branch.setsFlag ?? '').setPlaceholder(tr('branchFlagPh')).onChange(v => { branch.setsFlag = v || undefined; }));
         new Setting(outcomeFields)
-            .setName('Clears flag')
-            .addText(t => t.setValue(branch.clearsFlag ?? '').setPlaceholder('Flag').onChange(v => { branch.clearsFlag = v || undefined; }));
+            .setName(tr('branchClearsFlag'))
+            .addText(t => t.setValue(branch.clearsFlag ?? '').setPlaceholder(tr('branchFlagPh')).onChange(v => { branch.clearsFlag = v || undefined; }));
         new Setting(outcomeFields)
-            .setName('Change group standing')
-            .setDesc('Adjust a faction/group standing when this happens.')
+            .setName(tr('branchChangeStanding'))
+            .setDesc(tr('branchChangeStandingDesc'))
             .addDropdown(dd => {
-                dd.addOption('', 'None');
+                dd.addOption('', tr('none'));
                 for (const group of this.groupOptions) {
                     dd.addOption(group.id, group.name);
                 }
@@ -452,17 +451,17 @@ export class BranchEditorModal extends Modal {
             })
             .addText(t => t
                 .setValue(branch.groupStandingDelta != null ? String(branch.groupStandingDelta) : '')
-                .setPlaceholder('Delta')
+                .setPlaceholder(tr('branchDeltaPh'))
                 .onChange(v => {
                     const n = parseInt(v);
                     branch.groupStandingDelta = isNaN(n) ? undefined : n;
                 })
             );
         new Setting(outcomeFields)
-            .setName('Reveal lore entry')
-            .setDesc('Compendium entry revealed when this happens.')
+            .setName(tr('branchRevealLore'))
+            .setDesc(tr('branchRevealLoreDesc'))
             .addDropdown(dd => {
-                dd.addOption('', 'None');
+                dd.addOption('', tr('none'));
                 for (const entry of this.compendiumOptions) {
                     if (!entry.id) continue;
                     dd.addOption(entry.id, entry.name);
@@ -478,13 +477,13 @@ export class BranchEditorModal extends Modal {
                 });
             });
         new Setting(outcomeFields)
-            .setName('Triggers event')
-            .addText(t => t.setValue(branch.triggersEvent ?? '').setPlaceholder('Event name').onChange(v => { branch.triggersEvent = v || undefined; }));
+            .setName(tr('branchTriggersEvent'))
+            .addText(t => t.setValue(branch.triggersEvent ?? '').setPlaceholder(tr('branchEventNamePh')).onChange(v => { branch.triggersEvent = v || undefined; }));
         new Setting(outcomeFields)
-            .setName('Triggers event (linked)')
-            .setDesc('Uses event ID to survive renames.')
+            .setName(tr('branchTriggersEventLinked'))
+            .setDesc(tr('branchUsesEventId'))
             .addDropdown(dd => {
-                dd.addOption('', 'None');
+                dd.addOption('', tr('none'));
                 for (const event of this.eventOptions) {
                     if (!event.id) continue;
                     dd.addOption(event.id, event.name);
@@ -500,19 +499,19 @@ export class BranchEditorModal extends Modal {
                 });
             });
         const timeSetting = new Setting(outcomeFields)
-            .setName('Time taken')
-            .setDesc(TIME_TAKEN_HELP);
+            .setName(tr('branchTimeTaken'))
+            .setDesc(tr('branchTimeTakenHelp'));
         timeSetting.addText(t => t
             .setValue(branch.advances ?? '')
-            .setPlaceholder('Like 3 days')
+            .setPlaceholder(tr('branchTimeTakenPh'))
             .onChange(v => {
                 branch.advances = v.trim() || undefined;
-                timeSetting.descEl.setText(durationProblem(v, this.calendar) ?? TIME_TAKEN_HELP);
+                timeSetting.descEl.setText(durationProblem(v, this.calendar) ?? tr('branchTimeTakenHelp'));
             }));
         new Setting(outcomeFields)
-            .setName('Partylog tags')
-            .setDesc('Partylog tags applied to the session, for clocks, party resources and threads.')
-            .addText(t => t.setValue(branch.tags ?? '').setPlaceholder('Tags').onChange(v => { branch.tags = v.trim() || undefined; }));
+            .setName(tr('branchPartylogTags'))
+            .setDesc(tr('branchPartylogTagsDesc'))
+            .addText(t => t.setValue(branch.tags ?? '').setPlaceholder(tr('tags')).onChange(v => { branch.tags = v.trim() || undefined; }));
     }
 
     // ─── Encounter Table Tab ──────────────────────────────────────────────────
@@ -524,7 +523,7 @@ export class BranchEditorModal extends Modal {
         const table = this.encounterTable;
 
         new Setting(container)
-            .setName('Dice type')
+            .setName(tr('branchDiceType'))
             .addDropdown(dd => {
                 for (const d of DICE_TYPES) dd.addOption(d, d);
                 dd.setValue(table.dice);
@@ -532,15 +531,15 @@ export class BranchEditorModal extends Modal {
             });
 
         new Setting(container)
-            .setName('Trigger')
+            .setName(tr('branchTrigger'))
             .addDropdown(dd => {
-                    dd.addOption('manual', 'Manual (DM rolls)');
-                    dd.addOption('on-enter', 'On enter (auto-roll)');
+                    dd.addOption('manual', tr('branchTriggerManual'));
+                    dd.addOption('on-enter', tr('branchTriggerOnEnter'));
                 dd.setValue(table.trigger);
                 dd.onChange(v => { table.trigger = v as EncounterTable['trigger']; });
             });
 
-        container.createEl('h3', { text: 'Roll table rows' });
+        container.createEl('h3', { text: tr('branchRollRows') });
         const rowsEl = container.createDiv('storyteller-encounter-rows');
         const renderRows = () => {
             rowsEl.empty();
@@ -548,27 +547,27 @@ export class BranchEditorModal extends Modal {
                 const r = rowsEl.createDiv('storyteller-encounter-row-editor');
 
                 new Setting(r)
-                    .setName(`Row ${i + 1}`)
-                    .addText(t => t.setValue(String(row.min)).setPlaceholder('Min').onChange(v => { row.min = parseInt(v) || 1; }))
-                    .addText(t => t.setValue(String(row.max)).setPlaceholder('Max').onChange(v => { row.max = parseInt(v) || 1; }))
-                    .addText(t => t.setValue(row.label).setPlaceholder('Event description').onChange(v => { row.label = v; }))
-                    .addText(t => t.setValue(row.target).setPlaceholder('Target scene or "continue"').onChange(v => { row.target = v; }))
+                    .setName(tr('branchRowLabel', String(i + 1)))
+                    .addText(t => t.setValue(String(row.min)).setPlaceholder(tr('branchMinPh')).onChange(v => { row.min = parseInt(v) || 1; }))
+                    .addText(t => t.setValue(String(row.max)).setPlaceholder(tr('branchMaxPh')).onChange(v => { row.max = parseInt(v) || 1; }))
+                    .addText(t => t.setValue(row.label).setPlaceholder(tr('branchEventDescPh')).onChange(v => { row.label = v; }))
+                    .addText(t => t.setValue(row.target).setPlaceholder(tr('branchTargetPh')).onChange(v => { row.target = v; }))
                     .addButton(btn => btn.setIcon('trash').setClass('mod-warning').onClick(() => {
                         table.rows.splice(i, 1);
                         renderRows();
                     }));
                 new Setting(r)
-                    .setName('Result key')
-                    .setDesc(`Choices can require the flag ${encounterFlag(row)} while this is the latest result.`)
-                    .addText(t => t.setValue(row.id ?? '').setPlaceholder('Short key').onChange(v => { row.id = v.trim() || undefined; }));
-                this.renderOutcomeSettings(r, row, 'Effects');
+                    .setName(tr('branchResultKey'))
+                    .setDesc(tr('branchResultKeyDesc', encounterFlag(row)))
+                    .addText(t => t.setValue(row.id ?? '').setPlaceholder(tr('branchResultKeyPh')).onChange(v => { row.id = v.trim() || undefined; }));
+                this.renderOutcomeSettings(r, row, tr('branchEffects'));
             });
         };
         renderRows();
 
         new Setting(container)
             .addButton(btn => btn
-                .setButtonText('Add row')
+                .setButtonText(tr('branchAddRow'))
                 .setIcon('plus')
                 .onClick(() => {
                     const last = table.rows[table.rows.length - 1];
@@ -581,7 +580,7 @@ export class BranchEditorModal extends Modal {
         // Remove entire encounter table button
         new Setting(container)
             .addButton(btn => btn
-                .setButtonText('Remove encounter table')
+                .setButtonText(tr('branchRemoveTable'))
                 .setClass('mod-warning')
                 .onClick(() => {
                     this.encounterTable = null;
@@ -596,14 +595,14 @@ export class BranchEditorModal extends Modal {
     private async save(): Promise<void> {
         const file = this.app.vault.getAbstractFileByPath(normalizePath(this.filePath));
         if (!(file instanceof TFile)) {
-            new Notice('Could not find scene file to save branches.');
+            new Notice(tr('branchSaveNoFile'));
             return;
         }
 
         const issues = this.validateBranches();
         if (issues.length) {
             
-            new Notice(`Branch validation: ${issues.length} warning(s). Check console for details.`);
+            new Notice(tr('branchValidationWarnings', String(issues.length)));
         }
 
         const branchBlock = this.branches.length > 0
@@ -634,7 +633,7 @@ export class BranchEditorModal extends Modal {
         }
 
         this.onSaved();
-        new Notice('Branches saved.');
+        new Notice(tr('branchSaved'));
         this.close();
     }
 

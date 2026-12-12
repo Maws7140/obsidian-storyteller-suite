@@ -10,6 +10,7 @@
 - Add locale integrity and translation runtime tests plus `npm run i18n:report`, and document which text is stored in notes and therefore stays English.
 - Translate the dashboard: every tab, notice, tooltip, empty state and count in the dashboard view, its tab controllers and the writing list now reads from the translation files. Counts use singular and plural forms, and names saved into your story data (draft titles, workflow names) stay unchanged.
 - Translate the campaign view: the rail, quick modes, session header, scene, combat, choices, progress and party panels, the read panel, the player screen menus and every dialog it opens, including the session manager, end of session, interlude and add progress forms. Session log text, Partylog notation and other values written into your notes stay English, so logs from different languages still read the same to the plugin. Chinese is complete; German, Spanish and French fall back to English for the new entries.
+- Translate the scene dialog and the branch and encounter editor: field labels, help text, placeholders, the template picker, the mood and intensity controls, dice conditions, outcome effects, encounter triggers and row controls now read from the translation files. The values stored in a scene file stay English: status, mood keys, failure modes, encounter triggers, section headings and the default branch label, so existing notes and the branch parser are unchanged.
 
 ## 2.0.1
 

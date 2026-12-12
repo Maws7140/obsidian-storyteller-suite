@@ -29,8 +29,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-const SCENE_LENGTH_HELP = 'In-world time a campaign spends here before moving on, when its time moves. A choice can set its own.';
-
 export class SceneModal extends ResponsiveModal {
     plugin: StorytellerSuitePlugin;
     scene: Scene;
@@ -81,11 +79,11 @@ export class SceneModal extends ResponsiveModal {
                                     (variableValues, entityFileNames) => { void (async () => {
                                         try {
                                             await this.applyTemplateToSceneWithVariables(defaultTemplate, variableValues);
-                                            new Notice('Default template applied');
+                                            new Notice(t('sceneDefaultTemplateApplied'));
                                             this.refresh();
                                         } catch {
                                             
-                                            new Notice('Error applying default template');
+                                            new Notice(t('sceneDefaultTemplateError'));
                                         }
                                         resolve();
                                     })(); },
@@ -97,10 +95,10 @@ export class SceneModal extends ResponsiveModal {
                         // No variables, apply directly
                         try {
                             await this.applyTemplateToScene(defaultTemplate);
-                            new Notice('Default template applied');
+                            new Notice(t('sceneDefaultTemplateApplied'));
                         } catch {
                             
-                            new Notice('Error applying default template');
+                            new Notice(t('sceneDefaultTemplateError'));
                         }
                     }
                 }
@@ -110,11 +108,11 @@ export class SceneModal extends ResponsiveModal {
         // --- Template Selector (for new scenes) ---
         if (this.isNew) {
             new Setting(contentEl)
-                .setName('Start from template')
-                .setDesc('Optionally start with a pre-configured scene template')
+                .setName(t('sceneStartFromTemplate'))
+                .setDesc(t('sceneStartFromTemplateDesc'))
                 .addButton(button => button
-                    .setButtonText('Choose template')
-                    .setTooltip('Select a scene template')
+                    .setButtonText(t('sceneChooseTemplate'))
+                    .setTooltip(t('sceneChooseTemplateTooltip'))
                     .onClick(() => {
                         new TemplatePickerModal(
                             this.app,
@@ -137,7 +135,7 @@ export class SceneModal extends ResponsiveModal {
                                                         this.refresh();
                                                     } catch {
                                                         
-                                                        new Notice('Error applying template');
+                                                        new Notice(t('sceneTemplateError'));
                                                     }
                                                     resolve();
                                                 })(); },
@@ -173,7 +171,7 @@ export class SceneModal extends ResponsiveModal {
                 .setName(t('chapter'))
                 .setDesc(this.scene.chapterName || t('none'));
             chapterSetting.addDropdown(async dd => {
-                    dd.addOption('', 'Unassigned');
+                    dd.addOption('', t('unassigned'));
                     const chapters = await this.plugin.listChapters();
                     chapters.forEach(ch => { dd.addOption(ch.id || ch.name, ch.number != null ? `${ch.number}. ${ch.name}` : ch.name); });
                     dd.setValue(this.scene.chapterId || '');
@@ -193,7 +191,7 @@ export class SceneModal extends ResponsiveModal {
             new Setting(contentEl)
                 .setName(t('status'))
                 .addDropdown(dd => dd
-                    .addOptions({ Draft: 'Draft', Outline: 'Outline', WIP: 'WIP', Revised: 'Revised', Final: 'Final' })
+                    .addOptions({ Draft: t('draft'), Outline: t('sceneStatusOutline'), WIP: t('sceneStatusWip'), Revised: t('sceneStatusRevised'), Final: t('sceneStatusFinal') })
                     .setValue(this.scene.status || 'Draft')
                     .onChange(v => this.scene.status = v)
                 );
@@ -201,10 +199,10 @@ export class SceneModal extends ResponsiveModal {
 
         if (this.shows('date')) {
             new Setting(contentEl)
-                .setName('Date')
-                .setDesc('Optional date to show this scene on the timeline (same format as events)')
+                .setName(t('sceneDate'))
+                .setDesc(t('sceneDateDesc'))
                 .addText(text => text
-                    .setPlaceholder('E.g. 2024-01-15 or year 3, day 12')
+                    .setPlaceholder(t('sceneDatePh'))
                     .setValue(this.scene.date || '')
                     .onChange(v => { this.scene.date = v.trim() || undefined; })
                 );
@@ -213,10 +211,10 @@ export class SceneModal extends ResponsiveModal {
         if (this.shows('synopsis')) {
             // Synopsis
             new Setting(contentEl)
-                .setName('Synopsis')
+                .setName(t('sceneSynopsis'))
                 .setClass('storyteller-modal-setting-vertical')
                 .addTextArea(ta => {
-                    ta.setPlaceholder('One-line summary of this scene…')
+                    ta.setPlaceholder(t('sceneSynopsisPh'))
                       .setValue(this.scene.synopsis || '')
                       .onChange(v => { this.scene.synopsis = v.trim() || undefined; });
                     ta.inputEl.rows = 3;
@@ -226,8 +224,8 @@ export class SceneModal extends ResponsiveModal {
         // --- Point of view and mood ---
         const povSection = ['povCharacter', 'emotion', 'intensity', 'priority'].some(k => this.shows(k))
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Point of view and mood',
-                description: 'Whose eyes the scene is told through, and how charged it feels',
+                title: t('scenePovSection'),
+                description: t('scenePovSectionDesc'),
                 icon: 'eye',
                 open: Boolean(this.scene.povCharacter || this.scene.emotion || this.scene.intensity != null || this.scene.priority != null),
             })
@@ -236,13 +234,13 @@ export class SceneModal extends ResponsiveModal {
         if (povSection && this.shows('povCharacter')) {
             // POV character
             const povSetting = new Setting(povSection)
-                .setName('Pov character')
-                .setDesc(this.scene.povCharacter || 'None');
+                .setName(t('scenePovCharacter'))
+                .setDesc(this.scene.povCharacter || t('none'));
             let setPovButton: ButtonComponent | null = null;
             let clearPovButton: ButtonComponent | null = null;
             const updatePovSetting = () => {
-                povSetting.descEl.setText(this.scene.povCharacter || 'None');
-                setPovButton?.setButtonText(this.scene.povCharacter ? 'Change' : 'Set POV');
+                povSetting.descEl.setText(this.scene.povCharacter || t('none'));
+                setPovButton?.setButtonText(this.scene.povCharacter ? t('scenePovChange') : t('scenePovSet'));
                 clearPovButton?.setDisabled(!this.scene.povCharacter);
             };
             povSetting
@@ -259,7 +257,7 @@ export class SceneModal extends ResponsiveModal {
                     clearPovButton = btn;
                     btn
                         .setIcon('cross')
-                        .setTooltip('Clear pov')
+                        .setTooltip(t('scenePovClear'))
                         .onClick(() => {
                             this.scene.povCharacter = undefined;
                             updatePovSetting();
@@ -271,20 +269,20 @@ export class SceneModal extends ResponsiveModal {
         if (povSection && this.shows('emotion')) {
             // Emotion
             new Setting(povSection)
-                .setName('Emotional tone')
+                .setName(t('sceneEmotion'))
                 .addDropdown(dd => dd
                     .addOptions({
-                        '': '— none —',
-                        tense: 'Tense',
-                        joyful: 'Joyful',
-                        sorrowful: 'Sorrowful',
-                        mysterious: 'Mysterious',
-                        hopeful: 'Hopeful',
-                        fearful: 'Fearful',
-                        angry: 'Angry',
-                        romantic: 'Romantic',
-                        melancholic: 'Melancholic',
-                        neutral: 'Neutral',
+                        '': t('sceneEmotionNone'),
+                        tense: t('sceneEmotionTense'),
+                        joyful: t('sceneEmotionJoyful'),
+                        sorrowful: t('sceneEmotionSorrowful'),
+                        mysterious: t('sceneEmotionMysterious'),
+                        hopeful: t('sceneEmotionHopeful'),
+                        fearful: t('sceneEmotionFearful'),
+                        angry: t('sceneEmotionAngry'),
+                        romantic: t('sceneEmotionRomantic'),
+                        melancholic: t('sceneEmotionMelancholic'),
+                        neutral: t('sceneEmotionNeutral'),
                     })
                     .setValue(this.scene.emotion || '')
                     .onChange(v => { this.scene.emotion = (v || undefined) as Scene['emotion']; })
@@ -294,15 +292,15 @@ export class SceneModal extends ResponsiveModal {
         if (povSection && this.shows('intensity')) {
             // Intensity
             new Setting(povSection)
-                .setName(`Intensity: ${this.scene.intensity ?? 0}`)
-                .setDesc('Narrative intensity — calm (−10) to climactic (+10)')
+                .setName(t('sceneIntensityLabel', String(this.scene.intensity ?? 0)))
+                .setDesc(t('sceneIntensityDesc'))
                 .addSlider(sl => sl
                     .setLimits(-10, 10, 1)
                     .setValue(this.scene.intensity ?? 0)
                     .onChange(v => {
                         this.scene.intensity = v;
                         sl.sliderEl.closest('.setting-item')?.querySelector('.setting-item-name')!
-                            .setText(`Intensity: ${v}`);
+                            .setText(t('sceneIntensityLabel', String(v)));
                     })
                 );
         }
@@ -324,8 +322,8 @@ export class SceneModal extends ResponsiveModal {
         const showsBranches = this.shows('branches') && !this.isNew && Boolean(this.scene.filePath);
         const contentSection = this.shows('content') || this.shows('beats') || showsBranches
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Content and beats',
-                description: 'The scene prose, its beat sheet, and any branches',
+                title: t('sceneContentSection'),
+                description: t('sceneContentSectionDesc'),
                 icon: 'list-ordered',
                 open: true, // the scene prose is the main thing written here
             })
@@ -372,7 +370,7 @@ export class SceneModal extends ResponsiveModal {
         const linksSection = showsLinks
             ? createCollapsibleModalSection(contentEl, {
                 title: t('links'),
-                description: 'Characters, places, events, items and groups this scene involves',
+                description: t('sceneLinksSectionDesc'),
                 icon: 'link',
                 open: Boolean(
                     this.scene.linkedCharacters?.length || this.scene.linkedLocations?.length
@@ -437,8 +435,7 @@ export class SceneModal extends ResponsiveModal {
                     const trackedOwner = getTrackedItemOwner(item, characters);
                     if (trackedOwner) {
                         new Notice(
-                            `${item.name} is currently in ${trackedOwner}'s inventory. ` +
-                            `You can still link it to this scene, but ownership remains tracked on the character.`,
+                            t('sceneItemOwnedNotice', item.name, trackedOwner),
                             7000
                         );
                     }
@@ -466,8 +463,8 @@ export class SceneModal extends ResponsiveModal {
         // --- Setup and payoff scene links ---
         const setupSection = ['setupScenes', 'payoffScenes'].some(k => this.shows(k))
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Setup and payoff',
-                description: 'Scenes this one plants seeds for, and scenes that pay its seeds off',
+                title: t('sceneSetupSection'),
+                description: t('sceneSetupSectionDesc'),
                 icon: 'git-merge',
                 open: Boolean(this.scene.setupScenes?.length || this.scene.payoffScenes?.length),
             })
@@ -475,11 +472,11 @@ export class SceneModal extends ResponsiveModal {
 
         if (setupSection && this.shows('setupScenes')) {
             const setupSetting = new Setting(setupSection)
-                .setName('Sets up scenes')
-                .setDesc('This scene plants seeds paid off by these scenes');
+                .setName(t('sceneSetsUpScenes'))
+                .setDesc(t('sceneSetsUpScenesDesc'));
             const setupListEl = setupSetting.controlEl.createDiv('storyteller-modal-linked-entities');
             this.renderLinkedEntities(setupListEl, this.scene.setupScenes, 'setupScenes');
-            setupSetting.addButton(btn => btn.setButtonText('Add').onClick(() => {
+            setupSetting.addButton(btn => btn.setButtonText(t('add')).onClick(() => {
                 new SceneSuggestModal(this.app, this.plugin, (sc) => {
                     if (!Array.isArray(this.scene.setupScenes)) this.scene.setupScenes = [];
                     if (!this.scene.setupScenes.includes(sc.name)) this.scene.setupScenes.push(sc.name);
@@ -490,11 +487,11 @@ export class SceneModal extends ResponsiveModal {
 
         if (setupSection && this.shows('payoffScenes')) {
             const payoffSetting = new Setting(setupSection)
-                .setName('Paid off by scenes')
-                .setDesc('These scenes resolve what this scene foreshadows');
+                .setName(t('scenePaidOffByScenes'))
+                .setDesc(t('scenePaidOffByScenesDesc'));
             const payoffListEl = payoffSetting.controlEl.createDiv('storyteller-modal-linked-entities');
             this.renderLinkedEntities(payoffListEl, this.scene.payoffScenes, 'payoffScenes');
-            payoffSetting.addButton(btn => btn.setButtonText('Add').onClick(() => {
+            payoffSetting.addButton(btn => btn.setButtonText(t('add')).onClick(() => {
                 new SceneSuggestModal(this.app, this.plugin, (sc) => {
                     if (!Array.isArray(this.scene.payoffScenes)) this.scene.payoffScenes = [];
                     if (!this.scene.payoffScenes.includes(sc.name)) this.scene.payoffScenes.push(sc.name);
@@ -506,8 +503,8 @@ export class SceneModal extends ResponsiveModal {
         // --- Campaign ---
         const campaignSection = this.shows('campaignBoardMapId') || this.shows('playDuration')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Campaign',
-                description: 'How Campaign mode plays this scene',
+                title: t('sceneCampaignSection'),
+                description: t('sceneCampaignSectionDesc'),
                 icon: 'clapperboard',
                 open: Boolean(this.scene.campaignBoardMapId || this.scene.playDuration),
             })
@@ -516,24 +513,24 @@ export class SceneModal extends ResponsiveModal {
         if (campaignSection && this.shows('playDuration')) {
             const calendar = new CalendarRegistry(this.plugin).getActiveCalendar();
             const lengthSetting = new Setting(campaignSection)
-                .setName('Scene length')
-                .setDesc(SCENE_LENGTH_HELP);
+                .setName(t('sceneLength'))
+                .setDesc(t('sceneLengthHelp'));
             lengthSetting.addText(text => {
-                text.setPlaceholder('Like 2 hours')
+                text.setPlaceholder(t('sceneLengthPh'))
                     .setValue(this.scene.playDuration || '')
                     .onChange(value => {
                         this.scene.playDuration = value.trim() || undefined;
-                        lengthSetting.descEl.setText(durationProblem(value, calendar) ?? SCENE_LENGTH_HELP);
+                        lengthSetting.descEl.setText(durationProblem(value, calendar) ?? t('sceneLengthHelp'));
                     });
             });
         }
 
         if (campaignSection && this.shows('campaignBoardMapId')) {
             const campaignBoardSetting = new Setting(campaignSection)
-                .setName('Campaign board map')
-                .setDesc('Optional image map override for campaign mode. Leave empty to use the scene location map.');
+                .setName(t('sceneBoardMap'))
+                .setDesc(t('sceneBoardMapDesc'));
             campaignBoardSetting.addDropdown(async dd => {
-                dd.addOption('', 'Auto-detect from scene location');
+                dd.addOption('', t('sceneBoardAuto'));
                 const maps = await this.plugin.listMaps().catch(() => [] as StoryMap[]);
                 const imageMaps = maps
                     .filter(map => (map.type ?? 'image') === 'image')
@@ -542,8 +539,8 @@ export class SceneModal extends ResponsiveModal {
                     const selected = imageMaps.find(map => (map.id || map.name) === value);
                     campaignBoardSetting.descEl.setText(
                         selected
-                            ? `Campaign mode will open "${selected.name}" for this scene.`
-                            : 'Optional image map override for Campaign mode. Leave empty to use the scene location map.'
+                            ? t('sceneBoardSelected', selected.name)
+                            : t('sceneBoardMapDesc')
                     );
                 };
                 for (const map of imageMaps) {
@@ -562,8 +559,8 @@ export class SceneModal extends ResponsiveModal {
         // --- Media and tags ---
         const mediaSection = this.shows('profileImage') || this.shows('tags') || this.shows('icon')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Media and tags',
-                description: 'Icon, cover image and tags for filtering',
+                title: t('sceneMediaSection'),
+                description: t('sceneMediaSectionDesc'),
                 icon: 'image',
                 open: Boolean(this.scene.profileImagePath || this.scene.tags?.length || this.scene.icon),
             })
@@ -651,7 +648,7 @@ export class SceneModal extends ResponsiveModal {
             itemEl.createSpan({ text: item });
             new ButtonComponent(itemEl)
                 .setClass('storyteller-modal-list-remove')
-                .setTooltip(`Remove ${item}`)
+                .setTooltip(t('removeNamed', item))
                 .setIcon('cross')
                 .onClick(() => {
                     // Remove the item from the appropriate array
@@ -716,7 +713,7 @@ export class SceneModal extends ResponsiveModal {
 
     private async applyTemplateToScene(template: Template): Promise<void> {
         if (!template.entities.scenes || template.entities.scenes.length === 0) {
-            new Notice('This template does not contain any scenes');
+            new Notice(t('sceneTemplateNoScenes'));
             return;
         }
 
@@ -726,7 +723,7 @@ export class SceneModal extends ResponsiveModal {
 
     private async applyTemplateToSceneWithVariables(template: Template, variableValues: Record<string, TemplateVariableValue>): Promise<void> {
         if (!template.entities.scenes || template.entities.scenes.length === 0) {
-            new Notice('This template does not contain any scenes');
+            new Notice(t('sceneTemplateNoScenes'));
             return;
         }
 
@@ -840,7 +837,7 @@ export class SceneModal extends ResponsiveModal {
         const hdr = section.createDiv('storyteller-branches-section-header');
         const iconSpan = hdr.createSpan();
         void import('obsidian').then(({ setIcon }) => setIcon(iconSpan, 'git-branch'));
-        hdr.createSpan({ text: ' Branches' });
+        hdr.createSpan({ text: ` ${t('sceneBranches')}` });
 
         const summaryEl = section.createDiv('storyteller-branches-summary');
 
@@ -853,7 +850,7 @@ export class SceneModal extends ResponsiveModal {
                         const branches = extractBranchesFromMarkdown(content);
                         summaryEl.empty();
                         if (branches.length === 0) {
-                            summaryEl.createEl('p', { cls: 'storyteller-modal-list-empty', text: 'No branches defined.' });
+                            summaryEl.createEl('p', { cls: 'storyteller-modal-list-empty', text: t('sceneNoBranches') });
                         } else {
                             for (const b of branches) {
                                 const row = summaryEl.createDiv('storyteller-branch-summary-row');
@@ -870,7 +867,7 @@ export class SceneModal extends ResponsiveModal {
 
         new Setting(section)
             .addButton(btn => btn
-                .setButtonText('Edit branches & encounter table')
+                .setButtonText(t('sceneEditBranches'))
                 .setIcon('pencil')
                 .onClick(() => {
                     void import('./BranchEditorModal').then(({ BranchEditorModal }) => {
