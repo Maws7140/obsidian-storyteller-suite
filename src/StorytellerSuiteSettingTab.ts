@@ -230,7 +230,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         try {
             containerEl.empty();
             containerEl.addClass('sts-settings-root');
-            new Setting(containerEl).setName("Storyteller could not draw this page").setHeading();
+            new Setting(containerEl).setName(t('settingsErrorHeading')).setHeading();
             containerEl.createEl('pre', {
                 text: msg,
                 cls: 'setting-item-description',
@@ -307,7 +307,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             // Surface a message instead of leaving the settings pane blank.
             container.empty();
             container.createEl('p', {
-                text: `Could not render this settings section: ${error instanceof Error ? error.message : String(error)}`,
+                text: t('settingsSectionRenderFailed', error instanceof Error ? error.message : String(error)),
                 cls: 'setting-item-description'
             });
         }
@@ -320,7 +320,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         panel.addClass('is-hidden');
         setting.addExtraButton(btn => btn
             .setIcon('info')
-            .setTooltip('More info')
+            .setTooltip(t('moreInfo'))
             .onClick(() => panel.toggleClass('is-hidden', !panel.hasClass('is-hidden')))
         );
     }
@@ -395,12 +395,12 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             .setName(name)
             .setDesc(desc)
             .addDropdown(dropdown => {
-                dropdown.addOption('', '— vault root —');
+                dropdown.addOption('', t('vaultRoot'));
                 const folders = this.getVaultFolderPaths();
                 const current = getValue();
                 // Keep the saved value selectable even if that folder no longer exists.
                 if (current && !folders.includes(current)) {
-                    dropdown.addOption(current, `${current} (missing)`);
+                    dropdown.addOption(current, t('settingsMissingFolder', current));
                 }
                 folders.forEach(path => { dropdown.addOption(path, path); });
                 dropdown.setValue(current ?? '');
@@ -518,11 +518,11 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
     // ─── Tab: Dashboard ───────────────────────────────────────────────────────
 
     private renderDashboardTab(container: HTMLElement): void {
-        new Setting(container).setName('Writing goal').setHeading();
+        new Setting(container).setName(t('settingsWritingGoal')).setHeading();
 
         new Setting(container)
-            .setName('Daily writing goal')
-            .setDesc('Number of words to write per day. Set to 0 to hide the goal banner.')
+            .setName(t('settingsDailyWritingGoal'))
+            .setDesc(t('settingsDailyWritingGoalDesc'))
             .addText(text => text
                 .setPlaceholder('1000')
                 .setValue(String(this.plugin.settings.dailyWordCountGoal ?? 0))
@@ -539,8 +539,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             );
 
         new Setting(container)
-            .setName('Writing goal folders')
-            .setDesc('Optional. One folder per line. When set, only Markdown files in these folders count toward the daily writing goal.')
+            .setName(t('settingsWritingGoalFolders'))
+            .setDesc(t('settingsWritingGoalFoldersDesc'))
             .addTextArea(text => {
                 text
                     .setPlaceholder('Drafts\nmanuscript/scenes')
@@ -561,8 +561,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             });
 
         new Setting(container)
-            .setName('Show dashboard accent borders')
-            .setDesc('Enable the colored top border and entity card accent strips in the dashboard.')
+            .setName(t('settingsAccentBorders'))
+            .setDesc(t('settingsAccentBordersDesc'))
             .addToggle(toggle => toggle
                 .setValue(!!this.plugin.settings.dashboardAccentBorders)
                 .onChange(async (value) => {
@@ -578,16 +578,16 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 })
             );
 
-        new Setting(container).setName('Interface').setHeading();
+        new Setting(container).setName(t('settingsInterface')).setHeading();
 
         new Setting(container)
-            .setName('Interface layout')
-            .setDesc('Auto-detect chooses desktop, tablet, or phone layouts from the platform. Force a layout if detection gets it wrong, for example a touch-screen laptop flipping into tablet mode. Existing dialogs pick up the change when reopened.')
+            .setName(t('settingsInterfaceLayout'))
+            .setDesc(t('settingsInterfaceLayoutDesc'))
             .addDropdown(dropdown => dropdown
-                .addOption('auto', 'Auto-detect')
-                .addOption('desktop', 'Desktop')
-                .addOption('tablet', 'Tablet')
-                .addOption('phone', 'Phone')
+                .addOption('auto', t('settingsLayoutAuto'))
+                .addOption('desktop', t('settingsLayoutDesktop'))
+                .addOption('tablet', t('settingsLayoutTablet'))
+                .addOption('phone', t('settingsLayoutPhone'))
                 .setValue(this.plugin.settings.interfaceMode ?? 'auto')
                 .onChange(async (value) => {
                     const mode = value as import('./utils/PlatformUtils').InterfaceLayoutOverride;
@@ -597,18 +597,18 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 })
             );
 
-        new Setting(container).setName('Compile').setHeading();
+        new Setting(container).setName(t('compile')).setHeading();
 
         new Setting(container)
-            .setName('Enable custom JavaScript compile steps')
-            .setDesc('Run the JavaScript code of your custom compile steps during compilation. Warning: this executes arbitrary JavaScript stored in plugin settings, which can sync between devices and travel with imported data. Only enable if you trust every custom step in this vault. When off, custom steps are skipped with a notice.')
+            .setName(t('settingsCustomJsSteps'))
+            .setDesc(t('settingsCustomJsStepsDesc'))
             .addToggle(toggle => toggle
                 .setValue(!!this.plugin.settings.enableCustomCompileJs)
                 .onChange(async (value) => {
                     this.plugin.settings.enableCustomCompileJs = value;
                     await this.plugin.saveSettings();
                     if (value) {
-                        new Notice('Custom compile steps will now execute their JavaScript. Review your steps before compiling.');
+                        new Notice(t('settingsCustomJsStepsOn'));
                     }
                 })
             );
@@ -675,17 +675,15 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         if (fields.length === 0) return;
         container.createEl('p', {
             cls: 'setting-item-description',
-            text: 'Some text fields can be stored as a property instead of a "## Heading" section in the note body. ' +
-                'Notes already saved keep working either way: a property is read first and the section is used when the property is missing. ' +
-                'Turning a switch on moves the text into the property on the next save, and turning it off moves it back into the section on the next save.',
+            text: t('settingsSectionFieldsIntro'),
         });
         const configured = getFrontmatterSectionFields(this.plugin.settings.sectionFieldsInFrontmatter, entityType);
         for (const { field, sectionName } of fields) {
             new Setting(container)
-                .setName(`Store ${sectionName} as a property instead of a note section`)
+                .setName(t('settingsStoreAsProperty', sectionName))
                 .addToggle(toggle => toggle
                     .setValue(configured.includes(field))
-                    .setTooltip(configured.includes(field) ? 'Stored as a property' : 'Stored as a section')
+                    .setTooltip(configured.includes(field) ? t('settingsStoredAsProperty') : t('settingsStoredAsSection'))
                     .onChange(async (value) => {
                         const current = getFrontmatterSectionFields(this.plugin.settings.sectionFieldsInFrontmatter, entityType);
                         const next = value
@@ -712,11 +710,11 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
     // ─── Tab: Modals ──────────────────────────────────────────────────────────
     private renderModalsTab(container: HTMLElement): void {
         container.createEl('p', {
-            text: 'The entity modals ship with every field the plugin knows about. Switch off the ones your project does not use so the modal only asks for what you actually track.',
+            text: t('settingsModalFieldsIntro'),
             cls: 'setting-item-description'
         });
         container.createEl('p', {
-            text: 'Hiding a section only stops it being drawn. Nothing already saved is deleted, so turning a section back on brings its values with it.',
+            text: t('settingsHiddenSectionsNote'),
             cls: 'setting-item-description'
         });
 
@@ -739,7 +737,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                     .setDesc(field.description ?? '')
                     .addToggle(toggle => toggle
                         .setValue(isVisible)
-                        .setTooltip(isVisible ? 'Shown' : 'Hidden')
+                        .setTooltip(isVisible ? t('settingsFieldShown') : t('settingsFieldHidden'))
                         .onChange(async (shown) => {
                             this.plugin.settings.hiddenModalFields = setModalFieldHidden(
                                 this.plugin.settings.hiddenModalFields,
@@ -759,12 +757,10 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             if (DEFAULT_CUSTOM_FIELD_ENTITY_TYPES.includes(entityType)) {
                 const defaults = this.plugin.settings.defaultCustomFields?.[entityType] ?? [];
                 const defaultsSetting = new Setting(container)
-                    .setName('Default custom fields')
-                    .setDesc('One field name per line, for example intent or parents. Every new ' +
-                        MODAL_ENTITY_LABELS[entityType].toLowerCase() +
-                        ' starts with these fields ready to fill in. Existing entities are left alone.')
+                    .setName(t('settingsDefaultCustomFields'))
+                    .setDesc(t('settingsDefaultCustomFieldsDesc', MODAL_ENTITY_LABELS[entityType].toLowerCase()))
                     .addTextArea(text => {
-                        text.setPlaceholder('One field name per line')
+                        text.setPlaceholder(t('settingsOneFieldPerLine'))
                             .setValue(defaults.join('\n'))
                             .onChange(async (value) => {
                                 const check = checkDefaultCustomFieldNames(
@@ -774,7 +770,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                                     this.plugin.getSectionFrontmatterFields(entityType)
                                 );
                                 for (const refused of check.rejected) {
-                                    new Notice(`Default field "${refused.name}" was not saved. ${refused.problem}`);
+                                    new Notice(t('settingsDefaultFieldRefused', refused.name, refused.problem));
                                 }
                                 const names = check.accepted;
                                 const map = { ...(this.plugin.settings.defaultCustomFields ?? {}) };
@@ -798,9 +794,9 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
 
     /** Typed fields the entity modals ask for, per entity type (issue #138). */
     private renderDefinedFieldsSettings(container: HTMLElement): void {
-        new Setting(container).setName('Defined fields').setHeading();
+        new Setting(container).setName(t('settingsDefinedFields')).setHeading();
         container.createEl('p', {
-            text: 'Ask for your own properties with the right input. Text, long text and number work as you expect. A list is comma separated. A link picks one note from the active story, and links picks several. Values are written as top-level properties, for example aliases with a list of names or parents with links. Long text keeps its line breaks in frontmatter, written as a multi-line YAML value. Clearing a field removes its property from the note.',
+            text: t('settingsDefinedFieldsIntro'),
             cls: 'setting-item-description'
         });
 
@@ -809,7 +805,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         const render = (): void => {
             host.empty();
             new Setting(host)
-                .setName('Entity type')
+                .setName(t('settingsEntityType'))
                 .addDropdown(dropdown => {
                     for (const option of DEFINED_FIELD_ENTITY_TYPES) {
                         dropdown.addOption(option.value, option.label);
@@ -844,14 +840,14 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
 
         const list = current();
         if (list.length === 0) {
-            host.createEl('p', { cls: 'setting-item-description', text: 'No defined fields for this entity type yet.' });
+            host.createEl('p', { cls: 'setting-item-description', text: t('settingsNoDefinedFields') });
         }
 
         list.forEach((definition, index) => {
-            const setting = new Setting(host).setName(`Field ${index + 1}`);
+            const setting = new Setting(host).setName(t('settingsFieldNumber', index + 1));
 
             setting.addText(text => {
-                text.setPlaceholder('Property name')
+                text.setPlaceholder(t('settingsPropertyName'))
                     .setValue(definition.key)
                     .onChange(async (value) => {
                         const key = value.trim();
@@ -875,7 +871,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             });
 
             setting.addText(text => text
-                .setPlaceholder('Label (optional)')
+                .setPlaceholder(t('settingsLabelOptional'))
                 .setValue(definition.label ?? '')
                 .onChange(async (value) => {
                     const next = current();
@@ -913,7 +909,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
 
             setting.addExtraButton(button => button
                 .setIcon('arrow-up')
-                .setTooltip('Move up')
+                .setTooltip(t('moveUp'))
                 .setDisabled(index === 0)
                 .onClick(async () => {
                     const next = current();
@@ -923,7 +919,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 }));
             setting.addExtraButton(button => button
                 .setIcon('arrow-down')
-                .setTooltip('Move down')
+                .setTooltip(t('moveDown'))
                 .setDisabled(index === list.length - 1)
                 .onClick(async () => {
                     const next = current();
@@ -933,7 +929,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 }));
             setting.addExtraButton(button => button
                 .setIcon('trash')
-                .setTooltip('Remove field')
+                .setTooltip(t('settingsRemoveField'))
                 .onClick(async () => {
                     const next = current().filter((_, i) => i !== index);
                     await persist(next);
@@ -942,7 +938,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         });
 
         new Setting(host).addButton(button => button
-            .setButtonText('Add field')
+            .setButtonText(t('settingsAddField'))
             .setIcon('plus')
             .onClick(async () => {
                 // A blank row is kept until it is named, and ignored at runtime until then.
@@ -1251,58 +1247,58 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         const activeTheme = calendarRegistry.getActiveTheme();
 
         new Setting(container)
-            .setName('Dating system')
-            .setDesc('Calendar used to parse and display dates for the active story. Use manage calendars to create or edit one.')
+            .setName(t('settingsDatingSystem'))
+            .setDesc(t('settingsDatingSystemDesc'))
             .addDropdown(dropdown => {
                 for (const calendar of calendarRegistry.listCalendars()) dropdown.addOption(calendar.id, calendar.name);
                 dropdown.setValue(activeCalendar.id).onChange(async id => {
                     await calendarRegistry.setActiveCalendar(id);
-                    new Notice(`Dating system changed to ${calendarRegistry.getActiveCalendar().name}`);
+                    new Notice(t('settingsDatingChanged', calendarRegistry.getActiveCalendar().name));
                 });
             })
             .addButton(button => button
-                .setButtonText('Manage calendars')
-                .setTooltip('Create, edit, duplicate, or delete dating systems')
+                .setButtonText(t('settingsManageCalendars'))
+                .setTooltip(t('settingsManageCalendarsDesc'))
                 .onClick(() => {
                     new CalendarManagerModal(this.app, this.plugin, () => this.refreshSettingsView()).open();
                 }))
-            .addExtraButton(button => button.setIcon('copy').setTooltip('Copy calendar share code').onClick(() => { void (async () => {
+            .addExtraButton(button => button.setIcon('copy').setTooltip(t('settingsCopyCalendarShareCode')).onClick(() => { void (async () => {
                 await navigator.clipboard.writeText(encodeShareCode(makeCalendarDocument(calendarRegistry.getActiveCalendar())));
-                new Notice('Calendar share code copied');
+                new Notice(t('settingsCalendarShareCopied'));
             })(); }));
 
         new Setting(container)
-            .setName('Timeline theme')
-            .setDesc('Colours, lane palette, font, shapes and background image of the timeline for this story. Also available from the timeline toolbar.')
+            .setName(t('settingsTimelineTheme'))
+            .setDesc(t('settingsTimelineThemeDesc'))
             .addDropdown(dropdown => {
                 for (const theme of calendarRegistry.listThemes()) dropdown.addOption(theme.id, theme.name);
                 dropdown.setValue(activeTheme.id).onChange(async id => {
                     await calendarRegistry.setActiveTheme(id);
-                    new Notice(`Timeline theme changed to ${calendarRegistry.getActiveTheme().name}`);
+                    new Notice(t('settingsThemeChanged', calendarRegistry.getActiveTheme().name));
                 });
             })
             .addButton(button => button
-                .setButtonText('Manage themes')
-                .setTooltip('Create, edit, duplicate, or delete timeline themes')
+                .setButtonText(t('settingsManageThemes'))
+                .setTooltip(t('settingsManageThemesDesc'))
                 .onClick(() => {
                     new TimelineThemeManagerModal(this.app, this.plugin, () => this.refreshSettingsView()).open();
                 }))
-            .addExtraButton(button => button.setIcon('pencil').setTooltip('Edit this theme').onClick(() => {
+            .addExtraButton(button => button.setIcon('pencil').setTooltip(t('settingsEditThisTheme')).onClick(() => {
                 openActiveTimelineThemeEditor(this.app, this.plugin, () => this.refreshSettingsView());
             }))
-            .addExtraButton(button => button.setIcon('copy').setTooltip('Copy timeline theme share code').onClick(() => { void (async () => {
+            .addExtraButton(button => button.setIcon('copy').setTooltip(t('settingsCopyThemeShareCode')).onClick(() => { void (async () => {
                 await navigator.clipboard.writeText(encodeShareCode(makeThemeDocument(calendarRegistry.getActiveTheme())));
-                new Notice('Timeline theme share code copied');
+                new Notice(t('settingsThemeShareCopied'));
             })(); }));
 
         const activeStory = this.plugin.getActiveStory();
         if (activeStory) {
             const inherited = this.plugin.settings.customTodayISO?.trim();
             new Setting(container)
-                .setName('Today for this story')
-                .setDesc(`Where the now marker sits and what "Jump to today" and relative dates count from in ${activeStory.name}. Type a date in the story's dating system, an ISO date or a BCE year. Leave blank to use ${inherited ? `the default custom today (${inherited})` : 'the system date'}. Also available from the timeline's zoom menu.`)
+                .setName(t('settingsTodayForStory'))
+                .setDesc(t('settingsTodayForStoryDesc', activeStory.name, inherited ? t('settingsDefaultCustomTodayNamed', inherited) : t('settingsSystemDate')))
                 .addText(text => {
-                    text.setPlaceholder(inherited || 'System date')
+                    text.setPlaceholder(inherited || t('settingsSystemDateShort'))
                         .setValue(activeStory.customToday || '')
                         .onChange(async (value) => {
                             await this.plugin.setStoryToday(activeStory.id, value);
@@ -1310,12 +1306,12 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                     // Checked once the field is left, not per keystroke: "2026-0" is unreadable on the way to a good date.
                     text.inputEl.addEventListener('blur', () => {
                         const problem = todayTextProblem(text.getValue(), activeCalendar);
-                        if (problem) new Notice(`${problem} Until it is fixed, this story uses the default today.`);
+                        if (problem) new Notice(t('settingsTodayProblem', problem));
                     });
                 })
                 .addExtraButton(btn => btn
                     .setIcon('reset')
-                    .setTooltip('Use the default today')
+                    .setTooltip(t('settingsUseDefaultToday'))
                     .onClick(async () => {
                         await this.plugin.setStoryToday(activeStory.id, undefined);
                         this.refreshSettingsView();
@@ -1324,19 +1320,19 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
 
         let portableImport = '';
         new Setting(container)
-            .setName('Import dating system or timeline theme')
-            .setDesc('Paste a .storycal.json/.storytl.json document or Storyteller share code, or import the file directly.')
+            .setName(t('settingsImportDatingOrTheme'))
+            .setDesc(t('settingsImportDatingOrThemeDesc'))
             .addTextArea(text => text.setPlaceholder('Storyteller:cal:1:...').onChange(value => { portableImport = value; }))
-            .addButton(button => button.setButtonText('Import').setCta().onClick(async () => {
+            .addButton(button => button.setButtonText(t('importBtn')).setCta().onClick(async () => {
                 try {
                     const imported = await calendarRegistry.importText(portableImport, 'copy');
-                    new Notice(imported.kind === 'storyteller-calendar' ? 'Dating system imported' : 'Timeline theme imported');
+                    new Notice(imported.kind === 'storyteller-calendar' ? t('settingsDatingImported') : t('settingsThemeImported'));
                     this.refreshSettingsView();
                 } catch (error) {
-                    new Notice(`Import failed: ${error instanceof Error ? error.message : String(error)}`);
+                    new Notice(t('settingsImportFailed', error instanceof Error ? error.message : String(error)));
                 }
             }))
-            .addButton(button => button.setButtonText('Import from file…').setTooltip('Choose a .storytl.json or .storycal.json file').onClick(async () => {
+            .addButton(button => button.setButtonText(t('settingsImportFromFile')).setTooltip(t('settingsImportFromFileDesc')).onClick(async () => {
                 if (await importPortableFile(calendarRegistry)) this.refreshSettingsView();
             }));
 
@@ -1378,7 +1374,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                     await this.plugin.saveSettings();
                     // Say so when the value cannot be read, rather than silently using the system clock.
                     if (trimmed && !parseReferenceDate(trimmed)) {
-                        new Notice(`Could not read "${trimmed}" as a date. Use a form such as 2026-03-15, 44 BCE or -0044-03-15. Today is the system date until this is fixed.`);
+                        new Notice(t('settingsDateUnreadable', trimmed));
                     }
                     this.plugin.refreshTimelineViews();
                 }))
@@ -1398,7 +1394,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         new Setting(container)
             .setName(t('defaultTimelineGrouping'))
             .addDropdown(dd => dd
-                .addOptions({ none: t('noGrouping'), location: t('byLocation'), group: t('byGroup'), character: t('byCharacter'), track: 'By Track', item: 'By Item', culture: 'By Culture', magicSystem: 'By Magic System' })
+                .addOptions({ none: t('noGrouping'), location: t('byLocation'), group: t('byGroup'), character: t('byCharacter'), track: t('byTrack'), item: t('byItem'), culture: t('byCulture'), magicSystem: t('byMagicSystem') })
                 .setValue(this.plugin.settings.defaultTimelineGroupMode || 'none')
                 .onChange(async (v) => {
                     this.plugin.settings.defaultTimelineGroupMode = v as TimelineGroupMode;
@@ -1480,11 +1476,11 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 .onChange(async () => { /* no-op stub; future setting */ }));
 
         // Vault note inclusion
-        new Setting(container).setName('Vault note timeline inclusion').setHeading();
+        new Setting(container).setName(t('settingsVaultNoteInclusion')).setHeading();
 
         const watchPropSetting = new Setting(container)
-            .setName('Timeline watch property')
-            .setDesc('Frontmatter property name — any note with this property will appear on the timeline using its value as the date.')
+            .setName(t('settingsWatchProperty'))
+            .setDesc(t('settingsWatchPropertyDesc'))
             .addText(text => text
                 .setPlaceholder('Timeline-date')
                 .setValue(this.plugin.settings.timelineWatchProperty || 'timeline-date')
@@ -1498,8 +1494,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         );
 
         const watchTagSetting = new Setting(container)
-            .setName('Timeline watch tag')
-            .setDesc('Tag to watch — any note with this tag and a frontmatter "date" field will appear on the timeline.')
+            .setName(t('settingsWatchTag'))
+            .setDesc(t('settingsWatchTagDesc'))
             .addText(text => text
                 .setPlaceholder('Timeline')
                 .setValue(this.plugin.settings.timelineWatchTag || 'timeline')
@@ -1517,20 +1513,20 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
 
     /** Timeline icons: which frontmatter keys hold an event or scene icon, and what the timeline shows. */
     private renderTimelineIconSettings(container: HTMLElement): void {
-        new Setting(container).setName('Timeline icons').setHeading();
+        new Setting(container).setName(t('settingsTimelineIcons')).setHeading();
 
         let colorText: TextComponent | undefined;
         const iconSetting = new Setting(container)
-            .setName('Icon property')
-            .setDesc('Frontmatter key that holds an event or scene icon. Changing it does not rewrite existing notes; the plugin reads and writes the new key from then on.');
+            .setName(t('settingsIconProperty'))
+            .setDesc(t('settingsIconPropertyDesc'));
         const errorEl = iconSetting.descEl.createDiv({ cls: ['mod-warning', 'storyteller-hidden'] });
         iconSetting.addText(text => text
-            .setPlaceholder('Property name')
+            .setPlaceholder(t('settingsPropertyName'))
             .setValue(this.plugin.settings.timelineIconProperty || 'icon')
             .onChange(async (v) => {
                 const value = v.trim() || 'icon';
                 if (!isSafeFrontmatterKey(value)) {
-                    errorEl.setText('Use letters, digits, "-" or "_", starting with a letter. Core entity keys such as "name" are not allowed.');
+                    errorEl.setText(t('settingsIconPropertyInvalid'));
                     errorEl.removeClass('storyteller-hidden');
                     return;
                 }
@@ -1541,8 +1537,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             }));
 
         new Setting(container)
-            .setName('Icon colour property')
-            .setDesc('Frontmatter key that holds the icon colour. Leave empty to use the corresponding key, such as iconColor.')
+            .setName(t('settingsIconColorProperty'))
+            .setDesc(t('settingsIconColorPropertyDesc'))
             .addText(text => {
                 colorText = text;
                 text
@@ -1557,8 +1553,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             });
 
         new Setting(container)
-            .setName('Show icons on timelines')
-            .setDesc('Draw each event or scene icon on the timeline. When off, markers are plain dots.')
+            .setName(t('settingsShowIcons'))
+            .setDesc(t('settingsShowIconsDesc'))
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.timelineShowIcons ?? true)
                 .onChange(async (v) => {
@@ -1568,8 +1564,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 }));
 
         new Setting(container)
-            .setName('Use the cover image when there is no icon')
-            .setDesc('Show the cover image as a round thumbnail for events and scenes that have no icon.')
+            .setName(t('settingsCoverFallback'))
+            .setDesc(t('settingsCoverFallbackDesc'))
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.timelineUseCoverImage ?? true)
                 .onChange(async (v) => {
@@ -1596,15 +1592,15 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
 
         if (!migrated && pending.total === 0) return;
 
-        new Setting(container).setName('Timeline storage').setHeading();
+        new Setting(container).setName(t('settingsTimelineStorage')).setHeading();
 
         if (migrated) {
             const setting = new Setting(container)
-                .setName('Eras, tracks and branches are notes')
-                .setDesc('They live in your story folders alongside characters and locations.');
+                .setName(t('settingsTimelineAreNotes'))
+                .setDesc(t('settingsTimelineAreNotesDesc'));
             if (plugin.settings.timelineEntityBackup) {
                 setting.addButton(button => button
-                    .setButtonText('Undo migration')
+                    .setButtonText(t('settingsUndoMigration'))
                     .onClick(() => { void plugin.rollbackTimelineEntityMigration(() => this.refreshSettingsView()); }));
             }
             return;
@@ -1621,12 +1617,12 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             (hasStory ? '' : ' Create a story first: notes need a story folder to live in.');
 
         const setting = new Setting(container)
-            .setName('Eras, tracks and branches are still in plugin settings')
+            .setName(t('settingsTimelineStillInSettings'))
             .setDesc(desc);
 
         if (hasStory) {
             setting.addButton(button => button
-                .setButtonText('Move into notes')
+                .setButtonText(t('settingsMoveIntoNotes'))
                 .setCta()
                 .onClick(() => plugin.openTimelineEntityMigration(() => this.refreshSettingsView())));
         }
@@ -1657,14 +1653,14 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 }));
 
         const leafletSetting = new Setting(container)
-            .setName('Disable Leaflet global exposure')
-            .setDesc('Prevents Storyteller Suite from exposing Leaflet globally. Use if you experience conflicts with the standalone Obsidian Leaflet plugin. Requires plugin reload.')
+            .setName(t('settingsLeafletGlobal'))
+            .setDesc(t('settingsLeafletGlobalDesc'))
             .addToggle(toggle => toggle
                 .setValue(!!this.plugin.settings.disableLeafletGlobalExposure)
                 .onChange(async (value) => {
                     this.plugin.settings.disableLeafletGlobalExposure = value;
                     await this.plugin.saveSettings();
-                    new Notice('Plugin reload required for this setting to take effect. Please restart Obsidian or disable/enable the plugin.');
+                    new Notice(t('settingsReloadRestart'));
                 }));
         this.addInfoToggle(leafletSetting,
             'The standalone "Obsidian Leaflet" plugin and Storyteller Suite both bundle Leaflet. ' +
@@ -1673,11 +1669,11 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         );
 
         // Map tiles
-        new Setting(container).setName('Map tiles').setHeading();
+        new Setting(container).setName(t('settingsMapTiles')).setHeading();
 
         new Setting(container)
-            .setName('Auto-generate tiles')
-            .setDesc('Automatically generate tiles for large images on upload')
+            .setName(t('settingsAutoTiles'))
+            .setDesc(t('settingsAutoTilesDesc'))
             .addToggle(toggle => toggle
                 .setValue((this.plugin.settings.tiling?.autoGenerateThreshold || 0) > 0)
                 .onChange(async (value) => {
@@ -1689,8 +1685,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 }));
 
         new Setting(container)
-            .setName('Size threshold')
-            .setDesc('Generate tiles for images larger than this (width or height in pixels)')
+            .setName(t('settingsTileThreshold'))
+            .setDesc(t('settingsTileThresholdDesc'))
             .addText(text => text
                 .setPlaceholder('2000')
                 .setValue(String(this.plugin.settings.tiling?.autoGenerateThreshold || 2000))
@@ -1706,12 +1702,12 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 }));
 
         new Setting(container)
-            .setName('Tile size')
-            .setDesc('Tile dimensions in pixels (256 is standard, don\'t change unless you know what you\'re doing)')
+            .setName(t('settingsTileSize'))
+            .setDesc(t('settingsTileSizeDesc'))
             .addDropdown(dropdown => dropdown
-                .addOption('128', '128Px')
-                .addOption('256', '256Px (recommended)')
-                .addOption('512', '512Px')
+                .addOption('128', t('settingsTilePx', '128'))
+                .addOption('256', t('settingsTilePxRecommended', '256'))
+                .addOption('512', t('settingsTilePx', '512'))
                 .setValue(String(this.plugin.settings.tiling?.tileSize || 256))
                 .onChange(async (value) => {
                     if (!this.plugin.settings.tiling) {
@@ -1722,8 +1718,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 }));
 
         new Setting(container)
-            .setName('Show progress notifications')
-            .setDesc('Display progress notifications during tile generation')
+            .setName(t('settingsTileProgress'))
+            .setDesc(t('settingsTileProgressDesc'))
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.tiling?.showProgressNotifications ?? true)
                 .onChange(async (value) => {
@@ -1740,11 +1736,11 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
 
     /** Map Ink defaults for new drawing, and the presets saved from the inspector. */
     private renderMapDrawingSettings(container: HTMLElement): void {
-        new Setting(container).setName('Map drawing').setHeading();
+        new Setting(container).setName(t('settingsMapDrawing')).setHeading();
 
         new Setting(container)
-            .setName('Scale new items with the map')
-            .setDesc('New items grow and shrink with the map, like ink on paper. Turn this off for icons that should keep their size on screen. Each item can still change this.')
+            .setName(t('settingsScaleWithMap'))
+            .setDesc(t('settingsScaleWithMapDesc'))
             .addToggle(toggle => toggle
                 .setValue(this.plugin.settings.inkScaleWithMap !== false)
                 .onChange(async (value) => {
@@ -1753,31 +1749,31 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 }));
 
         new Setting(container)
-            .setName('Default text font')
-            .setDesc('The font for new text. Applies to maps opened after the change.')
+            .setName(t('settingsDefaultFont'))
+            .setDesc(t('settingsDefaultFontDesc'))
             .addDropdown(dropdown => dropdown
-                .addOptions({ serif: 'Serif', sans: 'Sans serif', hand: 'Handwritten', mono: 'Monospace' })
+                .addOptions({ serif: t('settingsFontSerif'), sans: t('settingsFontSans'), hand: t('settingsFontHand'), mono: t('settingsFontMono') })
                 .setValue(this.plugin.settings.inkTextFont ?? 'serif')
                 .onChange(async (value) => {
                     this.plugin.settings.inkTextFont = value as 'serif' | 'sans' | 'hand' | 'mono';
                     await this.plugin.saveSettings();
                 }));
 
-        new Setting(container).setName('Saved presets').setHeading();
+        new Setting(container).setName(t('settingsSavedPresets')).setHeading();
         const presets = this.plugin.settings.inkPresets ?? [];
         if (presets.length === 0) {
             new Setting(container)
-                .setName('No saved presets yet')
-                .setDesc('Select an item on a map, open the drawing inspector, and save its style as a preset. Presets are listed here.');
+                .setName(t('settingsNoPresets'))
+                .setDesc(t('settingsNoPresetsDesc'));
         }
         for (const preset of presets) {
             const fit = preset.fits === 'path' ? 'lines' : preset.fits === 'area' ? 'areas' : preset.fits === 'text' ? 'text' : 'stamps';
             new Setting(container)
                 .setName(preset.name)
-                .setDesc(`For ${fit}`)
+                .setDesc(t('settingsPresetFor', fit))
                 .addButton(button => button
                     .setIcon('trash')
-                    .setTooltip(`Delete preset ${preset.name}`)
+                    .setTooltip(t('settingsDeletePreset', preset.name))
                     .onClick(async () => {
                         // Remove in place, so the settings keep the same array.
                         const list = this.plugin.settings.inkPresets;
@@ -1793,14 +1789,14 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         new Setting(container).setName(t('defaultTemplates')).setHeading();
 
         new Setting(container)
-            .setName('Disable automatic folder creation')
-            .setDesc('Prevent the plugin from creating any folders (storytellersuite, templates, entity folders, etc.) on startup. Enable this if you use your own custom folder structure. Folders will still be created when you explicitly create entities. Requires plugin reload.')
+            .setName(t('settingsNoAutoFolders'))
+            .setDesc(t('settingsNoAutoFoldersDesc'))
             .addToggle(toggle => toggle
                 .setValue(!!this.plugin.settings.disableAutoFolderCreation)
                 .onChange(async (value) => {
                     this.plugin.settings.disableAutoFolderCreation = value;
                     await this.plugin.saveSettings();
-                    new Notice('Plugin reload required for this setting to take effect.');
+                    new Notice(t('settingsReloadRequired'));
                 }));
 
         new Setting(container).setDesc(t('defaultTemplatesDesc'));
@@ -1851,16 +1847,16 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
     // ─── Character Sheet Templates section ────────────────────────────────────
 
     private renderCharacterSheetTemplatesSection(container: HTMLElement): void {
-        new Setting(container).setName('Character sheet templates').setHeading();
+        new Setting(container).setName(t('settingsSheetTemplates')).setHeading();
 
         // Default template picker
         new Setting(container)
-            .setName('Default template')
-            .setDesc('Template pre-selected when the sheet preview opens.')
+            .setName(t('settingsDefaultTemplate'))
+            .setDesc(t('settingsDefaultTemplateDesc'))
             .addDropdown(drop => {
                 for (const tpl of BUILT_IN_SHEET_TEMPLATES) drop.addOption(tpl.id, tpl.name);
                 for (const tpl of (this.plugin.settings.characterSheetTemplates ?? [])) {
-                    drop.addOption(tpl.id, `${tpl.name} (Custom)`);
+                    drop.addOption(tpl.id, t('settingsCustomSuffix', tpl.name));
                 }
                 drop.setValue(this.plugin.settings.defaultCharacterSheetTemplateId ?? 'classic');
                 drop.onChange(async value => {
@@ -1879,7 +1875,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
 
         // Custom templates list
         new Setting(container)
-            .setName('Custom templates')
+            .setName(t('settingsCustomTemplates'))
             .setHeading();
 
         this.renderCustomTemplatesList(container);
@@ -1892,7 +1888,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         const customTemplates = this.plugin.settings.characterSheetTemplates ?? [];
 
         if (customTemplates.length === 0) {
-            container.createDiv({ text: 'No custom templates yet.', cls: 'sts-custom-tpl-empty' });
+            container.createDiv({ text: t('settingsNoCustomTemplates'), cls: 'sts-custom-tpl-empty' });
         } else {
             const list = container.createDiv('sts-custom-tpl-list');
             for (const tpl of customTemplates) {
@@ -1903,7 +1899,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
 
                 const actions = row.createDiv('sts-custom-tpl-actions');
 
-                const editBtn = actions.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Edit' } });
+                const editBtn = actions.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('edit') } });
                 setIcon(editBtn, 'pencil');
                 editBtn.addEventListener('click', () => {
                     new CustomSheetTemplateModal(this.app, tpl, updated => { void (async () => {
@@ -1916,7 +1912,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                     })(); }).open();
                 });
 
-                const delBtn = actions.createEl('button', { cls: 'clickable-icon mod-warning', attr: { 'aria-label': 'Delete' } });
+                const delBtn = actions.createEl('button', { cls: 'clickable-icon mod-warning', attr: { 'aria-label': t('delete') } });
                 setIcon(delBtn, 'trash');
                 delBtn.addEventListener('click', () => { void (async () => {
                     this.plugin.settings.characterSheetTemplates = (this.plugin.settings.characterSheetTemplates ?? []).filter(t => t.id !== tpl.id);
@@ -1930,7 +1926,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         }
 
         const addRow = container.createDiv('sts-cstpl-add-btn-row');
-        const addBtn = addRow.createEl('button', { text: '+ add custom template', cls: 'mod-cta' });
+        const addBtn = addRow.createEl('button', { text: t('settingsAddCustomTemplate'), cls: 'mod-cta' });
         addBtn.addEventListener('click', () => {
             new CustomSheetTemplateModal(this.app, null, tpl => { void (async () => {
                 if (!this.plugin.settings.characterSheetTemplates) this.plugin.settings.characterSheetTemplates = [];
@@ -1957,11 +1953,11 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         new Setting(container).setName(t('gallery')).setHeading();
 
         new Setting(container)
-            .setName('Gallery scope')
-            .setDesc('Keep the existing vault-wide gallery, or scope gallery entries by story and book.')
+            .setName(t('settingsGalleryScope'))
+            .setDesc(t('settingsGalleryScopeDesc'))
             .addDropdown(dropdown => dropdown
-                .addOption('vault', 'Vault-wide gallery')
-                .addOption('book', 'Story/book scoped gallery')
+                .addOption('vault', t('settingsGalleryVaultWide'))
+                .addOption('book', t('settingsGalleryScoped'))
                 .setValue(this.plugin.settings.galleryScopeMode ?? 'vault')
                 .onChange(async (value) => {
                     this.plugin.settings.galleryScopeMode = value as 'vault' | 'book';
@@ -1971,8 +1967,8 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
 
         if ((this.plugin.settings.galleryScopeMode ?? 'vault') === 'book') {
             new Setting(container)
-                .setName('Shared gallery stories')
-                .setDesc('Selected stories share visible gallery entries with the active story while scoped mode is enabled.')
+                .setName(t('settingsSharedGallery'))
+                .setDesc(t('settingsSharedGalleryDesc'))
                 .setHeading();
 
             const sharedStoryIds = new Set(this.plugin.settings.gallerySharedStoryIds ?? []);
@@ -1980,7 +1976,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
                 const isActive = story.id === this.plugin.settings.activeStoryId;
                 new Setting(container)
                     .setName(story.name)
-                    .setDesc(isActive ? 'Active story is always included.' : 'Include this story in the current scoped gallery.')
+                    .setDesc(isActive ? t('settingsGalleryActiveStory') : t('settingsGalleryIncludeStory'))
                     .addToggle(toggle => toggle
                         .setValue(isActive || sharedStoryIds.has(story.id))
                         .setDisabled(isActive)
@@ -2002,10 +1998,10 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         );
 
         new Setting(container)
-            .setName('Auto-watch folder')
-            .setDesc('Images placed in this folder are automatically added to the gallery. Leave empty to disable.')
+            .setName(t('settingsGalleryWatch'))
+            .setDesc(t('settingsGalleryWatchDesc'))
             .addText(text => text
-                .setPlaceholder('E.g. Storytellersuite/gallerywatch')
+                .setPlaceholder(t('settingsGalleryWatchPh'))
                 .setValue(this.plugin.settings.galleryWatchFolder ?? '')
                 .onChange(async (value) => {
                     this.plugin.settings.galleryWatchFolder = value;
@@ -2017,38 +2013,38 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
     // Help tab
     private renderHelpTab(container: HTMLElement): void {
         new Setting(container)
-            .setName('Guides')
+            .setName(t('settingsGuides'))
             .setHeading();
 
         new Setting(container)
-            .setName('Open getting started guide')
-            .setDesc('Open the first-run guide that explains setup, stories, books, timeline, maps, campaign play, and compile.')
+            .setName(t('settingsOpenGuide'))
+            .setDesc(t('settingsOpenGuideDesc'))
             .addButton(button => button
-                .setButtonText('Open guide')
+                .setButtonText(t('settingsOpenGuideBtn'))
                 .setCta()
                 .onClick(() => this.plugin.openGettingStartedGuide()));
 
         new Setting(container)
-            .setName('Open update highlights')
-            .setDesc(`Open the latest feature summary for v${this.plugin.manifest.version}.`)
+            .setName(t('settingsOpenHighlights'))
+            .setDesc(t('settingsOpenHighlightsDesc', this.plugin.manifest.version))
             .addButton(button => button
-                .setButtonText('Open highlights')
+                .setButtonText(t('settingsOpenHighlightsBtn'))
                 .onClick(() => this.plugin.openWhatsNewGuide()));
 
         if (TUTORIAL_VIDEO_URL) {
             new Setting(container)
-                .setName('Video tutorial')
-                .setDesc('Watch the video tutorial for Storyteller Suite.')
+                .setName(t('settingsVideoTutorial'))
+                .setDesc(t('settingsVideoTutorialDesc'))
                 .addButton(button => button
-                    .setButtonText('Watch video')
+                    .setButtonText(t('settingsWatchVideo'))
                     .setCta()
                     .onClick(() => window.open(TUTORIAL_VIDEO_URL, '_blank')));
         } else {
             new Setting(container)
-                .setName('Video tutorial')
-                .setDesc('A video tutorial is on its way. It will appear here when it is published.')
+                .setName(t('settingsVideoTutorial'))
+                .setDesc(t('settingsVideoSoon'))
                 .addButton(button => button
-                    .setButtonText('Coming soon')
+                    .setButtonText(t('settingsComingSoon'))
                     .setDisabled(true));
         }
 
@@ -2074,7 +2070,7 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             .setDesc(t('supportDevDesc'))
             .addButton(button => button
                 .setButtonText(t('buyMeACoffee'))
-                .setTooltip('Support on Ko-fi')
+                .setTooltip(t('settingsKofiTooltip'))
                 .onClick(() => window.open('https://ko-fi.com/kingmaws', '_blank'))
             );
 
@@ -2085,22 +2081,22 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
             .setDesc(t('pluginInfoDesc'))
             .addButton(button => button
                 .setButtonText(t('github'))
-                .setTooltip('View source code')
+                .setTooltip(t('settingsSourceTooltip'))
                 .onClick(() => window.open('https://github.com/Maws7140/obsidian-storyteller-suite', '_blank'))
             );
 
         new Setting(container)
-            .setName('Contact')
-            .setDesc('Found a bug or have a feature request? Open an issue on GitHub.')
+            .setName(t('settingsContact'))
+            .setDesc(t('settingsContactDesc'))
             .addButton(button => button
-                .setButtonText('Open an issue')
-                .setTooltip('Report a bug or request a feature')
+                .setButtonText(t('settingsOpenIssue'))
+                .setTooltip(t('settingsIssueTooltip'))
                 .onClick(() => window.open('https://github.com/Maws7140/obsidian-storyteller-suite/issues', '_blank'))
             );
     }
 
     private addTutorialSection(containerEl: HTMLElement): void {
-        new Setting(containerEl).setName('Getting started').setHeading();
+        new Setting(containerEl).setName(t('settingsGettingStarted')).setHeading();
         renderGuideDocument(containerEl, getGettingStartedGuide(this.plugin.manifest.version), {
             collapsible: true,
             openFirstCount: 1,
