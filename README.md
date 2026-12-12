@@ -235,11 +235,11 @@ Suite ships these interface languages:
 
 | Code | Language | Interface strings |
 | --- | --- | --- |
-| `de` | German (Deutsch) | 653 / 1615 (40%) |
-| `en` | English | 1615 / 1615 (100%) |
-| `es` | Spanish (Español) | 606 / 1615 (38%) |
-| `fr` | French (Français) | 609 / 1615 (38%) |
-| `zh` | Chinese (中文) | 1615 / 1615 (100%) |
+| `de` | German (Deutsch) | 653 / 1854 (35%) |
+| `en` | English | 1854 / 1854 (100%) |
+| `es` | Spanish (Español) | 606 / 1854 (33%) |
+| `fr` | French (Français) | 609 / 1854 (33%) |
+| `zh` | Chinese (中文) | 1854 / 1854 (100%) |
 
 An incomplete language falls back to English for the strings it does not have
 yet, so a partly translated interface is safe to use. Run `npm run i18n:report`

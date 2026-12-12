@@ -57,7 +57,7 @@ import { StoryScoped, scopeToStory, stampStory, mergeStoryScoped, backfillStoryI
 import { TimelineEntityStore } from './services/TimelineEntityStore';
 import { serializeCausalityRef, parseCausalityRefs, causalityRefTarget } from './utils/CausalityRefs';
 import { canMigrateWithoutAsking } from './utils/TimelineMigrationPlan';
-import { setLocale, t } from './i18n/strings';
+import { setLocale, t, tPlural } from './i18n/strings';
 import { FolderResolver, FolderResolverOptions, EntityFolderType, StoryFolderOverrides } from './folders/FolderResolver';
 import { PromptModal } from './modals/ui/PromptModal';
 import { ConfirmModal, confirmWithModal } from './modals/ui/ConfirmModal';
@@ -799,8 +799,8 @@ export default class StorytellerSuitePlugin extends Plugin {
         }
         if (errors.length > 0) {
             const message = errors.some(e => e.includes('No active story'))
-                ? 'Custom folders reference {story*}, but no active story is selected. Select or create an active story, then rescan.'
-                : `Could not resolve some folders:\n${errors.join('\n')}`;
+                ? t('foldersMissingActiveStory')
+                : t('folderResolveFailed', errors.join('\n'));
             return { ok: false, results, message };
         }
         return { ok: true, results };
@@ -896,7 +896,7 @@ export default class StorytellerSuitePlugin extends Plugin {
     /** Set a story's own today, or clear it with blank text, and redraw every timeline. */
     async setStoryToday(storyId: string, text: string | undefined): Promise<void> {
         const story = this.settings.stories.find(s => s.id === storyId);
-        if (!story) throw new Error('Story not found');
+        if (!story) throw new Error(t('storyNotFound'));
         story.customToday = text?.trim() || undefined;
         await this.saveSettings();
         this.refreshTimelineViews();
@@ -1437,7 +1437,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 				if (leaf.view instanceof TimelineView) void leaf.view.reloadForStory();
 			});
 		} else {
-			throw new Error('Story not found');
+			throw new Error(t('storyNotFound'));
 		}
 	}
 
@@ -1447,7 +1447,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 	async updateStory(storyId: string, name: string, description?: string, folderOverrides?: StoryFolderOverrides): Promise<void> {
 		const story = this.settings.stories.find(s => s.id === storyId);
 		if (!story) {
-			throw new Error('Story not found');
+			throw new Error(t('storyNotFound'));
 		}
 
 		const oldName = story.name;
@@ -1628,7 +1628,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             }
 
 			
-            new Notice(`Storyteller: Updated links for ${updatedCount} entities.`);
+            new Notice(tPlural('linksUpdatedOne', 'linksUpdatedOther', updatedCount));
 		} catch {
 			// intentional
 			
@@ -1785,17 +1785,17 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// );
 
 		// Add ribbon icon for quick access to dashboard
-		this.addRibbonIcon('book-open', 'Open Storyteller dashboard', () => {
+		this.addRibbonIcon('book-open', t('ribbonOpenDashboard'), () => {
 			void this.activateView();
 		}).addClass('storyteller-suite-ribbon-class');
 
 		// Add ribbon icon for campaign view
-		this.addRibbonIcon('swords', 'Open campaign view', () => {
+		this.addRibbonIcon('swords', t('cmdOpenCampaign'), () => {
 			void this.activateCampaignView();
 		});
 
 		// Add ribbon icon for template library
-		this.addRibbonIcon('layers', 'Apply template to story', async () => {
+		this.addRibbonIcon('layers', t('cmdApplyTemplate'), async () => {
 			const { TemplateLibraryModal } = await import('./modals/TemplateLibraryModal');
 			new TemplateLibraryModal(this.app, this).open();
 		}).addClass('storyteller-suite-template-ribbon');
@@ -1962,12 +1962,12 @@ export default class StorytellerSuitePlugin extends Plugin {
                     refreshViews: () => this.refreshTimelineViews(),
                     reportError: (error) => {
                         console.error('Storyteller Suite: timeline startup failed', error);
-                        new Notice('Storyteller Suite loaded, but timeline initialization failed. See the developer console for details.', 10000);
+                        new Notice(t('startupTimelineFailed'), 10000);
                     },
                 });
             } catch (error) {
                 console.error('Storyteller Suite: story startup failed', error);
-                new Notice('Storyteller Suite loaded, but story discovery failed. See the developer console for details.', 10000);
+                new Notice(t('startupDiscoveryFailed'), 10000);
             }
 
 			// Set up mobile/tablet orientation and resize handlers
@@ -2122,11 +2122,11 @@ export default class StorytellerSuitePlugin extends Plugin {
 			});
 			
 			if (result.newStories.length > 0) {
-				new Notice(`Storyteller: Auto-detected and imported ${result.newStories.length} new story folder(s).`);
+				new Notice(tPlural('autoImportedFoldersOne', 'autoImportedFoldersOther', result.newStories.length));
 			}
 		} catch (error) {
 
-			new Notice(`Storyteller suite: Error discovering stories: ${error instanceof Error ? error.message : String(error)}`);
+			new Notice(t('discoverStoriesError', error instanceof Error ? error.message : String(error)));
 		}
 	}
 
@@ -2142,15 +2142,15 @@ export default class StorytellerSuitePlugin extends Plugin {
 			});
 			
 			if (result.error) {
-				new Notice(`Storyteller: ${result.error}`);
+				new Notice(t('storytellerPrefix', result.error));
 			} else if (result.newStories.length > 0) {
-				new Notice(`Storyteller: Found and imported ${result.newStories.length} new story folder(s).`);
+				new Notice(tPlural('importedFoldersOne', 'importedFoldersOther', result.newStories.length));
 			} else {
-				new Notice('Storyteller: No new story folders found.');
+				new Notice(t('noNewStoryFolders'));
 			}
 		} catch (error) {
 
-			new Notice(`Storyteller suite: Error refreshing stories: ${error instanceof Error ? error.message : String(error)}`);
+			new Notice(t('refreshStoriesError', error instanceof Error ? error.message : String(error)));
 		}
 	}
 
@@ -2166,7 +2166,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             // Resolve all entity folders first; abort with guidance if unresolved
             const resolved = this.resolveAllEntityFoldersOrExplain();
             if (!resolved.ok) {
-                new Notice(resolved.message || 'Unable to resolve custom folders. Select or create an active story and try again.');
+                new Notice(resolved.message || t('resolveFoldersFailed'));
                 return;
             }
             for (const v of Object.values(resolved.results)) {
@@ -2195,14 +2195,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 			this.app.metadataCache.trigger('dataview:refresh-views');
 			this.refreshDashboardActiveTab();
 
-			new Notice(
-				`Storyteller: Custom folders scanned. ` +
-				`Chars ${counts.characters}, Locs ${counts.locations}, Events ${counts.events}, Items ${counts.items}, ` +
-				`Refs ${counts.references}, Chaps ${counts.chapters}, Scenes ${counts.scenes}.`
-			);
+			new Notice(t('foldersScanned', counts.characters, counts.locations, counts.events,
+				counts.items, counts.references, counts.chapters, counts.scenes));
 		} catch (error) {
-
-			new Notice(`Storyteller suite: Error scanning custom folders: ${error instanceof Error ? error.message : String(error)}`);
+			new Notice(t('scanFoldersError', error instanceof Error ? error.message : String(error)));
 		}
 	}
 
@@ -2243,7 +2239,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		}
 
 		if (!bestParent || bestScore === 0) {
-			new Notice('Storyteller: Could not auto-detect a story root. Please set folders manually.');
+			new Notice(t('noStoryRootDetected'));
 			return;
 		}
 
@@ -2285,7 +2281,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		await this.saveSettings();
 
 		// Provide feedback
-		new Notice(`Storyteller: Auto-detected custom folders under "${parentTemplate}" (matches: ${bestScore}).`);
+		new Notice(t('foldersDetected', parentTemplate, bestScore));
 	}
 
 	/** Refresh the dashboard view's active tab, if open */
@@ -2323,7 +2319,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 	private initStatusBar(): void {
 		this.statusBarWordCountEl = this.addStatusBarItem();
 		this.statusBarWordCountEl.addClass('storyteller-wordcount-bar');
-		this.statusBarWordCountEl.title = 'Storyteller Suite: click to open writing analytics';
+		this.statusBarWordCountEl.title = t('statusBarAnalyticsTitle');
 		this.statusBarWordCountEl.setCssStyles({ cursor: 'pointer' });
 		this.statusBarWordCountEl.addEventListener('click', () => { void this.activateAnalyticsView(); });
 
@@ -2346,7 +2342,7 @@ export default class StorytellerSuitePlugin extends Plugin {
         const syncActiveFile = (file: TFile | null): void => {
             this.writingSessionTransition = this.writingSessionTransition
                 .then(() => this.syncWritingSessionForFile(file))
-                .catch(error => { new Notice("Session sync failed: " + (error instanceof Error ? error.message : String(error))); });
+                .catch(error => { new Notice(t('sessionSyncFailed', error instanceof Error ? error.message : String(error))); });
         };
 
         this.registerEvent(
@@ -2452,14 +2448,14 @@ export default class StorytellerSuitePlugin extends Plugin {
 			this.statusBarWordCountEl.empty();
 
 			const docSpan = this.statusBarWordCountEl.createSpan({ cls: 'storyteller-bar-doc' });
-			docSpan.setText(`${wordCount.toLocaleString()} words`);
+			docSpan.setText(t('wordsOnly', wordCount.toLocaleString()));
 
 			if (goal > 0) {
 				this.statusBarWordCountEl.createSpan({ cls: 'storyteller-bar-sep', text: ' · ' });
 				const goalSpan = this.statusBarWordCountEl.createSpan({ cls: 'storyteller-bar-goal' });
 				const pct = Math.min(100, Math.round((todayWords / goal) * 100));
-				const scopeSuffix = countsForGoal ? '' : ' (not counted)';
-				goalSpan.setText(`${todayWords.toLocaleString()} / ${goal.toLocaleString()} today (${pct}%)${scopeSuffix}`);
+				const scopeSuffix = countsForGoal ? '' : t('statusBarNotCounted');
+				goalSpan.setText(t('statusBarGoal', todayWords.toLocaleString(), goal.toLocaleString(), pct, scopeSuffix));
 				if (todayWords >= goal) goalSpan.addClass('storyteller-bar-goal--met');
 			}
 		} catch {
@@ -2475,14 +2471,14 @@ export default class StorytellerSuitePlugin extends Plugin {
 		if (!activeDraft) return;
 
 		new ConfirmModal(this.app, {
-			title: `Add "${file.basename}" to draft?`,
-			body: `"${file.basename}" was created in your scene folder. Add it to "${activeDraft.name}"?`,
-			confirmText: 'Add as scene',
+			title: t('draftAddTitle', file.basename),
+			body: t('draftAddBody', file.basename, activeDraft.name),
+			confirmText: t('draftAddConfirm'),
 			onConfirm: () => { void (async () => {
 				const { SceneOrderManager } = await import('./compile');
 				const manager = new SceneOrderManager(this);
 				await manager.addSceneToDraft(activeDraft, file.basename);
-				new Notice(`Added "${file.basename}" to ${activeDraft.name}`);
+				new Notice(t('draftAdded', file.basename, activeDraft.name));
 				const leaves = this.app.workspace.getLeavesOfType('storyteller-dashboard-view');
 				const dashView = leaves[0]?.view instanceof DashboardView ? leaves[0].view : null;
 					if (dashView) dashView.requestActiveTabRefresh('scene-added');
@@ -2521,7 +2517,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Dashboard command
 		this.addCommand({
 			id: 'open-dashboard-view',
-			name: 'Open dashboard',
+			name: t('cmdOpenDashboard'),
 			callback: () => {
 				void this.activateView();
 			}
@@ -2529,7 +2525,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
         this.addCommand({
             id: 'insert-timeline-block',
-            name: 'Insert timeline block',
+            name: t('cmdInsertTimelineBlock'),
             // Editor command rather than a palette action on the view: the
             // block is a thing you put in a note, and nobody would guess the
             // fence's name and its settings from the timeline view.
@@ -2547,7 +2543,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
         this.addCommand({
             id: 'open-getting-started-guide',
-            name: 'Open getting started guide',
+            name: t('settingsOpenGuide'),
             callback: () => {
                 this.openGettingStartedGuide();
             }
@@ -2555,7 +2551,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
         this.addCommand({
             id: 'import-existing-notes',
-            name: 'Import existing notes as entities',
+            name: t('cmdImportNotes'),
             callback: () => {
                 new ImportExistingNotesModal(this.app, this).open();
             }
@@ -2563,7 +2559,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
         this.addCommand({
             id: 'show-update-highlights',
-            name: 'Show update highlights',
+            name: t('cmdShowHighlights'),
             callback: () => {
                 this.openWhatsNewGuide();
             }
@@ -2572,7 +2568,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Campaign commands
 		this.addCommand({
 			id: 'open-campaign-view',
-			name: 'Open campaign view',
+			name: t('cmdOpenCampaign'),
 			callback: async () => {
 				await this.activateCampaignView();
 			}
@@ -2580,7 +2576,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'open-campaign-session-manager',
-			name: 'Open campaign session manager',
+			name: t('cmdOpenSessionManager'),
 			callback: async () => {
 				await this.openCampaignSessionManager();
 			}
@@ -2588,7 +2584,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'open-player-screen',
-			name: 'Open player screen',
+			name: t('campaignOpenPlayerScreen'),
 			callback: () => {
 				void this.openPlayerScreen();
 			}
@@ -2596,7 +2592,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'clear-player-screen',
-			name: 'Clear player screen',
+			name: t('cmdClearPlayerScreen'),
 			callback: () => {
 				this.playerScreen.clear();
 			}
@@ -2604,12 +2600,12 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'resume-latest-campaign-session',
-			name: 'Resume latest campaign session',
+			name: t('cmdResumeSession'),
 			callback: async () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				const latestSession = await this.getLatestCampaignSession();
 				if (!latestSession) {
-					new Notice('No campaign sessions found in the active story.');
+					new Notice(t('campaignNoSessionsActive'));
 					return;
 				}
 				await this.activateCampaignView(latestSession);
@@ -2618,7 +2614,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'open-active-campaign-session-note',
-			name: 'Open active campaign session note',
+			name: t('cmdOpenSessionNote'),
 			callback: async () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				await this.openCampaignSessionNote();
@@ -2627,12 +2623,12 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'run-campaign-from-current-scene',
-			name: 'Run campaign from current scene',
+			name: t('cmdRunFromScene'),
 			callback: async () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				const scene = await this.getActiveSceneForCampaignCommand();
 				if (!scene) {
-					new Notice('The active note is not a scene.');
+					new Notice(t('campaignNotScene'));
 					return;
 				}
 
@@ -2648,30 +2644,30 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'add-campaign-log-entry',
-			name: 'Add campaign log entry',
+			name: t('cmdAddCampaignLogEntry'),
 			callback: async () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				const targetSession = this.getLoadedCampaignSession() ?? await this.getLatestCampaignSession();
 				if (!targetSession?.filePath) {
-					new Notice('No campaign session available for logging.');
+					new Notice(t('campaignNoSessionForLog'));
 					return;
 				}
 
 				new PromptModal(this.app, {
-					title: 'Campaign Log Entry',
-					label: 'Log entry',
+					title: t('campaignLogEntryTitle'),
+					label: t('logEntryLabel'),
 					defaultValue: '',
-					validator: (value: string) => value.trim() ? null : 'Enter a log entry.',
+					validator: (value: string) => value.trim() ? null : t('logEntryRequired'),
 					onSubmit: (value: string) => {
 						void (async () => {
 							try {
 								targetSession.modified = new Date().toISOString();
 								await this.saveSession(targetSession);
 								await this.appendToSessionLog(targetSession.filePath!, value.trim());
-								new Notice(`Added log entry to "${targetSession.name}".`);
+								new Notice(t('campaignLogAdded', targetSession.name));
 							} catch {
 								
-								new Notice('Failed to add campaign log entry.');
+								new Notice(t('campaignLogFailed'));
 							}
 						})();
 					}
@@ -2681,7 +2677,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'export-campaign-partylog',
-			name: `Export campaign as ${PARTYLOG_NAME}`,
+			name: t('cmdExportPartylog', PARTYLOG_NAME),
 			callback: async () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				const { ExportPartylogModal } = await import('./modals/ExportPartylogModal');
@@ -2691,7 +2687,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'import-partylog-log',
-			name: `Import ${PARTYLOG_NAME} or ${LONELOG_NAME} log`,
+			name: t('cmdImportPartylog', PARTYLOG_NAME, LONELOG_NAME),
 			callback: async () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				const { ImportPartylogModal } = await import('./modals/ImportPartylogModal');
@@ -2702,35 +2698,35 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// --- Lorelog (worldbuilding decision log) ---
 		this.addCommand({
 			id: 'lorelog-new-world-log',
-			name: 'New world log',
+			name: t('cmdNewWorldLog'),
 			callback: async () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				const { createWorldLog, findWorldLogFile, openWorldLogAtLine } = await import('./lore/WorldLog');
 				const existed = findWorldLogFile(this) !== undefined;
 				const file = await createWorldLog(this);
-				if (existed) new Notice('This story already has a world log.');
+				if (existed) new Notice(t('worldLogExists'));
 				await openWorldLogAtLine(this, file, 1);
 			}
 		});
 
 		this.addCommand({
 			id: 'lorelog-add-build-session',
-			name: 'Add build session',
+			name: t('cmdAddBuildSession'),
 			callback: async () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				const { addBuildSession } = await import('./lore/WorldLog');
 				try {
 					const number = await addBuildSession(this);
-					new Notice(`Added build ${number} to the world log.`);
+					new Notice(t('buildAdded', number));
 				} catch {
-					new Notice('Could not add a build session to the world log.');
+					new Notice(t('buildAddFailed'));
 				}
 			}
 		});
 
 		this.addCommand({
 			id: 'lorelog-add-cycle',
-			name: `${LORELOG_NAME}: add cycle`,
+			name: t('cmdLorelogAddCycle', LORELOG_NAME),
 			callback: async () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				const { LorelogCycleModal } = await import('./modals/LorelogCycleModal');
@@ -2740,7 +2736,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'lorelog-open-dashboard',
-			name: `Open ${LORELOG_NAME} dashboard`,
+			name: t('cmdLorelogDashboard', LORELOG_NAME),
 			callback: () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				void this.activateLoreDashboard();
@@ -2750,7 +2746,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// --- Create New Story Command ---
 		this.addCommand({
 			id: 'create-new-story',
-			name: 'Create new story',
+			name: t('createNewStory'),
 			callback: () => {
 				new NewStoryModal(
 					this.app,
@@ -2759,7 +2755,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 					async (name, description) => {
 						const story = await this.createStory(name, description);
 						await this.setActiveStory(story.id);
-                        new Notice(`Story "${name}" created and activated.`);
+                        new Notice(t('storyCreatedActivated', name));
 						// Optionally, open dashboard
 						void this.activateView();
 					}
@@ -2770,7 +2766,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// --- Story Discovery Command ---
 		this.addCommand({
 			id: 'refresh-story-discovery',
-			name: 'Refresh story discovery',
+			name: t('cmdRefreshDiscovery'),
 			callback: async () => {
 				await this.refreshStoryDiscovery();
 			}
@@ -2779,7 +2775,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// --- Template Gallery Command ---
 		this.addCommand({
 			id: 'open-template-gallery',
-			name: 'Browse story templates',
+			name: t('cmdBrowseTemplates'),
 			callback: () => {
 				new StoryTemplateGalleryModal(this.app, this, this.templateManager).open();
 			}
@@ -2788,7 +2784,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// --- Template Library Command ---
 		this.addCommand({
 			id: 'open-template-library',
-			name: 'Apply template to story',
+			name: t('cmdApplyTemplate'),
 			callback: async () => {
 				const { TemplateLibraryModal } = await import('./modals/TemplateLibraryModal');
 				new TemplateLibraryModal(this.app, this).open();
@@ -2798,11 +2794,11 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// --- Reload Custom Templates Command ---
 		this.addCommand({
 			id: 'reload-custom-templates',
-			name: 'Reload custom templates',
+			name: t('cmdReloadTemplates'),
 			callback: async () => {
 				try {
 					if (!this.templateManager || !this.templateNoteManager) {
-						new Notice('Template system not initialized');
+						new Notice(t('templatesNotReady'));
 						return;
 					}
 
@@ -2811,7 +2807,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 					await this.templateNoteManager.loadNoteTemplates();
 					const afterCount = this.templateManager.getAllTemplates().filter(t => !t.isBuiltIn).length;
 					this.refreshDashboardActiveTab();
-					new Notice('Loaded ' + afterCount + ' custom template' + (afterCount !== 1 ? 's' : ''));
+					new Notice(tPlural('loadedTemplatesOne', 'loadedTemplatesOther', afterCount));
 
 					if (afterCount > beforeCount) {
 						// intentional
@@ -2819,7 +2815,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 					}
 				} catch (error) {
 					const message = error instanceof Error ? error.message : String(error);
-					new Notice('Failed to reload templates: ' + message);
+					new Notice(t('templatesReloadFailed', message));
 				}
 			}
 		});
@@ -2827,19 +2823,19 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Character management commands
 		this.addCommand({
 			id: 'create-new-character',
-			name: 'Create new character',
+			name: t('createNewCharacter'),
 			callback: () => {
                 if (!this.ensureActiveStoryOrGuide()) return;
 				new CharacterModal(this.app, this, null, async (characterData: Character) => {
 					await this.saveCharacter(characterData);
-					new Notice(`Character "${characterData.name}" created.`);
+					new Notice(t('characterCreated', characterData.name));
 				}).open();
 			}
 		});
 
 		this.addCommand({
 			id: 'view-characters',
-			name: 'View characters',
+			name: t('viewCharacters'),
 			callback: async () => {
 				const characters = await this.listCharacters();
 				new CharacterListModal(this.app, this, characters).open();
@@ -2848,11 +2844,11 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'generate-character-sheet',
-			name: 'Generate character sheet',
+			name: t('cmdCharacterSheet'),
 			callback: async () => {
 				const characters = await this.listCharacters();
 				if (characters.length === 0) {
-					new Notice('No characters found in the active story.');
+					new Notice(t('noCharactersInStory'));
 					return;
 				}
 				const { CharacterSuggestModal } = await import('./modals/CharacterSuggestModal');
@@ -2866,19 +2862,19 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Location management commands
 		this.addCommand({
 			id: 'create-new-location',
-			name: 'Create new location',
+			name: t('createNewLocation'),
 			callback: () => {
                 if (!this.ensureActiveStoryOrGuide()) return;
 				new LocationModal(this.app, this, null, async (locationData: Location) => {
 					await this.saveLocation(locationData);
-					new Notice(`Location "${locationData.name}" created.`);
+					new Notice(t('locationCreated', locationData.name));
 				}).open();
 			}
 		});
 
 		this.addCommand({
 			id: 'view-locations',
-			name: 'View locations',
+			name: t('viewLocations'),
 			callback: async () => {
 				const locations = await this.listLocations();
 				new LocationListModal(this.app, this, locations).open();
@@ -2888,12 +2884,12 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Event management commands
 		this.addCommand({
 			id: 'create-new-event',
-			name: 'Create new event',
+			name: t('createNewEvent'),
 			callback: () => {
                 if (!this.ensureActiveStoryOrGuide()) return;
 				new EventModal(this.app, this, null, async (eventData: Event) => {
 					await this.saveEvent(eventData);
-					new Notice(`Event "${eventData.name}" created.`);
+					new Notice(t('eventCreated', eventData.name));
 				}).open();
 			}
 		});
@@ -2919,7 +2915,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Timeline era management
 		this.addCommand({
 			id: 'manage-timeline-eras',
-			name: 'Manage timeline eras & periods',
+			name: t('cmdManageEras'),
 			callback: async () => {
 				const { EraListModal } = await import('./modals/EraListModal');
 				new EraListModal(this.app, this).open();
@@ -2928,7 +2924,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'manage-timeline-themes',
-			name: 'Manage timeline themes',
+			name: t('cmdManageThemes'),
 			callback: async () => {
 				const { TimelineThemeManagerModal } = await import('./modals/TimelineThemeModal');
 				new TimelineThemeManagerModal(this.app, this).open();
@@ -2937,7 +2933,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'edit-timeline-theme',
-			name: 'Edit timeline theme',
+			name: t('cmdEditTheme'),
 			callback: async () => {
 				const { openActiveTimelineThemeEditor } = await import('./modals/TimelineThemeModal');
 				openActiveTimelineThemeEditor(this.app, this);
@@ -2946,7 +2942,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'manage-custom-calendars',
-			name: 'Manage custom calendars',
+			name: t('cmdManageCalendars'),
 			callback: async () => {
 				const { CalendarManagerModal } = await import('./modals/CalendarManagerModal');
 				new CalendarManagerModal(this.app, this, () => this.refreshTimelineViews()).open();
@@ -2956,7 +2952,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Timeline track management
 		this.addCommand({
 			id: 'manage-timeline-tracks',
-			name: 'Manage timeline tracks',
+			name: t('cmdManageTracks'),
 			callback: () => {
 				const tracks = this.getTimelineTracks();
 				new TrackManagerModal(
@@ -2973,7 +2969,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Generate events from tags
 		this.addCommand({
 			id: 'generate-events-from-tags',
-			name: 'Generate timeline from tags',
+			name: t('cmdTimelineFromTags'),
 			callback: () => {
 				new TagTimelineModal(this.app, this).open();
 			}
@@ -2982,7 +2978,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Auto-generate timeline tracks
 		this.addCommand({
 			id: 'auto-generate-tracks',
-			name: 'Auto-generate timeline tracks',
+			name: t('cmdAutoGenerateTracks'),
 			callback: async () => {
 				const count = await this.trackManager.generateEntityTracks({
 					characters: true,
@@ -2990,13 +2986,13 @@ export default class StorytellerSuitePlugin extends Plugin {
 					groups: true,
 					hideByDefault: false
 				});
-				new Notice(`Generated ${count} timeline track(s)`);
+				new Notice(tPlural('tracksGeneratedOne', 'tracksGeneratedOther', count));
 			}
 		});
 
 		this.addCommand({
 			id: 'open-analytics-dashboard',
-			name: 'Open writing analytics',
+			name: t('cmdOpenAnalytics'),
 			callback: async () => {
 				await this.activateAnalyticsView();
 			}
@@ -3004,41 +3000,41 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'open-writing-board',
-			name: 'Open writing board panel',
+			name: t('cmdOpenWritingBoard'),
 			callback: async () => { await this.activateWritingPanelView('board'); }
 		});
 		this.addCommand({
 			id: 'open-writing-arc',
-			name: 'Open writing arc chart panel',
+			name: t('cmdOpenArcChart'),
 			callback: async () => { await this.activateWritingPanelView('arc'); }
 		});
 		this.addCommand({
 			id: 'open-writing-heatmap',
-			name: 'Open character heatmap panel',
+			name: t('cmdOpenHeatmap'),
 			callback: async () => { await this.activateWritingPanelView('heatmap'); }
 		});
 		this.addCommand({
 			id: 'open-writing-holes',
-			name: 'Open plot hole detector panel',
+			name: t('cmdOpenPlotHoles'),
 			callback: async () => { await this.activateWritingPanelView('holes'); }
 		});
 
 		// Plot Item management commands
 		this.addCommand({
 			id: 'create-new-plot-item',
-			name: 'Create new plot item',
+			name: t('cmdCreatePlotItem'),
 			callback: () => {
                 if (!this.ensureActiveStoryOrGuide()) return;
 				new PlotItemModal(this.app, this, null, async (itemData: PlotItem) => {
 					await this.savePlotItem(itemData);
-					new Notice(`Item "${itemData.name}" created.`);
+					new Notice(t('itemCreated', itemData.name));
 				}).open();
 			}
 		});
 
 		this.addCommand({
 			id: 'view-plot-items',
-			name: 'View plot items',
+			name: t('cmdViewPlotItems'),
 			callback: async () => {
 				const items = await this.listPlotItems();
 				new PlotItemListModal(this.app, this, items).open();
@@ -3048,19 +3044,19 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Culture management commands
 		this.addCommand({
 			id: 'create-new-culture',
-			name: 'Create new culture',
+			name: t('createNewCulture'),
 			callback: () => {
                 if (!this.ensureActiveStoryOrGuide()) return;
 				new CultureModal(this.app, this, null, async (cultureData: Culture) => {
 					await this.saveCulture(cultureData);
-					new Notice(`Culture "${cultureData.name}" created.`);
+					new Notice(t('cultureCreated', cultureData.name));
 				}).open();
 			}
 		});
 
 		this.addCommand({
 			id: 'view-cultures',
-			name: 'View cultures',
+			name: t('cmdViewCultures'),
 			callback: async () => {
 				const cultures = await this.listCultures();
 				new CultureListModal(this.app, this, cultures).open();
@@ -3070,19 +3066,19 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Economy management commands
 		this.addCommand({
 			id: 'create-new-economy',
-			name: 'Create new economy',
+			name: t('createNewEconomy'),
 			callback: () => {
                 if (!this.ensureActiveStoryOrGuide()) return;
 				new EconomyModal(this.app, this, null, async (economyData: Economy) => {
 					await this.saveEconomy(economyData);
-					new Notice(`Economy "${economyData.name}" created.`);
+					new Notice(t('economyCreated', economyData.name));
 				}).open();
 			}
 		});
 
 		this.addCommand({
 			id: 'view-economies',
-			name: 'View economies',
+			name: t('cmdViewEconomies'),
 			callback: async () => {
 				const economies = await this.listEconomies();
 				new EconomyListModal(this.app, this, economies).open();
@@ -3092,19 +3088,19 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Magic System management commands
 		this.addCommand({
 			id: 'create-new-magic-system',
-			name: 'Create new magic system',
+			name: t('createNewMagicSystem'),
 			callback: () => {
                 if (!this.ensureActiveStoryOrGuide()) return;
 				new MagicSystemModal(this.app, this, null, async (magicSystemData: MagicSystem) => {
 					await this.saveMagicSystem(magicSystemData);
-					new Notice(`Magic System "${magicSystemData.name}" created.`);
+					new Notice(t('magicSystemCreated', magicSystemData.name));
 				}).open();
 			}
 		});
 
 		this.addCommand({
 			id: 'view-magic-systems',
-			name: 'View magic systems',
+			name: t('cmdViewMagicSystems'),
 			callback: async () => {
 				const magicSystems = await this.listMagicSystems();
 				new MagicSystemListModal(this.app, this, magicSystems).open();
@@ -3114,7 +3110,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Compendium management commands
 		this.addCommand({
 			id: 'create-new-compendium-entry',
-			name: 'Create new compendium entry',
+			name: t('cmdCreateCompendium'),
 			callback: async () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				new CompendiumEntryModal(this.app, this, null, async (entry: CompendiumEntry) => {
@@ -3126,7 +3122,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		this.addCommand({
 			id: 'view-compendium',
-			name: 'View compendium',
+			name: t('cmdViewCompendium'),
 			callback: async () => {
 				const entries = await this.listCompendiumEntries();
 				new CompendiumListModal(this.app, this, entries).open();
@@ -3136,7 +3132,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Map view command
 		this.addCommand({
 			id: 'open-map-view',
-			name: 'Open map view',
+			name: t('cmdOpenMap'),
 			callback: async () => {
 				await this.activateMapView();
 			}
@@ -3178,7 +3174,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Gallery management command
 		this.addCommand({
 			id: 'open-gallery',
-			name: 'Open gallery',
+			name: t('cmdOpenGallery'),
 			callback: () => {
 				new GalleryModal(this.app, this).open();
 			}
@@ -3187,20 +3183,20 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Reference management commands
 		this.addCommand({
 			id: 'create-new-reference',
-			name: 'Create new reference',
+			name: t('cmdCreateReference'),
 			callback: () => {
                 if (!this.ensureActiveStoryOrGuide()) return;
                 void import('./modals/ReferenceModal').then(({ ReferenceModal }) => {
 					new ReferenceModal(this.app, this, null, async (ref: Reference) => {
 						await this.saveReference(ref);
-						new Notice(`Reference "${ref.name}" created.`);
+						new Notice(t('referenceCreated', ref.name));
 					}).open();
 				});
 			}
 		});
 		this.addCommand({
 			id: 'view-references',
-			name: 'View references',
+			name: t('cmdViewReferences'),
 			callback: async () => {
 				await this.activateView();
 				window.setTimeout(() => { this.navigateDashboardToTab('references'); }, 50);
@@ -3210,20 +3206,20 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Chapter management commands
 		this.addCommand({
 			id: 'create-new-chapter',
-			name: 'Create new chapter',
+			name: t('createNewChapter'),
 			callback: () => {
                 if (!this.ensureActiveStoryOrGuide()) return;
                 void import('./modals/ChapterModal').then(({ ChapterModal }) => {
 					new ChapterModal(this.app, this, null, async (ch: Chapter) => {
 						await this.saveChapter(ch);
-						new Notice(`Chapter "${ch.name}" created.`);
+						new Notice(t('chapterCreated', ch.name));
 					}).open();
 				});
 			}
 		});
 		this.addCommand({
 			id: 'view-chapters',
-			name: 'View chapters',
+			name: t('cmdViewChapters'),
 			callback: async () => {
 				await this.activateView();
 				window.setTimeout(() => { this.navigateDashboardToTab('chapters'); }, 50);
@@ -3233,7 +3229,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Import command
 		this.addCommand({
 			id: 'import-story',
-			name: 'Import story/chapters',
+			name: t('cmdImportStory'),
 			callback: () => {
 				void import('./modals/ImportConfigModal').then(({ ImportConfigModal }) => {
 					new ImportConfigModal(this.app, this).open();
@@ -3244,20 +3240,20 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Scene management commands
 		this.addCommand({
 			id: 'create-new-scene',
-			name: 'Create new scene',
+			name: t('createNewScene'),
 			callback: () => {
                 if (!this.ensureActiveStoryOrGuide()) return;
                 void import('./modals/SceneModal').then(({ SceneModal }) => {
 					new SceneModal(this.app, this, null, async (sc: Scene) => {
 						await this.saveScene(sc);
-						new Notice(`Scene "${sc.name}" created.`);
+						new Notice(t('sceneCreated', sc.name));
 					}).open();
 				});
 			}
 		});
 		this.addCommand({
 			id: 'view-scenes',
-			name: 'View scenes',
+			name: t('cmdViewScenes'),
 			callback: async () => {
 				await this.activateView();
 				window.setTimeout(() => { this.navigateDashboardToTab('scenes'); }, 50);
@@ -3267,24 +3263,24 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// --- Group management commands ---
 		this.addCommand({
 			id: 'create-group',
-			name: 'Create group',
+			name: t('createGroupBtn'),
 			callback: async () => {
                 if (!this.ensureActiveStoryOrGuide()) return;
 				new PromptModal(this.app, {
-                    title: 'Create group',
-                    label: 'Group name',
-                    validator: (value) => !value.trim() ? 'Required' : null,
+                    title: t('createGroupTitle'),
+                    label: t('groupNameLabel'),
+                    validator: (value) => !value.trim() ? t('fieldRequired') : null,
                     onSubmit: (name) => { void (async () => {
                         const trimmed = name.trim();
                         await this.createGroup(trimmed);
-                        new Notice(`Group "${trimmed}" created.`);
+                        new Notice(t('groupCreated', trimmed));
                     })(); }
                 }).open();
 			}
 		});
     this.addCommand({
       id: 'view-groups',
-      name: 'View groups',
+      name: t('cmdViewGroups'),
       callback: async () => {
         await this.activateView();
         window.setTimeout(() => { this.navigateDashboardToTab('groups'); }, 50);
@@ -3292,24 +3288,24 @@ export default class StorytellerSuitePlugin extends Plugin {
     });
 		this.addCommand({
 			id: 'rename-group',
-			name: 'Rename group',
+			name: t('cmdRenameGroup'),
             callback: async () => {
                 const groups = this.getGroups();
                 if (groups.length === 0) {
-                    new Notice('No groups to rename.');
+                    new Notice(t('noGroupsToRename'));
                     return;
                 }
                 // Use GroupSuggestModal for better reliability
                 new GroupSuggestModal(this.app, this, (group) => {
                     if (!group) return;
                     new PromptModal(this.app, {
-                        title: 'New name',
-                        label: 'Enter new group name',
+                        title: t('newGroupNameTitle'),
+                        label: t('newGroupNameLabel'),
                         defaultValue: group.name,
-                        validator: (v) => !v.trim() ? 'Required' : null,
+                        validator: (v) => !v.trim() ? t('fieldRequired') : null,
                         onSubmit: (newName) => { void (async () => {
                             await this.updateGroup(group.id, { name: newName.trim() });
-                            new Notice(`Group renamed to "${newName.trim()}".`);
+                            new Notice(t('groupRenamed', newName.trim()));
                         })(); }
                     }).open();
                 }).open();
@@ -3317,22 +3313,22 @@ export default class StorytellerSuitePlugin extends Plugin {
 		});
 		this.addCommand({
 			id: 'delete-group',
-			name: 'Delete group',
+			name: t('deleteGroup'),
             callback: async () => {
                 const groups = this.getGroups();
                 if (groups.length === 0) {
-                    new Notice('No groups to delete.');
+                    new Notice(t('noGroupsToDelete'));
                     return;
                 }
                 // Use GroupSuggestModal for better reliability
                 new GroupSuggestModal(this.app, this, (group) => {
                     if (!group) return;
                     new ConfirmModal(this.app, {
-                        title: 'Confirm delete',
-                        body: `Are you sure you want to delete group "${group.name}"?`,
+                        title: t('confirmDeleteTitle'),
+                        body: t('confirmDeleteGroup', group.name),
                         onConfirm: () => { void (async () => {
                             await this.deleteGroup(group.id);
-                            new Notice(`Group "${group.name}" deleted.`);
+                            new Notice(t('groupDeleted', group.name));
                         })(); }
                     }).open();
                 }).open();
@@ -3342,7 +3338,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Story Board command - Create visual canvas of scenes
 		this.addCommand({
 			id: 'create-story-board',
-			name: 'Create story board',
+			name: t('cmdCreateBoard'),
 			callback: async () => {
 				await this.createStoryBoard();
 			}
@@ -3351,7 +3347,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Update Story Board command - Update existing story board with changes
 		this.addCommand({
 			id: 'update-story-board',
-			name: 'Update story board',
+			name: t('cmdUpdateBoard'),
 			callback: async () => {
 				await this.updateStoryBoard();
 			}
@@ -3360,7 +3356,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Open Story Board command - Open the existing story board canvas
 		this.addCommand({
 			id: 'open-story-board',
-			name: 'Open story board',
+			name: t('openStoryBoard'),
 			callback: async () => {
 				await this.openStoryBoard();
 			}
@@ -3373,13 +3369,13 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Create Culture
 		this.addCommand({
 			id: 'create-new-culture',
-			name: 'Create new culture',
+			name: t('createNewCulture'),
 			callback: () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				void import('./modals/CultureModal').then(({ CultureModal }) => {
 					new CultureModal(this.app, this, null, async (culture) => {
 						await this.saveCulture(culture);
-						new Notice(`Culture "${culture.name}" created.`);
+						new Notice(t('cultureCreated', culture.name));
 					}).open();
 				});
 			}
@@ -3388,13 +3384,13 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Create Economy
 		this.addCommand({
 			id: 'create-new-economy',
-			name: 'Create new economy',
+			name: t('createNewEconomy'),
 			callback: () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				void import('./modals/EconomyModal').then(({ EconomyModal }) => {
 					new EconomyModal(this.app, this, null, async (economy) => {
 						await this.saveEconomy(economy);
-						new Notice(`Economy "${economy.name}" created.`);
+						new Notice(t('economyCreated', economy.name));
 					}).open();
 				});
 			}
@@ -3403,13 +3399,13 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Create Magic System
 		this.addCommand({
 			id: 'create-new-magic-system',
-			name: 'Create new magic system',
+			name: t('createNewMagicSystem'),
 			callback: () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				void import('./modals/MagicSystemModal').then(({ MagicSystemModal }) => {
 					new MagicSystemModal(this.app, this, null, async (magicSystem) => {
 						await this.saveMagicSystem(magicSystem);
-						new Notice(`Magic System "${magicSystem.name}" created.`);
+						new Notice(t('magicSystemCreated', magicSystem.name));
 					}).open();
 				});
 			}
@@ -3422,7 +3418,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Create timeline fork
 		this.addCommand({
 			id: 'create-timeline-fork',
-			name: 'Create timeline fork',
+			name: t('cmdCreateFork'),
 			callback: () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				void import('./modals/TimelineForkModal').then(({ TimelineForkModal }) => {
@@ -3446,7 +3442,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// View timeline forks
 		this.addCommand({
 			id: 'view-timeline-forks',
-			name: 'View timeline forks',
+			name: t('cmdViewForks'),
 			callback: () => {
 				if (!this.ensureActiveStoryOrGuide()) return;
 				void import('./modals/TimelineForkListModal').then(({ TimelineForkListModal }) => {
@@ -3458,14 +3454,14 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Move eras, tracks and branches into notes
 		this.addCommand({
 			id: 'migrate-timeline-entities-to-notes',
-			name: 'Move timeline eras, tracks and branches into notes',
+			name: t('cmdMoveTimelineToNotes'),
 			callback: () => this.openTimelineEntityMigration()
 		});
 
 		// Undo the notes migration
 		this.addCommand({
 			id: 'rollback-timeline-entities-migration',
-			name: 'Undo timeline notes migration',
+			name: t('cmdUndoTimelineMigration'),
 			callback: () => { void this.rollbackTimelineEntityMigration(); }
 		});
 
@@ -3476,9 +3472,9 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Detect timeline conflicts
 		this.addCommand({
 			id: 'detect-timeline-conflicts',
-			name: 'Detect timeline conflicts',
+			name: t('cmdDetectConflicts'),
 			callback: async () => {
-				new Notice('Scanning timeline for conflicts...');
+				new Notice(t('conflictsScanning'));
 
 				const [events, characters, locations] = await Promise.all([
 					this.listEvents(), this.listCharacters(), this.listLocations(),
@@ -3488,7 +3484,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 				await this.setTimelineConflicts(conflicts);
 
-				new Notice(`Found ${conflicts.length} timeline conflict(s)`);
+				new Notice(tPlural('conflictsFoundOne', 'conflictsFoundOther', conflicts.length));
 
 				// Open conflicts modal
 				const { ConflictListModal } = await import('./modals/ConflictListModal');
@@ -3498,7 +3494,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 					conflicts,
 					async () => {
 						// Re-scan callback - re-run conflict detection
-						new Notice('Re-scanning timeline for conflicts...');
+						new Notice(t('conflictsRescanning'));
 						const [events, characters, locations] = await Promise.all([
 							this.listEvents(), this.listCharacters(), this.listLocations(),
 						]);
@@ -3506,7 +3502,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 						const newConflicts = ConflictDetector.toStorageFormat(detectedConflicts);
 
 						await this.setTimelineConflicts(newConflicts);
-						new Notice(`Found ${newConflicts.length} timeline conflict(s)`);
+						new Notice(tPlural('conflictsFoundOne', 'conflictsFoundOther', newConflicts.length));
 					}
 				).open();
 			}
@@ -3515,12 +3511,12 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// View existing conflicts
 		this.addCommand({
 			id: 'view-timeline-conflicts',
-			name: 'View timeline conflicts',
+			name: t('cmdViewConflicts'),
 			callback: async () => {
 				const conflicts = this.getTimelineConflicts();
 
 				if (conflicts.length === 0) {
-					new Notice('No conflicts detected. Run "detect timeline conflicts" to scan.');
+					new Notice(t('conflictsNone'));
 					return;
 				}
 
@@ -3531,7 +3527,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 					conflicts,
 					async () => {
 						// Re-scan callback - re-run conflict detection
-						new Notice('Re-scanning timeline for conflicts...');
+						new Notice(t('conflictsRescanning'));
 						const [events, characters, locations] = await Promise.all([
 							this.listEvents(), this.listCharacters(), this.listLocations(),
 						]);
@@ -3539,7 +3535,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 						const newConflicts = ConflictDetector.toStorageFormat(detectedConflicts);
 
 						await this.setTimelineConflicts(newConflicts);
-						new Notice(`Found ${newConflicts.length} timeline conflict(s)`);
+						new Notice(tPlural('conflictsFoundOne', 'conflictsFoundOther', newConflicts.length));
 					}
 				).open();
 			}
@@ -3548,7 +3544,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// --- Entity Template Commands ---
 		this.addCommand({
 			id: 'open-entity-template-library',
-			name: 'Open entity template library',
+			name: t('cmdOpenTemplateLibrary'),
 			callback: async () => {
 				const { TemplateLibraryModal } = await import('./modals/TemplateLibraryModal');
 				new TemplateLibraryModal(this.app, this).open();
@@ -3558,7 +3554,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Save current note as template
 		this.addCommand({
 			id: 'save-note-as-template',
-			name: 'Save current note as template',
+			name: t('cmdSaveAsTemplate'),
 			callback: () => {
 				void SaveNoteAsTemplateCommand.execute(this);
 			}
@@ -3571,13 +3567,13 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Navigate to next scene
 		this.addCommand({
 			id: 'next-scene',
-			name: 'Go to next scene in manuscript',
+			name: t('cmdNextScene'),
 			callback: async () => {
 				const { SceneOrderManager } = await import('./compile');
 				const manager = new SceneOrderManager(this);
 				const success = await manager.navigateToNextScene();
 				if (!success) {
-					new Notice('No next scene available');
+					new Notice(t('noNextScene'));
 				}
 			}
 		});
@@ -3585,13 +3581,13 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Navigate to previous scene
 		this.addCommand({
 			id: 'previous-scene',
-			name: 'Go to previous scene in manuscript',
+			name: t('cmdPreviousScene'),
 			callback: async () => {
 				const { SceneOrderManager } = await import('./compile');
 				const manager = new SceneOrderManager(this);
 				const success = await manager.navigateToPreviousScene();
 				if (!success) {
-					new Notice('No previous scene available');
+					new Notice(t('noPreviousScene'));
 				}
 			}
 		});
@@ -3599,11 +3595,11 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Compile manuscript
 		this.addCommand({
 			id: 'compile-manuscript',
-			name: 'Compile manuscript',
+			name: t('cmdCompile'),
 			callback: async () => {
 				const activeStory = this.settings.stories.find(s => s.id === this.settings.activeStoryId);
 				if (!activeStory) {
-					new Notice('No active story selected');
+					new Notice(t('noActiveStorySelected'));
 					return;
 				}
 
@@ -3612,12 +3608,12 @@ export default class StorytellerSuitePlugin extends Plugin {
 				const draft = sceneManager.getActiveDraft(activeStory);
 				
 				if (!draft) {
-					new Notice('No draft available. Create a draft first.');
+					new Notice(t('noDraftAvailable'));
 					return;
 				}
 
 				const engine = new CompileEngine(this.app, this);
-				new Notice('Compiling manuscript...');
+				new Notice(t('compilingManuscript'));
 				
 				const workflow = engine.resolveWorkflowForDraft(draft);
 				
@@ -3625,13 +3621,13 @@ export default class StorytellerSuitePlugin extends Plugin {
 					const result = await engine.compile(draft, workflow);
 					if (result.success) {
 						const wordCount = result.stats?.wordCount ?? 0;
-						new Notice(`Manuscript compiled! ${wordCount} words`);
+						new Notice(t('compileDone', wordCount));
 					} else {
-						new Notice(`Compile failed: ${result.error || 'Unknown error'}`);
+						new Notice(t('compileFailedWith', result.error || t('unknownError')));
 					}
 				} catch (error) {
 					
-					new Notice(`Compile failed: ${error}`);
+					new Notice(t('compileFailedWith', String(error)));
 				}
 			}
 		});
@@ -3639,11 +3635,11 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Create new draft
 		this.addCommand({
 			id: 'create-draft',
-			name: 'Create new manuscript draft',
+			name: t('cmdCreateDraft'),
 			callback: async () => {
 				const activeStory = this.settings.stories.find(s => s.id === this.settings.activeStoryId);
 				if (!activeStory) {
-					new Notice('No active story selected');
+					new Notice(t('noActiveStorySelected'));
 					return;
 				}
 
@@ -3654,41 +3650,41 @@ export default class StorytellerSuitePlugin extends Plugin {
 				const draftName = `Draft ${draftNumber}`;
 				
 				await manager.createDraft(activeStory, draftName);
-				new Notice(`Created "${draftName}"`);
+				new Notice(t('draftCreated', draftName));
 			}
 		});
 
 		// Indent current scene
 		this.addCommand({
 			id: 'indent-scene',
-			name: 'Indent current scene in draft',
+			name: t('cmdIndentScene'),
 			callback: async () => {
 				const { SceneOrderManager } = await import('./compile');
 				const manager = new SceneOrderManager(this);
 				const currentScene = await manager.getCurrentScene();
 				
 				if (!currentScene || !currentScene.id) {
-					new Notice('No scene file active');
+					new Notice(t('noSceneFileActive'));
 					return;
 				}
 
 				const story = manager.getStoryForScene(currentScene);
 				if (!story) {
-					new Notice('Could not determine story for scene');
+					new Notice(t('sceneStoryUnknown'));
 					return;
 				}
 
 				const draft = manager.getActiveDraft(story);
 				if (!draft) {
-					new Notice('No draft available');
+					new Notice(t('noDraftActive'));
 					return;
 				}
 
 				const success = await manager.indentScene(draft, currentScene.id);
 				if (success) {
-					new Notice('Scene indented');
+					new Notice(t('sceneIndented'));
 				} else {
-					new Notice('Cannot indent scene further');
+					new Notice(t('sceneIndentLimit'));
 				}
 			}
 		});
@@ -3696,34 +3692,34 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Unindent current scene
 		this.addCommand({
 			id: 'unindent-scene',
-			name: 'Unindent current scene in draft',
+			name: t('cmdUnindentScene'),
 			callback: async () => {
 				const { SceneOrderManager } = await import('./compile');
 				const manager = new SceneOrderManager(this);
 				const currentScene = await manager.getCurrentScene();
 				
 				if (!currentScene || !currentScene.id) {
-					new Notice('No scene file active');
+					new Notice(t('noSceneFileActive'));
 					return;
 				}
 
 				const story = manager.getStoryForScene(currentScene);
 				if (!story) {
-					new Notice('Could not determine story for scene');
+					new Notice(t('sceneStoryUnknown'));
 					return;
 				}
 
 				const draft = manager.getActiveDraft(story);
 				if (!draft) {
-					new Notice('No draft available');
+					new Notice(t('noDraftActive'));
 					return;
 				}
 
 				const success = await manager.unindentScene(draft, currentScene.id);
 				if (success) {
-					new Notice('Scene unindented');
+					new Notice(t('sceneUnindented'));
 				} else {
-					new Notice('Cannot unindent scene further');
+					new Notice(t('sceneUnindentLimit'));
 				}
 			}
 		});
@@ -3731,44 +3727,44 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Toggle scene in compile
 		this.addCommand({
 			id: 'toggle-scene-compile',
-			name: 'Toggle scene include in compile',
+			name: t('cmdToggleSceneInclude'),
 			callback: async () => {
 				const { SceneOrderManager } = await import('./compile');
 				const manager = new SceneOrderManager(this);
 				const currentScene = await manager.getCurrentScene();
 				
 				if (!currentScene || !currentScene.id) {
-					new Notice('No scene file active');
+					new Notice(t('noSceneFileActive'));
 					return;
 				}
 
 				const story = manager.getStoryForScene(currentScene);
 				if (!story) {
-					new Notice('Could not determine story for scene');
+					new Notice(t('sceneStoryUnknown'));
 					return;
 				}
 
 				const draft = manager.getActiveDraft(story);
 				if (!draft) {
-					new Notice('No draft available');
+					new Notice(t('noDraftActive'));
 					return;
 				}
 
 				await manager.toggleSceneInCompile(draft, currentScene.id);
 				const ref = draft.sceneOrder.find(s => s.sceneId === currentScene.id);
-				const status = ref?.includeInCompile ? 'included' : 'excluded';
-				new Notice(`Scene ${status} from compile`);
+				const statusKey = ref?.includeInCompile ? 'sceneStatusIncluded' : 'sceneStatusExcluded';
+				new Notice(t('sceneIncludeToggle', t(statusKey)));
 			}
 		});
 
 		// Show word count
 		this.addCommand({
 			id: 'show-word-count',
-			name: 'Show manuscript word count',
+			name: t('cmdWordCount'),
 			callback: async () => {
 				const activeStory = this.settings.stories.find(s => s.id === this.settings.activeStoryId);
 				if (!activeStory) {
-					new Notice('No active story selected');
+					new Notice(t('noActiveStorySelected'));
 					return;
 				}
 
@@ -3779,10 +3775,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 				const draft = sceneManager.getActiveDraft(activeStory);
 				if (draft) {
 					const wordCount = await sceneManager.calculateDraftWordCount(draft);
-					new Notice(`📖 ${activeStory.name} - ${draft.name}\n${wordTracker.formatWordCount(wordCount)} words`);
+					new Notice(t('wordCountNoticeDraft', activeStory.name, draft.name, wordTracker.formatWordCount(wordCount)));
 				} else {
 					const wordCount = await wordTracker.getStoryWordCount(activeStory);
-					new Notice(`📖 ${activeStory.name}\n${wordTracker.formatWordCount(wordCount)} words`);
+					new Notice(t('wordCountNotice', activeStory.name, wordTracker.formatWordCount(wordCount)));
 				}
 			}
 		});
@@ -3790,21 +3786,21 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Data Migration Command
 		this.addCommand({
 			id: 'migrate-location-data',
-			name: 'Migrate location data (fix map bindings & entity refs)',
+			name: t('cmdMigrateLocations'),
 			callback: async () => {
-				new Notice('Starting location data migration...');
+				new Notice(t('migrationStarting'));
 				try {
 					const migration = new LocationMigration(this);
 					const result = await migration.migrateAllLocations();
 					if (result.errors.length > 0) {
-						new Notice(`Migration completed with ${result.errors.length} errors. Check console for details.`);
+						new Notice(t('migrationCompletedErrors', result.errors.length));
 						
 					} else {
-						new Notice(`Migration complete! Updated ${result.migrated} location(s).`);
+						new Notice(tPlural('migrationCompletedOne', 'migrationCompletedOther', result.migrated));
 					}
 				} catch (error) {
 					
-					new Notice(`Migration failed: ${error}`);
+					new Notice(t('migrationFailed', String(error)));
 				}
 			}
 		});
@@ -3830,7 +3826,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 				await leaf.setViewState({ type: VIEW_TYPE_DASHBOARD, active: true });
 			} else {
 				
-				new Notice("Error opening dashboard: Could not create workspace leaf.");
+				new Notice(t('dashboardLeafError'));
 				return;
 			}
 		}
@@ -3838,7 +3834,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Ensure leaf is valid before revealing
 		if (!leaf) {
 			
-			new Notice("Error revealing dashboard: Workspace leaf not found.");
+			new Notice(t('workspaceLeafRevealError'));
 			return;
 		}
 
@@ -3961,7 +3957,7 @@ export default class StorytellerSuitePlugin extends Plugin {
     private async openCampaignSessionNote(session?: CampaignSession | null): Promise<void> {
         const targetSession = session ?? this.getLoadedCampaignSession() ?? await this.getLatestCampaignSession();
         if (!targetSession?.filePath) {
-            new Notice('No campaign session note available.');
+            new Notice(t('campaignSessionNoteMissing'));
             return;
         }
         await this.app.workspace.openLinkText(targetSession.filePath, '', 'tab');
@@ -4008,7 +4004,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			void workspace.revealLeaf(leaf);
 		} else {
 			
-			new Notice("Error opening timeline panel: Could not create workspace leaf.");
+			new Notice(t('timelinePanelLeafError'));
 		}
 	}
 
@@ -4034,7 +4030,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			void workspace.revealLeaf(leaf);
 		} else {
 			
-			new Notice("Error opening analytics dashboard: Could not create workspace leaf.");
+			new Notice(t('analyticsLeafError'));
 		}
 	}
 
@@ -4111,7 +4107,7 @@ export default class StorytellerSuitePlugin extends Plugin {
                     throw error;
                 }
             } else if (!(af instanceof TFolder)) {
-                const errorMsg = `Error: Path ${current} exists but is not a folder. Check Storyteller suite settings.`;
+                const errorMsg = t('pathExistsNotFolder', current);
                 new Notice(errorMsg);
                 
                 throw new Error(errorMsg);
@@ -4141,7 +4137,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             if (!force && threshold < 0) {
                 // Tiling disabled (unless forcing)
                 
-                new Notice('Tile generation is disabled. Enable it in plugin settings to auto-generate tiles.');
+                new Notice(t('tilesDisabled'));
                 return;
             }
 
@@ -4153,13 +4149,13 @@ export default class StorytellerSuitePlugin extends Plugin {
             // Check if image exceeds threshold (unless forcing)
             if (!force && dimensions.width < threshold && dimensions.height < threshold) {
                 
-                new Notice(`Image (${dimensions.width}x${dimensions.height}px) is below tiling threshold (${threshold}px). Tiles will not be generated.`);
+                new Notice(t('tilesBelowThreshold', dimensions.width, dimensions.height, threshold));
                 return;
             }
 
             // Show notification
-            const forceMsg = force ? ' (forced for map)' : '';
-            new Notice(`Generating map tiles for ${dimensions.width}x${dimensions.height}px image${forceMsg}...`);
+            const forceMsg = force ? t('tilesForcedSuffix') : '';
+            new Notice(t('tilesGenerating', dimensions.width, dimensions.height, forceMsg));
 
             // Import and create tile generator
             const { TileGenerator } = await import('./leaflet/TileGenerator');
@@ -4173,16 +4169,16 @@ export default class StorytellerSuitePlugin extends Plugin {
                     }
                 }
             }).then(() => {
-                new Notice('Map tiles generated successfully!');
+                new Notice(t('tilesGenerated'));
             }).catch((error: unknown) => {
 
-                new Notice('Failed to generate map tiles: ' + (error instanceof Error ? error.message : String(error)));
+                new Notice(t('tilesFailed', error instanceof Error ? error.message : String(error)));
             });
 
         } catch (error) {
             
             const errorMessage = error instanceof Error ? error.message : String(error);
-            new Notice(`Tile generation error: ${errorMessage}. Check console for details.`);
+            new Notice(t('tilesError', errorMessage));
             throw error; // Re-throw so caller can handle it
         }
     }
@@ -4218,7 +4214,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
             // Get image dimensions for notification
             const dimensions = await this.getImageDimensions(imageData);
-            new Notice(`Generating map tiles for ${dimensions.width}x${dimensions.height}px image...`);
+            new Notice(t('tilesGenerating', dimensions.width, dimensions.height, ''));
 
             // Import and create tile generator
             const { TileGenerator } = await import('./leaflet/TileGenerator');
@@ -4233,13 +4229,13 @@ export default class StorytellerSuitePlugin extends Plugin {
                 }
             });
 
-            new Notice('Map tiles generated successfully!');
+            new Notice(t('tilesGenerated'));
             return tileHash;
 
         } catch (error) {
             
             const errorMessage = error instanceof Error ? error.message : String(error);
-            new Notice(`Failed to generate map tiles: ${errorMessage}`);
+            new Notice(t('tilesFailed', errorMessage));
             throw error;
         }
     }
@@ -4302,7 +4298,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
             img.onerror = () => {
                 URL.revokeObjectURL(url);
-                reject(new Error('Failed to load image for dimension check'));
+                reject(new Error(t('imageDimensionFailed')));
             };
 
             img.src = url;
@@ -4386,7 +4382,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			if (frontmatterUnparsable) {
 				if (!this.warnedMalformedFiles.has(file.path)) {
 					this.warnedMalformedFiles.add(file.path);
-					new Notice(`Storyteller Suite: "${file.name}" has malformed frontmatter (check for duplicate keys or bad indentation). The note is hidden from lists until it's fixed.`, 10000);
+					new Notice(t('malformedFrontmatter', file.name), 10000);
 				}
 			} else if (this.warnedMalformedFiles.has(file.path)) {
 				this.warnedMalformedFiles.delete(file.path);
@@ -4533,7 +4529,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 					// (stamped with entityType or id) — not sheets or plain notes.
 					const looksLikeEntity = frontmatter['entityType'] !== undefined || frontmatter['id'] !== undefined;
 					if (!frontmatterUnparsable && looksLikeEntity) {
-						new Notice(`Storyteller Suite: "${file.name}" has no name in its frontmatter and is hidden from lists.`, 10000);
+						new Notice(t('missingNameFrontmatter', file.name), 10000);
 					}
 				}
 				return null;
@@ -4551,7 +4547,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 				return null;
 			}
 			
-			new Notice(`Error parsing file: ${file.name}`);
+			new Notice(t('errorParsingFile', file.name));
 			return null;
 		}
 	}
@@ -4835,7 +4831,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			await this.app.vault.modify(existingFile, mdContent);
 		} else {
 			await this.app.vault.create(finalFilePath, mdContent);
-			new Notice('Note created with standard sections for easy editing.');
+			new Notice(t('noteCreatedWithSections'));
 		}
 
 		// Update path and refresh
@@ -4931,10 +4927,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 			await this.cleanupEntityMapMembership(file, 'character');
             await this.app.fileManager.trashFile(file);
 			
-			new Notice(`Character file "${file.basename}" moved to trash.`);
+			new Notice(t('fileMovedToTrash', t('character'), file.basename));
 			this.app.metadataCache.trigger("dataview:refresh-views");
 		} else {
-			new Notice(`Error: Could not find character file to delete at ${filePath}`);
+			new Notice(t('fileDeleteMissing', t('character'), filePath));
 		}
 	}
 
@@ -5089,7 +5085,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			await this.app.vault.modify(existingFile, mdContent);
 		} else {
 			await this.app.vault.create(finalFilePath, mdContent);
-			new Notice('Note created with standard sections for easy editing.');
+			new Notice(t('noteCreatedWithSections'));
 		}
 		
 		// Update the filePath in the location object
@@ -5177,10 +5173,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 			await this.cleanupEntityMapMembership(file, 'location');
             await this.app.fileManager.trashFile(file);
 			
-			new Notice(`Location file "${file.basename}" moved to trash.`);
+			new Notice(t('fileMovedToTrash', t('location'), file.basename));
 			this.app.metadataCache.trigger("dataview:refresh-views");
 		} else {
-			new Notice(`Error: Could not find location file to delete at ${filePath}`);
+			new Notice(t('fileDeleteMissing', t('location'), filePath));
 		}
 	}
 
@@ -5202,7 +5198,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		}
 
 		await this.saveSettings();
-		new Notice(`Sensory profile for ${profile.locationName} saved.`);
+		new Notice(t('sensoryProfileSaved', profile.locationName || ''));
 	}
 
 	getSensoryProfile(locationId: string): LocationSensoryProfile | null {
@@ -5218,7 +5214,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		);
 
 		await this.saveSettings();
-		new Notice('Sensory profile deleted.');
+		new Notice(t('sensoryProfileDeleted'));
 	}
 
 	// DEPRECATED: Map functionality has been deprecated
@@ -5542,7 +5538,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			void workspace.revealLeaf(leaf);
 		} else {
 			
-			new Notice("Error opening map view: Could not create workspace leaf.");
+			new Notice(t('mapOpenLeafError'));
 		}
 	}
 
@@ -5620,10 +5616,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 			// Now delete the file
 			await this.app.fileManager.trashFile(file);
-			new Notice(`Map "${file.basename}" deleted and references cleaned up.`);
+			new Notice(t('mapDeleted', file.basename));
 			this.app.metadataCache.trigger("dataview:refresh-views");
 		} else {
-			new Notice(`Error: Could not find map file to delete at ${filePath}`);
+			new Notice(t('fileDeleteMissing', t('mapLabel'), filePath));
 		}
 	}
 
@@ -5745,12 +5741,12 @@ export default class StorytellerSuitePlugin extends Plugin {
                     await detachFromMaps(this, entityType, entityId, entityName, mapId);
                 }
             }
-			new Notice(`Removed ${entityName} from ${location?.name || locationId}`);
+			new Notice(t('removedEntityFromLocation', entityName, location?.name || locationId));
 			this.app.metadataCache.trigger("dataview:refresh-views");
 			
 		} catch (error) {
 			
-			new Notice(`Error removing entity: ${error}`);
+			new Notice(t('errorRemovingEntity', String(error)));
 			throw error;
 		}
 	}
@@ -5852,7 +5848,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		// Scenes and watched notes reach the timeline as event-shaped objects that carry their
 		// own file path. Writing one here would move that note into the Events folder.
 		if (event.tags?.includes('scene') || event.tags?.includes('watched-note') || event.tags?.includes('path-not-taken')) {
-			new Notice('Scenes and watched notes cannot be saved as events. Edit them in their own note.');
+			new Notice(t('cannotSaveSceneAsEvent'));
 			return;
 		}
 		await this.ensureEventFolder();
@@ -5984,7 +5980,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			await this.app.vault.modify(existingFile, mdContent);
 		} else {
 			await this.app.vault.create(finalFilePath, mdContent);
-			new Notice('Note created with standard sections for easy editing.');
+			new Notice(t('noteCreatedWithSections'));
 		}
 
 		// Set filePath for reference before any follow-up sync work.
@@ -6161,10 +6157,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 			await this.cleanupEntityMapMembership(file, 'event');
             await this.app.fileManager.trashFile(file);
 			
-			new Notice(`Event file "${file.basename}" moved to trash.`);
+			new Notice(t('fileMovedToTrash', t('event'), file.basename));
 			this.app.metadataCache.trigger("dataview:refresh-views");
 		} else {
-			new Notice(`Error: Could not find event file to delete at ${filePath}`);
+			new Notice(t('fileDeleteMissing', t('event'), filePath));
 		}
 	}
 
@@ -6309,7 +6305,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			await this.app.vault.modify(existingFile, mdContent);
 		} else {
 			await this.app.vault.create(finalFilePath, mdContent);
-			new Notice('Note created with standard sections for easy editing.');
+			new Notice(t('noteCreatedWithSections'));
 		}
 		
 		item.filePath = finalFilePath;
@@ -6391,10 +6387,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 			await this.cleanupEntityMapMembership(file, 'item');
             await this.app.fileManager.trashFile(file);
 			
-			new Notice(`Item file "${file.basename}" moved to trash.`);
+			new Notice(t('fileMovedToTrash', t('item'), file.basename));
 			this.app.metadataCache.trigger("dataview:refresh-views");
 		} else {
-			new Notice(`Error: Could not find item file to delete at ${filePath}`);
+			new Notice(t('fileDeleteMissing', t('item'), filePath));
 		}
 	}
 
@@ -6498,7 +6494,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			await this.app.vault.modify(existingFile, mdContent);
 		} else {
 			await this.app.vault.create(finalFilePath, mdContent);
-			new Notice('Note created with standard sections for easy editing.');
+			new Notice(t('noteCreatedWithSections'));
 		}
 		reference.filePath = finalFilePath;
 		this.app.metadataCache.trigger('dataview:refresh-views');
@@ -6525,10 +6521,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 		if (file instanceof TFile) {
 			await this.cleanupEntityMapMembership(file, 'reference');
             await this.app.fileManager.trashFile(file);
-			new Notice(`Reference file "${file.basename}" moved to trash.`);
+			new Notice(t('fileMovedToTrash', t('reference'), file.basename));
 			this.app.metadataCache.trigger('dataview:refresh-views');
 		} else {
-			new Notice(`Error: Could not find reference file to delete at ${filePath}`);
+			new Notice(t('fileDeleteMissing', t('reference'), filePath));
 		}
 	}
 
@@ -6667,7 +6663,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             await this.app.vault.modify(existingFile, mdContent);
         } else {
             await this.app.vault.create(finalFilePath, mdContent);
-            new Notice('Note created with standard sections for easy editing.');
+            new Notice(t('noteCreatedWithSections'));
         }
         chapter.filePath = finalFilePath;
         this.app.metadataCache.trigger('dataview:refresh-views');
@@ -6759,10 +6755,10 @@ export default class StorytellerSuitePlugin extends Plugin {
                 
             }
             await this.app.fileManager.trashFile(file);
-            new Notice(`Chapter file "${file.basename}" moved to trash.`);
+            new Notice(t('fileMovedToTrash', t('chapter'), file.basename));
             this.app.metadataCache.trigger('dataview:refresh-views');
         } else {
-            new Notice(`Error: Could not find chapter file to delete at ${filePath}`);
+            new Notice(t('fileDeleteMissing', t('chapter'), filePath));
         }
     }
 
@@ -6933,7 +6929,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             await this.app.vault.modify(existingFile, mdContent);
         } else {
             await this.app.vault.create(finalFilePath, mdContent);
-            new Notice('Note created for book.');
+            new Notice(t('noteCreatedForBook'));
         }
         book.filePath = finalFilePath;
         this.app.metadataCache.trigger('dataview:refresh-views');
@@ -6966,7 +6962,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             try {
                 await this.saveChapter(next);
             } catch (e) {
-                new Notice(`Could not update the book link on chapter "${ch.name}": ${e instanceof Error ? e.message : String(e)}`);
+                new Notice(t('bookLinkUpdateFailed', ch.name, e instanceof Error ? e.message : String(e)));
             }
         }
     }
@@ -7007,10 +7003,10 @@ export default class StorytellerSuitePlugin extends Plugin {
                 }
             }
             await this.app.fileManager.trashFile(file);
-            new Notice(`Book "${file.basename}" moved to trash.`);
+            new Notice(t('fileMovedToTrash', t('book'), file.basename));
             this.app.metadataCache.trigger('dataview:refresh-views');
         } else {
-            new Notice(`Error: Could not find book file at ${filePath}`);
+            new Notice(t('fileMissingAt', t('book'), filePath));
         }
     }
 
@@ -7113,9 +7109,9 @@ export default class StorytellerSuitePlugin extends Plugin {
         const file = this.app.vault.getAbstractFileByPath(normalizePath(filePath));
         if (file instanceof TFile) {
             await this.app.fileManager.trashFile(file);
-            new Notice(`Session "${file.basename}" moved to trash.`);
+            new Notice(t('fileMovedToTrash', t('sessionLabel'), file.basename));
         } else {
-            new Notice(`Error: Could not find session file at ${filePath}`);
+            new Notice(t('fileMissingAt', t('sessionLabel'), filePath));
         }
     }
 
@@ -7304,7 +7300,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             await this.app.vault.modify(existingFile, mdContent);
         } else {
             await this.app.vault.create(finalFilePath, mdContent);
-            new Notice('Note created with standard sections for easy editing.');
+            new Notice(t('noteCreatedWithSections'));
         }
         scene.filePath = finalFilePath;
         // Keep display name in sync post-save when chapterId is set
@@ -7421,10 +7417,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 
             await this.cleanupEntityMapMembership(file, 'scene');
             await this.app.fileManager.trashFile(file);
-            new Notice(`Scene file "${file.basename}" moved to trash.`);
+            new Notice(t('fileMovedToTrash', t('scene'), file.basename));
             this.app.metadataCache.trigger('dataview:refresh-views');
         } else {
-            new Notice(`Error: Could not find scene file to delete at ${filePath}`);
+            new Notice(t('fileDeleteMissing', t('scene'), filePath));
         }
     }
 
@@ -7557,7 +7553,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             await this.app.vault.modify(existingFile, mdContent);
         } else {
             await this.app.vault.create(finalFilePath, mdContent);
-            new Notice('Note created with standard sections for easy editing.');
+            new Notice(t('noteCreatedWithSections'));
         }
 
         culture.filePath = finalFilePath;
@@ -7595,10 +7591,10 @@ export default class StorytellerSuitePlugin extends Plugin {
         if (file instanceof TFile) {
             await this.cleanupEntityMapMembership(file, 'culture');
             await this.app.fileManager.trashFile(file);
-            new Notice(`Culture file "${file.basename}" moved to trash.`);
+            new Notice(t('fileMovedToTrash', t('culture'), file.basename));
             this.app.metadataCache.trigger('dataview:refresh-views');
         } else {
-            new Notice(`Error: Could not find culture file to delete at ${filePath}`);
+            new Notice(t('fileDeleteMissing', t('culture'), filePath));
         }
     }
 
@@ -7713,7 +7709,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             await this.app.vault.modify(existingFile, mdContent);
         } else {
             await this.app.vault.create(finalFilePath, mdContent);
-            new Notice('Note created with standard sections for easy editing.');
+            new Notice(t('noteCreatedWithSections'));
         }
 
         economy.filePath = finalFilePath;
@@ -7746,10 +7742,10 @@ export default class StorytellerSuitePlugin extends Plugin {
         if (file instanceof TFile) {
             await this.cleanupEntityMapMembership(file, 'economy');
             await this.app.fileManager.trashFile(file);
-            new Notice(`Economy file "${file.basename}" moved to trash.`);
+            new Notice(t('fileMovedToTrash', t('economy'), file.basename));
             this.app.metadataCache.trigger('dataview:refresh-views');
         } else {
-            new Notice(`Error: Could not find economy file to delete at ${filePath}`);
+            new Notice(t('fileDeleteMissing', t('economy'), filePath));
         }
     }
 
@@ -7862,7 +7858,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             await this.app.vault.modify(existingFile, mdContent);
         } else {
             await this.app.vault.create(finalFilePath, mdContent);
-            new Notice('Note created with standard sections for easy editing.');
+            new Notice(t('noteCreatedWithSections'));
         }
 
         entry.filePath = finalFilePath;
@@ -7894,10 +7890,10 @@ export default class StorytellerSuitePlugin extends Plugin {
         if (file instanceof TFile) {
             await this.cleanupEntityMapMembership(file, 'compendiumentry');
             await this.app.fileManager.trashFile(file);
-            new Notice(`Compendium entry "${file.basename}" moved to trash.`);
+            new Notice(t('fileMovedToTrash', t('compendiumEntryLabel'), file.basename));
             this.app.metadataCache.trigger('dataview:refresh-views');
         } else {
-            new Notice(`Error: Could not find compendium entry file to delete at ${filePath}`);
+            new Notice(t('fileDeleteMissing', t('compendiumEntryLabel'), filePath));
         }
     }
 
@@ -8021,7 +8017,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             await this.app.vault.modify(existingFile, mdContent);
         } else {
             await this.app.vault.create(finalFilePath, mdContent);
-            new Notice('Note created with standard sections for easy editing.');
+            new Notice(t('noteCreatedWithSections'));
         }
 
         magicSystem.filePath = finalFilePath;
@@ -8057,10 +8053,10 @@ export default class StorytellerSuitePlugin extends Plugin {
         if (file instanceof TFile) {
             await this.cleanupEntityMapMembership(file, 'magicsystem');
             await this.app.fileManager.trashFile(file);
-            new Notice(`Magic System file "${file.basename}" moved to trash.`);
+            new Notice(t('fileMovedToTrash', t('magicSystem'), file.basename));
             this.app.metadataCache.trigger('dataview:refresh-views');
         } else {
-            new Notice(`Error: Could not find magic system file to delete at ${filePath}`);
+            new Notice(t('fileDeleteMissing', t('magicSystem'), filePath));
         }
     }
 
@@ -8191,15 +8187,15 @@ export default class StorytellerSuitePlugin extends Plugin {
      */
     openTimelineEntityMigration(onDone?: () => void): void {
         if (this.timelineEntities.migrated) {
-            new Notice('Timeline eras, tracks and branches are already stored as notes.');
+            new Notice(t('timelineAlreadyInNotes'));
             return;
         }
         if (!this.hasUnmigratedTimelineEntities()) {
-            new Notice('There is no timeline data left in settings to move.');
+            new Notice(t('timelineNothingInSettings'));
             return;
         }
         if (!this.settings.stories.length) {
-            new Notice('Create a story first: notes need a story folder to live in.');
+            new Notice(t('timelineNeedStoryFolder'));
             return;
         }
         void import('./modals/TimelineMigrationModal').then(({ TimelineMigrationModal }) => {
@@ -8216,8 +8212,8 @@ export default class StorytellerSuitePlugin extends Plugin {
                 await this.migrateCausalityLinksToEvents();
                 const total = counts.eras + counts.tracks + counts.branches;
                 new Notice(counts.skipped
-                    ? `Moved ${total} into notes. ${counts.skipped} could not be filed and stay in the backup.`
-                    : `Moved ${total} eras, tracks and branches into notes.`, 8000);
+                    ? t('timelineMigratedWithSkips', total, counts.skipped)
+                    : t('timelineMigratedAll', total), 8000);
                 this.refreshTimelineViews();
                 onDone?.();
             })(); }, onDismiss).open();
@@ -8227,7 +8223,7 @@ export default class StorytellerSuitePlugin extends Plugin {
     /** Put the settings arrays back. The notes stay where they are. */
     async rollbackTimelineEntityMigration(onDone?: () => void): Promise<void> {
         if (!this.settings.timelineEntityBackup) {
-            new Notice('No timeline migration backup found.');
+            new Notice(t('timelineNoBackup'));
             return;
         }
         await this.timelineEntities.rollbackMigration();
@@ -8235,7 +8231,7 @@ export default class StorytellerSuitePlugin extends Plugin {
         // still there for anyone who changes their mind.
         this.settings.timelineMigrationDeferred = true;
         await this.saveSettings();
-        new Notice('Timeline eras, tracks and branches are read from settings again. The notes were left in place.', 8000);
+        new Notice(t('timelineMigrationUndone'), 8000);
         this.refreshTimelineViews();
         onDone?.();
     }
@@ -8288,7 +8284,7 @@ export default class StorytellerSuitePlugin extends Plugin {
         await this.migrateCausalityLinksToEvents();
         const total = counts.eras + counts.tracks + counts.branches;
         if (total > 0) {
-            new Notice(`Storyteller Suite: moved ${total} timeline eras, tracks and branches into notes.`, 8000);
+            new Notice(t('timelineMigratedCounts', total), 8000);
         }
     }
 
@@ -8373,7 +8369,7 @@ export default class StorytellerSuitePlugin extends Plugin {
         // list the branch that was just made and forks look like they do
         // nothing at all.
         this.refreshTimelineViews();
-        new Notice(`Timeline fork "${name}" created`);
+        new Notice(t('forkCreated', name));
         return fork;
     }
 
@@ -8404,7 +8400,7 @@ export default class StorytellerSuitePlugin extends Plugin {
         if (this.timelineEntities.migrated) {
             await this.timelineEntities.save('branch', fork);
             this.refreshTimelineViews();
-            if (!options.quiet) new Notice(`Timeline fork "${fork.name}" updated`);
+            if (!options.quiet) new Notice(t('forkUpdated', fork.name));
             return;
         }
         const index = this.settings.timelineForks?.findIndex(f => f.id === fork.id);
@@ -8412,9 +8408,9 @@ export default class StorytellerSuitePlugin extends Plugin {
             this.settings.timelineForks![index] = this.stampTimelineEntry(fork);
             await this.saveSettings();
             this.refreshTimelineViews();
-            if (!options.quiet) new Notice(`Timeline fork "${fork.name}" updated`);
+            if (!options.quiet) new Notice(t('forkUpdated', fork.name));
         } else {
-            new Notice(`Error: Timeline fork not found`);
+            new Notice(t('forkNotFound'));
         }
     }
 
@@ -8424,7 +8420,7 @@ export default class StorytellerSuitePlugin extends Plugin {
      */
     async deleteTimelineFork(forkId: string): Promise<void> {
         const fork = this.getTimelineFork(forkId);
-        if (!fork) { new Notice(`Error: Timeline fork not found`); return; }
+        if (!fork) { new Notice(t('forkNotFound')); return; }
         if (this.timelineEntities.migrated) {
             await this.timelineEntities.delete('branch', forkId);
         } else {
@@ -8432,7 +8428,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             await this.saveSettings();
         }
         this.refreshTimelineViews();
-        new Notice(`Timeline fork "${fork.name}" deleted`);
+        new Notice(t('forkDeleted', fork.name));
     }
 
     /**
@@ -8443,7 +8439,7 @@ export default class StorytellerSuitePlugin extends Plugin {
     async addEventToFork(forkId: string, eventId: string, options: { quiet?: boolean } = {}): Promise<void> {
         const fork = this.getTimelineFork(forkId);
         if (!fork) {
-            if (!options.quiet) new Notice(`Error: Timeline fork not found`);
+            if (!options.quiet) new Notice(t('forkNotFound'));
             return;
         }
 
@@ -8466,7 +8462,7 @@ export default class StorytellerSuitePlugin extends Plugin {
     async removeEventFromFork(forkId: string, eventId: string): Promise<void> {
         const fork = this.getTimelineFork(forkId);
         if (!fork) {
-            new Notice(`Error: Timeline fork not found`);
+            new Notice(t('forkNotFound'));
             return;
         }
 
@@ -8546,7 +8542,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             this.settings.timelineEras.push(this.stampTimelineEntry(era));
             await this.saveSettings();
         }
-        new Notice(`Era "${era.name}" created`);
+        new Notice(t('eraCreated', era.name));
     }
 
     /**
@@ -8575,16 +8571,16 @@ export default class StorytellerSuitePlugin extends Plugin {
     async updateTimelineEra(era: TimelineEra): Promise<void> {
         if (this.timelineEntities.migrated) {
             await this.timelineEntities.save('era', era);
-            new Notice(`Era "${era.name}" updated`);
+            new Notice(t('eraUpdated', era.name));
             return;
         }
         const index = this.settings.timelineEras?.findIndex(e => e.id === era.id);
         if (index !== undefined && index >= 0) {
             this.settings.timelineEras![index] = this.stampTimelineEntry(era);
             await this.saveSettings();
-            new Notice(`Era "${era.name}" updated`);
+            new Notice(t('eraUpdated', era.name));
         } else {
-            new Notice(`Error: Era not found`);
+            new Notice(t('eraNotFound'));
         }
     }
 
@@ -8594,14 +8590,14 @@ export default class StorytellerSuitePlugin extends Plugin {
      */
     async deleteTimelineEra(eraId: string): Promise<void> {
         const era = this.getTimelineEra(eraId);
-        if (!era) { new Notice(`Error: Era not found`); return; }
+        if (!era) { new Notice(t('eraNotFound')); return; }
         if (this.timelineEntities.migrated) {
             await this.timelineEntities.delete('era', eraId);
         } else {
             this.settings.timelineEras = this.settings.timelineEras?.filter(e => e.id !== eraId);
             await this.saveSettings();
         }
-        new Notice(`Era "${era.name}" deleted`);
+        new Notice(t('eraDeleted', era.name));
     }
 
     // ============================================================
@@ -8620,7 +8616,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             this.settings.timelineTracks.push(this.stampTimelineEntry(track));
             await this.saveSettings();
         }
-        new Notice(`Track "${track.name}" created`);
+        new Notice(t('trackCreated', track.name));
     }
 
     /**
@@ -8649,16 +8645,16 @@ export default class StorytellerSuitePlugin extends Plugin {
     async updateTimelineTrack(track: TimelineTrack): Promise<void> {
         if (this.timelineEntities.migrated) {
             await this.timelineEntities.save('track', track);
-            new Notice(`Track "${track.name}" updated`);
+            new Notice(t('trackUpdated', track.name));
             return;
         }
         const index = this.settings.timelineTracks?.findIndex(t => t.id === track.id);
         if (index !== undefined && index >= 0) {
             this.settings.timelineTracks![index] = this.stampTimelineEntry(track);
             await this.saveSettings();
-            new Notice(`Track "${track.name}" updated`);
+            new Notice(t('trackUpdated', track.name));
         } else {
-            new Notice(`Error: Track not found`);
+            new Notice(t('trackNotFound'));
         }
     }
 
@@ -8668,14 +8664,14 @@ export default class StorytellerSuitePlugin extends Plugin {
      */
     async deleteTimelineTrack(trackId: string): Promise<void> {
         const track = this.getTimelineTrack(trackId);
-        if (!track) { new Notice(`Error: Track not found`); return; }
+        if (!track) { new Notice(t('trackNotFound')); return; }
         if (this.timelineEntities.migrated) {
             await this.timelineEntities.delete('track', trackId);
         } else {
             this.settings.timelineTracks = this.settings.timelineTracks?.filter(t => t.id !== trackId);
             await this.saveSettings();
         }
-        new Notice(`Track "${track.name}" deleted`);
+        new Notice(t('trackDeleted', track.name));
     }
 
     // ============================================================
@@ -8731,7 +8727,7 @@ export default class StorytellerSuitePlugin extends Plugin {
         const cause = events.find(event => event.id === causeEvent || event.name === causeEvent);
         const effect = events.find(event => event.id === effectEvent || event.name === effectEvent);
         if (!cause || !effect) {
-            new Notice('Error: both events must exist before they can be linked');
+            new Notice(t('causalityEventsMissing'));
             return null;
         }
 
@@ -8745,7 +8741,7 @@ export default class StorytellerSuitePlugin extends Plugin {
         cause.causes = [...existing.filter(entry => causalityRefTarget(entry) !== effect.name), ref];
         await this.saveEvent(cause);
 
-        new Notice(`Causality link created: ${cause.name} to ${effect.name}`);
+        new Notice(t('causalityCreated', cause.name, effect.name));
         return {
             id: this.causalityLinkId(cause.name, effect.name),
             causeEvent: cause.name,
@@ -8779,7 +8775,7 @@ export default class StorytellerSuitePlugin extends Plugin {
         const events = await this.listEvents();
         const cause = events.find(event => event.name === link.causeEvent || event.id === link.causeEvent);
         if (!cause) {
-            new Notice('Error: causality link not found');
+            new Notice(t('causalityNotFound'));
             return;
         }
         const ref = serializeCausalityRef({
@@ -8793,7 +8789,7 @@ export default class StorytellerSuitePlugin extends Plugin {
             ref
         ];
         await this.saveEvent(cause);
-        new Notice('Causality link updated');
+        new Notice(t('causalityUpdated'));
     }
 
     /** Drop a link from the cause; sync removes it from the effect. */
@@ -8801,18 +8797,18 @@ export default class StorytellerSuitePlugin extends Plugin {
         const links = await this.getCausalityLinks();
         const link = links.find(candidate => candidate.id === linkId);
         if (!link) {
-            new Notice('Error: causality link not found');
+            new Notice(t('causalityNotFound'));
             return;
         }
         const events = await this.listEvents();
         const cause = events.find(event => event.name === link.causeEvent);
         if (!cause) {
-            new Notice('Error: causality link not found');
+            new Notice(t('causalityNotFound'));
             return;
         }
         cause.causes = (cause.causes || []).filter(entry => causalityRefTarget(entry) !== link.effectEvent);
         await this.saveEvent(cause);
-        new Notice('Causality link deleted');
+        new Notice(t('causalityDeleted'));
     }
 
     /**
@@ -8877,7 +8873,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			const scenes = await this.listScenes();
 
 			if (scenes.length === 0) {
-				new Notice('No scenes found. Create some scenes first!');
+				new Notice(t('noScenesFound'));
 				return;
 			}
 
@@ -8911,15 +8907,15 @@ export default class StorytellerSuitePlugin extends Plugin {
 			if (existingFile instanceof TFile) {
 				// Ask user if they want to overwrite
 				const userConfirmed = await confirmWithModal(this.app, {
-					title: 'Overwrite Story Board?',
-					body: 'A story board already exists. Do you want to overwrite it?',
+					title: t('overwriteBoardTitle'),
+					body: t('overwriteBoardBody'),
 				});
 
 				if (userConfirmed) {
 					// Overwrite existing canvas
 					const canvasContent = JSON.stringify(canvasData, null, 2);
 					await this.app.vault.modify(existingFile, canvasContent);
-					new Notice('Story board updated!');
+					new Notice(t('boardUpdated'));
 				} else {
 					// User cancelled
 					return;
@@ -8928,7 +8924,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 				// Create new canvas file
 				const canvasContent = JSON.stringify(canvasData, null, 2);
 				await this.app.vault.create(canvasPath, canvasContent);
-				new Notice('Story board created!');
+				new Notice(t('boardCreated'));
 			}
 
 			// Open the canvas file
@@ -8944,7 +8940,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 				return;
 			}
 			
-			new Notice('Error creating story board. See console for details.');
+			new Notice(t('boardCreateError'));
 		}
 	}
 
@@ -8959,7 +8955,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			const existingFile = this.app.vault.getAbstractFileByPath(canvasPath);
 
 			if (!(existingFile instanceof TFile)) {
-				new Notice('No story board found. Create one first using "create story board".');
+				new Notice(t('boardMissing'));
 				return;
 			}
 
@@ -8967,7 +8963,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			const scenes = await this.listScenes();
 
 			if (scenes.length === 0) {
-				new Notice('No scenes found. Create some scenes first!');
+				new Notice(t('noScenesFound'));
 				return;
 			}
 			// Get all chapters
@@ -8979,7 +8975,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			try {
 				existingCanvas = JSON.parse(existingContent) as StoryBoardCanvasData;
 			} catch {
-				new Notice('Error reading existing story board. It may be corrupted.');
+				new Notice(t('boardReadError'));
 				
 				return;
 			}
@@ -9006,7 +9002,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			// Save updated canvas
 			const canvasContent = JSON.stringify(updatedCanvas, null, 2);
 			await this.app.vault.modify(existingFile, canvasContent);
-			new Notice('Story board updated! Manual edits preserved.');
+			new Notice(t('boardUpdatedPreserved'));
 
 			// Open the canvas file
 			const leaf = this.app.workspace.getLeaf(false);
@@ -9014,7 +9010,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		} catch {
 			
-			new Notice('Error updating story board. See console for details.');
+			new Notice(t('boardUpdateError'));
 		}
 	}
 
@@ -9030,8 +9026,8 @@ export default class StorytellerSuitePlugin extends Plugin {
 			if (!(existingFile instanceof TFile)) {
 				// Story board doesn't exist - ask if user wants to create it
 				const userConfirmed = await confirmWithModal(this.app, {
-					title: 'Create Story Board?',
-					body: 'No story board found. Would you like to create one?',
+					title: t('createBoardTitle'),
+					body: t('createBoardBody'),
 				});
 
 				if (userConfirmed) {
@@ -9046,7 +9042,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 
 		} catch {
 			
-			new Notice('Error opening story board. See console for details.');
+			new Notice(t('boardOpenError'));
 		}
 	}
 
@@ -9408,7 +9404,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 			await this.saveSettings();
 		} else {
 			
-			new Notice(`Error: Gallery image not found for update`);
+			new Notice(t('galleryImageMissingUpdate'));
 		}
 	}
 
@@ -9426,11 +9422,11 @@ export default class StorytellerSuitePlugin extends Plugin {
 		if (this.settings.galleryData.images.length < initialLength) {
 			// Image was found and removed
 			await this.saveSettings();
-			new Notice('Image removed from gallery');
+			new Notice(t('galleryImageRemoved'));
 		} else {
 			// Image not found
 			
-			new Notice(`Error: Gallery image not found`);
+			new Notice(t('galleryImageMissing'));
 		}
 	}
 
@@ -9444,7 +9440,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 	 */
 	async createGroup(name: string, description?: string, color?: string): Promise<Group> {
 		const activeStory = this.getActiveStory();
-		if (!activeStory) throw new Error('No active story selected');
+		if (!activeStory) throw new Error(t('noActiveStorySelected'));
 		
 		const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 		const group: Group = { id, storyId: activeStory.id, name, description, color, members: [] };
@@ -9460,10 +9456,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 	 */
 	async updateGroup(id: string, updates: Partial<Omit<Group, 'id' | 'members'>>): Promise<void> {
 		const activeStory = this.getActiveStory();
-		if (!activeStory) throw new Error('No active story selected');
+		if (!activeStory) throw new Error(t('noActiveStorySelected'));
 		
 		const group = this.settings.groups.find(g => g.id === id && g.storyId === activeStory.id);
-		if (!group) throw new Error('Group not found');
+		if (!group) throw new Error(t('groupNotFound'));
 		if (updates.name !== undefined) group.name = updates.name;
 		if (updates.description !== undefined) group.description = updates.description;
 		if (updates.color !== undefined) group.color = updates.color;
@@ -9477,11 +9473,11 @@ export default class StorytellerSuitePlugin extends Plugin {
 	 */
 	async deleteGroup(id: string): Promise<void> {
 		const activeStory = this.getActiveStory();
-		if (!activeStory) throw new Error('No active story selected');
+		if (!activeStory) throw new Error(t('noActiveStorySelected'));
 		
 		// Verify the group belongs to the active story before deleting
 		const group = this.settings.groups.find(g => g.id === id && g.storyId === activeStory.id);
-		if (!group) throw new Error('Group not found');
+		if (!group) throw new Error(t('groupNotFound'));
 		
 		const groupName = group.name;
         await detachFromMaps(this, 'group', id, groupName);
@@ -9509,10 +9505,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 	 */
 	async addMemberToGroup(groupId: string, memberType: 'character' | 'event' | 'location' | 'item' | 'compendiumEntry', memberId: string): Promise<void> {
 		const activeStory = this.getActiveStory();
-		if (!activeStory) throw new Error('No active story selected');
+		if (!activeStory) throw new Error(t('noActiveStorySelected'));
 		
 		const group = this.settings.groups.find(g => g.id === groupId && g.storyId === activeStory.id);
-		if (!group) throw new Error('Group not found');
+		if (!group) throw new Error(t('groupNotFound'));
 		// Prevent duplicate
 		if (!group.members.some(m => m.type === memberType && m.id === memberId)) {
 			group.members.push({ type: memberType, id: memberId });
@@ -9529,10 +9525,10 @@ export default class StorytellerSuitePlugin extends Plugin {
 	 */
 	async removeMemberFromGroup(groupId: string, memberType: 'character' | 'event' | 'location' | 'item' | 'compendiumEntry', memberId: string): Promise<void> {
 		const activeStory = this.getActiveStory();
-		if (!activeStory) throw new Error('No active story selected');
+		if (!activeStory) throw new Error(t('noActiveStorySelected'));
 		
 		const group = this.settings.groups.find(g => g.id === groupId && g.storyId === activeStory.id);
-		if (!group) throw new Error('Group not found');
+		if (!group) throw new Error(t('groupNotFound'));
 		group.members = group.members.filter(m => !(m.type === memberType && m.id === memberId));
 		// Update the entity's groups array
 		await this.removeGroupIdFromEntity(memberType, memberId, groupId);
@@ -10596,7 +10592,7 @@ export default class StorytellerSuitePlugin extends Plugin {
 		
 
 		if (!activeStory) {
-			new Notice('Please select or create a story first');
+			new Notice(t('selectOrCreateStoryFirst'));
 			return;
 		}
 
@@ -10664,17 +10660,17 @@ export default class StorytellerSuitePlugin extends Plugin {
 			if (result.success) {
 				const entityCount = this.countCreatedEntities(result.created);
 				
-				new Notice(`Template "${template.name}" applied successfully! Created ${entityCount} entities.`);
+				new Notice(t('templateAppliedCreated', template.name, entityCount));
 
 				// Refresh views if needed
 				this.app.workspace.trigger('storyteller:entities-changed');
 			} else {
 				
-				new Notice(`Failed to apply template: ${result.error || 'Unknown error'}`);
+				new Notice(t('templateApplyFailedReason', result.error || t('unknownError')));
 			}
 		} catch (error) {
 
-			new Notice(`Error applying template: ${error instanceof Error ? error.message : String(error)}`);
+			new Notice(t('templateApplyError', error instanceof Error ? error.message : String(error)));
 		}
 	}
 
