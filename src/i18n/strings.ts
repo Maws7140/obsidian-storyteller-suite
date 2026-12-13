@@ -138,6 +138,15 @@ export function tPlural(
   return t(count === 1 ? oneKey : otherKey, count, ...args);
 }
 
+/**
+ * The English text for a key, whatever the interface language. Use it for text
+ * that is saved or written into notes, so stored data does not change with the language.
+ */
+export function tEnglish(key: TranslationKey, ...args: (string | number)[]): string {
+  const template = locales.en?.[key as string];
+  return template ? replaceTemplate(template, ...args) : String(key);
+}
+
 export function t<K extends TranslationKey>(key: K, ...args: (string | number)[]): string {
   const locale = locales[current];
   let template: string | undefined;

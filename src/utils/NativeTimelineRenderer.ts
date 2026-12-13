@@ -6,7 +6,7 @@ import { EventModal } from '../modals/EventModal';
 import { parseEventDate, toMillis } from './DateParsing';
 import { resolveEraEndInstant } from './EraManager';
 import type { DetectedConflict } from './ConflictDetector';
-import { ConflictDetector } from './ConflictDetector';
+import { ConflictDetector, conflictMessageDisplay } from './ConflictDetector';
 import { CalendarRegistry, onTimelineThemeChange } from '../calendar/CalendarRegistry';
 import type { TimelineTheme } from '../calendar/TimelineDocuments';
 import { GREGORIAN_CALENDAR } from '../calendar/builtins';
@@ -4000,7 +4000,7 @@ export class NativeTimelineRenderer {
             conflicts.slice(0, 3).forEach(conflict => {
                 list.createDiv({
                     cls: `sts-native-timeline-tooltip-conflict is-${conflict.severity}`,
-                    text: conflict.message
+                    text: conflictMessageDisplay(conflict)
                 });
             });
             if (conflicts.length > 3) {

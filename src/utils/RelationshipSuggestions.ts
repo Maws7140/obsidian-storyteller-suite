@@ -21,7 +21,10 @@ export interface LinkSuggestion {
     /** Name of the other character */
     target: string;
     direction: RelationshipDirection;
+    /** Saved on the relationship as is, so it stays English */
     label?: string;
+    /** The label in the interface language, for display only. Never saved. */
+    labelDisplay?: string;
     /** Plain-language reason shown to the user */
     detail: string;
 }
@@ -198,6 +201,7 @@ export function suggestImpliedLinks(input: LinkSuggestionInput): LinkSuggestion[
         kind: RelationshipType;
         direction: RelationshipDirection;
         label?: string;
+        labelDisplay?: string;
         reason: LinkSuggestionReason;
         detail: string;
     }) => {
@@ -212,6 +216,7 @@ export function suggestImpliedLinks(input: LinkSuggestionInput): LinkSuggestion[
             target: candidate.target.name,
             direction: candidate.direction,
             ...(candidate.label ? { label: candidate.label } : {}),
+            ...(candidate.labelDisplay ? { labelDisplay: candidate.labelDisplay } : {}),
             detail: candidate.detail
         });
     };
@@ -327,6 +332,7 @@ export function suggestImpliedLinks(input: LinkSuggestionInput): LinkSuggestion[
             kind: 'acquaintance',
             direction: 'mutual',
             label: `same group: ${entry.names.join(', ')}`,
+            labelDisplay: t('relationshipSuggestionsSameGroupLabel', entry.names.join(', ')),
             reason: 'shared-group',
             detail: t('relationshipSuggestionsBothIn', entry.names.join(', '))
         });

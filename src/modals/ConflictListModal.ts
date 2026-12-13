@@ -1,9 +1,10 @@
 import { App, Modal, Setting, Notice } from 'obsidian';
 import type StorytellerSuitePlugin from '../main';
 import type { TimelineConflict } from '../types';
-import { ConflictDetector } from '../utils/ConflictDetector';
+import { ConflictDetector, storedConflictDescription } from '../utils/ConflictDetector';
 import { setButtonDestructive } from '../utils/ButtonStyles';
 import { t } from '../i18n/strings';
+import { enumLabel } from '../i18n/enumLabels';
 
 /**
  * Modal for displaying and managing detected timeline conflicts
@@ -155,11 +156,11 @@ export class ConflictListModal extends Modal {
         const headerDiv = conflictDiv.createDiv('storyteller-conflict-card-header');
         const icon = ConflictDetector.getConflictIcon(conflict.type);
         headerDiv.createSpan({ cls: 'storyteller-conflict-icon', text: icon });
-        headerDiv.createEl('strong', { text: t('conflictListModal0Conflict', conflict.type.charAt(0).toUpperCase() + conflict.type.slice(1)) });
+        headerDiv.createEl('strong', { text: t('conflictListModal0Conflict', enumLabel('conflictKind', conflict.type)) });
 
         // Description
         conflictDiv.createEl('p', {
-            text: conflict.description,
+            text: storedConflictDescription(conflict),
             cls: 'storyteller-conflict-description'
         });
 

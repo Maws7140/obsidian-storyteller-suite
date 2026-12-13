@@ -74,8 +74,9 @@ export class LinkSuggestionsModal extends Modal {
         for (const suggestion of this.suggestions) {
             const arrow = suggestion.direction === 'mutual' ? '↔' : '→';
             const kindLabel = t(suggestion.kind);
-            const description = suggestion.label
-                ? `${kindLabel} · ${suggestion.label} — ${suggestion.detail}`
+            const label = suggestion.labelDisplay ?? suggestion.label;
+            const description = label
+                ? `${kindLabel} · ${label} — ${suggestion.detail}`
                 : `${kindLabel} — ${suggestion.detail}`;
             const pending = this.pendingKeys.has(suggestion.key);
             new Setting(this.listEl)

@@ -1,7 +1,8 @@
 import { App, Modal, Setting, Notice } from 'obsidian';
-import { DetectedConflict, ConflictDetector } from '../utils/ConflictDetector';
+import { DetectedConflict, ConflictDetector, conflictDetailDisplay, conflictMessageDisplay } from '../utils/ConflictDetector';
 import { Event, Location } from '../types';
 import { t } from '../i18n/strings';
+import { enumLabel } from '../i18n/enumLabels';
 import StorytellerSuitePlugin from '../main';
 
 type ConflictSeverityFilter = 'all' | 'error' | 'warning' | 'info';
@@ -190,7 +191,7 @@ export class ConflictViewModal extends Modal {
             });
 
             typeSection.createEl('h3', {
-                text: t('conflictViewModal0Conflicts1', this.capitalize(type), typeConflicts.length)
+                text: t('conflictViewModal0Conflicts1', enumLabel('conflictKind', type), typeConflicts.length)
             });
 
             typeConflicts.forEach(conflict => {
@@ -208,12 +209,12 @@ export class ConflictViewModal extends Modal {
         const headerEl = conflictEl.createDiv({ cls: 'storyteller-conflict-header' });
 
         headerEl.createSpan({
-            text: conflict.severity.toUpperCase(),
+            text: enumLabel('conflictSeverity', conflict.severity),
             cls: `storyteller-conflict-badge storyteller-conflict-badge-${conflict.severity}`
         });
 
         headerEl.createSpan({
-            text: conflict.message,
+            text: conflictMessageDisplay(conflict),
             cls: 'storyteller-conflict-message'
         });
 
@@ -227,9 +228,10 @@ export class ConflictViewModal extends Modal {
             });
         }
 
-        if (conflict.details.description) {
+        const detailText = conflictDetailDisplay(conflict);
+        if (detailText) {
             detailsEl.createEl('div', {
-                text: conflict.details.description,
+                text: detailText,
                 cls: 'storyteller-conflict-description'
             });
         }
@@ -294,9 +296,6 @@ export class ConflictViewModal extends Modal {
         };
     }
 
-    private capitalize(str: string): string {
-        return str.charAt(0).toUpperCase() + str.slice(1);
-    }
 
     /**
      * Resolve a location ID or name to its display name

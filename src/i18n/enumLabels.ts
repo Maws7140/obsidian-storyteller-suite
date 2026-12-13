@@ -65,6 +65,23 @@ const COMPILESTEPKIND: Readonly<Record<string, TranslationKey>> = {
     'manuscript': 'enumCompileStepKindManuscript',
 };
 
+const CONFLICTSEVERITY: Readonly<Record<string, TranslationKey>> = {
+    'error': 'enumConflictSeverityError',
+    'warning': 'enumConflictSeverityWarning',
+    'info': 'enumConflictSeverityInfo',
+};
+
+const CONFLICTKIND: Readonly<Record<string, TranslationKey>> = {
+    'location': 'enumConflictKindLocation',
+    'character': 'enumConflictKindCharacter',
+    'temporal': 'enumConflictKindTemporal',
+    'dependency': 'enumConflictKindDependency',
+    'death': 'enumConflictKindDeath',
+    'age': 'enumConflictKindAge',
+    'causality': 'enumConflictKindCausality',
+    'custom': 'enumConflictKindCustom',
+};
+
 const GROUPS = {
     eraType: ERATYPE,
     trackType: TRACKTYPE,
@@ -73,6 +90,8 @@ const GROUPS = {
     itemType: ITEMTYPE,
     rarity: RARITY,
     compileStepKind: COMPILESTEPKIND,
+    conflictSeverity: CONFLICTSEVERITY,
+    conflictKind: CONFLICTKIND,
 } as const;
 
 export type EnumLabelGroup = keyof typeof GROUPS;
