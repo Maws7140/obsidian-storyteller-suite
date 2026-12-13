@@ -681,7 +681,10 @@ export class TimelineView extends ItemView {
             return !stored
                 || contentKey(stored) !== contentKey(merged)
                 || stored.dismissed !== merged.dismissed
-                || stored.detected !== merged.detected;
+                || stored.detected !== merged.detected
+                // Lets conflicts saved before translation keys existed pick one
+                // up, without counting as new content or resetting the date.
+                || JSON.stringify(stored.descriptionText) !== JSON.stringify(merged.descriptionText);
         });
         if (changed) {
             await this.plugin.setTimelineConflicts(mergedConflicts);
