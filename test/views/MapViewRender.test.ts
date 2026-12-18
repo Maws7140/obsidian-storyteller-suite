@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { describe, expect, it, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 
 vi.mock('obsidian', async () => {
     const base: Record<string, any> = await import('../__mocks__/obsidian');
@@ -71,8 +71,14 @@ const fakeDocument = {
 };
 const liveCount = (type: string) => live.listeners.get(type)?.size ?? 0;
 
+// MapView pulls in a large module graph. Load it once here, under the hook
+// budget, so a busy machine cannot push the first test past its own timeout.
+let MapView: typeof import('../../src/views/MapView').MapView;
+beforeAll(async () => {
+    ({ MapView } = await import('../../src/views/MapView'));
+}, 30_000);
+
 async function freshView() {
-    const { MapView } = await import('../../src/views/MapView');
     const view: any = Object.create(MapView.prototype);
     view.mapContainer = makeEl();
     view.currentMap = { id: 'map-a', name: 'Map A', filePath: 'maps/a.md', type: 'image', image: 'a.png' };

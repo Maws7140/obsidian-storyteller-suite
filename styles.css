@@ -3564,6 +3564,9 @@ If your plugin does not need CSS, delete this file.
   min-height: 0;
   overflow-y: auto; /* content area is the scroller */
   overflow-x: hidden;
+  /* Same start gutter as the header and tab bar so the filter row and list line up under them.
+     The end side gets its gutter from the reserved scrollbar track. */
+  padding-inline-start: 1em;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
@@ -10986,6 +10989,10 @@ body.mod-rtl .storyteller-group-members {
     overflow-y: hidden;
     align-items: center;
     padding-inline: 0.75rem;
+  }
+
+  .storyteller-dashboard-content {
+    padding-inline-start: 0.75rem;
   }
 
   .storyteller-tab-ribbon {
