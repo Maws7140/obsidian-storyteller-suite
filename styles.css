@@ -3919,6 +3919,11 @@ body.mod-rtl .storyteller-group-members {
   background-size: 12px;
 }
 
+/* currentColor resolves to black inside a data URL, so dark themes need their own arrow. */
+.theme-dark .storyteller-selector-button-group .storyteller-story-selector {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b3b3b3' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
 .storyteller-selector-button-group .storyteller-story-selector:hover {
   border-color: var(--interactive-accent);
   background-color: var(--background-primary-alt, var(--background-primary));
@@ -4172,18 +4177,28 @@ body.mod-rtl .storyteller-group-members {
 }
 
 .mobile-dashboard.storyteller-dashboard-simplified .storyteller-group-header {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.25rem;
+}
+
+.mobile-dashboard.storyteller-dashboard-simplified .storyteller-group-toggle-btn {
+  margin-inline-end: 0;
+  padding: 0;
+  box-shadow: none;
 }
 
 .mobile-dashboard.storyteller-dashboard-simplified .storyteller-group-info {
-  width: 100%;
-  flex-wrap: wrap;
+  min-height: 48px;
+}
+
+.mobile-dashboard.storyteller-dashboard-simplified .storyteller-group-desc {
+  margin-inline-start: 0;
 }
 
 .mobile-dashboard.storyteller-dashboard-simplified .storyteller-group-actions {
-  width: 100%;
+  grid-column: 1 / -1;
   justify-content: flex-end;
 }
 
@@ -10839,6 +10854,49 @@ body.mod-rtl .storyteller-group-members {
 .storyteller-dashboard-view-container[data-layout="phone"] .storyteller-tab-header {
   min-width: max-content;
   white-space: nowrap;
+}
+
+/* Phone: the view, not each band, owns the background, and every band shares one gutter. */
+.storyteller-dashboard-view-container[data-layout="phone"] {
+  --sts-phone-gutter: 16px;
+  padding-inline: 0;
+}
+
+.storyteller-dashboard-view-container[data-layout="phone"] .storyteller-dashboard-header {
+  background: transparent;
+  border-block: none;
+  padding: 8px var(--sts-phone-gutter);
+}
+
+.storyteller-dashboard-view-container[data-layout="phone"] .storyteller-dashboard-tabs {
+  background: transparent;
+  border-bottom-width: 1px;
+  padding: 0 0 8px;
+}
+
+.storyteller-dashboard-view-container[data-layout="phone"] .storyteller-tab-ribbon {
+  gap: 4px;
+  padding-inline: var(--sts-phone-gutter);
+  scroll-padding-inline: var(--sts-phone-gutter);
+  scrollbar-width: none;
+}
+
+.storyteller-dashboard-view-container[data-layout="phone"] .storyteller-tab-header {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+}
+
+.storyteller-dashboard-view-container[data-layout="phone"] .storyteller-dashboard-content {
+  padding: 12px var(--sts-phone-gutter) 0;
+  scrollbar-gutter: auto;
+}
+
+/* Cards already read as a list; a frame around them only steals width. */
+.storyteller-dashboard-view-container[data-layout="phone"] .storyteller-dashboard-content > .storyteller-list-container {
+  border: none;
+  border-radius: 0;
+  padding: 0 0 calc(80px + env(safe-area-inset-bottom, 0px));
+  margin-bottom: 0;
 }
 
 .storyteller-dashboard-view-container[data-layout="tablet-portrait"] .storyteller-dashboard-tabs {

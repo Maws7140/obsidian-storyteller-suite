@@ -1148,6 +1148,18 @@ export class DashboardView extends ItemView {
             h.style.removeProperty('background-color');
             h.setCssStyles({ outline: 'none' });
         });
+        this.revealActiveTab();
+    }
+
+    /** Keep the selected tab visible in the phone/tablet rail, which rebuilds at scroll 0. */
+    private revealActiveTab(): void {
+        const ribbon = this.tabHeaderRibbonEl;
+        const active = ribbon?.querySelector<HTMLElement>('.storyteller-tab-header.active');
+        if (!ribbon || !active || this.getDashboardLayoutMode() === 'desktop') return;
+        const railBox = ribbon.getBoundingClientRect();
+        const tabBox = active.getBoundingClientRect();
+        if (tabBox.left >= railBox.left && tabBox.right <= railBox.right) return;
+        ribbon.scrollLeft += (tabBox.left + tabBox.width / 2) - (railBox.left + railBox.width / 2);
     }
 
     private queueSearchFilter(filterFn: (filter: string) => Promise<void>, value: string): void {
@@ -2364,9 +2376,6 @@ export class DashboardView extends ItemView {
     // --- Header Controls (Filter + Add Button) ---
     private renderHeaderControls(container: HTMLElement, title: string, filterFn: (filter: string) => Promise<void>, addFn: () => void, addButtonText: string = t('createNew'), extendButtons?: (s: Setting) => void, extendMobileActions?: (menu: Menu) => void) {
         const controlsGroup = container.createDiv('storyteller-controls-group');
-        controlsGroup.setCssStyles({ display: 'flex' });
-        controlsGroup.setCssStyles({ alignItems: 'center' });
-        controlsGroup.setCssStyles({ gap: '0.5em' });
         
         // Determine entity type from title for folder resolvability check
         const titleKey = title.toLowerCase();
@@ -2451,6 +2460,10 @@ export class DashboardView extends ItemView {
             return;
         }
 
+        // Set after the phone branch returns: inline styles would override its stacked grid.
+        controlsGroup.setCssStyles({ display: 'flex' });
+        controlsGroup.setCssStyles({ alignItems: 'center' });
+        controlsGroup.setCssStyles({ gap: '0.5em' });
         const headerSetting = new Setting(controlsGroup)
             .setName(t('filterX', title.toLowerCase()))
             .setDesc('')
