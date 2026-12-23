@@ -7,9 +7,10 @@ vi.mock('obsidian', async (orig) => {
 (globalThis as any).window = { requestAnimationFrame: () => 1, cancelAnimationFrame() {}, setTimeout: globalThis.setTimeout, clearTimeout: globalThis.clearTimeout };
 vi.mock('../../src/modals/EventModal', () => ({ EventModal: class { open() {} } }));
 import { TimelineView } from '../../src/views/TimelineView';
+import { ConflictDetector } from '../../src/utils/ConflictDetector';
 
-function makeView() {
-  let stored: any[] = [];
+function makeView(initial: any[] = []) {
+  let stored: any[] = initial;
   const setTimelineConflicts = vi.fn(async (next: any[]) => { stored = next; });
   const view: any = Object.create((TimelineView as any).prototype);
   Object.assign(view, {
@@ -53,5 +54,19 @@ describe('TimelineView.handleConflicts', () => {
     await view.handleConflicts([conflict('Ada is in two places')]);
     expect(setTimelineConflicts).toHaveBeenCalledTimes(1);
     expect(first).toBeTruthy();
+  });
+
+  it('adds the translation key to a conflict saved before keys existed, keeping its date and dismissal', async () => {
+    const keyed = { ...conflict('Ada is in two places'), messageText: { key: 'conflictDetectorPresence', args: ['Ada'] } };
+    const [current] = ConflictDetector.toStorageFormat([keyed]);
+    const { descriptionText: _key, ...withoutKey } = current;
+    const legacy = { ...withoutKey, dismissed: true, detected: '2025-01-01T00:00:00.000Z' };
+    const { view, setTimelineConflicts } = makeView([legacy]);
+    await view.handleConflicts([keyed]);
+    expect(setTimelineConflicts).toHaveBeenCalledTimes(1);
+    const [saved] = setTimelineConflicts.mock.calls[0][0];
+    expect(saved).toMatchObject({ detected: legacy.detected, dismissed: true, descriptionText: { key: 'conflictDetectorPresence', args: ['Ada'] } });
+    await view.handleConflicts([keyed]);
+    expect(setTimelineConflicts).toHaveBeenCalledTimes(1);
   });
 });

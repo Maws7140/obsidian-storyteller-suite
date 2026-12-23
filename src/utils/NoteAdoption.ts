@@ -13,6 +13,7 @@
  * Nothing here touches the vault. The modal applies the results.
  */
 
+import { t } from '../i18n/strings';
 import { getWhitelistKeys, normalizeEntityType, WIKI_LINK_ARRAY_FIELDS } from '../yaml/EntitySections';
 import type { EntityType } from '../yaml/EntitySections';
 import { BODY_SECTION_FIELD_MAP } from './EntityTemplates';
@@ -42,15 +43,15 @@ export const ADOPTABLE_ENTITY_TYPES: readonly AdoptableEntityType[] = [
 ];
 
 export const ADOPTABLE_TYPE_LABELS: Record<AdoptableEntityType, string> = {
-    character: 'Character',
-    location: 'Location',
-    event: 'Event',
-    item: 'Plot item',
-    reference: 'Reference',
-    culture: 'Culture',
-    economy: 'Economy',
-    magicSystem: 'Magic system',
-    compendiumEntry: 'Compendium entry',
+    get character() { return t('customFieldDefinitionsCharacter'); },
+    get location() { return t('customFieldDefinitionsLocation'); },
+    get event() { return t('customFieldDefinitionsEvent'); },
+    get item() { return t('noteAdoptionPlotItem'); },
+    get reference() { return t('customFieldDefinitionsReference'); },
+    get culture() { return t('customFieldDefinitionsCulture'); },
+    get economy() { return t('customFieldDefinitionsEconomy'); },
+    get magicSystem() { return t('customFieldDefinitionsMagicSystem'); },
+    get compendiumEntry() { return t('customFieldDefinitionsCompendiumEntry'); },
 };
 
 /** What to do with one frontmatter key of the imported notes. */
@@ -329,12 +330,12 @@ export function computeNotePatch(
         if (action.kind !== 'map' || action.target === key) continue;
         const target = action.target;
         if (hasValue(source[target])) {
-            conflicts.push({ key, target, reason: `"${target}" already has a value, so "${key}" was left in place` });
+            conflicts.push({ key, target, reason: t('noteAdoptionTargetHasValue', target, key) });
             continue;
         }
         const owner = filledBy.get(target);
         if (owner !== undefined) {
-            conflicts.push({ key, target, reason: `"${target}" is already filled from "${owner}", so "${key}" was left in place` });
+            conflicts.push({ key, target, reason: t('noteAdoptionTargetFilled', target, owner, key) });
             continue;
         }
         filledBy.set(target, key);
@@ -417,7 +418,7 @@ export function planPlacement(
                 path: note.path,
                 destPath: note.path,
                 action: 'skip',
-                reason: `"${preferred}" already exists`,
+                reason: t('noteAdoptionAlreadyExists', preferred),
             });
             continue;
         }
@@ -428,7 +429,7 @@ export function planPlacement(
             suffixed = `${folder}/${note.basename} (${index}).md`;
         }
         taken.add(suffixed);
-        decisions.push({ path: note.path, destPath: suffixed, action: 'move', reason: `renamed to avoid "${preferred}"` });
+        decisions.push({ path: note.path, destPath: suffixed, action: 'move', reason: t('noteAdoptionRenamedToAvoid', preferred) });
     }
     return decisions;
 }

@@ -1,8 +1,10 @@
 import { App, Modal, Setting, Notice } from 'obsidian';
 import type StorytellerSuitePlugin from '../main';
 import type { TimelineConflict } from '../types';
-import { ConflictDetector } from '../utils/ConflictDetector';
+import { ConflictDetector, storedConflictDescription } from '../utils/ConflictDetector';
 import { setButtonDestructive } from '../utils/ButtonStyles';
+import { t } from '../i18n/strings';
+import { enumLabel } from '../i18n/enumLabels';
 
 /**
  * Modal for displaying and managing detected timeline conflicts
@@ -31,7 +33,7 @@ export class ConflictListModal extends Modal {
 
         // Header
         const headerDiv = contentEl.createDiv('storyteller-conflict-header');
-        headerDiv.createEl('h2', { text: 'Timeline conflicts' });
+        headerDiv.createEl('h2', { text: t('conflictListModalTimelineConflicts') });
 
         // Summary stats
         const statsDiv = headerDiv.createDiv('storyteller-conflict-stats');
@@ -49,10 +51,10 @@ export class ConflictListModal extends Modal {
         const toolbarSetting = new Setting(toolbarDiv);
 
         toolbarSetting.addButton(button => button
-            .setButtonText('Re-scan for conflicts')
+            .setButtonText(t('conflictListModalReScanForConflicts'))
             .setIcon('refresh-cw')
             .onClick(async () => {
-                new Notice('Scanning for conflicts...');
+                new Notice(t('conflictListModalScanningForConflicts'));
                 if (this.onRefresh) {
                     await this.onRefresh();
                 }
@@ -61,11 +63,11 @@ export class ConflictListModal extends Modal {
         );
 
         toolbarSetting.addButton(button => setButtonDestructive(button
-            .setButtonText('Dismiss all'))
+            .setButtonText(t('conflictListModalDismissAll')))
             .onClick(async () => {
                 this.conflicts.forEach(c => c.dismissed = true);
                 await this.plugin.setTimelineConflicts(this.conflicts);
-                new Notice('All conflicts dismissed');
+                new Notice(t('conflictListModalAllConflictsDismissed'));
                 this.renderConflicts(contentEl);
             })
         );
@@ -73,7 +75,7 @@ export class ConflictListModal extends Modal {
         // If no conflicts
         if (this.conflicts.length === 0) {
             contentEl.createDiv({
-                text: 'No timeline conflicts detected! Your narrative is consistent.',
+                text: t('conflictListModalNoTimelineConflictsDetectedYour'),
                 cls: 'storyteller-no-conflicts'
             }).setCssStyles({
                 textAlign: 'center',
@@ -104,20 +106,20 @@ export class ConflictListModal extends Modal {
 
         // Render each group
         if (criticalConflicts.length > 0) {
-            this.renderConflictGroup(conflictsContainer, 'Critical Issues', criticalConflicts, 'critical');
+            this.renderConflictGroup(conflictsContainer, t('conflictListModalCriticalIssues'), criticalConflicts, 'critical');
         }
         if (moderateConflicts.length > 0) {
-            this.renderConflictGroup(conflictsContainer, 'Moderate Issues', moderateConflicts, 'moderate');
+            this.renderConflictGroup(conflictsContainer, t('conflictListModalModerateIssues'), moderateConflicts, 'moderate');
         }
         if (minorConflicts.length > 0) {
-            this.renderConflictGroup(conflictsContainer, 'Minor Issues', minorConflicts, 'minor');
+            this.renderConflictGroup(conflictsContainer, t('conflictListModalMinorIssues'), minorConflicts, 'minor');
         }
 
         // Show dismissed conflicts count
         const dismissedCount = this.conflicts.filter(c => c.dismissed).length;
         if (dismissedCount > 0) {
             conflictsContainer.createDiv({
-                text: `${dismissedCount} conflict(s) dismissed`,
+                text: t('conflictListModal0ConflictSDismissed', dismissedCount),
                 cls: 'storyteller-dismissed-count'
             }).setCssStyles({
                 textAlign: 'center',
@@ -154,18 +156,18 @@ export class ConflictListModal extends Modal {
         const headerDiv = conflictDiv.createDiv('storyteller-conflict-card-header');
         const icon = ConflictDetector.getConflictIcon(conflict.type);
         headerDiv.createSpan({ cls: 'storyteller-conflict-icon', text: icon });
-        headerDiv.createEl('strong', { text: `${conflict.type.charAt(0).toUpperCase() + conflict.type.slice(1)} Conflict` });
+        headerDiv.createEl('strong', { text: t('conflictListModal0Conflict', enumLabel('conflictKind', conflict.type)) });
 
         // Description
         conflictDiv.createEl('p', {
-            text: conflict.description,
+            text: storedConflictDescription(conflict),
             cls: 'storyteller-conflict-description'
         });
 
         // Affected entities
         if (conflict.entities && conflict.entities.length > 0) {
             const entitiesDiv = conflictDiv.createDiv('storyteller-conflict-entities');
-            entitiesDiv.createEl('strong', { text: 'Affected: ' });
+            entitiesDiv.createEl('strong', { text: t('conflictListModalAffected') });
             const entityNames = conflict.entities.map(e => e.entityName).join(', ');
             entitiesDiv.createSpan({ text: entityNames });
         }
@@ -173,7 +175,7 @@ export class ConflictListModal extends Modal {
         // Involved events
         if (conflict.events && conflict.events.length > 0) {
             const eventsDiv = conflictDiv.createDiv('storyteller-conflict-events');
-            eventsDiv.createEl('strong', { text: 'Events: ' });
+            eventsDiv.createEl('strong', { text: t('conflictListModalEvents') });
             const eventsList = eventsDiv.createEl('ul');
             eventsList.setCssStyles({ marginLeft: '20px' });
             conflict.events.forEach(eventId => {
@@ -185,7 +187,7 @@ export class ConflictListModal extends Modal {
         if (conflict.suggestion) {
             const suggestionDiv = conflictDiv.createDiv('storyteller-conflict-suggestion');
             const suggestionCard = suggestionDiv.createDiv({ cls: 'storyteller-conflict-suggestion-card' });
-            suggestionCard.createEl('strong', { text: 'Suggestion:' });
+            suggestionCard.createEl('strong', { text: t('conflictListModalSuggestion') });
             suggestionCard.createEl('br');
             suggestionCard.createSpan({ text: conflict.suggestion });
         }
@@ -195,31 +197,31 @@ export class ConflictListModal extends Modal {
         const actionsSetting = new Setting(actionsDiv);
 
         actionsSetting.addButton(button => button
-            .setButtonText('Dismiss')
+            .setButtonText(t('dismissSuggestion'))
             .setClass('mod-warning')
             .onClick(async () => {
                 conflict.dismissed = true;
                 await this.plugin.setTimelineConflicts(this.conflicts);
-                new Notice('Conflict dismissed');
+                new Notice(t('conflictListModalConflictDismissed'));
                 this.renderConflicts(this.contentEl);
             })
         );
 
         actionsSetting.addButton(button => button
-            .setButtonText('View events')
+            .setButtonText(t('conflictListModalViewEvents'))
             .onClick(async () => {
                 // Open timeline view filtered to these events
-                new Notice('Opening timeline view...');
+                new Notice(t('conflictListModalOpeningTimelineView'));
                 // This would require integration with TimelineView
                 // For now, just show a notice
-                new Notice(`Events: ${conflict.events.join(', ')}`);
+                new Notice(t('conflictListModalEvents0', conflict.events.join(', ')));
             })
         );
 
         // Timestamp
         const timestamp = conflictDiv.createDiv('storyteller-conflict-timestamp');
         const detectedDate = new Date(conflict.detected);
-        timestamp.createDiv({ cls: 'storyteller-conflict-detected-date', text: `Detected: ${detectedDate.toLocaleString()}` });
+        timestamp.createDiv({ cls: 'storyteller-conflict-detected-date', text: t('conflictListModalDetected0', detectedDate.toLocaleString()) });
     }
 
 

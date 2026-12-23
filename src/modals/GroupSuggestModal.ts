@@ -39,7 +39,7 @@ export class GroupSuggestModal extends FuzzySuggestModal<Group> {
 
   getItems(): Group[] { return this.groups; }
 
-  getItemText(item: Group): string { return item.name || 'Unnamed group'; }
+  getItemText(item: Group): string { return item.name || t('groupSuggestModalUnnamedGroup'); }
 
   getSuggestions(query: string): FuzzyMatch<Group>[] {
     const items = this.getItems();

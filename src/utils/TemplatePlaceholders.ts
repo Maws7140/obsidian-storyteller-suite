@@ -1,4 +1,5 @@
 import { scalarText } from './ScalarText';
+import { t } from '../i18n/strings';
 /**
  * Template Placeholders Utility
  * Handles placeholder processing and variable substitution for templates
@@ -138,7 +139,7 @@ export class TemplatePlaceholderProcessor {
         if (placeholder.isRequired && (typeof value !== 'string' || value.trim() === '')) {
             return {
                 isValid: false,
-                error: `${placeholder.field} is required`
+                error: t('templatePlaceholdersFieldRequired', placeholder.field)
             };
         }
 
@@ -149,7 +150,7 @@ export class TemplatePlaceholderProcessor {
                 if (!regex.test(scalarText(value) ?? '')) {
                     return {
                         isValid: false,
-                        error: placeholder.helpText || `${placeholder.field} does not match required format`
+                        error: placeholder.helpText || t('templatePlaceholdersFieldBadFormat', placeholder.field)
                     };
                 }
             } catch {

@@ -34,6 +34,7 @@ import {
     getLinkFieldsForSourceType,
     getLinkFieldDefinition
 } from '../templates/TemplateLinkFields';
+import { t, tPlural } from '../i18n/strings';
 
 type TemplateEntityCollectionKey = keyof Template['entities'];
 type EditableTemplateEntity = TemplateEntity<Record<string, unknown>> & {
@@ -121,12 +122,12 @@ export class TemplateEditorModal extends ResponsiveModal {
     private renderHeader(container: HTMLElement): void {
         const header = container.createDiv('template-editor-header');
         header.createEl('h2', {
-            text: this.isNewTemplate ? 'Create New Template' : `Edit Template: ${this.template.name}`
+            text: this.isNewTemplate ? t('createNewTemplate') : t('templateEditorModalEditTemplate0', this.template.name)
         });
 
         if (!this.template.isEditable) {
             const warning = header.createDiv('template-editor-warning');
-            warning.createSpan({ text: '⚠️ this is a built-in template and cannot be edited. You can duplicate it to create an editable version.' });
+            warning.createSpan({ text: t('templateEditorModalThisIsABuiltIn') });
         }
     }
 
@@ -134,11 +135,11 @@ export class TemplateEditorModal extends ResponsiveModal {
         const tabContainer = container.createDiv('template-editor-tabs');
 
         const tabs: Array<{ id: 'metadata' | 'entities' | 'links' | 'variables' | 'preview', label: string, icon: string }> = [
-            { id: 'metadata', label: 'Metadata', icon: 'clipboard-list' },
-            { id: 'entities', label: 'Entities', icon: 'users' },
-            { id: 'links', label: 'Links', icon: 'link' },
-            { id: 'variables', label: 'Variables', icon: 'settings-2' },
-            { id: 'preview', label: 'Preview', icon: 'eye' }
+            { id: 'metadata', label: t('templateEditorModalMetadata'), icon: 'clipboard-list' },
+            { id: 'entities', label: t('templateEditorModalEntities'), icon: 'users' },
+            { id: 'links', label: t('links'), icon: 'link' },
+            { id: 'variables', label: t('templateEditorModalVariables'), icon: 'settings-2' },
+            { id: 'preview', label: t('previewBtn'), icon: 'eye' }
         ];
 
         tabs.forEach(tab => {
@@ -207,10 +208,10 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         // Template Name
         new Setting(section)
-            .setName('Template name')
-            .setDesc('A descriptive name for this template')
+            .setName(t('createTemplateFromEntityModalTemplateName'))
+            .setDesc(t('saveNoteAsTemplateModalADescriptiveNameForThis'))
             .addText(text => text
-                .setPlaceholder('Enter template name')
+                .setPlaceholder(t('createTemplateFromEntityModalEnterTemplateName'))
                 .setValue(this.template.name)
                 .onChange(value => {
                     this.template.name = value;
@@ -220,11 +221,11 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         // Description
         new Setting(section)
-            .setName('Description')
-            .setDesc('Describe what this template provides and when to use it')
+            .setName(t('description'))
+            .setDesc(t('templateEditorModalDescribeWhatThisTemplateProvides'))
             .addTextArea(text => {
                 text
-                    .setPlaceholder('Enter description')
+                    .setPlaceholder(t('createTemplateFromEntityModalEnterDescription'))
                     .setValue(this.template.description)
                     .onChange(value => {
                         this.template.description = value;
@@ -236,18 +237,18 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         // Genre
         new Setting(section)
-            .setName('Genre')
-            .setDesc('Genre classification for this template')
+            .setName(t('genre'))
+            .setDesc(t('createTemplateFromEntityModalGenreClassificationForThisTemplate'))
             .addDropdown(dropdown => dropdown
-                .addOption('fantasy', 'Fantasy')
-                .addOption('scifi', 'Sci-fi')
-                .addOption('mystery', 'Mystery')
-                .addOption('horror', 'Horror')
-                .addOption('romance', 'Romance')
-                .addOption('historical', 'Historical')
-                .addOption('western', 'Western')
-                .addOption('thriller', 'Thriller')
-                .addOption('custom', 'Custom')
+                .addOption('fantasy', t('createTemplateFromEntityModalFantasy'))
+                .addOption('scifi', t('createTemplateFromEntityModalSciFi'))
+                .addOption('mystery', t('createTemplateFromEntityModalMystery'))
+                .addOption('horror', t('createTemplateFromEntityModalHorror'))
+                .addOption('romance', t('createTemplateFromEntityModalRomance'))
+                .addOption('historical', t('createTemplateFromEntityModalHistorical'))
+                .addOption('western', t('createTemplateFromEntityModalWestern'))
+                .addOption('thriller', t('createTemplateFromEntityModalThriller'))
+                .addOption('custom', t('custom'))
                 .setValue(this.template.genre)
                 .onChange(value => {
                     this.template.genre = value as TemplateGenre;
@@ -257,12 +258,12 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         // Category
         new Setting(section)
-            .setName('Category')
-            .setDesc('Template scope and complexity')
+            .setName(t('category'))
+            .setDesc(t('templateEditorModalTemplateScopeAndComplexity'))
             .addDropdown(dropdown => dropdown
-                .addOption('single-entity', 'Single entity - one character, location, or item')
-                .addOption('entity-set', 'Entity set - collection of related entities')
-                .addOption('full-world', 'Full world - complete story world with all entity types')
+                .addOption('single-entity', t('templateEditorModalSingleEntityOneCharacterLocation'))
+                .addOption('entity-set', t('templateEditorModalEntitySetCollectionOfRelated'))
+                .addOption('full-world', t('templateEditorModalFullWorldCompleteStoryWorld'))
                 .setValue(this.template.category)
                 .onChange(value => {
                     this.template.category = value as TemplateCategory;
@@ -272,10 +273,10 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         // Tags
         new Setting(section)
-            .setName('Tags')
-            .setDesc('Comma-separated tags for searching (e.g., king, ruler, noble)')
+            .setName(t('tags'))
+            .setDesc(t('createTemplateFromEntityModalCommaSeparatedTagsForSearching'))
             .addText(text => text
-                .setPlaceholder('Tag1, tag2, tag3')
+                .setPlaceholder(t('createTemplateFromEntityModalTag1Tag2Tag3'))
                 .setValue(this.template.tags.join(', '))
                 .onChange(value => {
                     this.template.tags = value
@@ -288,8 +289,8 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         // Version
         new Setting(section)
-            .setName('Version')
-            .setDesc('Template version (semantic versioning)')
+            .setName(t('templateEditorModalVersion'))
+            .setDesc(t('templateEditorModalTemplateVersionSemanticVersioning'))
             .addText(text => text
                 .setPlaceholder('1.0.0')
                 .setValue(this.template.version)
@@ -301,8 +302,8 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         // Quick Apply
         new Setting(section)
-            .setName('Enable quick apply')
-            .setDesc('Show this template in quick-apply menus')
+            .setName(t('templateEditorModalEnableQuickApply'))
+            .setDesc(t('templateEditorModalShowThisTemplateInQuick'))
             .addToggle(toggle => toggle
                 .setValue(this.template.quickApplyEnabled || false)
                 .onChange(value => {
@@ -317,9 +318,9 @@ export class TemplateEditorModal extends ResponsiveModal {
     private renderEntitiesTab(container: HTMLElement): void {
         const section = container.createDiv('template-editor-section');
 
-        section.createEl('h3', { text: 'Entities in template' });
+        section.createEl('h3', { text: t('templateEditorModalEntitiesInTemplate') });
         section.createEl('p', {
-            text: 'Add and configure entities that will be created when this template is applied.',
+            text: t('templateEditorModalAddAndConfigureEntitiesThat'),
             cls: 'setting-item-description'
         });
 
@@ -328,8 +329,8 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         // Use Obsidian's Setting class for proper dropdown styling
         const setting = new Setting(section)
-            .setName('Add new entity')
-            .setDesc('Select the type of entity to add to this template');
+            .setName(t('templateEditorModalAddNewEntity'))
+            .setDesc(t('templateEditorModalSelectTheTypeOfEntity'));
 
         setting.addDropdown(dropdown => {
             TEMPLATE_ENTITY_TYPES.forEach(type => {
@@ -343,7 +344,7 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         setting.addButton(button => {
             button
-                .setButtonText('Add entity')
+                .setButtonText(t('mapEntityRendererAddEntity'))
                 .setCta()
                 .onClick(() => {
                     this.addEntity(selectedType);
@@ -361,7 +362,7 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         if (!hasEntities) {
             container.createEl('p', {
-                text: 'No entities added yet. Add your first entity above.',
+                text: t('templateEditorModalNoEntitiesAddedYetAdd'),
                 cls: 'template-empty-state'
             });
             return;
@@ -402,14 +403,14 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         const editBtn = actions.createEl('button', { cls: 'template-entity-btn' });
         setIcon(editBtn, 'pencil');
-        editBtn.createSpan().setText('Edit');
+        editBtn.createSpan().setText(t('edit'));
         editBtn.addEventListener('click', () => {
             this.editEntity(entityType, index);
         });
 
         const deleteBtn = actions.createEl('button', { cls: 'template-entity-btn-danger' });
         setIcon(deleteBtn, 'trash');
-        deleteBtn.createSpan().setText('Delete');
+        deleteBtn.createSpan().setText(t('delete'));
         deleteBtn.addEventListener('click', () => {
             this.deleteEntity(entityType, index);
         });
@@ -426,7 +427,7 @@ export class TemplateEditorModal extends ResponsiveModal {
         // Show field count
         const fieldCount = Object.keys(entity).filter(k => k !== 'templateId').length;
         preview.createEl('small', {
-            text: `${fieldCount} fields defined`,
+            text: t('templateEditorModal0FieldsDefined', fieldCount),
             cls: 'template-entity-meta'
         });
     }
@@ -453,22 +454,22 @@ export class TemplateEditorModal extends ResponsiveModal {
     private renderLinksTab(container: HTMLElement): void {
         const section = container.createDiv('template-editor-section');
 
-        section.createEl('h3', { text: 'Existing entity links' });
+        section.createEl('h3', { text: t('templateEditorModalExistingEntityLinks') });
         section.createEl('p', {
-            text: 'Prompt the user to attach existing vault entities (a location, magic system, group, etc.) to the notes this template creates. No new entities are created from these links.',
+            text: t('templateEditorModalPromptTheUserToAttach'),
             cls: 'setting-item-description'
         });
 
         const sources = this.getLinkSourceEntities();
         if (sources.length === 0) {
             section.createEl('p', {
-                text: 'Add a character, item, event, scene, or magic system entity first — those types can link to existing entities.',
+                text: t('templateEditorModalAddACharacterItemEvent'),
                 cls: 'template-empty-state'
             });
             return;
         }
 
-        const addButton = section.createEl('button', { text: '+ add link', cls: 'mod-cta' });
+        const addButton = section.createEl('button', { text: t('templateEditorModalAddLink'), cls: 'mod-cta' });
         addButton.addEventListener('click', () => {
             this.addLink(sources[0]);
             this.refreshCurrentTab();
@@ -477,7 +478,7 @@ export class TemplateEditorModal extends ResponsiveModal {
         const list = section.createDiv('template-links-list');
         const links = this.template.existingEntityLinks ?? [];
         if (links.length === 0) {
-            list.createEl('p', { text: 'No links defined yet.', cls: 'template-empty-state' });
+            list.createEl('p', { text: t('templateEditorModalNoLinksDefinedYet'), cls: 'template-empty-state' });
             return;
         }
 
@@ -525,8 +526,8 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         // Source entity
         new Setting(card)
-            .setName('Source entity')
-            .setDesc('The entity this template creates that receives the link')
+            .setName(t('templateEditorModalSourceEntity'))
+            .setDesc(t('templateEditorModalTheEntityThisTemplateCreates'))
             .addDropdown(dropdown => {
                 sources.forEach(source => {
                     dropdown.addOption(source.templateId, `${source.name} (${this.getEntityTypeLabel(source.type)})`);
@@ -552,8 +553,8 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         // Target field
         new Setting(card)
-            .setName('Field to fill')
-            .setDesc('Which field on the created entity receives the existing entity')
+            .setName(t('templateEditorModalFieldToFill'))
+            .setDesc(t('templateEditorModalWhichFieldOnTheCreated'))
             .addDropdown(dropdown => {
                 getLinkFieldsForSourceType(link.sourceType).forEach(field => {
                     dropdown.addOption(field.field, `${field.label} → ${this.getEntityTypeLabel(field.targetType)}`);
@@ -568,10 +569,10 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         // Label
         new Setting(card)
-            .setName('Prompt label')
-            .setDesc('Shown to the user when applying the template')
+            .setName(t('templateEditorModalPromptLabel'))
+            .setDesc(t('templateEditorModalShownToTheUserWhen'))
             .addText(text => text
-                .setPlaceholder('E.g. Home magic system')
+                .setPlaceholder(t('templateEditorModalEGHomeMagicSystem'))
                 .setValue(link.label)
                 .onChange(value => {
                     link.label = value;
@@ -581,8 +582,8 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         // Required + delete
         new Setting(card)
-            .setName('Required')
-            .setDesc(`Allows ${link.multiple ? 'multiple selections' : 'a single selection'}. Required links must be filled before applying.`)
+            .setName(t('fieldRequired'))
+            .setDesc(t(link.multiple ? 'templateLinkAllowsMultiple' : 'templateLinkAllowsSingle'))
             .addToggle(toggle => toggle
                 .setValue(link.required)
                 .onChange(value => {
@@ -592,7 +593,7 @@ export class TemplateEditorModal extends ResponsiveModal {
             )
             .addExtraButton(button => button
                 .setIcon('trash')
-                .setTooltip('Delete link')
+                .setTooltip(t('templateEditorModalDeleteLink'))
                 .onClick(() => {
                     this.deleteLink(index);
                 })
@@ -614,15 +615,15 @@ export class TemplateEditorModal extends ResponsiveModal {
     private renderVariablesTab(container: HTMLElement): void {
         const section = container.createDiv('template-editor-section');
 
-        section.createEl('h3', { text: 'Template variables' });
+        section.createEl('h3', { text: t('templateEditorModalTemplateVariables') });
         section.createEl('p', {
-            text: 'Define variables that users can customize when applying the template. Use {{variableName}} in entity fields and content.',
+            text: t('templateEditorModalDefineVariablesThatUsersCan'),
             cls: 'setting-item-description'
         });
 
         // Add variable button
         const addButton = section.createEl('button', {
-            text: '+ add variable',
+            text: t('templateEditorModalAddVariable'),
             cls: 'mod-cta'
         });
         addButton.addEventListener('click', () => {
@@ -636,7 +637,7 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         if (!this.template.variables || this.template.variables.length === 0) {
             variablesList.createEl('p', {
-                text: 'No variables defined yet. Variables allow template customization.',
+                text: t('templateEditorModalNoVariablesDefinedYetVariables'),
                 cls: 'template-empty-state'
             });
         } else {
@@ -653,7 +654,7 @@ export class TemplateEditorModal extends ResponsiveModal {
      */
     private renderBulkVariablePanel(section: HTMLElement): void {
         const bulkToggle = section.createEl('button', {
-            text: 'Bulk add variables',
+            text: t('templateEditorModalBulkAddVariables'),
             cls: 'template-bulk-toggle'
         });
         const bulkPanel = section.createDiv('template-bulk-panel');
@@ -662,23 +663,23 @@ export class TemplateEditorModal extends ResponsiveModal {
         bulkToggle.addEventListener('click', () => {
             if (bulkPanel.isShown()) {
                 bulkPanel.hide();
-                bulkToggle.setText('Bulk add variables');
+                bulkToggle.setText(t('templateEditorModalBulkAddVariables'));
             } else {
                 bulkPanel.show();
-                bulkToggle.setText('Hide bulk add');
+                bulkToggle.setText(t('templateEditorModalHideBulkAdd'));
             }
         });
 
         bulkPanel.createEl('p', {
-            text: 'Paste one variable per line, or a JSON array, or a YAML list. Columns can be separated by a tab, |, : or a comma.',
+            text: t('templateEditorModalPasteOneVariablePerLine'),
             cls: 'setting-item-description'
         });
         bulkPanel.createEl('p', {
-            text: 'Columns: name, type, default, label, description. For select, options come third and are separated by ; — name, select, options, default, label, description.',
+            text: t('templateEditorModalColumnsNameTypeDefaultLabel'),
             cls: 'setting-item-description'
         });
         bulkPanel.createEl('p', {
-            text: 'Types: text, number, boolean, select, date. Type defaults to text. Lines starting with # are ignored.',
+            text: t('templateEditorModalTypesTextNumberBooleanSelect'),
             cls: 'setting-item-description'
         });
 
@@ -695,11 +696,11 @@ export class TemplateEditorModal extends ResponsiveModal {
         const modeRow = bulkPanel.createDiv('template-bulk-mode-row');
         let overwriteExisting = false;
         new Setting(modeRow)
-            .setName('When a variable already exists')
-            .setDesc('Append only keeps the variable you already have. Overwrite replaces it with the pasted definition.')
+            .setName(t('templateEditorModalWhenAVariableAlreadyExists'))
+            .setDesc(t('templateEditorModalAppendOnlyKeepsTheVariable'))
             .addDropdown(dropdown => dropdown
-                .addOption('append', 'Append only — skip duplicates')
-                .addOption('overwrite', 'Overwrite existing')
+                .addOption('append', t('templateEditorModalAppendOnlySkipDuplicates'))
+                .addOption('overwrite', t('templateEditorModalOverwriteExisting'))
                 .setValue('append')
                 .onChange(value => {
                     overwriteExisting = value === 'overwrite';
@@ -709,8 +710,8 @@ export class TemplateEditorModal extends ResponsiveModal {
 
         const previewContainer = bulkPanel.createDiv('template-bulk-preview');
         const actionsRow = bulkPanel.createDiv('template-bulk-actions');
-        const commitBtn = actionsRow.createEl('button', { text: 'Add variables', cls: 'mod-cta' });
-        const exportBtn = actionsRow.createEl('button', { text: 'Export existing variables' });
+        const commitBtn = actionsRow.createEl('button', { text: t('templateEditorModalAddVariables'), cls: 'mod-cta' });
+        const exportBtn = actionsRow.createEl('button', { text: t('templateEditorModalExportExistingVariables') });
 
         let lastResult: BulkParseResult = { format: 'delimited', rows: [] };
 
@@ -735,7 +736,7 @@ export class TemplateEditorModal extends ResponsiveModal {
             let committable = 0;
 
             previewContainer.createEl('h4', {
-                text: `Preview — read as ${lastResult.format.toUpperCase()}`
+                text: t('templateEditorModalPreviewReadAs0', lastResult.format.toUpperCase())
             });
 
             const table = previewContainer.createDiv('template-bulk-preview-table');
@@ -745,7 +746,7 @@ export class TemplateEditorModal extends ResponsiveModal {
                 if (row.error || !row.variable) {
                     rowEl.addClass('is-error');
                     rowEl.createSpan({ cls: 'template-bulk-preview-name', text: row.source });
-                    rowEl.createSpan({ cls: 'template-bulk-preview-note', text: row.error || 'could not be read' });
+                    rowEl.createSpan({ cls: 'template-bulk-preview-note', text: row.error || t('templateEditorModalCouldNotBeRead') });
                     continue;
                 }
 
@@ -769,17 +770,16 @@ export class TemplateEditorModal extends ResponsiveModal {
                 if (isDuplicate) {
                     rowEl.createSpan({
                         cls: 'template-bulk-preview-note',
-                        text: overwriteExisting ? 'replaces existing' : 'already exists — skipped'
+                        text: overwriteExisting ? t('templateEditorModalReplacesExisting') : t('templateEditorModalAlreadyExistsSkipped')
                     });
                 }
             }
 
             const errorCount = lastResult.rows.filter(r => r.error).length;
             const summary = previewContainer.createEl('p', { cls: 'setting-item-description' });
-            summary.setText(
-                `${committable} variable${committable !== 1 ? 's' : ''} will be added` +
-                (errorCount > 0 ? `, ${errorCount} line${errorCount !== 1 ? 's' : ''} cannot be read` : '') + '.'
-            );
+            summary.setText(errorCount > 0
+                ? tPlural('templateVariablesWillBeAddedErrOne', 'templateVariablesWillBeAddedErrOther', committable, errorCount)
+                : tPlural('templateVariablesWillBeAddedOne', 'templateVariablesWillBeAddedOther', committable));
 
             commitBtn.disabled = committable === 0;
         };
@@ -810,13 +810,13 @@ export class TemplateEditorModal extends ResponsiveModal {
             }
 
             if (added === 0 && replaced === 0) {
-                new Notice('No variables were added.');
+                new Notice(t('templateEditorModalNoVariablesWereAdded'));
                 return;
             }
             const parts: string[] = [];
             if (added > 0) parts.push(`added ${added}`);
             if (replaced > 0) parts.push(`replaced ${replaced}`);
-            new Notice(`Variables: ${parts.join(', ')}.`);
+            new Notice(t('templateEditorModalVariables0', parts.join(', ')));
             bulkTextarea.value = '';
             this.refreshCurrentTab();
         });
@@ -824,12 +824,12 @@ export class TemplateEditorModal extends ResponsiveModal {
         exportBtn.addEventListener('click', () => {
             const variables = this.template.variables || [];
             if (variables.length === 0) {
-                new Notice('This template has no variables to export.');
+                new Notice(t('templateEditorModalThisTemplateHasNoVariables'));
                 return;
             }
             bulkTextarea.value = serializeVariables(variables);
             renderPreview();
-            new Notice(`Exported ${variables.length} variable${variables.length !== 1 ? 's' : ''} into the box above.`);
+            new Notice(tPlural('templateVariablesExportedOne', 'templateVariablesExportedOther', variables.length));
         });
 
         renderPreview();
@@ -855,8 +855,8 @@ export class TemplateEditorModal extends ResponsiveModal {
             this.deleteVariable(index);
         });
 
-        card.createEl('p', { text: `Variable: {{${variable.name}}}`, cls: 'template-variable-syntax' });
-        card.createEl('p', { text: `Type: ${variable.type}`, cls: 'template-variable-type' });
+        card.createEl('p', { text: t('templateEditorModalVariable0', variable.name), cls: 'template-variable-syntax' });
+        card.createEl('p', { text: t('mapTypeLabel', variable.type), cls: 'template-variable-type' });
 
         if (variable.description) {
             card.createEl('p', { text: variable.description, cls: 'template-variable-desc' });
@@ -865,7 +865,7 @@ export class TemplateEditorModal extends ResponsiveModal {
         // Show default value if set
         if (variable.defaultValue !== undefined && variable.defaultValue !== '') {
             card.createEl('p', {
-                text: `Default: ${variable.defaultValue}`,
+                text: t('templateEditorModalDefault0', String(variable.defaultValue)),
                 cls: 'template-variable-default'
             });
         }
@@ -873,7 +873,7 @@ export class TemplateEditorModal extends ResponsiveModal {
         // Show options count for select type
         if (variable.type === 'select' && variable.options && variable.options.length > 0) {
             card.createEl('p', {
-                text: `${variable.options.length} option(s): ${variable.options.slice(0, 3).join(', ')}${variable.options.length > 3 ? '...' : ''}`,
+                text: t('templateVariableOptionsList', variable.options.length, variable.options.slice(0, 3).join(', ') + (variable.options.length > 3 ? '...' : '')),
                 cls: 'template-variable-options'
             });
         }
@@ -884,9 +884,9 @@ export class TemplateEditorModal extends ResponsiveModal {
     private renderPreviewTab(container: HTMLElement): void {
         const section = container.createDiv('template-editor-section');
 
-        section.createEl('h3', { text: 'Template preview' });
+        section.createEl('h3', { text: t('templateEditorModalTemplatePreview') });
         section.createEl('p', {
-            text: 'Preview what entities will be created when this template is applied.',
+            text: t('templateEditorModalPreviewWhatEntitiesWillBe'),
             cls: 'setting-item-description'
         });
 
@@ -895,16 +895,16 @@ export class TemplateEditorModal extends ResponsiveModal {
         const entityCount = this.template.entityTypes?.length || 0;
         const variableCount = this.template.variables?.length || 0;
 
-        stats.createEl('p', { text: `${entityCount} entity types` });
-        stats.createEl('p', { text: `${variableCount} variables` });
-        stats.createEl('p', { text: `${this.template.tags.length} tags` });
+        stats.createEl('p', { text: t('templateEditorModal0EntityTypes', entityCount) });
+        stats.createEl('p', { text: t('templateEditorModal0Variables', variableCount) });
+        stats.createEl('p', { text: t('templateEditorModal0Tags', this.template.tags.length) });
 
         // Entity preview
         const preview = section.createDiv('template-preview-entities');
-        preview.createEl('h4', { text: 'Entities' });
+        preview.createEl('h4', { text: t('templateEditorModalEntities') });
 
         if (entityCount === 0) {
-            preview.createEl('p', { text: 'No entities configured yet.', cls: 'template-empty-state' });
+            preview.createEl('p', { text: t('templateEditorModalNoEntitiesConfiguredYet'), cls: 'template-empty-state' });
         } else {
             this.renderEntitiesPreview(preview);
         }
@@ -932,7 +932,7 @@ export class TemplateEditorModal extends ResponsiveModal {
                 header.setCssStyles({ marginBottom: '10px' });
                 header.setCssStyles({ paddingBottom: '10px' });
                 header.setCssStyles({ borderBottom: '1px solid var(--background-modifier-border)' });
-                const nameEl = header.createEl('strong', { text: entity.name || 'Unnamed' });
+                const nameEl = header.createEl('strong', { text: entity.name || t('templateEditorModalUnnamed') });
                 nameEl.setCssStyles({ fontSize: '16px' });
 
                 // Note preview
@@ -967,7 +967,7 @@ export class TemplateEditorModal extends ResponsiveModal {
         if (!this.template.isEditable) {
             this.createFooterButton(footer, 'Duplicate', () => this.handleDuplicate(), { cta: true });
         } else {
-            this.createFooterButton(footer, 'Save Template', () => this.handleSave(), { cta: true });
+            this.createFooterButton(footer, t('templateEditorModalSaveTemplate'), () => this.handleSave(), { cta: true });
         }
     }
 
@@ -998,7 +998,7 @@ export class TemplateEditorModal extends ResponsiveModal {
         const entities = this.getEditableEntities(entityType);
 
         if (!entities || entities.length <= index) {
-            new Notice('Entity not found');
+            new Notice(t('templateEditorModalEntityNotFound'));
             return;
         }
 
@@ -1050,7 +1050,7 @@ export class TemplateEditorModal extends ResponsiveModal {
             (newVariable) => {
                 // Check for duplicate variable names
                 if (this.template.variables?.some(v => v.name === newVariable.name)) {
-                    new Notice(`Variable name "{{${newVariable.name}}}" already exists. Please choose a different name.`);
+                    new Notice(t('templateEditorModalVariableName0AlreadyExists', newVariable.name));
                     return;
                 }
 
@@ -1065,7 +1065,7 @@ export class TemplateEditorModal extends ResponsiveModal {
 
     private editVariable(index: number): void {
         if (!this.template.variables || this.template.variables.length <= index) {
-            new Notice('Variable not found');
+            new Notice(t('templateEditorModalVariableNotFound'));
             return;
         }
 
@@ -1081,7 +1081,7 @@ export class TemplateEditorModal extends ResponsiveModal {
                 // Check for duplicate variable names (excluding current variable)
                 if (updatedVariable.name !== originalName &&
                     this.template.variables?.some(v => v.name === updatedVariable.name)) {
-                    new Notice(`Variable name "{{${updatedVariable.name}}}" already exists. Please choose a different name.`);
+                    new Notice(t('templateEditorModalVariableName0AlreadyExists', updatedVariable.name));
                     return;
                 }
 
@@ -1106,12 +1106,12 @@ export class TemplateEditorModal extends ResponsiveModal {
         try {
             // Validate template
             if (!this.template.name || this.template.name.trim() === '') {
-                new Notice('Please enter a template name');
+                new Notice(t('createTemplateFromEntityModalPleaseEnterATemplateName'));
                 return;
             }
 
             if (!this.template.description || this.template.description.trim() === '') {
-                new Notice('Please enter a description');
+                new Notice(t('createTemplateFromEntityModalPleaseEnterADescription'));
                 return;
             }
 
@@ -1124,12 +1124,12 @@ export class TemplateEditorModal extends ResponsiveModal {
             // Call onSave callback
             this.onSave(this.template);
 
-            new Notice(`Template "${this.template.name}" saved successfully!`);
+            new Notice(t('saveNoteAsTemplateCommandTemplate0SavedSuccessfully', this.template.name));
             this.close();
         } catch (error) {
             
             const message = error instanceof Error ? error.message : String(error);
-            new Notice(`Failed to save template: ${message}`);
+            new Notice(t('saveNoteAsTemplateCommandFailedToSaveTemplate0', message));
         }
     }
 

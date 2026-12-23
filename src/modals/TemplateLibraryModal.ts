@@ -14,6 +14,7 @@ import {
     SharedTemplatePackage
 } from '../templates/TemplateTypes';
 import { TemplateEditorModal } from './TemplateEditorModal';
+import { t, tPlural } from '../i18n/strings';
 
 type NoteBackedTemplate = Template & {
     isNoteBased?: boolean;
@@ -56,7 +57,7 @@ export class TemplateLibraryModal extends ResponsiveModal {
         const { contentEl } = this;
         contentEl.empty();
 
-        contentEl.createEl('h2', { text: 'Template library' });
+        contentEl.createEl('h2', { text: t('templateLibraryModalTemplateLibrary') });
 
         // Create filter section
         this.createFilterSection(contentEl);
@@ -66,14 +67,14 @@ export class TemplateLibraryModal extends ResponsiveModal {
 
         // Create new template button
         const createButton = contentEl.createEl('button', {
-            text: 'Create new template',
+            text: t('templateLibraryModalCreateNewTemplate'),
             cls: 'mod-cta'
         });
         createButton.setCssStyles({ marginTop: '1em' });
         createButton.addEventListener('click', () => this.handleCreateNew());
 
         const importButton = contentEl.createEl('button', {
-            text: 'Import shared template'
+            text: t('templateLibraryModalImportSharedTemplate')
         });
         importButton.setCssStyles({ marginTop: '1em' });
         importButton.setCssStyles({ marginLeft: '0.5em' });
@@ -85,10 +86,10 @@ export class TemplateLibraryModal extends ResponsiveModal {
 
         // Search text
         new Setting(filterContainer)
-            .setName('Search')
-            .setDesc('Search templates by name, description, or tags')
+            .setName(t('search'))
+            .setDesc(t('templateLibraryModalSearchTemplatesByNameDescription'))
             .addText(text => text
-                .setPlaceholder('Search...')
+                .setPlaceholder(t('templateLibraryModalSearch'))
                 .setValue(this.filter.searchText || '')
                 .onChange(value => {
                     this.filter.searchText = value || undefined;
@@ -98,19 +99,19 @@ export class TemplateLibraryModal extends ResponsiveModal {
 
         // Genre filter
         new Setting(filterContainer)
-            .setName('Genre')
-            .setDesc('Filter by genre')
+            .setName(t('genre'))
+            .setDesc(t('templateLibraryModalFilterByGenre'))
             .addDropdown(dropdown => {
-                dropdown.addOption('', 'All genres');
-                dropdown.addOption('fantasy', 'Fantasy');
-                dropdown.addOption('scifi', 'Sci-fi');
-                dropdown.addOption('mystery', 'Mystery');
-                dropdown.addOption('horror', 'Horror');
-                dropdown.addOption('romance', 'Romance');
-                dropdown.addOption('historical', 'Historical');
-                dropdown.addOption('western', 'Western');
-                dropdown.addOption('thriller', 'Thriller');
-                dropdown.addOption('custom', 'Custom');
+                dropdown.addOption('', t('templateLibraryModalAllGenres'));
+                dropdown.addOption('fantasy', t('createTemplateFromEntityModalFantasy'));
+                dropdown.addOption('scifi', t('createTemplateFromEntityModalSciFi'));
+                dropdown.addOption('mystery', t('createTemplateFromEntityModalMystery'));
+                dropdown.addOption('horror', t('createTemplateFromEntityModalHorror'));
+                dropdown.addOption('romance', t('createTemplateFromEntityModalRomance'));
+                dropdown.addOption('historical', t('createTemplateFromEntityModalHistorical'));
+                dropdown.addOption('western', t('createTemplateFromEntityModalWestern'));
+                dropdown.addOption('thriller', t('createTemplateFromEntityModalThriller'));
+                dropdown.addOption('custom', t('custom'));
                 dropdown.setValue('');
                 dropdown.onChange(value => {
                     this.filter.genre = value ? [value as TemplateGenre] : undefined;
@@ -120,13 +121,13 @@ export class TemplateLibraryModal extends ResponsiveModal {
 
         // Category filter
         new Setting(filterContainer)
-            .setName('Category')
-            .setDesc('Filter by category')
+            .setName(t('category'))
+            .setDesc(t('templateLibraryModalFilterByCategory'))
             .addDropdown(dropdown => {
-                dropdown.addOption('', 'All categories');
-                dropdown.addOption('single-entity', 'Single entity');
-                dropdown.addOption('entity-set', 'Entity set');
-                dropdown.addOption('full-world', 'Full world');
+                dropdown.addOption('', t('templateLibraryModalAllCategories'));
+                dropdown.addOption('single-entity', t('createTemplateFromEntityModalSingleEntity'));
+                dropdown.addOption('entity-set', t('createTemplateFromEntityModalEntitySet'));
+                dropdown.addOption('full-world', t('createTemplateFromEntityModalFullWorld'));
                 dropdown.setValue('');
                 dropdown.onChange(value => {
                     this.filter.category = value ? [value as TemplateCategory] : undefined;
@@ -136,7 +137,7 @@ export class TemplateLibraryModal extends ResponsiveModal {
 
         // Show built-in / custom toggles
         new Setting(filterContainer)
-            .setName('Show built-in templates')
+            .setName(t('templateLibraryModalShowBuiltInTemplates'))
             .addToggle(toggle => toggle
                 .setValue(this.filter.showBuiltIn !== false)
                 .onChange(value => {
@@ -146,7 +147,7 @@ export class TemplateLibraryModal extends ResponsiveModal {
             );
 
         new Setting(filterContainer)
-            .setName('Show custom templates')
+            .setName(t('templateLibraryModalShowCustomTemplates'))
             .addToggle(toggle => toggle
                 .setValue(this.filter.showCustom !== false)
                 .onChange(value => {
@@ -157,12 +158,12 @@ export class TemplateLibraryModal extends ResponsiveModal {
 
         // Sort options
         new Setting(filterContainer)
-            .setName('Sort by')
-            .setDesc('Sort templates')
+            .setName(t('templateLibraryModalSortBy'))
+            .setDesc(t('templateLibraryModalSortTemplates'))
             .addDropdown(dropdown => {
-                dropdown.addOption('name', 'Name');
-                dropdown.addOption('usage', 'Usage count');
-                dropdown.addOption('recent', 'Recently used');
+                dropdown.addOption('name', t('name'));
+                dropdown.addOption('usage', t('templateLibraryModalUsageCount'));
+                dropdown.addOption('recent', t('templateLibraryModalRecentlyUsed'));
                 dropdown.setValue('name');
                 dropdown.onChange(value => {
                     this.filter.sortByUsage = value === 'usage';
@@ -177,7 +178,7 @@ export class TemplateLibraryModal extends ResponsiveModal {
 
         if (this.templates.length === 0) {
             listContainer.createEl('p', {
-                text: 'No templates found. Try adjusting your filters or create a new template.',
+                text: t('noTemplatesFound'),
                 cls: 'template-library-empty'
             });
             return;
@@ -185,7 +186,7 @@ export class TemplateLibraryModal extends ResponsiveModal {
 
         // Display template count
         listContainer.createEl('p', {
-            text: `Found ${this.templates.length} template${this.templates.length !== 1 ? 's' : ''}`,
+            text: tPlural('templateCountOne', 'templateCountOther', this.templates.length),
             cls: 'template-library-count'
         });
 
@@ -232,11 +233,11 @@ export class TemplateLibraryModal extends ResponsiveModal {
         header.createEl('h3', { text: template.name });
 
         if (template.isBuiltIn) {
-            header.createSpan({ text: 'Built-in', cls: 'template-badge template-badge-builtin' });
+            header.createSpan({ text: t('builtIn'), cls: 'template-badge template-badge-builtin' });
         }
 
         if (isNoteBased) {
-            header.createSpan({ text: 'Note-based', cls: 'template-badge template-badge-note' });
+            header.createSpan({ text: t('templateLibraryModalNoteBased'), cls: 'template-badge template-badge-note' });
         }
 
         // Description
@@ -244,17 +245,17 @@ export class TemplateLibraryModal extends ResponsiveModal {
 
         // Metadata
         const meta = card.createDiv({ cls: 'template-card-meta' });
-        meta.createSpan({ text: `Genre: ${template.genre}` });
-        meta.createSpan({ text: `Category: ${template.category}` });
+        meta.createSpan({ text: t('templateLibraryModalGenre0', template.genre) });
+        meta.createSpan({ text: t('templateLibraryModalCategory0', template.category) });
 
         if (template.usageCount && template.usageCount > 0) {
-            meta.createSpan({ text: `Used: ${template.usageCount} times` });
+            meta.createSpan({ text: t('templateLibraryModalUsed0Times', template.usageCount) });
         }
 
         // Entity types
         if (template.entityTypes && template.entityTypes.length > 0) {
             const entityTypesEl = card.createDiv({ cls: 'template-card-entity-types' });
-            entityTypesEl.createSpan({ text: 'Contains: ' });
+            entityTypesEl.createSpan({ text: t('contains') });
             template.entityTypes.forEach(type => {
                 entityTypesEl.createSpan({
                     text: type,
@@ -274,34 +275,34 @@ export class TemplateLibraryModal extends ResponsiveModal {
         // Actions
         const actions = card.createDiv({ cls: 'template-card-actions' });
 
-        const applyButton = actions.createEl('button', { text: 'Apply template', cls: 'mod-cta' });
+        const applyButton = actions.createEl('button', { text: t('templateApplicationModalApplyTemplate'), cls: 'mod-cta' });
         applyButton.addEventListener('click', () => { void this.handleUseTemplate(template); });
 
         if (isNoteBased) {
             // Note-based template actions
-            const editInObsidianButton = actions.createEl('button', { text: 'Edit in Obsidian' });
+            const editInObsidianButton = actions.createEl('button', { text: t('templateLibraryModalEditInObsidian') });
             editInObsidianButton.addEventListener('click', () => this.handleEditNoteTemplate(template));
 
-            const convertButton = actions.createEl('button', { text: 'Convert to full template' });
+            const convertButton = actions.createEl('button', { text: t('templateLibraryModalConvertToFullTemplate') });
             convertButton.addEventListener('click', () => this.handleConvertToFullTemplate(template));
 
-            const deleteButton = actions.createEl('button', { text: 'Delete', cls: 'mod-warning' });
+            const deleteButton = actions.createEl('button', { text: t('delete'), cls: 'mod-warning' });
             deleteButton.addEventListener('click', () => { void this.handleDeleteNoteTemplate(template); });
         } else {
             // JSON template actions
             if (template.isEditable) {
-                const editButton = actions.createEl('button', { text: 'Edit' });
+                const editButton = actions.createEl('button', { text: t('edit') });
                 editButton.addEventListener('click', () => this.handleEditTemplate(template));
 
-                const deleteButton = actions.createEl('button', { text: 'Delete', cls: 'mod-warning' });
+                const deleteButton = actions.createEl('button', { text: t('delete'), cls: 'mod-warning' });
                 deleteButton.addEventListener('click', () => { void this.handleDeleteTemplate(template); });
             }
 
-            const duplicateButton = actions.createEl('button', { text: 'Duplicate' });
+            const duplicateButton = actions.createEl('button', { text: t('duplicate') });
             duplicateButton.addEventListener('click', () => { void this.handleDuplicateTemplate(template); });
         }
 
-        const exportButton = actions.createEl('button', { text: 'Export' });
+        const exportButton = actions.createEl('button', { text: t('export') });
         exportButton.addEventListener('click', () => { void this.handleExportTemplate(template); });
     }
 
@@ -318,7 +319,7 @@ export class TemplateLibraryModal extends ResponsiveModal {
         
 
         if (!activeStory) {
-            new Notice('Please select or create a story first before applying a template.');
+            new Notice(t('templateLibraryModalPleaseSelectOrCreateA'));
             return;
         }
 
@@ -360,7 +361,7 @@ export class TemplateLibraryModal extends ResponsiveModal {
             } catch (error) {
                 
                 const message = error instanceof Error ? error.message : String(error);
-                new Notice(`Failed to delete template: ${message}`);
+                new Notice(t('failedToDeleteTemplate', message));
             }
         }
     }
@@ -372,12 +373,12 @@ export class TemplateLibraryModal extends ResponsiveModal {
                 template.id,
                 newName
             );
-            new Notice(`Template duplicated as "${newName}"`);
+            new Notice(t('templateDuplicated', newName));
             this.refreshAndDisplay();
         } catch (error) {
             
             const message = error instanceof Error ? error.message : String(error);
-            new Notice(`Failed to duplicate template: ${message}`);
+            new Notice(t('failedToDuplicateTemplate', message));
         }
     }
 
@@ -407,10 +408,10 @@ export class TemplateLibraryModal extends ResponsiveModal {
             } else {
                 await this.app.vault.create(filePath, content);
             }
-            new Notice(`Template exported to ${filePath}`);
+            new Notice(t('templateLibraryModalTemplateExportedTo0', filePath));
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
-            new Notice(`Failed to export template: ${message}`);
+            new Notice(t('templateLibraryModalFailedToExportTemplate0', message));
         }
     }
 
@@ -430,7 +431,7 @@ export class TemplateLibraryModal extends ResponsiveModal {
                 void this.importSharedTemplateContent(typeof result === 'string' ? result : '');
             };
             reader.onerror = () => {
-                new Notice('Failed to read template package file');
+                new Notice(t('templateLibraryModalFailedToReadTemplatePackage'));
             };
             reader.readAsText(file);
         });
@@ -441,11 +442,11 @@ export class TemplateLibraryModal extends ResponsiveModal {
         try {
             const sharedPackage = JSON.parse(content) as SharedTemplatePackage;
             const imported = await this.plugin.templateManager.importSharedTemplatePackage(sharedPackage);
-            new Notice(`Imported ${imported.length} template${imported.length !== 1 ? 's' : ''}`);
+            new Notice(tPlural('templatesImportedOne', 'templatesImportedOther', imported.length));
             this.refreshAndDisplay();
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
-            new Notice(`Failed to import template package: ${message}`);
+            new Notice(t('templateLibraryModalFailedToImportTemplatePackage', message));
         }
     }
 
@@ -483,10 +484,10 @@ export class TemplateLibraryModal extends ResponsiveModal {
                 void this.app.workspace.openLinkText(noteFilePath, '', true);
                 this.close();
             } else {
-                new Notice('Template note file not found');
+                new Notice(t('templateLibraryModalTemplateNoteFileNotFound'));
             }
         } else {
-            new Notice('Template note file path not available');
+            new Notice(t('templateLibraryModalTemplateNoteFilePathNot'));
         }
     }
 
@@ -518,7 +519,7 @@ export class TemplateLibraryModal extends ResponsiveModal {
             } catch (error) {
                 
                 const message = error instanceof Error ? error.message : String(error);
-                new Notice(`Failed to delete template: ${message}`);
+                new Notice(t('failedToDeleteTemplate', message));
             }
         }
     }
@@ -548,21 +549,21 @@ class ConfirmDeleteModal extends ResponsiveModal {
         super.onOpen();
         const { contentEl } = this;
 
-        contentEl.createEl('h2', { text: 'Delete template?' });
+        contentEl.createEl('h2', { text: t('templateLibraryModalDeleteTemplate') });
         contentEl.createEl('p', {
-            text: `Are you sure you want to delete the template "${this.templateName}"? This action cannot be undone.`
+            text: t('confirmDeleteTemplate', this.templateName)
         });
 
         const buttonContainer = contentEl.createDiv({ cls: 'modal-button-container' });
 
-        const cancelButton = buttonContainer.createEl('button', { text: 'Cancel' });
+        const cancelButton = buttonContainer.createEl('button', { text: t('cancel') });
         cancelButton.addEventListener('click', () => {
             this.onConfirm(false);
             this.close();
         });
 
         const deleteButton = buttonContainer.createEl('button', {
-            text: 'Delete',
+            text: t('delete'),
             cls: 'mod-warning'
         });
         deleteButton.addEventListener('click', () => {

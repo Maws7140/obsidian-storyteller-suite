@@ -2,6 +2,7 @@ import type { Character, Location, Event, PlotItem } from '../types';
 import { App, FuzzySuggestModal, FuzzyMatch, Notice, prepareFuzzySearch } from 'obsidian';
 import StorytellerSuitePlugin from '../main';
 import { scheduleSuggestRefresh } from './utils/SuggestModalRefresh';
+import { t } from '../i18n/strings';
 
 export interface EntitySuggestion {
     kind: 'character' | 'location' | 'event' | 'item' | 'group';
@@ -33,7 +34,7 @@ export class EntitySuggestModal extends FuzzySuggestModal<EntitySuggestion> {
         this.plugin = plugin;
         this.onChoose = onChoose;
         this.excludeName = excludeName;
-        this.setPlaceholder('Select an entity to link…');
+        this.setPlaceholder(t('entitySuggestModalSelectAnEntityToLink'));
     }
 
     async onOpen() {
@@ -56,7 +57,7 @@ export class EntitySuggestModal extends FuzzySuggestModal<EntitySuggestion> {
             this.entities = [];
         }
         if (this.entities.length === 0) {
-            new Notice('No entities to link yet — create characters, locations, events, or items first.');
+            new Notice(t('entitySuggestModalNoEntitiesToLinkYet'));
         }
         scheduleSuggestRefresh(this);
     }

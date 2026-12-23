@@ -1,5 +1,6 @@
 import { App, SuggestModal, setIcon } from 'obsidian';
 import { Location } from '../types';
+import { t } from '../i18n/strings';
 
 export class LocationSelectionModal extends SuggestModal<Location | 'create-new'> {
     private locations: Location[];
@@ -9,7 +10,7 @@ export class LocationSelectionModal extends SuggestModal<Location | 'create-new'
         super(app);
         this.locations = locations;
         this.onChoose = onChoose;
-        this.setPlaceholder('Select a nearby location or create new...');
+        this.setPlaceholder(t('locationSelectionModalSelectANearbyLocationOr'));
     }
 
     getSuggestions(query: string): (Location | 'create-new')[] {
@@ -28,7 +29,7 @@ export class LocationSelectionModal extends SuggestModal<Location | 'create-new'
             const div = el.createDiv({ cls: 'suggestion-content' });
             const plusIcon = div.createSpan();
             setIcon(plusIcon, 'plus');
-            div.appendText(' Create New Location');
+            div.appendText(` ${t('locationSelectionModalCreateNewLocation')}`);
         } else {
             const div = el.createDiv({ cls: 'suggestion-content' });
             const pinIcon = div.createSpan();

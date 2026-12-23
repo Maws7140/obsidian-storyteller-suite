@@ -49,7 +49,7 @@ export class PlotItemSuggestModal extends FuzzySuggestModal<PlotItem> {
 	}
 
 	getItemText(item: PlotItem): string {
-		return item.name || 'Unnamed item';
+		return item.name || t('plotItemSuggestModalUnnamedItem');
 	}
 
 	onChooseItem(item: PlotItem, evt: MouseEvent | KeyboardEvent): void {

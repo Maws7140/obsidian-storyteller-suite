@@ -105,7 +105,7 @@ export class CultureListModal extends Modal {
 
         // Handle empty results
         if (filteredCultures.length === 0) {
-            container.createEl('p', { text: t('noCulturesFound') + (filter ? t('matchingFilter') : '') });
+            container.createEl('p', { text: filter ? t('noCulturesFoundMatchingFilter') : t('noCulturesFound') });
             return;
         }
 
@@ -156,9 +156,9 @@ export class CultureListModal extends Modal {
                 .setClass('mod-warning') // Visual warning styling
                 .onClick(async () => {
                     if (await confirmWithModal(this.app, {
-                        title: t('confirm') || 'Confirm',
+                        title: t('confirm'),
                         body: t('confirmDeleteCulture', culture.name),
-                        confirmText: t('delete') || 'Delete',
+                        confirmText: t('delete'),
                     })) {
                         if (culture.filePath) {
                             await this.plugin.deleteCulture(culture.filePath);

@@ -79,10 +79,10 @@ export class ReferenceModal extends ResponsiveModal {
                                 (variableValues, entityFileNames) => { void (async () => {
                                     try {
                                         await this.applyTemplateToReferenceWithVariables(defaultTemplate, variableValues);
-                                        new Notice('Default template applied');
+                                        new Notice(t('sceneDefaultTemplateApplied'));
                                     } catch {
                                         
-                                        new Notice('Error applying default template');
+                                        new Notice(t('sceneDefaultTemplateError'));
                                     } finally {
                                         resolve();
                                         this.refresh();
@@ -94,10 +94,10 @@ export class ReferenceModal extends ResponsiveModal {
                         // No variables, apply directly
                         try {
                             await this.applyTemplateToReference(defaultTemplate);
-                            new Notice('Default template applied');
+                            new Notice(t('sceneDefaultTemplateApplied'));
                         } catch {
                             
-                            new Notice('Error applying default template');
+                            new Notice(t('sceneDefaultTemplateError'));
                         }
                     }
                 }
@@ -107,11 +107,11 @@ export class ReferenceModal extends ResponsiveModal {
         // --- Template Selector (for new references) ---
         if (this.isNew) {
             new Setting(contentEl)
-                .setName('Start from template')
-                .setDesc('Optionally start with a pre-configured reference template')
+                .setName(t('sceneStartFromTemplate'))
+                .setDesc(t('referenceModalOptionallyStartWithAPre'))
                 .addButton(button => button
-                    .setButtonText('Choose template')
-                    .setTooltip('Select a reference template')
+                    .setButtonText(t('sceneChooseTemplate'))
+                    .setTooltip(t('referenceModalSelectAReferenceTemplate'))
                     .onClick(() => {
                         new TemplatePickerModal(
                             this.app,
@@ -130,11 +130,11 @@ export class ReferenceModal extends ResponsiveModal {
                                                 (variableValues, entityFileNames) => { void (async () => {
                                                     try {
                                                         await this.applyTemplateToReferenceWithVariables(template, variableValues);
-                                                        new Notice(`Template "${template.name}" applied`);
+                                                        new Notice(t('templateApplied', template.name));
                                                         this.refresh();
                                                     } catch {
                                                         
-                                                        new Notice('Error applying template');
+                                                        new Notice(t('sceneTemplateError'));
                                                     }
                                                     resolve();
                                                 })(); }
@@ -145,7 +145,7 @@ export class ReferenceModal extends ResponsiveModal {
                                     // No variables, apply directly
                                     await this.applyTemplateToReference(template);
                                     this.refresh();
-                                    new Notice(`Template "${template.name}" applied`);
+                                    new Notice(t('templateApplied', template.name));
                                 }
                             })(); },
                             'reference'
@@ -164,7 +164,7 @@ export class ReferenceModal extends ResponsiveModal {
 
         if (this.shows('category')) {
             new Setting(contentEl)
-                .setName(t('category') || 'Category')
+                .setName(t('category'))
                 .addText(text => text
                     .setPlaceholder(t('categoryPh'))
                     .setValue(this.refData.category || '')
@@ -198,7 +198,7 @@ export class ReferenceModal extends ResponsiveModal {
 
         if (this.shows('content')) {
             new Setting(contentEl)
-                .setName(t('content') || 'Content')
+                .setName(t('content'))
                 .setClass('storyteller-modal-setting-vertical')
                 .addTextArea((ta: TextAreaComponent) => {
                     ta.setPlaceholder(t('content'))
@@ -212,8 +212,8 @@ export class ReferenceModal extends ResponsiveModal {
         const definedFieldCount = sanitizeCustomFieldDefinitions('reference', this.plugin.getCustomFieldDefinitions('reference')).length;
         const yourFields = definedFieldCount > 0
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Your fields',
-                description: 'Fields you defined for references in settings',
+                title: t('bookModalYourFields'),
+                description: t('referenceModalFieldsYouDefinedForReferences'),
                 icon: 'list-checks',
                 open: true,
             })
@@ -224,8 +224,8 @@ export class ReferenceModal extends ResponsiveModal {
 
         const tags = this.shows('tags')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Tags',
-                description: 'Keywords for finding this reference again',
+                title: t('tags'),
+                description: t('referenceModalKeywordsForFindingThisReference'),
                 icon: 'tags',
                 open: Boolean(this.refData.tags?.length),
             })
@@ -233,7 +233,7 @@ export class ReferenceModal extends ResponsiveModal {
         if (tags) {
             if (this.shows('tags')) {
                 new Setting(tags)
-                    .setName(t('tags') || 'Tags')
+                    .setName(t('tags'))
                     .setDesc(t('traitsPlaceholder'))
                     .addText(text => text
                         .setPlaceholder(t('tagsPh'))
@@ -248,8 +248,8 @@ export class ReferenceModal extends ResponsiveModal {
 
         if (this.shows('customFields')) {
             const customFieldsSection = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Free-form name and value pairs',
+                title: t('customFields'),
+                description: t('compendiumEntryModalFreeFormNameAndValue'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys((this.refData as ReferenceWithCustomFields).customFields || {}).length),
             });
@@ -259,9 +259,9 @@ export class ReferenceModal extends ResponsiveModal {
         if (!this.isNew && this.onDelete) {
             this.createFooterButton(footerEl, t('delete'), async () => {
                 if (await confirmWithModal(this.app, {
-                    title: t('confirm') || 'Confirm',
+                    title: t('confirm'),
                     body: t('confirmDeleteReference', this.refData.name),
-                    confirmText: t('delete') || 'Delete',
+                    confirmText: t('delete'),
                 })) {
                     await this.onDelete!(this.refData);
                     this.close();
@@ -299,7 +299,7 @@ export class ReferenceModal extends ResponsiveModal {
 
     private async applyTemplateToReference(template: Template): Promise<void> {
         if (!template.entities.references || template.entities.references.length === 0) {
-            new Notice('This template does not contain any references');
+            new Notice(t('referenceModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -309,7 +309,7 @@ export class ReferenceModal extends ResponsiveModal {
 
     private async applyTemplateToReferenceWithVariables(template: Template, variableValues: Record<string, TemplateVariableValue>): Promise<void> {
         if (!template.entities.references || template.entities.references.length === 0) {
-            new Notice('This template does not contain any references');
+            new Notice(t('referenceModalThisTemplateDoesNotContain'));
             return;
         }
 

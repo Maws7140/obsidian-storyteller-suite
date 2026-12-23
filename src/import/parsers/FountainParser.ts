@@ -13,6 +13,7 @@ import {
     ParsedChapter,
     ParsedScene
 } from '../ImportTypes';
+import { t } from '../../i18n/strings';
 
 /**
  * Count words in text
@@ -58,7 +59,7 @@ export class FountainParser implements DocumentParser {
                         totalWords: countWords(content),
                         chapterCount: 1,
                         confidence: 60,
-                        detectionMethod: 'No scenes detected'
+                        detectionMethod: t('fountainParserNoScenesDetected')
                     },
                     chapters: [{
                         title: titlePage.title || 'Script',
@@ -66,7 +67,7 @@ export class FountainParser implements DocumentParser {
                         content: body,
                         wordCount: countWords(body)
                     }],
-                    warnings: ['No scene headings found. Document imported as single chapter.'],
+                    warnings: [t('fountainParserNoSceneHeadingsFoundDocument')],
                     format: this.format
                 };
             }
@@ -82,7 +83,7 @@ export class FountainParser implements DocumentParser {
                     totalWords,
                     chapterCount: chapters.length,
                     confidence: 85,
-                    detectionMethod: 'Fountain scene headings'
+                    detectionMethod: t('fountainParserFountainSceneHeadings')
                 },
                 chapters,
                 warnings: [],
@@ -95,10 +96,10 @@ export class FountainParser implements DocumentParser {
                     totalWords: 0,
                     chapterCount: 0,
                     confidence: 0,
-                    detectionMethod: 'Fountain parse failed'
+                    detectionMethod: t('fountainParserFountainParseFailed')
                 },
                 chapters: [],
-                warnings: [`Failed to parse Fountain file: ${error}`],
+                warnings: [t('fountainParserFailedToParseFountainFile', String(error))],
                 format: this.format
             };
         }

@@ -3,6 +3,7 @@ import { Event } from '../types';
 import StorytellerSuitePlugin from '../main';
 import { TagEventGenerator, TagGenerationOptions, TaggedEntity } from '../utils/TagEventGenerator';
 import { ResponsiveModal } from './ResponsiveModal';
+import { t, tPlural } from '../i18n/strings';
 
 export class TagBasedEventModal extends ResponsiveModal {
     plugin: StorytellerSuitePlugin;
@@ -22,10 +23,10 @@ export class TagBasedEventModal extends ResponsiveModal {
         super.onOpen();
         const { contentEl, footerEl } = this.createStructuredModalLayout();
 
-        contentEl.createEl('h2', { text: 'Generate timeline events from tags' });
+        contentEl.createEl('h2', { text: t('tagBasedEventModalGenerateTimelineEventsFromTags') });
 
         contentEl.createEl('p', {
-            text: 'This will scan your scenes, chapters, and references for specific tags and create timeline events from them.',
+            text: t('tagBasedEventModalThisWillScanYourScenes'),
             cls: 'storyteller-modal-description'
         });
 
@@ -37,11 +38,11 @@ export class TagBasedEventModal extends ResponsiveModal {
 
         if (allTags.length === 0) {
             contentEl.createEl('p', {
-                text: '⚠️ no tags found in your scenes, chapters, or references. Please add tags to your entities first.',
+                text: t('tagBasedEventModalNoTagsFoundInYour'),
                 cls: 'storyteller-warning'
             });
 
-            contentEl.createEl('button', { text: 'Close' }, btn => {
+            contentEl.createEl('button', { text: t('close') }, btn => {
                 btn.addEventListener('click', () => this.close());
             });
             return;
@@ -49,9 +50,9 @@ export class TagBasedEventModal extends ResponsiveModal {
 
         // Tag Selection
         const tagSection = contentEl.createDiv('storyteller-tag-selection-section');
-        tagSection.createEl('h3', { text: 'Select tags to scan' });
+        tagSection.createEl('h3', { text: t('tagBasedEventModalSelectTagsToScan') });
         tagSection.createEl('p', {
-            text: 'Events will be created from entities that have any of these tags:'
+            text: t('tagBasedEventModalEventsWillBeCreatedFrom')
         });
 
         const tagContainer = tagSection.createDiv('storyteller-tag-checkboxes');
@@ -78,7 +79,7 @@ export class TagBasedEventModal extends ResponsiveModal {
 
         // Select All / Deselect All
         const tagActions = tagSection.createDiv('storyteller-tag-actions');
-        tagActions.createEl('button', { text: 'Select all' }, btn => {
+        tagActions.createEl('button', { text: t('importConfigModalSelectAll') }, btn => {
             btn.addEventListener('click', () => {
                 allTags.forEach(tag => this.selectedTags.add(tag));
                 tagContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => {
@@ -86,7 +87,7 @@ export class TagBasedEventModal extends ResponsiveModal {
                 });
             });
         });
-        tagActions.createEl('button', { text: 'Deselect all' }, btn => {
+        tagActions.createEl('button', { text: t('tagBasedEventModalDeselectAll') }, btn => {
             btn.addEventListener('click', () => {
                 this.selectedTags.clear();
                 tagContainer.querySelectorAll('input[type="checkbox"]').forEach(cb => {
@@ -97,14 +98,14 @@ export class TagBasedEventModal extends ResponsiveModal {
 
         // Entity Type Selection
         const entitySection = contentEl.createDiv('storyteller-entity-type-section');
-        entitySection.createEl('h3', { text: 'Entity types to scan' });
+        entitySection.createEl('h3', { text: t('tagBasedEventModalEntityTypesToScan') });
 
         const entityContainer = entitySection.createDiv('storyteller-entity-checkboxes');
 
         const entityTypes: Array<{ type: 'scene' | 'chapter' | 'reference'; label: string }> = [
-            { type: 'scene', label: 'Scenes' },
-            { type: 'chapter', label: 'Chapters' },
-            { type: 'reference', label: 'References' }
+            { type: 'scene', label: t('scenes') },
+            { type: 'chapter', label: t('chapters') },
+            { type: 'reference', label: t('references') }
         ];
 
         for (const { type, label } of entityTypes) {
@@ -128,10 +129,10 @@ export class TagBasedEventModal extends ResponsiveModal {
 
         // Name Template
         new Setting(contentEl)
-            .setName('Event name template')
-            .setDesc('Template for generated event names. Use {type} for entity type and {name} for entity name.')
+            .setName(t('tagBasedEventModalEventNameTemplate'))
+            .setDesc(t('tagBasedEventModalTemplateForGeneratedEventNames'))
             .addText(text => text
-                .setPlaceholder('[{type}] {name}')
+                .setPlaceholder(t('tagBasedEventModalTypeName'))
                 .setValue(this.nameTemplate)
                 .onChange(value => {
                     this.nameTemplate = value || '[{type}] {name}';
@@ -140,7 +141,7 @@ export class TagBasedEventModal extends ResponsiveModal {
         // Preview Button
         const previewSection = contentEl.createDiv('storyteller-preview-section');
         previewSection.createEl('button', {
-            text: 'Preview events',
+            text: t('tagBasedEventModalPreviewEvents'),
             cls: 'mod-cta'
         }, btn => {
             btn.addEventListener('click', () => { void (async () => {
@@ -156,19 +157,19 @@ export class TagBasedEventModal extends ResponsiveModal {
         this.createFooterButton(footerEl, 'Cancel', () => {
             this.close();
         });
-        this.createFooterButton(footerEl, 'Generate Events', async () => {
+        this.createFooterButton(footerEl, t('tagBasedEventModalGenerateEvents'), async () => {
             await this.generateAndSaveEvents();
         }, { cta: true });
     })(); }
 
     private async generatePreview() {
         if (this.selectedTags.size === 0) {
-            new Notice('Please select at least one tag');
+            new Notice(t('tagBasedEventModalPleaseSelectAtLeastOne'));
             return;
         }
 
         if (this.selectedEntityTypes.size === 0) {
-            new Notice('Please select at least one entity type');
+            new Notice(t('tagBasedEventModalPleaseSelectAtLeastOne2'));
             return;
         }
 
@@ -194,14 +195,14 @@ export class TagBasedEventModal extends ResponsiveModal {
 
         if (this.previewEvents.length === 0) {
             this.previewContainer.createEl('p', {
-                text: 'No entities found with the selected tags.',
+                text: t('tagBasedEventModalNoEntitiesFoundWithThe'),
                 cls: 'storyteller-empty-state'
             });
             return;
         }
 
         this.previewContainer.createEl('h3', {
-            text: `Preview: ${this.previewEvents.length} event${this.previewEvents.length !== 1 ? 's' : ''} will be created`
+            text: tPlural('tagEventsPreviewOne', 'tagEventsPreviewOther', this.previewEvents.length)
         });
 
         const previewTable = this.previewContainer.createDiv({
@@ -240,7 +241,7 @@ export class TagBasedEventModal extends ResponsiveModal {
 
             row.createDiv('storyteller-preview-source', div => {
                 div.createSpan({
-                    text: `Source: ${source.type} "${source.entity.name}"`
+                    text: t('tagBasedEventModalSource01', source.type, source.entity.name)
                 });
             });
         }
@@ -248,7 +249,7 @@ export class TagBasedEventModal extends ResponsiveModal {
 
     private async generateAndSaveEvents() {
         if (this.previewEvents.length === 0) {
-            new Notice('Please preview events first');
+            new Notice(t('tagBasedEventModalPleasePreviewEventsFirst'));
             return;
         }
 
@@ -267,11 +268,11 @@ export class TagBasedEventModal extends ResponsiveModal {
             }
 
             if (successCount > 0) {
-                new Notice(`✅ Successfully created ${successCount} event${successCount !== 1 ? 's' : ''}`);
+                new Notice(tPlural('tagEventsCreatedOne', 'tagEventsCreatedOther', successCount));
             }
 
             if (errorCount > 0) {
-                new Notice(`⚠️ Failed to create ${errorCount} event${errorCount !== 1 ? 's' : ''}. Check console for details.`);
+                new Notice(tPlural('tagEventsFailedOne', 'tagEventsFailedOther', errorCount));
             }
 
             if (successCount > 0) {
@@ -279,7 +280,7 @@ export class TagBasedEventModal extends ResponsiveModal {
             }
         } catch {
             
-            new Notice('Error generating events. Check console for details.');
+            new Notice(t('tagBasedEventModalErrorGeneratingEventsCheckConsole'));
         }
     }
 

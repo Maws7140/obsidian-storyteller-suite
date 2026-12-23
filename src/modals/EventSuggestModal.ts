@@ -49,7 +49,7 @@ export class EventSuggestModal extends FuzzySuggestModal<Event> {
     }
 
     getItemText(item: Event): string {
-        return item.name || 'Unnamed event';
+        return item.name || t('eventSuggestModalUnnamedEvent');
     }
 
     onChooseItem(item: Event, evt: MouseEvent | KeyboardEvent): void {

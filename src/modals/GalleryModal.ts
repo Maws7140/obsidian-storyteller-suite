@@ -1,5 +1,5 @@
 import { App, Modal, Setting, TFile, FuzzySuggestModal, prepareFuzzySearch, FuzzyMatch, Notice } from 'obsidian';
-import { t } from '../i18n/strings';
+import { t, tPlural } from '../i18n/strings';
 import { GalleryImage } from '../types';
 import StorytellerSuitePlugin from '../main';
 import { ImageDetailModal } from './ImageDetailModal';
@@ -157,15 +157,15 @@ export class GalleryModal extends Modal {
                 } else {
                     await this.refreshGallery();
                     if (imported.length > 0) {
-                        new Notice(`Added ${imported.length} image${imported.length === 1 ? '' : 's'} to the gallery.`);
+                        new Notice(tPlural('galleryAddedOne', 'galleryAddedOther', imported.length));
                     }
                     if (failed.length > 0) {
-                        new Notice(`Failed to import ${failed.length} image${failed.length === 1 ? '' : 's'}. Check console for details.`);
+                        new Notice(tPlural('galleryFailedOne', 'galleryFailedOther', failed.length));
                     }
                 }
             } catch {
                 
-                new Notice('Error uploading gallery images. Check console for details.');
+                new Notice(t('galleryModalErrorUploadingGalleryImagesCheck'));
             } finally {
                 fileInput.value = '';
             }
@@ -189,7 +189,7 @@ export class GalleryModal extends Modal {
         );
 
         if (filteredImages.length === 0) {
-            container.createEl('p', { text: t('noImagesFound') + (filter ? t('matchingFilter') : '') });
+            container.createEl('p', { text: filter ? t('noImagesFoundMatchingFilter') : t('noImagesFound') });
             return;
         }
 

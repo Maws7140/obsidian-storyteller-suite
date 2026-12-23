@@ -69,7 +69,7 @@ export class TimelineFilterBuilder {
         new Setting(container)
             .setName(t('filterByCharacter'))
             .addDropdown(dropdown => {
-                dropdown.addOption('', t('selectCharacterFilter') || 'Select character...');
+                dropdown.addOption('', t('selectCharacterFilter'));
 
                 // Populate with characters from events
                 const allCharacters = new Set<string>();
@@ -101,7 +101,7 @@ export class TimelineFilterBuilder {
         new Setting(container)
             .setName(t('filterByLocation'))
             .addDropdown(dropdown => {
-                dropdown.addOption('', t('selectLocationFilter') || 'Select location...');
+                dropdown.addOption('', t('selectLocationFilter'));
 
                 const allLocations = new Set<string>();
                 events.forEach(e => {
@@ -137,7 +137,7 @@ export class TimelineFilterBuilder {
         new Setting(container)
             .setName(t('filterByGroup'))
             .addDropdown(dropdown => {
-                dropdown.addOption('', t('selectGroupFilter') || 'Select group...');
+                dropdown.addOption('', t('selectGroupFilter'));
 
                 const groups = this.plugin.getGroups();
                 groups.forEach(g => {
@@ -163,9 +163,9 @@ export class TimelineFilterBuilder {
      */
     createTagFilter(container: HTMLElement, events: Event[]): void {
         new Setting(container)
-            .setName('Filter by tag')
+            .setName(t('timelineFilterBuilderFilterByTag'))
             .addDropdown(dropdown => {
-                dropdown.addOption('', 'Select tag...');
+                dropdown.addOption('', t('timelineFilterBuilderSelectTag'));
 
                 const allTags = new Set<string>();
                 events.forEach(e => {
@@ -195,7 +195,7 @@ export class TimelineFilterBuilder {
     createClearFiltersButton(container: HTMLElement): void {
         new Setting(container)
             .addButton(button => button
-                .setButtonText(t('clearAllFilters') || 'Clear all filters')
+                .setButtonText(t('clearAllFilters'))
                 .onClick(() => {
                     this.clearAllFilters();
                 }));

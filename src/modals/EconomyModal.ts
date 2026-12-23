@@ -112,11 +112,11 @@ export class EconomyModal extends ResponsiveModal {
                                     (variableValues, entityFileNames) => { void (async () => {
                                         try {
                                             await this.applyTemplateToEconomyWithVariables(defaultTemplate, variableValues);
-                                            new Notice('Default template applied');
+                                            new Notice(t('sceneDefaultTemplateApplied'));
                                             this.refresh();
                                         } catch {
                                             
-                                            new Notice('Error applying default template');
+                                            new Notice(t('sceneDefaultTemplateError'));
                                         }
                                         resolve();
                                     })(); }
@@ -127,10 +127,10 @@ export class EconomyModal extends ResponsiveModal {
                         // No variables, apply directly
                         try {
                             await this.applyTemplateToEconomy(defaultTemplate);
-                            new Notice('Default template applied');
+                            new Notice(t('sceneDefaultTemplateApplied'));
                         } catch {
                             
-                            new Notice('Error applying default template');
+                            new Notice(t('sceneDefaultTemplateError'));
                         }
                     }
                 }
@@ -167,7 +167,7 @@ export class EconomyModal extends ResponsiveModal {
                                                         this.refresh();
                                                     } catch {
                                                         
-                                                        new Notice('Error applying template');
+                                                        new Notice(t('sceneTemplateError'));
                                                     }
                                                     resolve();
                                                 })(); }
@@ -278,8 +278,8 @@ export class EconomyModal extends ResponsiveModal {
         const definedFieldCount = sanitizeCustomFieldDefinitions('economy', this.plugin.getCustomFieldDefinitions('economy')).length;
         const yourFields = definedFieldCount > 0
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Your fields',
-                description: 'Fields you defined for economies in settings',
+                title: t('bookModalYourFields'),
+                description: t('economyModalFieldsYouDefinedForEconomies'),
                 icon: 'list-checks',
                 open: true,
             })
@@ -290,8 +290,8 @@ export class EconomyModal extends ResponsiveModal {
 
         const production = this.shows('industries')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Production',
-                description: 'What this economy makes and trades',
+                title: t('economyModalProduction'),
+                description: t('economyModalWhatThisEconomyMakesAnd'),
                 icon: 'hammer',
                 open: Boolean(this.economy.industries),
             })
@@ -314,8 +314,8 @@ export class EconomyModal extends ResponsiveModal {
 
         const taxation = this.shows('taxation')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Taxation',
-                description: 'How this economy raises revenue',
+                title: t('economyDetailModalTaxation'),
+                description: t('economyModalHowThisEconomyRaisesRevenue'),
                 icon: 'receipt',
                 open: Boolean(this.economy.taxation),
             })
@@ -338,8 +338,8 @@ export class EconomyModal extends ResponsiveModal {
 
         const connections = (this.shows('linkedCharacters') || this.shows('linkedLocations') || this.shows('linkedCultures'))
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Connections',
-                description: 'Linked characters, locations, and cultures',
+                title: t('connections'),
+                description: t('economyModalLinkedCharactersLocationsAndCultures'),
                 icon: 'link',
                 open: Boolean(this.economy.linkedCharacters?.length || this.economy.linkedLocations?.length || this.economy.linkedCultures?.length),
             })
@@ -347,7 +347,7 @@ export class EconomyModal extends ResponsiveModal {
         if (connections) {
             if (this.shows('linkedCharacters')) {
                 // --- Linked Characters ---
-                connections.createEl('h3', { text: 'Characters' });
+                connections.createEl('h3', { text: t('characters') });
                 if (!Array.isArray(this.economy.linkedCharacters)) this.economy.linkedCharacters = [];
                 const econCharChips = connections.createDiv('storyteller-linked-chips');
                 const renderEconCharChips = () => {
@@ -355,7 +355,7 @@ export class EconomyModal extends ResponsiveModal {
                     for (const name of (this.economy.linkedCharacters ?? [])) {
                         const chip = econCharChips.createSpan({ cls: 'storyteller-linked-chip' });
                         chip.createSpan({ text: name });
-                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                         setIcon(rm, 'x');
                         rm.addEventListener('click', () => {
                             this.economy.linkedCharacters = this.economy.linkedCharacters!.filter(n => n !== name);
@@ -366,9 +366,9 @@ export class EconomyModal extends ResponsiveModal {
                 renderEconCharChips();
                 const allCharacters = await this.plugin.listCharacters();
                 new Setting(connections)
-                    .setName('Add character')
+                    .setName(t('addCharacter'))
                     .addDropdown(dd => {
-                        dd.addOption('', '— select character —');
+                        dd.addOption('', t('compendiumEntryModalSelectCharacter'));
                         allCharacters.forEach(c => { dd.addOption(c.name, c.name); });
                         dd.onChange(val => {
                             if (val && !(this.economy.linkedCharacters ?? []).includes(val)) {
@@ -383,7 +383,7 @@ export class EconomyModal extends ResponsiveModal {
 
             if (this.shows('linkedLocations')) {
                 // --- Linked Locations ---
-                connections.createEl('h3', { text: 'Locations' });
+                connections.createEl('h3', { text: t('locations') });
                 if (!Array.isArray(this.economy.linkedLocations)) this.economy.linkedLocations = [];
                 const econLocChips = connections.createDiv('storyteller-linked-chips');
                 const renderEconLocChips = () => {
@@ -391,7 +391,7 @@ export class EconomyModal extends ResponsiveModal {
                     for (const name of (this.economy.linkedLocations ?? [])) {
                         const chip = econLocChips.createSpan({ cls: 'storyteller-linked-chip' });
                         chip.createSpan({ text: name });
-                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                         setIcon(rm, 'x');
                         rm.addEventListener('click', () => {
                             this.economy.linkedLocations = this.economy.linkedLocations!.filter(n => n !== name);
@@ -402,9 +402,9 @@ export class EconomyModal extends ResponsiveModal {
                 renderEconLocChips();
                 const allLocations = await this.plugin.listLocations();
                 new Setting(connections)
-                    .setName('Add location')
+                    .setName(t('compendiumEntryModalAddLocation'))
                     .addDropdown(dd => {
-                        dd.addOption('', '— select location —');
+                        dd.addOption('', t('compendiumEntryModalSelectLocation'));
                         allLocations.forEach(l => { dd.addOption(l.name, l.name); });
                         dd.onChange(val => {
                             if (val && !(this.economy.linkedLocations ?? []).includes(val)) {
@@ -419,7 +419,7 @@ export class EconomyModal extends ResponsiveModal {
 
             if (this.shows('linkedCultures')) {
                 // --- Linked Cultures ---
-                connections.createEl('h3', { text: 'Cultures' });
+                connections.createEl('h3', { text: t('cultures') });
                 if (!Array.isArray(this.economy.linkedCultures)) this.economy.linkedCultures = [];
                 const econCultChips = connections.createDiv('storyteller-linked-chips');
                 const renderEconCultChips = () => {
@@ -427,7 +427,7 @@ export class EconomyModal extends ResponsiveModal {
                     for (const name of (this.economy.linkedCultures ?? [])) {
                         const chip = econCultChips.createSpan({ cls: 'storyteller-linked-chip' });
                         chip.createSpan({ text: name });
-                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                         setIcon(rm, 'x');
                         rm.addEventListener('click', () => {
                             this.economy.linkedCultures = this.economy.linkedCultures!.filter(n => n !== name);
@@ -438,9 +438,9 @@ export class EconomyModal extends ResponsiveModal {
                 renderEconCultChips();
                 const allCultures = await this.plugin.listCultures();
                 new Setting(connections)
-                    .setName('Add culture')
+                    .setName(t('characterModalAddCulture'))
                     .addDropdown(dd => {
-                        dd.addOption('', '— select culture —');
+                        dd.addOption('', t('characterModalSelectCulture'));
                         allCultures.forEach(c => { dd.addOption(c.name, c.name); });
                         dd.onChange(val => {
                             if (val && !(this.economy.linkedCultures ?? []).includes(val)) {
@@ -456,8 +456,8 @@ export class EconomyModal extends ResponsiveModal {
 
         if (this.shows('customFields')) {
             const customFieldsSection = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Free-form name and value pairs',
+                title: t('customFields'),
+                description: t('compendiumEntryModalFreeFormNameAndValue'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys(this.economy.customFields || {}).length),
             });
@@ -502,7 +502,7 @@ export class EconomyModal extends ResponsiveModal {
 
     private async applyTemplateToEconomy(template: Template): Promise<void> {
         if (!template.entities.economies || template.entities.economies.length === 0) {
-            new Notice('This template does not contain any economies');
+            new Notice(t('economyModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -512,7 +512,7 @@ export class EconomyModal extends ResponsiveModal {
 
     private async applyTemplateToEconomyWithVariables(template: Template, variableValues: Record<string, TemplateVariableValue>): Promise<void> {
         if (!template.entities.economies || template.entities.economies.length === 0) {
-            new Notice('This template does not contain any economies');
+            new Notice(t('economyModalThisTemplateDoesNotContain'));
             return;
         }
 

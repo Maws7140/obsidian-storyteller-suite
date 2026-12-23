@@ -141,7 +141,7 @@ export class EntityCustomFieldsEditor {
      */
     renderDefinedFields(parent: HTMLElement, options: { heading?: boolean } = {}): void {
         if (this.definitions.length === 0) return;
-        if (options.heading !== false) parent.createEl('h3', { text: 'Defined fields' });
+        if (options.heading !== false) parent.createEl('h3', { text: t('settingsDefinedFields') });
         this.definedEl = parent.createDiv('storyteller-defined-fields-container');
         this.ensureTargetNames();
         this.renderDefined();
@@ -368,7 +368,7 @@ export class EntityCustomFieldsEditor {
             case 'list':
                 setting.addText(text => text
                     .setValue(typeof draft === 'string' ? draft : '')
-                    .setPlaceholder('Comma separated')
+                    .setPlaceholder(t('entityCustomFieldsEditorCommaSeparated'))
                     .onChange(value => { this.definedDrafts[key] = value; }));
                 break;
             case 'link':
@@ -386,7 +386,7 @@ export class EntityCustomFieldsEditor {
     private renderLinkPicker(setting: Setting, definition: CustomFieldDefinition, current: string): void {
         const key = definition.key;
         setting.addButton(button => button
-            .setButtonText(current || 'Choose a note')
+            .setButtonText(current || t('entityCustomFieldsEditorChooseANote'))
             .onClick(() => this.openPicker(definition, [], name => {
                 this.definedDrafts[key] = name;
                 this.renderDefined();
@@ -394,7 +394,7 @@ export class EntityCustomFieldsEditor {
         if (current) {
             setting.addExtraButton(button => button
                 .setIcon('x')
-                .setTooltip('Clear')
+                .setTooltip(t('entityCustomFieldsEditorClear'))
                 .onClick(() => {
                     this.definedDrafts[key] = '';
                     this.renderDefined();
@@ -412,7 +412,7 @@ export class EntityCustomFieldsEditor {
     ): void {
         const key = definition.key;
         setting.addButton(button => button
-            .setButtonText('Add')
+            .setButtonText(t('add'))
             .setIcon('plus')
             .onClick(() => this.openPicker(definition, selected, name => {
                 this.definedDrafts[key] = [...selected, name];
@@ -424,7 +424,7 @@ export class EntityCustomFieldsEditor {
         for (const name of selected) {
             const chip = chips.createSpan({ cls: 'storyteller-custom-field-chip', text: name });
             const remove = chip.createEl('button', { text: '×', cls: 'storyteller-custom-field-chip-remove' });
-            remove.setAttribute('aria-label', `Remove ${name}`);
+            remove.setAttribute('aria-label', t('removeX', name));
             remove.addEventListener('click', () => {
                 this.definedDrafts[key] = selected.filter(item => item !== name);
                 this.renderDefined();
@@ -440,12 +440,12 @@ export class EntityCustomFieldsEditor {
     ): void {
         const target = definition.target;
         if (target && !this.targetNames.has(target)) {
-            new Notice('Still loading notes for this field.');
+            new Notice(t('entityCustomFieldsEditorStillLoadingNotesForThis'));
             return;
         }
         const names = this.namesFor(definition).filter(name => !exclude.includes(name));
         if (names.length === 0) {
-            new Notice('No matching notes in the active story yet.');
+            new Notice(t('entityCustomFieldsEditorNoMatchingNotesInThe'));
             return;
         }
         new EntityNamePicker(this.app, names, onPick).open();
@@ -464,7 +464,7 @@ export class EntityCustomFieldsEditor {
     private noteIfNoTargets(setting: Setting, definition: CustomFieldDefinition): void {
         const target = definition.target;
         if (target && this.targetNames.has(target) && this.namesFor(definition).length === 0) {
-            setting.setDesc('No matching notes in the active story yet.');
+            setting.setDesc(t('entityCustomFieldsEditorNoMatchingNotesInThe'));
         }
     }
 

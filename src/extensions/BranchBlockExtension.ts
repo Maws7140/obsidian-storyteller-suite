@@ -19,6 +19,7 @@ import { parseBranches, parseEncounterTable } from '../utils/BranchParser';
 import { rollEncounterTable } from '../utils/DiceRoller';
 import { outcomeChips, type OutcomeChip } from '../utils/SceneOutcomeSummary';
 import { EncounterTable, SceneBranch } from '../types';
+import { t } from '../i18n/strings';
 
 type SupportedBlockLanguage = 'branch' | 'encounter';
 
@@ -83,7 +84,7 @@ class BranchEncounterWidget extends WidgetType {
 
         const table = parseEncounterTable(this.source);
         if (!table) {
-            container.createDiv({ cls: 'storyteller-encounter-error', text: 'Invalid encounter table format.' });
+            container.createDiv({ cls: 'storyteller-encounter-error', text: t('branchBlockExtensionInvalidEncounterTableFormat') });
             return container;
         }
 
@@ -121,10 +122,10 @@ export function renderBranchWidget(container: HTMLElement, branches: SceneBranch
     const header = root.createDiv('storyteller-branch-block-header');
     const iconSpan = header.createSpan();
     setIcon(iconSpan, 'git-branch');
-    header.createSpan({ cls: 'storyteller-branch-block-title', text: 'Choices' });
+    header.createSpan({ cls: 'storyteller-branch-block-title', text: t('campaignChoices') });
 
     if (branches.length === 0) {
-        root.createDiv({ cls: 'storyteller-branch-empty', text: 'No choices defined.' });
+        root.createDiv({ cls: 'storyteller-branch-empty', text: t('branchBlockExtensionNoChoicesDefined') });
         return;
     }
 
@@ -141,7 +142,7 @@ export function renderBranchWidget(container: HTMLElement, branches: SceneBranch
             labelRow.createSpan({ cls: 'storyteller-branch-choice-fail', text: failText });
         }
         if (branch.hidden) {
-            labelRow.createSpan({ cls: 'storyteller-branch-hidden-tag', text: 'hidden' });
+            labelRow.createSpan({ cls: 'storyteller-branch-hidden-tag', text: t('branchBlockExtensionHidden') });
         }
 
         const hasConditions = branch.dice || branch.requiresItem || branch.requiresCharacter
@@ -153,7 +154,7 @@ export function renderBranchWidget(container: HTMLElement, branches: SceneBranch
                 const tag = conditions.createSpan({ cls: 'storyteller-branch-tag is-dice' });
                 const statStr = branch.stat ? ` ${branch.stat.toUpperCase()}` : '';
                 const thresholdStr = branch.threshold != null ? ` >=${branch.threshold}` : '';
-                tag.textContent = `Roll ${branch.dice}${statStr}${thresholdStr}`;
+                tag.textContent = t('branchBlockExtensionRoll012', branch.dice, statStr, thresholdStr);
             }
             if (branch.requiresStatMin != null && branch.stat && !branch.dice) {
                 const tag = conditions.createSpan({ cls: 'storyteller-branch-tag is-stat' });
@@ -161,19 +162,19 @@ export function renderBranchWidget(container: HTMLElement, branches: SceneBranch
             }
             if (branch.requiresItem) {
                 const tag = conditions.createSpan({ cls: 'storyteller-branch-tag is-item' });
-                tag.textContent = `Item: ${branch.requiresItem}`;
+                tag.textContent = t('campaignTagItem', branch.requiresItem);
             }
             if (branch.requiresCharacter) {
                 const tag = conditions.createSpan({ cls: 'storyteller-branch-tag is-character' });
-                tag.textContent = `Character: ${branch.requiresCharacter}`;
+                tag.textContent = t('campaignTagCharacter', branch.requiresCharacter);
             }
             if (branch.requiresFlag) {
                 const tag = conditions.createSpan({ cls: 'storyteller-branch-tag is-flag' });
-                tag.textContent = `Flag: ${branch.requiresFlag}`;
+                tag.textContent = t('campaignTagFlag', branch.requiresFlag);
             }
             if (branch.requiresNoFlag) {
                 const tag = conditions.createSpan({ cls: 'storyteller-branch-tag is-flag' });
-                tag.textContent = `Not: ${branch.requiresNoFlag}`;
+                tag.textContent = t('campaignTagNot', branch.requiresNoFlag);
             }
         }
 
@@ -196,10 +197,10 @@ export function renderEncounterWidget(container: HTMLElement, table: EncounterTa
     const header = root.createDiv('storyteller-encounter-header');
     const iconSpan = header.createSpan();
     setIcon(iconSpan, 'dices');
-    header.createSpan({ cls: 'storyteller-encounter-title', text: `Encounter Table (${table.dice})` });
+    header.createSpan({ cls: 'storyteller-encounter-title', text: t('branchBlockExtensionEncounterTable0', table.dice) });
     header.createSpan({
         cls: 'storyteller-encounter-trigger',
-        text: table.trigger === 'on-enter' ? 'on enter' : 'manual'
+        text: table.trigger === 'on-enter' ? t('branchBlockExtensionOnEnter') : t('branchBlockExtensionManual')
     });
 
     const tableEl = root.createEl('table', { cls: 'storyteller-encounter-table' });
@@ -223,7 +224,7 @@ export function renderEncounterWidget(container: HTMLElement, table: EncounterTa
     const rollBtn = root.createEl('button', { cls: 'storyteller-encounter-roll-btn' });
     const btnIcon = rollBtn.createSpan();
     setIcon(btnIcon, 'dices');
-    rollBtn.createSpan({ text: 'Roll' });
+    rollBtn.createSpan({ text: t('campaignModeRoll') });
 
     rollBtn.addEventListener('click', () => {
         const hit = rollEncounterTable(table);
@@ -231,7 +232,7 @@ export function renderEncounterWidget(container: HTMLElement, table: EncounterTa
         rows.forEach((row) => row.removeClass('is-active'));
         const idx = table.rows.indexOf(hit);
         if (idx >= 0 && rows[idx]) rows[idx].addClass('is-active');
-        resultEl.textContent = `Result: ${hit.label} -> ${hit.target}`;
+        resultEl.textContent = t('branchBlockExtensionResult01', hit.label, hit.target);
     });
 }
 
@@ -251,7 +252,7 @@ export function registerBranchBlockProcessors(
     plugin.registerMarkdownCodeBlockProcessor('encounter', (source: string, el: HTMLElement) => {
         const table = parseEncounterTable(source);
         if (!table) {
-            el.createDiv({ cls: 'storyteller-encounter-error', text: 'Invalid encounter table format.' });
+            el.createDiv({ cls: 'storyteller-encounter-error', text: t('branchBlockExtensionInvalidEncounterTableFormat') });
             return;
         }
         renderEncounterWidget(el, table);

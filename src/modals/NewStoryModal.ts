@@ -30,7 +30,7 @@ export class NewStoryModal extends Modal {
         // Name input
         new Setting(contentEl)
             .setName(t('storyName'))
-            .setDesc('Required. Must be unique.')
+            .setDesc(t('storyNameDesc'))
             .addText(text => {
                 this.nameInput = text;
                 text.setPlaceholder(t('enterStoryNamePh'))
@@ -50,7 +50,7 @@ export class NewStoryModal extends Modal {
         // Description input
         new Setting(contentEl)
             .setName(t('description'))
-            .setDesc('Optional')
+            .setDesc(t('descriptionOptionalDesc'))
             .addTextArea(text => {
                 this.descInput = text;
                 text.setPlaceholder(t('describeStoryPh'))

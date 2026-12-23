@@ -1,8 +1,9 @@
  
  
+import { enumLabel } from '../i18n/enumLabels';
 import { ItemView, WorkspaceLeaf, Setting, Notice, App, ButtonComponent, TFile, debounce, Modal, Menu, setIcon } from 'obsidian'; // Added debounce
 import StorytellerSuitePlugin from '../main';
-import { t } from '../i18n/strings';
+import { t, tPlural } from '../i18n/strings';
 // Import necessary modals for button actions (Edit/Create/Detail)
 import { CharacterModal } from '../modals/CharacterModal';
 import { LocationModal } from '../modals/LocationModal';
@@ -29,6 +30,7 @@ import { TemplateEditorModal } from '../modals/TemplateEditorModal';
 import { EconomyDetailModal } from '../modals/EconomyDetailModal';
 import { WritingViewRenderers } from './WritingViewRenderers';
 import type { CompileEngine as CompileEngineType } from '../compile';
+import { storedWorkflowText } from '../compile/presetText';
 import { confirmWithModal } from '../modals/ui/ConfirmModal';
 import { DashboardRefreshCoordinator } from './dashboard/DashboardRefreshCoordinator';
 import { DashboardMutationRunner } from './dashboard/DashboardMutationRunner';
@@ -275,9 +277,9 @@ export class DashboardView extends ItemView {
             { id: 'cultures', label: t('cultures'), renderFn: (c: HTMLElement) => this.renderCulturesContent(c) },
             { id: 'economies', label: t('economies'), renderFn: (c: HTMLElement) => this.renderEconomiesContent(c) },
             { id: 'magicsystems', label: t('magicSystems'), renderFn: (c: HTMLElement) => this.renderMagicSystemsContent(c) },
-            { id: 'compendium', label: 'Compendium', renderFn: (c: HTMLElement) => this.renderCompendiumContent(c) },
-            { id: 'books', label: 'Books', renderFn: (c: HTMLElement) => this.renderBooksContent(c) },
-            { id: 'campaign', label: 'Campaign', renderFn: (c: HTMLElement) => this.renderCampaignContent(c) },
+            { id: 'compendium', label: t('compendium'), renderFn: (c: HTMLElement) => this.renderCompendiumContent(c) },
+            { id: 'books', label: t('books'), renderFn: (c: HTMLElement) => this.renderBooksContent(c) },
+            { id: 'campaign', label: t('campaignTab'), renderFn: (c: HTMLElement) => this.renderCampaignContent(c) },
             { id: 'templates', label: t('templates'), renderFn: (c: HTMLElement) => this.renderTemplatesContent(c) },
             { id: 'analytics', label: t('analytics'), renderFn: (c: HTMLElement) => this.renderAnalyticsContent(c) },
         ];
@@ -545,9 +547,9 @@ export class DashboardView extends ItemView {
         const container = this.tabContentContainer;
         container.empty();
         const box = container.createDiv('storyteller-dashboard-tab-error');
-        box.createEl('strong', { text: 'This tab could not load.' });
+        box.createEl('strong', { text: t('tabLoadFailed') });
         box.createEl('p', { text: error instanceof Error ? error.message : String(error) });
-        const retry = box.createEl('button', { text: 'Try again' });
+        const retry = box.createEl('button', { text: t('tryAgain') });
         retry.addEventListener('click', () => { void this.setActiveTab(tabId); });
     }
 
@@ -677,7 +679,7 @@ export class DashboardView extends ItemView {
 
     private async confirmDeleteChapterFromDashboard(filePath: string, chapterName: string, detail: string): Promise<void> {
         await this.mutationRunner.runDelete({
-            confirmMessage: `Delete chapter "${chapterName}"?`,
+            confirmMessage: t('deleteChapterConfirm', chapterName),
             action: async () => {
                 await this.plugin.deleteChapter(filePath);
             },
@@ -688,7 +690,7 @@ export class DashboardView extends ItemView {
 
     private async confirmDeleteSceneFromDashboard(filePath: string, sceneName: string, detail: string): Promise<void> {
         await this.mutationRunner.runDelete({
-            confirmMessage: `Delete scene "${sceneName}"?`,
+            confirmMessage: t('deleteSceneConfirm', sceneName),
             action: async () => {
                 await this.plugin.deleteScene(filePath);
             },
@@ -776,7 +778,7 @@ export class DashboardView extends ItemView {
                     async (name, description) => {
                         const story = await this.plugin.createStory(name, description);
                         await this.plugin.setActiveStory(story.id);
-                        new Notice(`Story "${name}" created and activated.`);
+                        new Notice(t('storyCreatedActivated', name));
                         void this.onOpen();
                     }
                 ).open();
@@ -1263,7 +1265,7 @@ export class DashboardView extends ItemView {
                     action: async () => {
                         await this.plugin.saveCharacter(char);
                     },
-                    successNotice: `Character "${char.name}" created.`,
+                    successNotice: t('created', t('character'), char.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'character-created',
                 });
@@ -1318,7 +1320,7 @@ export class DashboardView extends ItemView {
                     action: async () => {
                         await this.plugin.saveLocation(loc);
                     },
-                    successNotice: `Location "${loc.name}" created.`,
+                    successNotice: t('created', t('location'), loc.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'location-created',
                 });
@@ -1347,7 +1349,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (locations.length === 0) {
-            listContainer.createEl('p', { text: t('noLocationsFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noLocationsFoundMatchingFilter') : t('noLocationsFound') });
             return;
         }
         this.renderLocationList(locations, listContainer, container);
@@ -1370,7 +1372,7 @@ export class DashboardView extends ItemView {
                     action: async () => {
                         await this.plugin.saveEvent(eventData);
                     },
-                    successNotice: `Event "${eventData.name}" created.`,
+                    successNotice: t('created', t('event'), eventData.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'event-created',
                 });
@@ -1411,7 +1413,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container storyteller-events-list-container');
         if (events.length === 0) {
-            listContainer.createEl('p', { text: t('noEventsFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noEventsFoundMatchingFilter') : t('noEventsFound') });
             return;
         }
         this.renderEventList(events, listContainer, container, locations);
@@ -1456,7 +1458,7 @@ export class DashboardView extends ItemView {
                     .setCta()
                     .onClick(() => {
                         if (!this.plugin.getActiveStory()) {
-                            new Notice('Select or create a story first.');
+                            new Notice(t('selectOrCreateStoryFirst'));
                             return;
                         }
                         new PlotItemModal(this.app, this.plugin, null, async (item: PlotItem) => {
@@ -1464,14 +1466,14 @@ export class DashboardView extends ItemView {
                                 action: async () => {
                                     await this.plugin.savePlotItem(item);
                                 },
-                                successNotice: `Item "${item.name}" created.`,
+                                successNotice: t('created', t('item'), item.name),
                                 refreshMode: 'immediate',
                                 refreshDetail: 'plot-item-created',
                             });
                         }).open();
                     });
                 if (!hasActiveStory) {
-                    button.setDisabled(true).setTooltip('Select or create a story first.');
+                    button.setDisabled(true).setTooltip(t('selectOrCreateStoryFirst'));
                 }
             });
 
@@ -1532,13 +1534,13 @@ export class DashboardView extends ItemView {
             const extraInfoEl = infoEl.createDiv('storyteller-list-item-extra');
             const ownerNames = getOwners(item);
             if (ownerNames.length > 0) {
-                extraInfoEl.createSpan({ text: `Owner: ${ownerNames.join(', ')}` });
+                extraInfoEl.createSpan({ text: t('itemOwner', ownerNames.join(', ')) });
             }
              if (item.currentLocation) {
                 if (ownerNames.length > 0) extraInfoEl.appendText(' • ');
                 // Resolve location ID to display name
                 const locationName = this.resolveLocationName(item.currentLocation, locations);
-                extraInfoEl.createSpan({ text: `Location: ${locationName}` });
+                extraInfoEl.createSpan({ text: t('itemLocationLabel', locationName) });
             }
             if (item.economicValue) {
                 if (ownerNames.length > 0 || item.currentLocation) extraInfoEl.appendText(' • ');
@@ -1547,8 +1549,8 @@ export class DashboardView extends ItemView {
             const tagCount = (item.magicSystems?.length ?? 0) + (item.linkedCultures?.length ?? 0);
             if (tagCount > 0) {
                 const parts: string[] = [];
-                if (item.magicSystems?.length) parts.push(`${item.magicSystems.length} magic`);
-                if (item.linkedCultures?.length) parts.push(`${item.linkedCultures.length} culture${item.linkedCultures.length > 1 ? 's' : ''}`);
+                if (item.magicSystems?.length) parts.push(t('itemMagicCount', item.magicSystems.length));
+                if (item.linkedCultures?.length) parts.push(tPlural('cultureCountOne', 'cultureCountOther', item.linkedCultures.length));
                 if (ownerNames.length > 0 || item.currentLocation || item.economicValue) extraInfoEl.appendText(' • ');
                 extraInfoEl.createSpan({ cls: 'storyteller-item-tags', text: parts.join(' · ') });
             }
@@ -1560,7 +1562,7 @@ export class DashboardView extends ItemView {
                         action: async () => {
                             await this.plugin.savePlotItem(updatedData);
                         },
-                        successNotice: `Item "${updatedData.name}" updated.`,
+                        successNotice: t('updated', t('item'), updatedData.name),
                         refreshMode: 'immediate',
                         refreshDetail: 'plot-item-updated',
                     });
@@ -1569,7 +1571,7 @@ export class DashboardView extends ItemView {
             this.addDeleteButton(actionsEl, async () => {
                 if (item.filePath) {
                     await this.mutationRunner.runDelete({
-                        confirmMessage: `Are you sure you want to delete "${item.name}"?`,
+                        confirmMessage: t('deleteConfirm', item.name),
                         action: async () => {
                             await this.plugin.deletePlotItem(item.filePath!);
                         },
@@ -1595,7 +1597,7 @@ export class DashboardView extends ItemView {
         };
         this.renderHeaderControls(
             container,
-            'Maps',
+            t('maps'),
             async (filter: string) => {
                 this.currentFilter = filter;
                 await this.renderMapsList(container);
@@ -1618,7 +1620,7 @@ export class DashboardView extends ItemView {
                 setting.addButton(button => {
                     button
                         .setIcon('panel-right-open')
-                        .setTooltip('Open maps panel')
+                        .setTooltip(t('openMapsPanel'))
                         .onClick(() => {
                             void openMapsPanel();
                         });
@@ -1626,7 +1628,7 @@ export class DashboardView extends ItemView {
             },
             (menu) => {
                 menu.addItem(item => {
-                    item.setTitle('Open maps panel');
+                    item.setTitle(t('openMapsPanel'));
                     item.setIcon('panel-right-open');
                     item.onClick(() => {
                         void openMapsPanel();
@@ -1654,7 +1656,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (maps.length === 0) {
-            listContainer.createEl('p', { text: 'No maps found.' + (this.currentFilter ? ' Try a different search.' : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noMapsFoundFiltered') : t('noMapsFoundDot') });
             return;
         }
 
@@ -1675,9 +1677,9 @@ export class DashboardView extends ItemView {
             infoEl.createEl('strong', { text: map.name });
 
             const meta = infoEl.createDiv('storyteller-list-item-extra');
-            if (map.type) meta.createSpan({ text: `Type: ${map.type}` });
+            if (map.type) meta.createSpan({ text: t('mapTypeLabel', map.type) });
             if (map.markers && map.markers.length > 0) {
-                meta.createSpan({ text: ` • Markers: ${map.markers.length}` });
+                meta.createSpan({ text: t('mapMarkersLabel', map.markers.length) });
             }
 
             if (map.description) {
@@ -1702,7 +1704,7 @@ export class DashboardView extends ItemView {
             this.addDeleteButton(actionsEl, async () => {
                 if (map.filePath) {
                     await this.mutationRunner.runDelete({
-                        confirmMessage: `Delete map "${map.name}"?`,
+                        confirmMessage: t('deleteMapConfirm', map.name),
                         action: async () => {
                             await this.plugin.deleteMap(map.filePath!);
                         },
@@ -1896,7 +1898,7 @@ export class DashboardView extends ItemView {
                 .setName(t('filterByGroup'))
                 .setDesc(t('selectEntityTypes'))
                 .addDropdown(dropdown => {
-                    dropdown.addOption('', t('all') || 'All');
+                    dropdown.addOption('', t('all'));
                     groups.forEach(g => { dropdown.addOption(g.id, g.name); });
                     dropdown.onChange(async (value) => {
                         currentFilters.groups = value ? [value] : [];
@@ -1940,7 +1942,7 @@ export class DashboardView extends ItemView {
                 }
             };
 
-            const labelText = { character: 'Characters', location: 'Locations', event: 'Events', item: 'Items' }[type] ?? type;
+            const labelText = { character: t('characters'), location: t('locations'), event: t('events'), item: t('items') }[type] ?? type;
             const label = checkboxContainer.createEl('label', { text: labelText });
             label.htmlFor = `entity-type-${type}`;
             label.setCssStyles({ cursor: 'pointer' });
@@ -2017,7 +2019,7 @@ export class DashboardView extends ItemView {
         } catch (err) {
             console.error('[Storyteller] Dashboard network graph init error:', err);
             graphContainer.createEl('p', {
-                text: 'Error loading network graph. See console for details.',
+                text: t('networkGraphLoadFailed'),
                 cls: 'storyteller-empty-state'
             });
         }
@@ -2060,15 +2062,15 @@ export class DashboardView extends ItemView {
                         } else {
                             await refreshCallback();
                             if (imported.length > 0) {
-                                new Notice(`Added ${imported.length} image${imported.length === 1 ? '' : 's'} to the gallery.`);
+                                new Notice(tPlural('galleryImagesAddedOne', 'galleryImagesAddedOther', imported.length));
                             }
                             if (failed.length > 0) {
-                                new Notice(`Failed to import ${failed.length} image${failed.length === 1 ? '' : 's'}. Check console for details.`);
+                                new Notice(tPlural('galleryImagesFailedOne', 'galleryImagesFailedOther', failed.length));
                             }
                         }
                     } catch {
                         
-                        new Notice("Error uploading file. Check console for details.");
+                        new Notice(t('fileUploadFailed'));
                     } finally {
                         // Reset file input value to allow uploading the same file again
                         if (this.fileInput) {
@@ -2109,7 +2111,7 @@ export class DashboardView extends ItemView {
 
         const gridContainer = container.createDiv('storyteller-gallery-grid');
         if (images.length === 0) {
-            gridContainer.createEl('p', { text: t('noImagesFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            gridContainer.createEl('p', { text: this.currentFilter ? t('noImagesFoundMatchingFilter') : t('noImagesFound') });
             return;
         }
         // Pass refreshCallback to renderGalleryGrid
@@ -2131,7 +2133,7 @@ export class DashboardView extends ItemView {
             await this.renderGroupsList(container);
         }, () => {
             if (!this.plugin.getActiveStory()) {
-                new Notice('Select or create a story first.');
+                new Notice(t('selectOrCreateStoryFirst'));
                 return;
             }
             new GroupModal(
@@ -2196,7 +2198,7 @@ export class DashboardView extends ItemView {
             const hiddenByStory = this.plugin.settings.groups.length - this.plugin.getGroups().length;
             if (hiddenByStory > 0) {
                 const hintMsg = listContainer.createEl('p', {
-                    text: `${hiddenByStory} group${hiddenByStory === 1 ? '' : 's'} belong${hiddenByStory === 1 ? 's' : ''} to other stories and ${hiddenByStory === 1 ? 'is' : 'are'} hidden. Switch stories, or fix the group's story id if it should appear here.`,
+                    text: tPlural('groupsHiddenOne', 'groupsHiddenOther', hiddenByStory),
                     cls: 'storyteller-empty-state'
                 });
                 hintMsg.setCssStyles({ color: 'var(--text-muted)', fontStyle: 'italic' });
@@ -2220,7 +2222,7 @@ export class DashboardView extends ItemView {
                 cls: 'storyteller-group-toggle-btn',
                 text: isExpanded ? '▼' : '►',
             });
-            toggleBtn.setAttr('aria-label', isExpanded ? 'Collapse group' : 'Expand group');
+            toggleBtn.setAttr('aria-label', isExpanded ? t('collapseGroup') : t('expandGroup'));
             toggleBtn.setAttr('aria-expanded', isExpanded ? 'true' : 'false');
             // Group info
             const infoDiv = groupHeader.createDiv('storyteller-group-info');
@@ -2234,7 +2236,7 @@ export class DashboardView extends ItemView {
                     text: this.getGroupDescriptionPreview(group.description),
                     cls: 'storyteller-group-desc'
                 });
-                descEl.title = 'Open or edit the group to view the full description.';
+                descEl.title = t('groupOpenForDescription');
             }
             if (group.tags && group.tags.length > 0) {
                 const tagsRow = infoDiv.createDiv('storyteller-group-tags');
@@ -2244,17 +2246,17 @@ export class DashboardView extends ItemView {
             const actionsDiv = groupHeader.createDiv('storyteller-group-actions');
             const goToNoteBtn = actionsDiv.createEl('button', { cls: 'storyteller-group-note-btn' });
             setIcon(goToNoteBtn, 'file-text');
-            goToNoteBtn.setAttribute('aria-label', 'Go to note');
-            goToNoteBtn.title = 'Open group note';
+            goToNoteBtn.setAttribute('aria-label', t('goToNote'));
+            goToNoteBtn.title = t('openGroupNote');
             goToNoteBtn.onclick = async (e: MouseEvent) => {
                 e.stopPropagation();
                 const filePath = this.plugin.getGroupFilePath(group);
-                if (!filePath) { new Notice('Group note not found.'); return; }
+                if (!filePath) { new Notice(t('groupNoteMissing')); return; }
                 const file = this.app.vault.getAbstractFileByPath(filePath);
                 if (file instanceof TFile) {
                     await this.app.workspace.openLinkText(filePath, '', false);
                 } else {
-                    new Notice('Group note not found.');
+                    new Notice(t('groupNoteMissing'));
                 }
             };
             const editBtn = actionsDiv.createEl('button', { text: t('edit'), cls: 'mod-cta storyteller-group-edit-btn' });
@@ -2282,10 +2284,10 @@ export class DashboardView extends ItemView {
                 item: group.members.filter(m => m.type === 'item'),
             } as const;
             const typeLabels = {
-                character: 'Characters',
-                location: 'Locations',
-                event: 'Events',
-                item: 'Items', // ADDED
+                character: t('characters'),
+                location: t('locations'),
+                event: t('events'),
+                item: t('items'), // ADDED
             };
             const typeIconNames: Record<string, string> = {
                 character: 'user',
@@ -2345,7 +2347,7 @@ export class DashboardView extends ItemView {
             const updateCollapse = () => {
                 expanded = !expanded;
                 toggleBtn.textContent = expanded ? '▼' : '►';
-                toggleBtn.setAttr('aria-label', expanded ? 'Collapse group' : 'Expand group');
+                toggleBtn.setAttr('aria-label', expanded ? t('collapseGroup') : t('expandGroup'));
                 toggleBtn.setAttr('aria-expanded', expanded ? 'true' : 'false');
                 membersSection.toggleClass('collapsed', !expanded);
             };
@@ -2401,7 +2403,7 @@ export class DashboardView extends ItemView {
                 cls: 'storyteller-dashboard-search-input',
                 attr: {
                     placeholder: t('searchX', title.toLowerCase()),
-                    'aria-label': `Search ${title.toLowerCase()}`
+                    'aria-label': t('searchIn', title.toLowerCase())
                 }
             });
             searchInput.value = this.currentFilter;
@@ -2423,13 +2425,13 @@ export class DashboardView extends ItemView {
             primaryButton.addEventListener('click', () => {
                 if (entityType) {
                     try { this.plugin.getEntityFolder(entityType); }
-                    catch { new Notice('Select or create a story first.'); return; }
+                    catch { new Notice(t('selectOrCreateStoryFirst')); return; }
                 }
                 addFn();
             });
             if (!canCreate) {
                 primaryButton.disabled = true;
-                primaryButton.title = 'Select or create a story first.';
+                primaryButton.title = t('selectOrCreateStoryFirst');
             }
 
             if (extendMobileActions) {
@@ -2437,7 +2439,7 @@ export class DashboardView extends ItemView {
                     cls: 'storyteller-controls-more-btn'
                 });
                 moreButton.type = 'button';
-                moreButton.setAttribute('aria-label', `${title} actions`);
+                moreButton.setAttribute('aria-label', t('actionsFor', title));
                 setIcon(moreButton.createSpan(), 'more-horizontal');
                 moreButton.addEventListener('click', (event: MouseEvent) => {
                     const menu = new Menu();
@@ -2471,12 +2473,12 @@ export class DashboardView extends ItemView {
                         // Re-evaluate on click in case state changed
                         if (entityType) {
                             try { this.plugin.getEntityFolder(entityType); }
-                            catch { new Notice('Select or create a story first.'); return; }
+                            catch { new Notice(t('selectOrCreateStoryFirst')); return; }
                         }
                         addFn();
                     });
                 if (!canCreate) {
-                    button.setDisabled(true).setTooltip('Select or create a story first.');
+                    button.setDisabled(true).setTooltip(t('selectOrCreateStoryFirst'));
                 }
             });
 
@@ -2491,7 +2493,7 @@ export class DashboardView extends ItemView {
     async renderReferencesContent(container: HTMLElement) {
         await this.renderWithController('references', container, async () => {
             container.empty();
-            this.renderHeaderControls(container, 'References', async (filter: string) => {
+            this.renderHeaderControls(container, t('references'), async (filter: string) => {
                 this.currentFilter = filter;
                 await this.renderReferencesList(container);
             }, () => {
@@ -2501,7 +2503,7 @@ export class DashboardView extends ItemView {
                             action: async () => {
                                 await this.plugin.saveReference(ref);
                             },
-                            successNotice: `Reference "${ref.name}" created.`,
+                            successNotice: t('created', t('reference'), ref.name),
                             refreshMode: 'immediate',
                             refreshDetail: 'reference-created',
                         });
@@ -2527,7 +2529,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (references.length === 0) {
-            const emptyMsg = listContainer.createEl('p', { text: t('noReferencesFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            const emptyMsg = listContainer.createEl('p', { text: this.currentFilter ? t('noReferencesFoundMatchingFilter') : t('noReferencesFound') });
             emptyMsg.addClass('storyteller-empty-state');
             return;
         }
@@ -2551,7 +2553,7 @@ export class DashboardView extends ItemView {
             const infoEl = itemEl.createDiv('storyteller-list-item-info');
             infoEl.createEl('strong', { text: ref.name });
             if (ref.category) {
-                infoEl.createSpan({ text: ` (${ref.category})`, cls: 'storyteller-list-item-status' });
+                infoEl.createSpan({ text: t('inParens', ref.category), cls: 'storyteller-list-item-status' });
             }
             if (ref.content) {
                 const preview = ref.content.length > 120 ? ref.content.substring(0, 120) + '…' : ref.content;
@@ -2570,7 +2572,7 @@ export class DashboardView extends ItemView {
                             action: async () => {
                                 await this.plugin.saveReference(updated);
                             },
-                            successNotice: `Reference "${updated.name}" updated.`,
+                            successNotice: t('updated', t('reference'), updated.name),
                             refreshMode: 'immediate',
                             refreshDetail: 'reference-updated',
                         });
@@ -2585,7 +2587,7 @@ export class DashboardView extends ItemView {
             this.addDeleteButton(actionsEl, async () => {
                 if (ref.filePath) {
                     await this.mutationRunner.runDelete({
-                        confirmMessage: `Delete reference "${ref.name}"?`,
+                        confirmMessage: t('deleteReferenceConfirm', ref.name),
                         action: async () => {
                             await this.plugin.deleteReference(ref.filePath!);
                         },
@@ -2607,11 +2609,11 @@ export class DashboardView extends ItemView {
         // ── View mode switcher ─────────────────────────────────────────────
         const switcher = container.createDiv(`storyteller-writing-switcher${this.isSimplifiedMobileDashboard() ? ' storyteller-writing-switcher--mobile' : ''}`);
         const modes: Array<{ id: 'list' | 'board' | 'arc' | 'heatmap' | 'holes'; icon: string; label: string }> = [
-            { id: 'list',    icon: 'list',           label: 'List'     },
-            { id: 'board',   icon: 'columns-3',      label: 'Board'    },
-            { id: 'arc',     icon: 'activity',       label: 'Arc'      },
-            { id: 'heatmap', icon: 'grid',           label: 'Heatmap'  },
-            { id: 'holes',   icon: 'shield-alert',   label: 'Holes'    },
+            { id: 'list',    icon: 'list',           label: t('viewModeList')     },
+            { id: 'board',   icon: 'columns-3',      label: t('viewModeBoard')    },
+            { id: 'arc',     icon: 'activity',       label: t('viewModeArc')      },
+            { id: 'heatmap', icon: 'grid',           label: t('viewModeHeatmap')  },
+            { id: 'holes',   icon: 'shield-alert',   label: t('viewModeHoles')    },
         ];
         const renderActive = async () => {
             const existing = container.querySelector('.storyteller-writing-view-body');
@@ -2637,16 +2639,16 @@ export class DashboardView extends ItemView {
             const modeInfo = modes.find(m => m.id === panelMode) ?? modes[1];
             setIcon(popOutBtn.createSpan(''), modeInfo.icon);
             const lbl = popOutBtn.createSpan({ cls: 'storyteller-popout-label' });
-            lbl.setText(`Open ${modeInfo.label}`);
+            lbl.setText(t('openX', modeInfo.label));
             setIcon(popOutBtn.createSpan(''), 'panel-right-open');
-            popOutBtn.title = `Open ${modeInfo.label} in panel`;
+            popOutBtn.title = t('openXInPanel', modeInfo.label);
         };
 
         if (this.isSimplifiedMobileDashboard()) {
             const modeSelect = switcher.createEl('select', {
                 cls: 'storyteller-writing-mode-select',
                 attr: {
-                    'aria-label': 'Writing view mode'
+                    'aria-label': t('writingViewMode')
                 }
             });
             modes.forEach(mode => {
@@ -2687,7 +2689,7 @@ export class DashboardView extends ItemView {
         // ── Header controls (search + add buttons, only for list/board) ──
         this.renderHeaderControls(
             container,
-            'Writing',
+            t('writing'),
             async (filter: string) => {
                 this.currentFilter = filter;
                 await renderActive();
@@ -2695,41 +2697,41 @@ export class DashboardView extends ItemView {
             () => {
                 void import('../modals/ChapterModal').then(({ ChapterModal }) => {
                     new ChapterModal(this.app, this.plugin, null, async (ch) => {
-                        await this.persistChapterFromDashboard(ch, `Chapter "${ch.name}" created.`, 'writing-chapter-created');
+                        await this.persistChapterFromDashboard(ch, t('created', t('chapter'), ch.name), 'writing-chapter-created');
                     }).open();
                 });
             },
-            'Add Chapter',
+            t('addChapter'),
             (s) => {
                 s.addButton(btn => {
-                    btn.setButtonText('Add scene').onClick(() => {
+                    btn.setButtonText(t('addScene')).onClick(() => {
                         void import('../modals/SceneModal').then(({ SceneModal }) => {
                             new SceneModal(this.app, this.plugin, null, async (sc) => {
-                                await this.persistSceneFromDashboard(sc, `Scene "${sc.name}" created.`, 'writing-scene-created');
+                                await this.persistSceneFromDashboard(sc, t('created', t('scene'), sc.name), 'writing-scene-created');
                             }).open();
                         });
                     });
                 });
                 s.addButton(btn => {
-                    btn.setIcon('layout-dashboard').setTooltip('Open story board canvas').onClick(async () => {
+                    btn.setIcon('layout-dashboard').setTooltip(t('openStoryBoardCanvas')).onClick(async () => {
                         await this.plugin.openStoryBoard();
                     });
                 });
             },
             (menu) => {
                 menu.addItem(item => {
-                    item.setTitle('Add scene');
+                    item.setTitle(t('addScene'));
                     item.setIcon('plus-circle');
                     item.onClick(() => {
                         void import('../modals/SceneModal').then(({ SceneModal }) => {
                             new SceneModal(this.app, this.plugin, null, async (sc) => {
-                                await this.persistSceneFromDashboard(sc, `Scene "${sc.name}" created.`, 'writing-scene-created-menu');
+                                await this.persistSceneFromDashboard(sc, t('created', t('scene'), sc.name), 'writing-scene-created-menu');
                             }).open();
                         });
                     });
                 });
                 menu.addItem(item => {
-                    item.setTitle('Open story board');
+                    item.setTitle(t('openStoryBoard'));
                     item.setIcon('layout-dashboard');
                     item.onClick(() => {
                         void this.plugin.openStoryBoard();
@@ -2744,13 +2746,13 @@ export class DashboardView extends ItemView {
 
     async renderChaptersContent(container: HTMLElement) {
         container.empty();
-        this.renderHeaderControls(container, 'Chapters', async (filter: string) => {
+        this.renderHeaderControls(container, t('chapters'), async (filter: string) => {
             this.currentFilter = filter;
             await this.renderChaptersWithScenesList(container);
         }, () => {
             void import('../modals/ChapterModal').then(({ ChapterModal }) => {
                 new ChapterModal(this.app, this.plugin, null, async (ch) => {
-                    await this.persistChapterFromDashboard(ch, `Chapter "${ch.name}" created.`, 'chapters-tab-created');
+                    await this.persistChapterFromDashboard(ch, t('created', t('chapter'), ch.name), 'chapters-tab-created');
                 }).open();
             });
         }, t('createNew'));
@@ -2776,203 +2778,6 @@ export class DashboardView extends ItemView {
             confirmDeleteChapter: (fp: string, cn: string, d: string) => this.confirmDeleteChapterFromDashboard(fp, cn, d),
             confirmDeleteScene: (fp: string, sn: string, d: string) => this.confirmDeleteSceneFromDashboard(fp, sn, d),
         });
-        // The old inline renderer under this was dead weight. Leaving it live is how this file gets gross again.
-        return;
-        /*
-        const existingListContainer = container.querySelector('.storyteller-list-container');
-        existingListContainer?.remove();
-
-        const chapters = (await this.plugin.listChapters()).filter(ch =>
-            ch.name.toLowerCase().includes(this.currentFilter) ||
-            ('' + (ch.number ?? '')).toLowerCase().includes(this.currentFilter) ||
-            (ch.summary || '').toLowerCase().includes(this.currentFilter) ||
-            (ch.tags || []).join(' ').toLowerCase().includes(this.currentFilter)
-        );
-
-        const allScenes = await this.plugin.listScenes();
-
-        const listContainer = container.createDiv('storyteller-list-container');
-        if (chapters.length === 0) {
-            listContainer.createEl('p', { text: t('noChaptersFound') + (this.currentFilter ? t('matchingFilter') : '') });
-            return;
-        }
-
-        // Sort chapters by number if available
-        chapters.sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
-
-        chapters.forEach(ch => {
-            // Chapter header item
-            const chapterGroup = listContainer.createDiv('storyteller-chapter-group');
-            const chapterHeader = chapterGroup.createDiv('storyteller-chapter-header');
-            
-            // Expand/collapse toggle
-            const toggleBtn = chapterHeader.createDiv('storyteller-chapter-toggle');
-            setIcon(toggleBtn, 'chevron-down');
-            
-            const pfpContainer = chapterHeader.createDiv('storyteller-list-item-pfp');
-            if (ch.profileImagePath) {
-                const imgEl = pfpContainer.createEl('img');
-                try {
-                    imgEl.src = this.getImageSrc(ch.profileImagePath);
-                    imgEl.alt = ch.name;
-                } catch {
-                    pfpContainer.createSpan({ text: '?' });
-                }
-            } else {
-                const badge = pfpContainer.createDiv({ cls: 'storyteller-pfp-placeholder', text: (ch.number ?? '?').toString() });
-                badge.title = 'Chapter number';
-            }
-
-            const infoEl = chapterHeader.createDiv('storyteller-list-item-info');
-            const title = ch.number != null ? `Chapter ${ch.number}: ${ch.name}` : ch.name;
-            
-            // Get scenes for this chapter
-            const chapterScenes = allScenes.filter(sc => 
-                sc.chapterId === ch.id || sc.chapterName === ch.name
-            );
-            
-            const titleRow = infoEl.createDiv('storyteller-chapter-title-row');
-            const chapterTitleEl = titleRow.createEl('strong', { text: title });
-            if (ch.filePath) {
-                chapterTitleEl.addClass('storyteller-chapter-name-link');
-                chapterTitleEl.title = 'Click to open note';
-                chapterTitleEl.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const file = this.app.vault.getAbstractFileByPath(ch.filePath!);
-                    if (file instanceof TFile) this.app.workspace.openLinkText(ch.filePath!, '', false);
-                });
-            }
-            // Inline edit button — always visible on the chapter title row
-            const chapterEditBtn = titleRow.createEl('button', { cls: 'storyteller-chapter-inline-edit' });
-            setIcon(chapterEditBtn, 'pencil');
-            chapterEditBtn.title = 'Edit chapter';
-            chapterEditBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                import('../modals/ChapterModal').then(({ ChapterModal }) => {
-                    new ChapterModal(this.app, this.plugin, ch, async (updated) => {
-                        await this.persistChapterFromDashboard(updated, `Chapter "${updated.name}" updated.`, 'writing-inline-chapter-updated');
-                    }, async (toDelete) => {
-                        if (toDelete.filePath) {
-                            await this.removeChapterFromDashboard(toDelete.filePath, 'writing-inline-chapter-deleted');
-                        }
-                    }).open();
-                });
-            });
-            titleRow.createSpan({ cls: 'storyteller-chapter-scene-count', text: `${chapterScenes.length} scene${chapterScenes.length !== 1 ? 's' : ''}` });
-            if (ch.bookName) {
-                titleRow.createSpan({ cls: 'storyteller-meta-badge storyteller-book-badge', text: ch.bookName });
-            }
-
-            if (ch.summary) {
-                const preview = ch.summary.length > 100 ? ch.summary.substring(0, 100) + '…' : ch.summary;
-                infoEl.createEl('p', { text: preview, cls: 'storyteller-chapter-summary' });
-            }
-
-            const actionsEl = chapterHeader.createDiv('storyteller-list-item-actions');
-            this.addEditButton(actionsEl, () => {
-                import('../modals/ChapterModal').then(({ ChapterModal }) => {
-                    new ChapterModal(this.app, this.plugin, ch, async (updated) => {
-                        await this.persistChapterFromDashboard(updated, `Chapter "${updated.name}" updated.`, 'writing-chapter-updated');
-                    }, async (toDelete) => {
-                        if (toDelete.filePath) {
-                            await this.removeChapterFromDashboard(toDelete.filePath, 'writing-chapter-deleted-from-modal');
-                        }
-                    }).open();
-                });
-            });
-            this.addDeleteButton(actionsEl, async () => {
-                if (ch.filePath) {
-                    await this.confirmDeleteChapterFromDashboard(ch.filePath, ch.name, 'writing-chapter-deleted');
-                }
-            });
-            this.addOpenFileButton(actionsEl, ch.filePath);
-
-            // Scenes container (nested under chapter)
-            const scenesContainer = chapterGroup.createDiv('storyteller-chapter-scenes');
-            
-            if (chapterScenes.length === 0) {
-                scenesContainer.createEl('p', { cls: 'storyteller-no-scenes', text: 'No scenes in this chapter' });
-            } else {
-                chapterScenes.forEach(sc => {
-                    this.renderSceneItem(scenesContainer, sc, true);
-                });
-            }
-            
-            // Add scene button for this chapter
-            const addSceneBtn = scenesContainer.createDiv('storyteller-add-scene-btn');
-            const addSceneBtnIcon = addSceneBtn.createSpan();
-            setIcon(addSceneBtnIcon, 'plus');
-            addSceneBtn.createSpan({ text: ' Add scene to this chapter' });
-            addSceneBtn.onclick = () => {
-                import('../modals/SceneModal').then(({ SceneModal }) => {
-                    const newScene = { chapterId: ch.id, chapterName: ch.name } as any;
-                    new SceneModal(this.app, this.plugin, newScene, async (sc) => {
-                        sc.chapterId = ch.id;
-                        sc.chapterName = ch.name;
-                        await this.persistSceneFromDashboard(sc, `Scene "${sc.name}" created in chapter "${ch.name}".`, 'writing-scene-created-in-chapter');
-                    }).open();
-                });
-            };
-
-            // Toggle expand/collapse — persist state across re-renders
-            const chapterKey = ch.id || ch.name;
-            let isExpanded = this._chapterCollapseState.has(chapterKey) ? this._chapterCollapseState.get(chapterKey)! : true;
-            if (!isExpanded) {
-                scenesContainer.setCssStyles({ display: 'none' });
-                toggleBtn.classList.add('collapsed');
-            }
-            toggleBtn.onclick = (e) => {
-                e.stopPropagation();
-                isExpanded = !isExpanded;
-                this._chapterCollapseState.set(chapterKey, isExpanded);
-                scenesContainer.setCssStyles({ display: isExpanded ? 'block' : 'none' });
-                toggleBtn.classList.toggle('collapsed', !isExpanded);
-            };
-        });
-
-        // Show unassigned scenes section
-        const unassignedScenes = allScenes.filter(sc => 
-            !sc.chapterId && !sc.chapterName
-        ).filter(sc =>
-            sc.name.toLowerCase().includes(this.currentFilter) ||
-            (sc.content || '').toLowerCase().includes(this.currentFilter)
-        );
-
-        if (unassignedScenes.length > 0) {
-            const unassignedGroup = listContainer.createDiv('storyteller-chapter-group storyteller-unassigned-group');
-            const unassignedHeader = unassignedGroup.createDiv('storyteller-chapter-header');
-            
-            const toggleBtn = unassignedHeader.createDiv('storyteller-chapter-toggle');
-            setIcon(toggleBtn, 'chevron-down');
-            
-            const pfpContainer = unassignedHeader.createDiv('storyteller-list-item-pfp');
-            pfpContainer.createDiv({ cls: 'storyteller-pfp-placeholder storyteller-unassigned-badge', text: '?' });
-            
-            const infoEl = unassignedHeader.createDiv('storyteller-list-item-info');
-            const titleRow = infoEl.createDiv('storyteller-chapter-title-row');
-            titleRow.createEl('strong', { text: 'Unassigned scenes' });
-            titleRow.createSpan({ cls: 'storyteller-chapter-scene-count', text: `${unassignedScenes.length} scene${unassignedScenes.length !== 1 ? 's' : ''}` });
-
-            const scenesContainer = unassignedGroup.createDiv('storyteller-chapter-scenes');
-            unassignedScenes.forEach(sc => {
-                this.renderSceneItem(scenesContainer, sc, true, chapters);
-            });
-
-            const unassignedKey = '__unassigned__';
-            let isExpanded = this._chapterCollapseState.has(unassignedKey) ? this._chapterCollapseState.get(unassignedKey)! : true;
-            if (!isExpanded) {
-                scenesContainer.setCssStyles({ display: 'none' });
-                toggleBtn.classList.add('collapsed');
-            }
-            toggleBtn.onclick = (e) => {
-                e.stopPropagation();
-                isExpanded = !isExpanded;
-                this._chapterCollapseState.set(unassignedKey, isExpanded);
-                scenesContainer.setCssStyles({ display: isExpanded ? 'block' : 'none' });
-                toggleBtn.classList.toggle('collapsed', !isExpanded);
-            };
-        }
-        */
     }
 
     /** Render just the chapters list (without header controls) - legacy flat view */
@@ -2989,7 +2794,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (chapters.length === 0) {
-            listContainer.createEl('p', { text: t('noChaptersFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noChaptersFoundMatchingFilter') : t('noChaptersFound') });
             return;
         }
 
@@ -3007,11 +2812,11 @@ export class DashboardView extends ItemView {
                 }
             } else {
                 const badge = pfpContainer.createDiv({ cls: 'storyteller-pfp-placeholder', text: (ch.number ?? '?').toString() });
-                badge.title = 'Chapter number';
+                badge.title = t('chapterNumber');
             }
 
             const infoEl = itemEl.createDiv('storyteller-list-item-info');
-            const title = ch.number != null ? `${ch.number}. ${ch.name}` : ch.name;
+            const title = ch.number != null ? t('chapterDotName', ch.number, ch.name) : ch.name;
             infoEl.createEl('strong', { text: title });
             if (ch.summary) {
                 const preview = ch.summary.length > 120 ? ch.summary.substring(0, 120) + '…' : ch.summary;
@@ -3026,7 +2831,7 @@ export class DashboardView extends ItemView {
             this.addEditButton(actionsEl, () => {
                 void import('../modals/ChapterModal').then(({ ChapterModal }) => {
                     new ChapterModal(this.app, this.plugin, ch, async (updated) => {
-                        await this.persistChapterFromDashboard(updated, `Chapter "${updated.name}" updated.`, 'chapters-tab-updated');
+                        await this.persistChapterFromDashboard(updated, t('updated', t('chapter'), updated.name), 'chapters-tab-updated');
                     }, async (toDelete) => {
                         if (toDelete.filePath) {
                             await this.removeChapterFromDashboard(toDelete.filePath, 'chapters-tab-deleted-from-modal');
@@ -3050,13 +2855,13 @@ export class DashboardView extends ItemView {
         // Writing goal banner — surfaces daily goal progress
         this.renderWritingGoalBanner(container);
 
-        this.renderHeaderControls(container, 'Scenes', async (filter: string) => {
+        this.renderHeaderControls(container, t('scenes'), async (filter: string) => {
             this.currentFilter = filter;
             await this.renderScenesGroupedByChapter(container);
         }, () => {
             void import('../modals/SceneModal').then(({ SceneModal }) => {
                 new SceneModal(this.app, this.plugin, null, async (sc) => {
-                    await this.persistSceneFromDashboard(sc, `Scene "${sc.name}" created.`, 'scenes-tab-created');
+                    await this.persistSceneFromDashboard(sc, t('created', t('scene'), sc.name), 'scenes-tab-created');
                 }).open();
             });
         }, t('createNew'));
@@ -3083,7 +2888,7 @@ export class DashboardView extends ItemView {
         const listContainer = container.createDiv('storyteller-list-container');
         
         if (allScenes.length === 0) {
-            listContainer.createEl('p', { text: 'No scenes found.' + (this.currentFilter ? ' Matching current filter.' : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noScenesFoundFiltered') : t('noScenesFoundDot') });
             return;
         }
 
@@ -3132,8 +2937,8 @@ export class DashboardView extends ItemView {
             
             const infoEl = chapterHeader.createDiv('storyteller-list-item-info');
             const chapterNum = chapter?.number ?? '?';
-            const chapterName = chapter?.name ?? 'Unknown Chapter';
-            const title = `Chapter ${chapterNum}: ${chapterName}`;
+            const chapterName = chapter?.name ?? t('unknownChapter');
+            const title = t('chapterNumbered', chapterNum, chapterName);
             
             const titleRow = infoEl.createDiv('storyteller-chapter-title-row');
             titleRow.createEl('strong', { text: title });
@@ -3141,12 +2946,12 @@ export class DashboardView extends ItemView {
             if (chapter) {
                 const chapterEditBtn2 = titleRow.createEl('button', { cls: 'storyteller-chapter-inline-edit' });
                 setIcon(chapterEditBtn2, 'pencil');
-                chapterEditBtn2.title = 'Edit chapter';
+                chapterEditBtn2.title = t('editChapter');
                 chapterEditBtn2.addEventListener('click', (e) => {
                     e.stopPropagation();
                     void import('../modals/ChapterModal').then(({ ChapterModal }) => {
                         new ChapterModal(this.app, this.plugin, chapter, async (updated) => {
-                            await this.persistChapterFromDashboard(updated, `Chapter "${updated.name}" updated.`, 'scenes-grouped-chapter-updated');
+                            await this.persistChapterFromDashboard(updated, t('updated', t('chapter'), updated.name), 'scenes-grouped-chapter-updated');
                         }, async (toDelete) => {
                             if (toDelete.filePath) {
                                 await this.removeChapterFromDashboard(toDelete.filePath, 'scenes-grouped-chapter-deleted');
@@ -3155,7 +2960,7 @@ export class DashboardView extends ItemView {
                     });
                 });
             }
-            titleRow.createSpan({ cls: 'storyteller-chapter-scene-count', text: `${scenes.length} scene${scenes.length !== 1 ? 's' : ''}` });
+            titleRow.createSpan({ cls: 'storyteller-chapter-scene-count', text: tPlural('sceneCountOne', 'sceneCountOther', scenes.length) });
 
             // Open chapter note button
             const chapterActionsEl = chapterHeader.createDiv('storyteller-list-item-actions');
@@ -3165,7 +2970,7 @@ export class DashboardView extends ItemView {
             const scenesContainer = chapterGroup.createDiv('storyteller-chapter-scenes');
             
             if (scenes.length === 0) {
-                scenesContainer.createEl('p', { cls: 'storyteller-no-scenes', text: 'No scenes in this chapter' });
+                scenesContainer.createEl('p', { cls: 'storyteller-no-scenes', text: t('writingListRendererNoScenesInThisChapter') });
             } else {
                 scenes.forEach(sc => {
                     this.renderSceneItem(scenesContainer, sc, false);
@@ -3198,8 +3003,8 @@ export class DashboardView extends ItemView {
             
             const infoEl = unassignedHeader.createDiv('storyteller-list-item-info');
             const titleRow = infoEl.createDiv('storyteller-chapter-title-row');
-            titleRow.createEl('strong', { text: 'Unassigned scenes' });
-            titleRow.createSpan({ cls: 'storyteller-chapter-scene-count', text: `${unassigned.length} scene${unassigned.length !== 1 ? 's' : ''}` });
+            titleRow.createEl('strong', { text: t('unassignedScenes') });
+            titleRow.createSpan({ cls: 'storyteller-chapter-scene-count', text: tPlural('sceneCountOne', 'sceneCountOther', unassigned.length) });
 
             const scenesContainer = unassignedGroup.createDiv('storyteller-chapter-scenes');
             unassigned.forEach(sc => {
@@ -3244,7 +3049,7 @@ export class DashboardView extends ItemView {
         if (sc.filePath) {
             const scFilePath = sc.filePath;
             nameEl.addClass('storyteller-scene-name-link');
-            nameEl.title = 'Click to open note';
+            nameEl.title = t('clickToOpenNote');
             nameEl.addEventListener('click', () => {
                 const file = this.app.vault.getAbstractFileByPath(scFilePath);
                 if (file instanceof TFile) void this.app.workspace.openLinkText(scFilePath, '', false);
@@ -3272,7 +3077,7 @@ export class DashboardView extends ItemView {
             const pct = Math.round(((Number(sc.intensity) + 10) / 20) * 100);
             const fill = barWrap.createDiv('storyteller-intensity-fill');
             fill.setCssStyles({ width: `${pct}%` });
-            fill.title = `Intensity: ${sc.intensity}`;
+            fill.title = t('sceneIntensity', sc.intensity);
         }
 
         if (sc.content) {
@@ -3284,19 +3089,19 @@ export class DashboardView extends ItemView {
         
         // Chapter assignment dropdown for unassigned scenes
         if (showChapterAssign && chapters && !sc.chapterId && !sc.chapterName) {
-            const assignBtn = actionsEl.createEl('button', { cls: 'storyteller-assign-chapter-btn', text: 'Assign' });
+            const assignBtn = actionsEl.createEl('button', { cls: 'storyteller-assign-chapter-btn', text: t('assign') });
             assignBtn.onclick = async () => {
                 const select = container.createEl('select', { cls: 'storyteller-chapter-assign-select' });
-                select.createEl('option', { value: '', text: 'Select chapter...' });
+                select.createEl('option', { value: '', text: t('writingListRendererSelectChapter') });
                 chapters.forEach(ch => {
-                    select.createEl('option', { value: ch.id || ch.name, text: `${ch.number ?? '?'}. ${ch.name}` });
+                    select.createEl('option', { value: ch.id || ch.name, text: t('chapterDotName', ch.number ?? '?', ch.name) });
                 });
                 select.onchange = async () => {
                     const selectedChapter = chapters.find(c => (c.id || c.name) === select.value);
                     if (selectedChapter) {
                         sc.chapterId = selectedChapter.id;
                         sc.chapterName = selectedChapter.name;
-                        await this.persistSceneFromDashboard(sc, `Scene assigned to chapter "${selectedChapter.name}"`, 'scene-assigned-to-chapter');
+                        await this.persistSceneFromDashboard(sc, t('sceneAssignedToChapter', selectedChapter.name), 'scene-assigned-to-chapter');
                     }
                 };
                 assignBtn.replaceWith(select);
@@ -3307,7 +3112,7 @@ export class DashboardView extends ItemView {
         this.addEditButton(actionsEl, () => {
             void import('../modals/SceneModal').then(({ SceneModal }) => {
                 new SceneModal(this.app, this.plugin, sc, async (updated) => {
-                    await this.persistSceneFromDashboard(updated, `Scene "${updated.name}" updated.`, 'scene-item-updated');
+                    await this.persistSceneFromDashboard(updated, t('updated', t('scene'), updated.name), 'scene-item-updated');
                 }, async (toDelete) => {
                     if (toDelete.filePath) {
                         await this.removeSceneFromDashboard(toDelete.filePath, 'scene-item-deleted-from-modal');
@@ -3341,7 +3146,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (scenes.length === 0) {
-            listContainer.createEl('p', { text: 'No scenes found.' + (this.currentFilter ? ' Matching current filter.' : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noScenesFoundFiltered') : t('noScenesFoundDot') });
             return;
         }
 
@@ -3364,7 +3169,7 @@ export class DashboardView extends ItemView {
             const infoEl = itemEl.createDiv('storyteller-list-item-info');
             infoEl.createEl('strong', { text: sc.name });
             const meta = infoEl.createDiv('storyteller-list-item-extra');
-            if (sc.chapterName) meta.createSpan({ text: `Chapter: ${sc.chapterName}` }); else meta.createSpan({ text: 'Unassigned' });
+            if (sc.chapterName) meta.createSpan({ text: t('sceneChapter', sc.chapterName) }); else meta.createSpan({ text: t('unassigned') });
             if (sc.status) meta.createSpan({ text: ` • ${sc.status}` });
             if (sc.content) {
                 const preview = sc.content.length > 120 ? sc.content.substring(0, 120) + '…' : sc.content;
@@ -3382,7 +3187,7 @@ export class DashboardView extends ItemView {
             if (chapterForScene) {
                 const goBtn = new ButtonComponent(itemEl.createDiv('storyteller-scene-go-chapter'))
                     .setIcon('arrow-right')
-                    .setTooltip('Go to chapter')
+                    .setTooltip(t('goToChapter'))
                     .onClick(() => {
                         if (chapterForScene.filePath) {
                             const file = this.app.vault.getAbstractFileByPath(chapterForScene.filePath);
@@ -3402,7 +3207,7 @@ export class DashboardView extends ItemView {
             this.addEditButton(actionsEl, () => {
                 void import('../modals/SceneModal').then(({ SceneModal }) => {
                     new SceneModal(this.app, this.plugin, sc, async (updated) => {
-                        await this.persistSceneFromDashboard(updated, `Scene "${updated.name}" updated.`, 'scenes-tab-updated');
+                        await this.persistSceneFromDashboard(updated, t('updated', t('scene'), updated.name), 'scenes-tab-updated');
                     }, async (toDelete) => {
                         if (toDelete.filePath) {
                             await this.removeSceneFromDashboard(toDelete.filePath, 'scenes-tab-deleted-from-modal');
@@ -3445,7 +3250,7 @@ export class DashboardView extends ItemView {
         
         // Draft selector
         const draftSelectorEl = headerEl.createDiv('storyteller-draft-selector');
-        draftSelectorEl.createSpan({ text: `${t('draft')}: ` });
+        draftSelectorEl.createSpan({ text: t('draftLabel') });
         
         if (drafts.length === 0) {
             const createBtn = draftSelectorEl.createEl('button', { text: t('createFirstDraft') });
@@ -3456,7 +3261,7 @@ export class DashboardView extends ItemView {
         } else {
             const draftSelect = draftSelectorEl.createEl('select');
             drafts.forEach(draft => {
-                const label = draft.bookId ? `${draft.name} (book)` : draft.name;
+                const label = draft.bookId ? t('draftBook', draft.name) : draft.name;
                 const opt = draftSelect.createEl('option', { value: draft.id, text: label });
                 if (activeDraft && draft.id === activeDraft.id) {
                     opt.selected = true;
@@ -3484,9 +3289,9 @@ export class DashboardView extends ItemView {
                 if (activeDraft) {
                     const result = await sceneManager.syncDraftWithScenes(activeDraft);
                     if (result.added.length > 0 || result.removed.length > 0) {
-                        new Notice(`Synced: ${result.added.length} added, ${result.removed.length} removed`);
+                        new Notice(t('draftSynced', result.added.length, result.removed.length));
                     } else {
-                        new Notice('Draft is up to date');
+                        new Notice(t('draftUpToDate'));
                     }
                     await this.renderCompileContent(container);
                 }
@@ -3544,7 +3349,7 @@ export class DashboardView extends ItemView {
             reorderBtn.title = t('reorderByChapter');
             reorderBtn.onclick = async () => {
                 await sceneManager.reorderByChapter(activeDraft);
-                new Notice('Scenes reordered by chapter');
+                new Notice(t('scenesReorderedByChapter'));
                 await this.renderCompileContent(container);
             };
             
@@ -3560,7 +3365,7 @@ export class DashboardView extends ItemView {
                 if (allScenes.length > 0) {
                     const populateBtn = emptyEl.createEl('button', { cls: 'mod-cta' });
                     setIcon(populateBtn.createSpan(), 'refresh-cw');
-                    populateBtn.createSpan().setText(` Add ${allScenes.length} existing scene${allScenes.length > 1 ? 's' : ''}`);
+                    populateBtn.createSpan().setText(tPlural('existingScenesAddOne', 'existingScenesAddOther', allScenes.length));
                     populateBtn.onclick = async () => {
                         await sceneManager.autoPopulateDraft(activeDraft);
                         await this.renderCompileContent(container);
@@ -3602,7 +3407,7 @@ export class DashboardView extends ItemView {
                     // Show word count if available
                     if (orderedScene.scene.wordCount) {
                         infoEl.createSpan({ 
-                            text: ` (${wordTracker.formatWordCount(orderedScene.scene.wordCount)})`, 
+                            text: t('inParens', wordTracker.formatWordCount(orderedScene.scene.wordCount)), 
                             cls: 'storyteller-scene-wordcount' 
                         });
                     }
@@ -3670,7 +3475,7 @@ export class DashboardView extends ItemView {
             const isCustom = customWorkflows.some(saved => saved.id === workflow.id);
             const opt = workflowSelect.createEl('option', {
                 value: workflow.id,
-                text: isCustom ? `${workflow.name} (Custom)` : workflow.name
+                text: isCustom ? t('workflowCustom', workflow.name) : workflow.name
             });
             if (workflow.description) {
                 opt.title = workflow.description;
@@ -3684,24 +3489,24 @@ export class DashboardView extends ItemView {
         const workflowControlsEl = compileActionsEl.createDiv('storyteller-workflow-controls');
         const editWorkflowBtn = workflowControlsEl.createEl('button');
         const setDefaultWorkflowBtn = workflowControlsEl.createEl('button');
-        setDefaultWorkflowBtn.setText('Set default');
+        setDefaultWorkflowBtn.setText(t('setDefault'));
         const deleteWorkflowBtn = workflowControlsEl.createEl('button');
-        deleteWorkflowBtn.setText('Delete workflow');
+        deleteWorkflowBtn.setText(t('deleteWorkflow'));
         const workflowStatusEl = compileActionsEl.createDiv('storyteller-workflow-status');
 
         const refreshWorkflowUi = () => {
             const currentWorkflow = engine.getWorkflowById(workflowSelect.value) || engine.resolveWorkflowForDraft(activeDraft);
             const isCustom = customWorkflows.some(saved => saved.id === currentWorkflow.id);
             workflowDescEl.setText(currentWorkflow.description || '');
-            editWorkflowBtn.setText(isCustom ? 'Edit Workflow' : 'Customize Workflow');
+            editWorkflowBtn.setText(isCustom ? t('editWorkflow') : t('customizeWorkflow'));
             deleteWorkflowBtn.setCssStyles({ display: isCustom ? '' : 'none' });
 
-            const statusBits: string[] = [isCustom ? 'Custom workflow' : 'Preset workflow'];
+            const statusBits: string[] = [isCustom ? t('customWorkflow') : t('presetWorkflow')];
             if (engine.getWorkflowById(this.plugin.settings.defaultCompileWorkflow || '')?.id === currentWorkflow.id) {
-                statusBits.push('Default');
+                statusBits.push(t('defaultLabel'));
             }
             if (activeDraft && engine.getWorkflowById(activeDraft.workflow || '')?.id === currentWorkflow.id) {
-                statusBits.push(`Draft: ${activeDraft.name}`);
+                statusBits.push(t('activeDraftLabel', activeDraft.name));
             }
             workflowStatusEl.setText(statusBits.join(' | '));
         };
@@ -3725,14 +3530,14 @@ export class DashboardView extends ItemView {
             this.plugin.settings.defaultCompileWorkflow = workflowSelect.value;
             await this.plugin.saveSettings();
             refreshWorkflowUi();
-            new Notice('Default compile workflow updated.');
+            new Notice(t('defaultWorkflowUpdated'));
         })(); });
 
         deleteWorkflowBtn.addEventListener('click', () => { void (async () => {
             const currentWorkflow = engine.getWorkflowById(workflowSelect.value);
             if (!currentWorkflow) return;
             if (!customWorkflows.some(saved => saved.id === currentWorkflow.id)) return;
-            if (!await this.confirmAction(`Delete compile workflow "${currentWorkflow.name}"?`)) return;
+            if (!await this.confirmAction(t('deleteWorkflowConfirm', currentWorkflow.name))) return;
 
             this.plugin.settings.compileWorkflows = customWorkflows.filter(workflow => workflow.id !== currentWorkflow.id);
             if (this.plugin.settings.defaultCompileWorkflow === currentWorkflow.id) {
@@ -3776,7 +3581,7 @@ export class DashboardView extends ItemView {
                     const wordCount = result.stats?.wordCount ?? 0;
                     new Notice(`${t('compileComplete')} ${wordCount} ${t('words').toLowerCase()}`);
                 } else {
-                    new Notice(`${t('compileFailed')}: ${result.error || 'Unknown error'}`);
+                    new Notice(`${t('compileFailed')}: ${result.error || t('unknownError')}`);
                 }
             } catch (error) {
                 
@@ -3803,7 +3608,7 @@ export class DashboardView extends ItemView {
                     imgEl.alt = character.name;
                 } catch {
                     
-                    imgContainer.createSpan({ text: '?', title: 'Error loading image' }); // Placeholder on error
+                    imgContainer.createSpan({ text: '?', title: t('errorLoadingImage') }); // Placeholder on error
                 }
             } else {
                 // Optional: Placeholder icon/initials if no image
@@ -3842,7 +3647,7 @@ export class DashboardView extends ItemView {
                         action: async () => {
                             await this.plugin.saveCharacter(updatedData);
                         },
-                        successNotice: `Character "${updatedData.name}" updated.`,
+                        successNotice: t('updated', t('character'), updatedData.name),
                         refreshMode: 'immediate',
                         refreshDetail: 'character-updated',
                     });
@@ -3851,7 +3656,7 @@ export class DashboardView extends ItemView {
             this.addDeleteButton(actionsEl, async () => {
                 if (character.filePath) {
                     await this.mutationRunner.runDelete({
-                        confirmMessage: `Are you sure you want to delete "${character.name}"? This will move the file to system trash.`,
+                        confirmMessage: t('deleteTrashConfirm', character.name),
                         action: async () => {
                             await this.plugin.deleteCharacter(character.filePath!);
                         },
@@ -3859,7 +3664,7 @@ export class DashboardView extends ItemView {
                         refreshDetail: 'character-deleted',
                     });
                 } else {
-                    new Notice('Error: Cannot delete character without file path.');
+                    new Notice(t('deleteCharacterNoPath'));
                 }
             });
             this.addOpenFileButton(actionsEl, character.filePath);
@@ -3879,7 +3684,7 @@ export class DashboardView extends ItemView {
                     imgEl.alt = location.name;
                 } catch {
                     
-                    pfpContainer.createSpan({ text: '?', title: 'Error loading image' });
+                    pfpContainer.createSpan({ text: '?', title: t('errorLoadingImage') });
                 }
             } else {
                 // Placeholder: First letter of name
@@ -3920,7 +3725,7 @@ export class DashboardView extends ItemView {
                         action: async () => {
                             await this.plugin.saveLocation(updatedData);
                         },
-                        successNotice: `Location "${updatedData.name}" updated.`,
+                        successNotice: t('updated', t('location'), updatedData.name),
                         refreshMode: 'immediate',
                         refreshDetail: 'location-updated',
                     });
@@ -3929,7 +3734,7 @@ export class DashboardView extends ItemView {
             this.addDeleteButton(actionsEl, async () => {
                 if (location.filePath) {
                     await this.mutationRunner.runDelete({
-                        confirmMessage: `Are you sure you want to delete "${location.name}"?`,
+                        confirmMessage: t('deleteConfirm', location.name),
                         action: async () => {
                             await this.plugin.deleteLocation(location.filePath!);
                         },
@@ -3937,7 +3742,7 @@ export class DashboardView extends ItemView {
                         refreshDetail: 'location-deleted',
                     });
                 } else {
-                    new Notice('Error: Cannot delete location without file path.');
+                    new Notice(t('deleteLocationNoPath'));
                 }
             });
             this.addOpenFileButton(actionsEl, location.filePath);
@@ -3957,7 +3762,7 @@ export class DashboardView extends ItemView {
                     imgEl.alt = event.name;
                 } catch {
                     
-                    pfpContainer.createSpan({ text: '?', title: 'Error loading image' });
+                    pfpContainer.createSpan({ text: '?', title: t('errorLoadingImage') });
                 }
             } else {
                 // Placeholder: First letter of name
@@ -3968,7 +3773,7 @@ export class DashboardView extends ItemView {
             const infoEl = itemEl.createDiv('storyteller-list-item-info');
             infoEl.createEl('strong', { text: event.name });
             if (event.dateTime) {
-                infoEl.createSpan({ text: ` (${event.dateTime})`, cls: 'storyteller-timeline-date' });
+                infoEl.createSpan({ text: t('inParens', event.dateTime), cls: 'storyteller-timeline-date' });
             }
             if (event.description) {
                 infoEl.createEl('p', { text: event.description.substring(0, 100) + (event.description.length > 100 ? '...' : '') });
@@ -3981,7 +3786,7 @@ export class DashboardView extends ItemView {
                     try {
                         const thumb = imagesRow.createEl('img', { cls: 'storyteller-event-image-thumb' });
                         thumb.src = this.getImageSrc(imagePath);
-                        thumb.alt = event.name + ' image';
+                        thumb.alt = event.name + t('imageSuffix');
                         thumb.loading = 'lazy';
                         thumb.setCssStyles({ maxWidth: '48px' });
                         thumb.setCssStyles({ maxHeight: '48px' });
@@ -3998,7 +3803,7 @@ export class DashboardView extends ItemView {
                             ).open();
                         });
                     } catch {
-                        imagesRow.createSpan({ text: '?', title: 'Error loading image' });
+                        imagesRow.createSpan({ text: '?', title: t('errorLoadingImage') });
                     }
                 });
             }
@@ -4006,7 +3811,7 @@ export class DashboardView extends ItemView {
             // --- Add Extra Info ---
             const extraInfoEl = infoEl.createDiv('storyteller-list-item-extra');
             if (event.isMilestone) {
-                extraInfoEl.createSpan({ cls: 'storyteller-meta-badge storyteller-event-milestone-badge', text: 'Milestone' });
+                extraInfoEl.createSpan({ cls: 'storyteller-meta-badge storyteller-event-milestone-badge', text: t('milestone') });
             }
             if (event.status) {
                 const statusSlug = event.status.toLowerCase().replace(/\s+/g, '-');
@@ -4024,7 +3829,7 @@ export class DashboardView extends ItemView {
                         action: async () => {
                             await this.plugin.saveEvent(updatedData);
                         },
-                        successNotice: `Event "${updatedData.name}" updated.`,
+                        successNotice: t('updated', t('event'), updatedData.name),
                         refreshMode: 'immediate',
                         refreshDetail: 'event-updated',
                     });
@@ -4033,7 +3838,7 @@ export class DashboardView extends ItemView {
             this.addDeleteButton(actionsEl, async () => {
                 if (event.filePath) {
                     await this.mutationRunner.runDelete({
-                        confirmMessage: `Are you sure you want to delete "${event.name}"?`,
+                        confirmMessage: t('deleteConfirm', event.name),
                         action: async () => {
                             await this.plugin.deleteEvent(event.filePath!);
                         },
@@ -4041,7 +3846,7 @@ export class DashboardView extends ItemView {
                         refreshDetail: 'event-deleted',
                     });
                 } else {
-                    new Notice('Error: Cannot delete event without file path.');
+                    new Notice(t('deleteEventNoPath'));
                 }
             });
             this.addOpenFileButton(actionsEl, event.filePath);
@@ -4061,7 +3866,7 @@ export class DashboardView extends ItemView {
             // --- Image Element ---
             const imgEl = imgWrapper.createEl('img', { cls: 'storyteller-gallery-item-image' }); // Add class for styling
             imgEl.src = this.getImageSrc(image.filePath);
-            imgEl.alt = image.title || image.filePath.split('/').pop() || 'Gallery image'; // Provide alt text
+            imgEl.alt = image.title || image.filePath.split('/').pop() || t('dashboardViewGalleryImage'); // Provide alt text
             imgEl.loading = 'lazy'; // Improve performance for many images
 
             // --- Title Element ---
@@ -4091,9 +3896,9 @@ export class DashboardView extends ItemView {
     // editor or input until the window is deactivated and reactivated.
     private confirmAction(message: string, confirmText?: string): Promise<boolean> {
         return confirmWithModal(this.app, {
-            title: t('confirm') || 'Confirm',
+            title: t('confirm'),
             body: message,
-            confirmText: confirmText || t('delete') || 'Delete',
+            confirmText: confirmText || t('delete'),
         });
     }
 
@@ -4101,15 +3906,15 @@ export class DashboardView extends ItemView {
     addEditButton(container: HTMLElement, onClick: () => void) {
         new ButtonComponent(container)
             .setIcon('pencil')
-            .setTooltip('Edit')
+            .setTooltip(t('edit'))
             .onClick(onClick);
     }
 
     addDeleteButton(container: HTMLElement, onClick: () => Promise<void>) {
         new ButtonComponent(container)
             .setIcon('trash')
-            .setButtonText(t('delete') || 'Delete')
-            .setTooltip('Delete')
+            .setButtonText(t('delete'))
+            .setTooltip(t('delete'))
             .setClass('mod-warning')
             .setClass('storyteller-list-item-delete-btn')
             .onClick(onClick);
@@ -4119,13 +3924,13 @@ export class DashboardView extends ItemView {
         if (!filePath) return;
         new ButtonComponent(container)
            .setIcon('go-to-file')
-           .setTooltip('Open note')
+           .setTooltip(t('openNote'))
            .onClick(() => {
                const file = this.app.vault.getAbstractFileByPath(filePath);
                if (file instanceof TFile) {
                    void this.app.workspace.openLinkText(filePath, '', false);
                } else {
-                   new Notice('Could not find the note file.');
+                   new Notice(t('noteFileMissing'));
                }
            });
     }
@@ -4135,7 +3940,7 @@ export class DashboardView extends ItemView {
         if (!mapId) return;
         new ButtonComponent(container)
             .setIcon('map')
-            .setTooltip('Open in map view')
+            .setTooltip(t('openInMapView'))
             .onClick(async () => {
                 await this.plugin.activateMapView(mapId);
             });
@@ -4193,10 +3998,12 @@ export class DashboardView extends ItemView {
         if (!source) return fallback;
 
         const cloned = this.cloneCompileWorkflow(source);
+        const stored = storedWorkflowText(source);
         return {
             ...cloned,
             id: `workflow-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-            name: `${source.name} Copy`
+            name: `${stored.name} Copy`,
+            description: stored.description
         };
     }
 
@@ -4238,17 +4045,17 @@ export class DashboardView extends ItemView {
         const section = container.createDiv('storyteller-compile-custom-steps');
 
         const header = section.createDiv('storyteller-compile-custom-header');
-        header.createEl('h4', { text: 'Custom compile steps' });
+        header.createEl('h4', { text: t('customCompileSteps') });
 
         const addBtn = header.createEl('button', { cls: 'mod-cta storyteller-compile-add-step-btn' });
         const addIcon = addBtn.createSpan();
         setIcon(addIcon, 'plus');
-        addBtn.createSpan({ text: ' Add Step' });
+        addBtn.createSpan({ text: t('addStep') });
         addBtn.addEventListener('click', () => this.openCustomStepModal(null, container));
 
         if (!this.plugin.settings.enableCustomCompileJs) {
             section.createEl('p', {
-                text: 'Custom JavaScript steps are disabled and will be skipped. To enable them, open the compile settings under the Storyteller Suite dashboard tab.',
+                text: t('customStepsDisabled'),
                 cls: 'storyteller-compile-custom-disabled-hint'
             });
         }
@@ -4256,7 +4063,7 @@ export class DashboardView extends ItemView {
         const steps = this.plugin.settings.customCompileSteps ?? [];
         if (steps.length === 0) {
             section.createEl('p', {
-                text: 'No custom steps yet. Add a JavaScript step to extend the compile pipeline.',
+                text: t('noCustomSteps'),
                 cls: 'storyteller-compile-custom-empty'
             });
             return;
@@ -4276,12 +4083,12 @@ export class DashboardView extends ItemView {
 
             const editBtn = actions.createEl('button');
             setIcon(editBtn, 'pencil');
-            editBtn.title = 'Edit step';
+            editBtn.title = t('editStep');
             editBtn.addEventListener('click', () => this.openCustomStepModal(step, container));
 
             const deleteBtn = actions.createEl('button');
             setIcon(deleteBtn, 'trash');
-            deleteBtn.title = 'Delete step';
+            deleteBtn.title = t('deleteStep');
             deleteBtn.addEventListener('click', () => { void (async () => {
                 const stepTypeToRemove = `custom:${step.id}`;
                 this.plugin.settings.customCompileSteps = (this.plugin.settings.customCompileSteps ?? [])
@@ -4353,7 +4160,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (cultures.length === 0) {
-            listContainer.createEl('p', { text: t('noCulturesFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noCulturesFoundMatchingFilter') : t('noCulturesFound') });
             return;
         }
 
@@ -4460,7 +4267,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (economies.length === 0) {
-            listContainer.createEl('p', { text: t('noEconomiesFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noEconomiesFoundMatchingFilter') : t('noEconomiesFound') });
             return;
         }
 
@@ -4497,25 +4304,25 @@ export class DashboardView extends ItemView {
             const meta = infoEl.createDiv('storyteller-list-item-extra');
             if (economy.economicSystem) meta.createSpan({ text: economy.economicSystem });
             if (economy.currencies && economy.currencies.length > 0) {
-                meta.createSpan({ text: ` • ${economy.currencies.length} ${economy.currencies.length === 1 ? 'currency' : 'currencies'}` });
+                meta.createSpan({ text: tPlural('currencyCountOne', 'currencyCountOther', economy.currencies.length) });
             }
             if (economy.tradeRoutes && economy.tradeRoutes.length > 0) {
-                meta.createSpan({ text: ` • ${economy.tradeRoutes.length} trade ${economy.tradeRoutes.length === 1 ? 'route' : 'routes'}` });
+                meta.createSpan({ text: tPlural('tradeRouteCountOne', 'tradeRouteCountOther', economy.tradeRoutes.length) });
             }
 
             // Linked entity count chips
             const linkedCounts = ([
-                ['chars',    (economy.linkedCharacters || []).length],
-                ['loc',      (economy.linkedLocations  || []).length],
-                ['cultures', (economy.linkedCultures   || []).length],
-            ] satisfies [string, number][]).filter(([, n]) => n > 0);
+                ['economyLinkedCharacters', (economy.linkedCharacters || []).length],
+                ['economyLinkedLocations',  (economy.linkedLocations  || []).length],
+                ['economyLinkedCultures',   (economy.linkedCultures   || []).length],
+            ] as const).filter(([, n]) => n > 0);
 
             if (linkedCounts.length > 0) {
                 const linksRow = infoEl.createDiv('storyteller-economy-links-row');
-                for (const [label, count] of linkedCounts) {
+                for (const [key, count] of linkedCounts) {
                     linksRow.createSpan({
                         cls: 'storyteller-economy-link-count',
-                        text: `${count} ${label}`
+                        text: t(key, count)
                     });
                 }
             }
@@ -4555,7 +4362,7 @@ export class DashboardView extends ItemView {
             this.addOpenFileButton(actionsEl, economy.filePath);
 
             // Details button — opens rich EconomyDetailModal
-            const detailBtn = actionsEl.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Details' } });
+            const detailBtn = actionsEl.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('details') } });
             setIcon(detailBtn, 'book-open');
             detailBtn.addEventListener('click', () => {
                 new EconomyDetailModal(this.app, this.plugin, economy).open();
@@ -4601,7 +4408,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (magicSystems.length === 0) {
-            listContainer.createEl('p', { text: t('noMagicSystemsFound') + (this.currentFilter ? t('matchingFilter') : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noMagicSystemsFoundMatchingFilter') : t('noMagicSystemsFound') });
             return;
         }
 
@@ -4671,7 +4478,7 @@ export class DashboardView extends ItemView {
     async renderCompendiumContent(container: HTMLElement) {
         await this.renderWithController('compendium', container, async () => {
             container.empty();
-            this.renderHeaderControls(container, 'Compendium', async (filter: string) => {
+            this.renderHeaderControls(container, t('compendium'), async (filter: string) => {
                 this.currentFilter = filter;
                 await this.renderCompendiumList(container);
             }, () => {
@@ -4681,13 +4488,13 @@ export class DashboardView extends ItemView {
                             action: async () => {
                                 await this.plugin.saveCompendiumEntry(entry);
                             },
-                            successNotice: `Entry "${entry.name}" created.`,
+                            successNotice: t('created', t('entry'), entry.name),
                             refreshMode: 'immediate',
                             refreshDetail: 'compendium-entry-created',
                         });
                     }).open();
                 });
-            }, 'New Entry');
+            }, t('newEntry'));
 
             await this.renderCompendiumList(container);
         });
@@ -4705,7 +4512,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (entries.length === 0) {
-            listContainer.createEl('p', { text: 'No compendium entries found.' + (this.currentFilter ? ' (matching filter)' : '') });
+            listContainer.createEl('p', { text: this.currentFilter ? t('noCompendiumEntriesFoundFiltered') : t('noCompendiumEntriesFound') });
             return;
         }
 
@@ -4747,10 +4554,10 @@ export class DashboardView extends ItemView {
             const meta = infoEl.createDiv('storyteller-list-item-extra');
             const locCount = entry.linkedLocations?.length ?? 0;
             const charCount = entry.linkedCharacters?.length ?? 0;
-            if (locCount > 0) meta.createSpan({ text: `${locCount} location${locCount > 1 ? 's' : ''}` });
+            if (locCount > 0) meta.createSpan({ text: tPlural('locationCountOne', 'locationCountOther', locCount) });
             if (charCount > 0) {
                 if (locCount > 0) meta.appendText(' • ');
-                meta.createSpan({ text: `${charCount} character${charCount > 1 ? 's' : ''}` });
+                meta.createSpan({ text: tPlural('characterCountOne', 'characterCountOther', charCount) });
             }
 
             if (entry.description) {
@@ -4766,7 +4573,7 @@ export class DashboardView extends ItemView {
                             action: async () => {
                                 await this.plugin.saveCompendiumEntry(updated);
                             },
-                            successNotice: `Entry "${updated.name}" updated.`,
+                            successNotice: t('updated', t('entry'), updated.name),
                             refreshMode: 'immediate',
                             refreshDetail: 'compendium-entry-updated',
                         });
@@ -4781,7 +4588,7 @@ export class DashboardView extends ItemView {
             this.addDeleteButton(actionsEl, async () => {
                 if (entry.filePath) {
                     await this.mutationRunner.runDelete({
-                        confirmMessage: `Delete "${entry.name}"?`,
+                        confirmMessage: t('deleteNamedConfirm', entry.name),
                         action: async () => {
                             await this.plugin.deleteCompendiumEntry(entry.filePath!);
                         },
@@ -4799,7 +4606,7 @@ export class DashboardView extends ItemView {
     async renderBooksContent(container: HTMLElement) {
         await this.renderWithController('books', container, async () => {
             container.empty();
-            this.renderHeaderControls(container, 'Books', async (filter: string) => {
+            this.renderHeaderControls(container, t('books'), async (filter: string) => {
                 this.currentFilter = filter;
                 await this.renderBooksList(container);
             }, () => {
@@ -4809,13 +4616,13 @@ export class DashboardView extends ItemView {
                             action: async () => {
                                 await this.plugin.saveBook(book);
                             },
-                            successNotice: `Book "${book.name}" created.`,
+                            successNotice: t('created', t('book'), book.name),
                             refreshMode: 'immediate',
                             refreshDetail: 'book-created',
                         });
                     }).open();
                 });
-            }, 'New Book');
+            }, t('newBook'));
 
             await this.renderBooksList(container);
         });
@@ -4839,7 +4646,7 @@ export class DashboardView extends ItemView {
 
         const listContainer = container.createDiv('storyteller-list-container');
         if (books.length === 0) {
-            listContainer.createEl('p', { text: 'No books found.' + (f ? ' (filter active)' : '') });
+            listContainer.createEl('p', { text: f ? t('noBooksFoundFiltered') : t('noBooksFoundPlain') });
             return;
         }
 
@@ -4871,7 +4678,7 @@ export class DashboardView extends ItemView {
                 titleRow.createSpan({ cls: 'storyteller-meta-badge storyteller-book-badge', text: book.series });
             }
             if (book.bookNumber != null) {
-                titleRow.createSpan({ cls: 'storyteller-meta-badge', text: `Book ${book.bookNumber}` });
+                titleRow.createSpan({ cls: 'storyteller-meta-badge', text: t('bookNumbered', book.bookNumber) });
             }
             if (book.status) {
                 const statusSlug = book.status.toLowerCase().replace(/\s+/g, '-');
@@ -4880,8 +4687,8 @@ export class DashboardView extends ItemView {
 
             // Stats
             const statsRow = infoEl.createDiv('storyteller-list-item-extra');
-            statsRow.createSpan({ cls: 'storyteller-meta-badge', text: `${bookChapters.length} chapter${bookChapters.length !== 1 ? 's' : ''}` });
-            statsRow.createSpan({ cls: 'storyteller-meta-badge', text: `${bookSceneCount} scene${bookSceneCount !== 1 ? 's' : ''}` });
+            statsRow.createSpan({ cls: 'storyteller-meta-badge', text: tPlural('chapterCountOne', 'chapterCountOther', bookChapters.length) });
+            statsRow.createSpan({ cls: 'storyteller-meta-badge', text: tPlural('sceneCountOne', 'sceneCountOther', bookSceneCount) });
             if (book.genre) statsRow.createSpan({ cls: 'storyteller-meta-badge', text: book.genre });
 
             // Description preview
@@ -4896,21 +4703,21 @@ export class DashboardView extends ItemView {
             // Compile Book button
             const compileBtn = actionsEl.createEl('button', { cls: 'storyteller-action-btn' });
             setIcon(compileBtn, 'book-open');
-            compileBtn.title = 'Compile this book into a draft';
+            compileBtn.title = t('compileBookIntoDraft');
             compileBtn.addEventListener('click', () => { void (async () => {
                 const activeStory = this.plugin.settings.stories.find(s => s.id === this.plugin.settings.activeStoryId);
                 if (!activeStory) {
-                    new Notice('Select an active story first.');
+                    new Notice(t('selectActiveStoryFirst'));
                     return;
                 }
                 const { SceneOrderManager } = await import('../compile');
                 const sceneManager = new SceneOrderManager(this.plugin);
                 const draft = await sceneManager.createOrUpdateDraftFromBook(activeStory, book);
                 if (draft.sceneOrder.length === 0) {
-                    new Notice(`"${book.name}" has no scenes yet. Add chapters and scenes first.`);
+                    new Notice(t('bookHasNoScenes', book.name));
                     return;
                 }
-                new Notice(`"${book.name}" is ready to compile (${draft.sceneOrder.length} scene${draft.sceneOrder.length !== 1 ? 's' : ''}).`);
+                new Notice(tPlural('bookReadyToCompileOne', 'bookReadyToCompileOther', draft.sceneOrder.length, book.name));
                 await this.setActiveTab('compile');
             })(); });
 
@@ -4921,7 +4728,7 @@ export class DashboardView extends ItemView {
                             action: async () => {
                                 await this.plugin.saveBook(updated);
                             },
-                            successNotice: `Book "${updated.name}" saved.`,
+                            successNotice: t('bookSaved', updated.name),
                             refreshMode: 'immediate',
                             refreshDetail: 'book-updated',
                         });
@@ -4936,7 +4743,7 @@ export class DashboardView extends ItemView {
             this.addDeleteButton(actionsEl, async () => {
                 if (book.filePath) {
                     await this.mutationRunner.runDelete({
-                        confirmMessage: `Delete book "${book.name}"? Chapters will be unlinked.`,
+                        confirmMessage: t('deleteBookConfirm', book.name),
                         action: async () => {
                             await this.plugin.deleteBook(book.filePath!);
                         },
@@ -4953,9 +4760,9 @@ export class DashboardView extends ItemView {
                 for (const ch of bookChapters) {
                     const chSceneCount = allScenes.filter(s => s.chapterId === ch.id).length;
                     const chRow = chaptersContainer.createDiv('storyteller-book-chapter-row');
-                    chRow.createSpan({ cls: 'storyteller-book-chapter-num', text: ch.number != null ? `Ch.${ch.number}` : '—' });
+                    chRow.createSpan({ cls: 'storyteller-book-chapter-num', text: ch.number != null ? t('chapterAbbrev', ch.number) : '—' });
                     chRow.createSpan({ cls: 'storyteller-book-chapter-name', text: ch.name });
-                    chRow.createSpan({ cls: 'storyteller-meta-badge', text: `${chSceneCount}sc` });
+                    chRow.createSpan({ cls: 'storyteller-meta-badge', text: t('sceneCountShort', chSceneCount) });
                 }
             }
         }
@@ -5058,7 +4865,7 @@ export class DashboardView extends ItemView {
         genreSelect.setCssStyles({ borderRadius: '4px' });
         genreSelect.createEl('option', { text: t('allGenres'), value: '' });
         const genres: TemplateGenre[] = ['fantasy', 'scifi', 'mystery', 'horror', 'romance', 'historical', 'western', 'thriller', 'custom'];
-        genres.forEach(g => genreSelect.createEl('option', { text: g.charAt(0).toUpperCase() + g.slice(1), value: g }));
+        genres.forEach(g => genreSelect.createEl('option', { text: enumLabel('genre', g), value: g }));
         genreSelect.value = this.templateFilter.genre?.[0] || '';
         genreSelect.addEventListener('change', () => {
             this.templateFilter.genre = genreSelect.value ? [genreSelect.value as TemplateGenre] : undefined;
@@ -5408,10 +5215,10 @@ export class DashboardView extends ItemView {
         const labelEl = top.createDiv('storyteller-goal-banner-label');
         const labelIcon = labelEl.createSpan();
         setIcon(labelIcon, met ? 'check-circle' : 'target');
-        labelEl.createSpan({ text: met ? (isCompactMobile ? ' Goal met' : ' Daily goal met!') : (isCompactMobile ? ' Goal' : ' Daily writing goal') });
+        labelEl.createSpan({ text: met ? (isCompactMobile ? t('goalMetShort') : t('goalMetLong')) : (isCompactMobile ? t('goalShort') : t('goalLong')) });
 
         top.createSpan({
-            text: isCompactMobile ? `${wordsToday.toLocaleString()} / ${goal.toLocaleString()}` : `${wordsToday.toLocaleString()} / ${goal.toLocaleString()} words`,
+            text: isCompactMobile ? `${wordsToday.toLocaleString()} / ${goal.toLocaleString()}` : t('goalWords', wordsToday.toLocaleString(), goal.toLocaleString()),
             cls: 'storyteller-goal-banner-count'
         });
 
@@ -5424,13 +5231,13 @@ export class DashboardView extends ItemView {
                 const streakEl = top.createDiv('storyteller-goal-streak storyteller-goal-streak--inline');
                 const streakIcon = streakEl.createSpan();
                 setIcon(streakIcon, 'flame');
-                streakEl.createSpan({ text: ` ${streak}d streak` });
+                streakEl.createSpan({ text: t('streakShort', streak) });
                 return;
             }
             const streakEl = banner.createDiv('storyteller-goal-streak');
             const streakIcon = streakEl.createSpan();
             setIcon(streakIcon, 'flame');
-            streakEl.createSpan({ text: ` ${streak}-day streak` });
+            streakEl.createSpan({ text: t('streakDays', streak) });
         }
     }
 
@@ -5439,10 +5246,10 @@ export class DashboardView extends ItemView {
         container.empty();
 
         const header = container.createDiv('storyteller-section-header');
-        header.createEl('h3', { text: 'Writing analytics' });
+        header.createEl('h3', { text: t('writingAnalytics') });
 
         container.createEl('p', {
-            text: 'Track character screen time, pov distribution, writing velocity, foreshadowing, and more.',
+            text: t('writingAnalyticsDesc'),
             cls: 'storyteller-analytics-tab-desc'
         });
 
@@ -5460,18 +5267,18 @@ export class DashboardView extends ItemView {
                 card.createDiv('storyteller-stat-label').setText(label);
             };
 
-            addStat('Total Words', (cached.totalWords ?? 0).toLocaleString(), 'file-text');
-            addStat('Characters', (cached.characterScreenTime?.length ?? 0).toString(), 'users');
-            addStat('POVs', (cached.povStats?.length ?? 0).toString(), 'eye');
-            addStat('Foreshadowing', (cached.foreshadowing?.length ?? 0).toString(), 'git-merge');
+            addStat(t('totalWords'), (cached.totalWords ?? 0).toLocaleString(), 'file-text');
+            addStat(t('characters'), (cached.characterScreenTime?.length ?? 0).toString(), 'users');
+            addStat(t('povs'), (cached.povStats?.length ?? 0).toString(), 'eye');
+            addStat(t('foreshadowing'), (cached.foreshadowing?.length ?? 0).toString(), 'git-merge');
 
             container.createEl('p', {
-                text: `Last updated: ${cached.lastUpdated ? new Date(cached.lastUpdated).toLocaleString() : 'never'}`,
+                text: t('analyticsUpdated', cached.lastUpdated ? new Date(cached.lastUpdated).toLocaleString() : t('never')),
                 cls: 'storyteller-analytics-tab-updated'
             });
         } else {
             container.createEl('p', {
-                text: 'No analytics data yet. Open the dashboard to calculate.',
+                text: t('noAnalyticsData'),
                 cls: 'u-muted'
             });
         }
@@ -5481,7 +5288,7 @@ export class DashboardView extends ItemView {
         });
         const btnIcon = openBtn.createSpan();
         setIcon(btnIcon, 'bar-chart-2');
-        openBtn.createSpan({ text: ' Open Analytics Dashboard' });
+        openBtn.createSpan({ text: t('openAnalyticsDashboard') });
         openBtn.addEventListener('click', () => {
             void this.plugin.activateAnalyticsView();
         });
@@ -5560,7 +5367,7 @@ export class DashboardView extends ItemView {
         await this.renderWithController('campaign', container, async () => {
             container.empty();
 
-            this.renderHeaderControls(container, 'Campaign', async (filter: string) => {
+            this.renderHeaderControls(container, t('campaignTab'), async (filter: string) => {
                 this.currentFilter = filter;
                 await this.renderCampaignList(container);
             }, () => {
@@ -5569,11 +5376,11 @@ export class DashboardView extends ItemView {
                         this.queueDashboardRefresh('campaign-session-created-or-updated');
                     })(); }).open();
                 });
-            }, 'New Session');
+            }, t('newSession'));
 
             const headerRow = container.querySelector('.storyteller-header-controls');
             if (headerRow) {
-                const graphBtn = headerRow.createEl('button', { cls: 'storyteller-header-secondary-btn', text: 'Scene graph' });
+                const graphBtn = headerRow.createEl('button', { cls: 'storyteller-header-secondary-btn', text: t('sceneGraph') });
                 setIcon(graphBtn.createSpan(), 'git-branch');
                 graphBtn.addEventListener('click', () => {
                     void this.plugin.activateSceneGraphView();
@@ -5582,34 +5389,6 @@ export class DashboardView extends ItemView {
 
             await this.renderCampaignList(container);
         });
-        // Same deal here. Controller path is the real one now.
-        return;
-        /*
-        container.empty();
-
-        this.renderHeaderControls(container, 'Campaign', async (filter: string) => {
-            this.currentFilter = filter;
-            await this.renderCampaignList(container);
-        }, () => {
-            import('../modals/CampaignSessionModal').then(({ CampaignSessionModal }) => {
-                new CampaignSessionModal(this.app, this.plugin, async (session) => {
-                    this.queueDashboardRefresh('campaign-session-created-or-updated');
-                }).open();
-            });
-        }, 'New Session');
-
-        // Scene graph secondary button — inject into header after render
-        const headerRow = container.querySelector('.storyteller-header-controls') as HTMLElement | null;
-        if (headerRow) {
-            const graphBtn = headerRow!.createEl('button', { cls: 'storyteller-header-secondary-btn', text: 'Scene Graph' });
-            setIcon(graphBtn.createSpan(), 'git-branch');
-            graphBtn.addEventListener('click', () => {
-                this.plugin.activateSceneGraphView();
-            });
-        }
-
-        await this.renderCampaignList(container);
-        */
     }
 
     private async renderCampaignList(container: HTMLElement): Promise<void> {
@@ -5628,7 +5407,7 @@ export class DashboardView extends ItemView {
         const listContainer = container.createDiv('storyteller-list-container');
 
         if (filtered.length === 0) {
-            listContainer.createEl('p', { text: 'No sessions found. Click "new session" to start a campaign.' });
+            listContainer.createEl('p', { text: t('noSessionsFound') });
             return;
         }
 
@@ -5646,13 +5425,13 @@ export class DashboardView extends ItemView {
             titleRow.createSpan({ cls: `storyteller-meta-badge storyteller-campaign-status-${statusSlug}`, text: sess.status ?? 'active' });
 
             const extraEl = infoEl.createDiv('storyteller-list-item-extra');
-            if (sess.currentSceneName) extraEl.createSpan({ cls: 'storyteller-meta-badge', text: `Scene: ${sess.currentSceneName}` });
-            if (sess.partyCharacterNames?.length) extraEl.createSpan({ cls: 'storyteller-meta-badge', text: `Party: ${sess.partyCharacterNames.join(', ')}` });
+            if (sess.currentSceneName) extraEl.createSpan({ cls: 'storyteller-meta-badge', text: t('sessionSceneLabel', sess.currentSceneName) });
+            if (sess.partyCharacterNames?.length) extraEl.createSpan({ cls: 'storyteller-meta-badge', text: t('sessionPartyLabel', sess.partyCharacterNames.join(', ')) });
             if (sess.modified) extraEl.createSpan({ cls: 'storyteller-meta-badge', text: new Date(sess.modified).toLocaleDateString() });
 
             const actionsEl = itemEl.createDiv('storyteller-list-item-actions');
 
-            const resumeBtn = actionsEl.createEl('button', { cls: 'storyteller-list-item-btn mod-cta', text: 'Resume' });
+            const resumeBtn = actionsEl.createEl('button', { cls: 'storyteller-list-item-btn mod-cta', text: t('resume') });
             resumeBtn.addEventListener('click', () => {
                 void import('../views/CampaignView').then(({ VIEW_TYPE_CAMPAIGN }) => {
                     void this.plugin.activateCampaignView(sess);
@@ -5662,7 +5441,7 @@ export class DashboardView extends ItemView {
             if (sess.filePath) {
                 const openBtn = actionsEl.createEl('button', { cls: 'storyteller-list-item-btn' });
                 setIcon(openBtn, 'file-text');
-                openBtn.setAttribute('aria-label', 'Open session note');
+                openBtn.setAttribute('aria-label', t('openSessionNote'));
                 openBtn.addEventListener('click', () => {
                     const file = this.app.vault.getAbstractFileByPath(sess.filePath!);
                     if (file) void this.app.workspace.openLinkText(file.name, '', true);
@@ -5670,11 +5449,11 @@ export class DashboardView extends ItemView {
 
                 const delBtn = actionsEl.createEl('button', { cls: 'storyteller-list-item-btn mod-warning' });
                 setIcon(delBtn, 'trash');
-                delBtn.setAttribute('aria-label', 'Delete session');
+                delBtn.setAttribute('aria-label', t('deleteSession'));
                 delBtn.addEventListener('click', () => { void (async () => {
                     if (sess.filePath) {
                         await this.mutationRunner.runDelete({
-                            confirmMessage: `Delete session "${sess.name}"?`,
+                            confirmMessage: t('deleteSessionConfirm', sess.name),
                             action: async () => {
                                 await this.plugin.deleteSession(sess.filePath!);
                             },

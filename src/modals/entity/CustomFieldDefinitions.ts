@@ -20,6 +20,7 @@
  */
 
 import { EntityType, getWhitelistKeys, WIKI_LINK_ARRAY_FIELDS, WIKI_LINK_SCALAR_FIELDS } from '../../yaml/EntitySections';
+import { t } from '../../i18n/strings';
 
 export const CUSTOM_FIELD_TYPES = ['text', 'textarea', 'number', 'list', 'link', 'links'] as const;
 export type CustomFieldType = (typeof CUSTOM_FIELD_TYPES)[number];
@@ -35,29 +36,29 @@ export interface CustomFieldDefinition {
 }
 
 export const CUSTOM_FIELD_TYPE_LABELS: Record<CustomFieldType, string> = {
-    text: 'Text',
-    textarea: 'Long text (keeps line breaks)',
+    get text() { return t('customFieldDefinitionsText'); },
+    get textarea() { return t('customFieldDefinitionsLongTextKeepsLineBreaks'); },
     number: 'Number',
-    list: 'List of text',
-    link: 'Link to one entity',
-    links: 'Links to many entities',
+    get list() { return t('customFieldDefinitionsListOfText'); },
+    get link() { return t('customFieldDefinitionsLinkToOneEntity'); },
+    get links() { return t('customFieldDefinitionsLinksToManyEntities'); },
 };
 
 /** Entity types a link field can point at. */
 export const CUSTOM_FIELD_LINK_TARGETS: ReadonlyArray<{ value: EntityType; label: string }> = [
-    { value: 'character', label: 'Character' },
-    { value: 'location', label: 'Location' },
-    { value: 'event', label: 'Event' },
-    { value: 'item', label: 'Item' },
-    { value: 'culture', label: 'Culture' },
-    { value: 'economy', label: 'Economy' },
-    { value: 'magicSystem', label: 'Magic system' },
-    { value: 'compendiumEntry', label: 'Compendium entry' },
-    { value: 'book', label: 'Book' },
-    { value: 'chapter', label: 'Chapter' },
-    { value: 'scene', label: 'Scene' },
-    { value: 'map', label: 'Map' },
-    { value: 'reference', label: 'Reference' },
+    { value: 'character', get label() { return t('customFieldDefinitionsCharacter'); } },
+    { value: 'location', get label() { return t('customFieldDefinitionsLocation'); } },
+    { value: 'event', get label() { return t('customFieldDefinitionsEvent'); } },
+    { value: 'item', get label() { return t('customFieldDefinitionsItem'); } },
+    { value: 'culture', get label() { return t('customFieldDefinitionsCulture'); } },
+    { value: 'economy', get label() { return t('customFieldDefinitionsEconomy'); } },
+    { value: 'magicSystem', get label() { return t('customFieldDefinitionsMagicSystem'); } },
+    { value: 'compendiumEntry', get label() { return t('customFieldDefinitionsCompendiumEntry'); } },
+    { value: 'book', get label() { return t('customFieldDefinitionsBook'); } },
+    { value: 'chapter', get label() { return t('customFieldDefinitionsChapter'); } },
+    { value: 'scene', get label() { return t('customFieldDefinitionsScene'); } },
+    { value: 'map', get label() { return t('customFieldDefinitionsMap'); } },
+    { value: 'reference', get label() { return t('customFieldDefinitionsReference'); } },
 ];
 
 const MAX_KEY_LENGTH = 64;
@@ -108,10 +109,10 @@ export function validateCustomFieldKey(
     sectionFrontmatterFields: readonly string[] = []
 ): string | null {
     const key = rawKey.trim();
-    if (!key) return 'Enter a property name.';
-    if (/[\r\n:]/.test(key)) return 'Property names cannot contain line breaks or colons.';
-    if (key.length > MAX_KEY_LENGTH) return `Keep property names under ${MAX_KEY_LENGTH} characters.`;
-    if (key.startsWith('_')) return 'Property names cannot start with an underscore.';
+    if (!key) return t('customFieldDefinitionsEnterAPropertyName');
+    if (/[\r\n:]/.test(key)) return t('customFieldDefinitionsPropertyNamesCannotContainLine');
+    if (key.length > MAX_KEY_LENGTH) return t('customFieldDefinitionsKeepPropertyNamesUnderCharacters', MAX_KEY_LENGTH);
+    if (key.startsWith('_')) return t('customFieldDefinitionsPropertyNamesCannotStartWith');
 
     const clash = builtInKeyProblem(key, entityType, sectionFrontmatterFields);
     if (clash) return clash;

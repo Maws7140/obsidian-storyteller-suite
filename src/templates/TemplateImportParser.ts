@@ -1,3 +1,4 @@
+import { t } from '../i18n/strings';
 /**
  * Template Import Parser
  * Parses and validates the contents of a user-selected template file.
@@ -69,12 +70,12 @@ export function parseTemplateImportContent(content: string): TemplateImportParse
             return { ok: false, error: 'unsupported template package version' };
         }
         if (parsed.templates.length === 0) {
-            return { ok: false, error: 'the template package contains no templates' };
+            return { ok: false, error: t('templateImportParserNoTemplates') };
         }
         for (const template of parsed.templates) {
             const problem = validateImportedTemplate(template);
             if (problem) {
-                return { ok: false, error: `a template in the package is invalid: ${problem}` };
+                return { ok: false, error: t('templateImportParserPackageInvalid', problem) };
             }
         }
         return {
@@ -87,7 +88,7 @@ export function parseTemplateImportContent(content: string): TemplateImportParse
     if ('template' in parsed) {
         const problem = validateImportedTemplate(parsed.template);
         if (problem) {
-            return { ok: false, error: `the template is invalid: ${problem}` };
+            return { ok: false, error: t('templateImportParserTemplateInvalid', problem) };
         }
         const data = parsed as unknown as TemplateExportData;
         return {

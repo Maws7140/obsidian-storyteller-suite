@@ -9,26 +9,26 @@ export type EditStoryModalSubmitCallback = (name: string, description?: string, 
 
 /** The folder settings a story can override, in the order they are shown. */
 const FOLDER_OVERRIDE_FIELDS: Array<{ key: keyof StoryFolderOverrides; label: string; defaultLeaf?: string }> = [
-    { key: 'storyRootFolderTemplate', label: 'Story root' },
-    { key: 'characterFolderPath', label: 'Characters', defaultLeaf: 'Characters' },
-    { key: 'locationFolderPath', label: 'Locations', defaultLeaf: 'Locations' },
-    { key: 'eventFolderPath', label: 'Events', defaultLeaf: 'Events' },
-    { key: 'itemFolderPath', label: 'Items', defaultLeaf: 'Items' },
-    { key: 'referenceFolderPath', label: 'References', defaultLeaf: 'References' },
-    { key: 'chapterFolderPath', label: 'Chapters', defaultLeaf: 'Chapters' },
-    { key: 'sceneFolderPath', label: 'Scenes', defaultLeaf: 'Scenes' },
-    { key: 'mapFolderPath', label: 'Maps', defaultLeaf: 'Maps' },
-    { key: 'cultureFolderPath', label: 'Cultures', defaultLeaf: 'Cultures' },
-    { key: 'factionFolderPath', label: 'Factions', defaultLeaf: 'Factions' },
-    { key: 'economyFolderPath', label: 'Economies', defaultLeaf: 'Economies' },
-    { key: 'magicSystemFolderPath', label: 'Magic systems', defaultLeaf: 'MagicSystems' },
-    { key: 'groupFolderPath', label: 'Groups', defaultLeaf: 'Groups' },
-    { key: 'compendiumFolderPath', label: 'Compendium', defaultLeaf: 'Compendium' },
-    { key: 'bookFolderPath', label: 'Books', defaultLeaf: 'Books' },
-    { key: 'sessionsFolderPath', label: 'Sessions', defaultLeaf: 'Sessions' },
-    { key: 'eraFolderPath', label: 'Eras', defaultLeaf: 'Eras' },
-    { key: 'trackFolderPath', label: 'Tracks', defaultLeaf: 'Tracks' },
-    { key: 'branchFolderPath', label: 'Branches', defaultLeaf: 'Branches' },
+    { key: 'storyRootFolderTemplate', get label() { return t('editStoryModalStoryRoot'); } },
+    { key: 'characterFolderPath', get label() { return t('editStoryModalCharacters'); }, defaultLeaf: 'Characters' },
+    { key: 'locationFolderPath', get label() { return t('editStoryModalLocations'); }, defaultLeaf: 'Locations' },
+    { key: 'eventFolderPath', get label() { return t('editStoryModalEvents'); }, defaultLeaf: 'Events' },
+    { key: 'itemFolderPath', get label() { return t('editStoryModalItems'); }, defaultLeaf: 'Items' },
+    { key: 'referenceFolderPath', get label() { return t('editStoryModalReferences'); }, defaultLeaf: 'References' },
+    { key: 'chapterFolderPath', get label() { return t('editStoryModalChapters'); }, defaultLeaf: 'Chapters' },
+    { key: 'sceneFolderPath', get label() { return t('editStoryModalScenes'); }, defaultLeaf: 'Scenes' },
+    { key: 'mapFolderPath', get label() { return t('editStoryModalMaps'); }, defaultLeaf: 'Maps' },
+    { key: 'cultureFolderPath', get label() { return t('editStoryModalCultures'); }, defaultLeaf: 'Cultures' },
+    { key: 'factionFolderPath', get label() { return t('editStoryModalFactions'); }, defaultLeaf: 'Factions' },
+    { key: 'economyFolderPath', get label() { return t('editStoryModalEconomies'); }, defaultLeaf: 'Economies' },
+    { key: 'magicSystemFolderPath', get label() { return t('editStoryModalMagicSystems'); }, defaultLeaf: 'MagicSystems' },
+    { key: 'groupFolderPath', get label() { return t('editStoryModalGroups'); }, defaultLeaf: 'Groups' },
+    { key: 'compendiumFolderPath', get label() { return t('editStoryModalCompendium'); }, defaultLeaf: 'Compendium' },
+    { key: 'bookFolderPath', get label() { return t('editStoryModalBooks'); }, defaultLeaf: 'Books' },
+    { key: 'sessionsFolderPath', get label() { return t('editStoryModalSessions'); }, defaultLeaf: 'Sessions' },
+    { key: 'eraFolderPath', get label() { return t('editStoryModalEras'); }, defaultLeaf: 'Eras' },
+    { key: 'trackFolderPath', get label() { return t('editStoryModalTracks'); }, defaultLeaf: 'Tracks' },
+    { key: 'branchFolderPath', get label() { return t('editStoryModalBranches'); }, defaultLeaf: 'Branches' },
 ];
 
 export class EditStoryModal extends Modal {
@@ -122,8 +122,8 @@ export class EditStoryModal extends Modal {
      */
     private renderFolderOverrides(contentEl: HTMLElement) {
         const header = new Setting(contentEl)
-            .setName('Folders')
-            .setDesc('Override where this story keeps its notes. Leave a field blank to use the vault-wide setting. Changing a path points the plugin at the new folder; it does not move notes that are already filed, so move them yourself if the folder already has contents.')
+            .setName(t('editStoryModalFolders'))
+            .setDesc(t('editStoryModalOverrideWhereThisStoryKeeps'))
             .setHeading();
 
         const body = contentEl.createDiv('storyteller-story-folder-overrides');
@@ -140,7 +140,7 @@ export class EditStoryModal extends Modal {
         if (!this.plugin.settings.enableCustomEntityFolders) {
             body.createEl('p', {
                 cls: 'setting-item-description',
-                text: 'Custom entity folders are off, so these overrides are saved but not applied. To use them, enable custom entity folders in the folders tab.',
+                text: t('editStoryModalCustomEntityFoldersAreOff'),
             });
         }
 
@@ -148,7 +148,7 @@ export class EditStoryModal extends Modal {
             const inherited = this.inheritedValueFor(field);
             new Setting(body)
                 .setName(field.label)
-                .setDesc(`Inherits: ${inherited}`)
+                .setDesc(t('editStoryModalInherits0', inherited))
                 .addText(text => {
                     text.setPlaceholder(inherited)
                         .setValue(this.folderOverrides[field.key] || '')

@@ -1,5 +1,6 @@
 import { App, Modal, Setting } from 'obsidian';
 import type { TimelineExportView } from '../utils/NativeTimelineRenderer';
+import { t } from '../i18n/strings';
 
 export interface TimelineImageExportChoice {
     view: TimelineExportView;
@@ -8,10 +9,10 @@ export interface TimelineImageExportChoice {
 }
 
 const VIEW_LABELS: ReadonlyArray<{ view: TimelineExportView; label: string }> = [
-    { view: 'chronology', label: 'Chronology' },
-    { view: 'timeline', label: 'Timeline' },
-    { view: 'gantt', label: 'Gantt' },
-    { view: 'calendar', label: 'Calendar' },
+    { view: 'chronology', get label() { return t('timelineImageExportModalChronology'); } },
+    { view: 'timeline', get label() { return t('timelineImageExportModalTimeline'); } },
+    { view: 'gantt', get label() { return t('timelineImageExportModalGantt'); } },
+    { view: 'calendar', get label() { return t('timelineImageExportModalCalendar'); } },
 ];
 
 /** Pick which timeline view to save as an image, how much of it, and the file type. */
@@ -26,11 +27,11 @@ export class TimelineImageExportModal extends Modal {
     onOpen(): void {
         const { contentEl } = this;
         contentEl.empty();
-        this.setTitle('Export timeline image');
+        this.setTitle(t('timelineImageExportModalExportTimelineImage'));
 
         new Setting(contentEl)
-            .setName('View')
-            .setDesc('Any view can be exported, not only the one on screen.')
+            .setName(t('view'))
+            .setDesc(t('timelineImageExportModalAnyViewCanBeExported'))
             .addDropdown(dropdown => {
                 for (const { view, label } of VIEW_LABELS) dropdown.addOption(view, label);
                 dropdown.setValue(this.choice.view);
@@ -38,27 +39,27 @@ export class TimelineImageExportModal extends Modal {
             });
 
         new Setting(contentEl)
-            .setName('Range')
-            .setDesc('Calendar exports the month on screen, or every month with events.')
+            .setName(t('timelineImageExportModalRange'))
+            .setDesc(t('timelineImageExportModalCalendarExportsTheMonthOn'))
             .addDropdown(dropdown => {
-                dropdown.addOption('view', 'What is in view now');
-                dropdown.addOption('full', 'Every event');
+                dropdown.addOption('view', t('timelineImageExportModalWhatIsInViewNow'));
+                dropdown.addOption('full', t('timelineImageExportModalEveryEvent'));
                 dropdown.setValue(this.choice.scope);
                 dropdown.onChange(value => { this.choice.scope = value === 'full' ? 'full' : 'view'; });
             });
 
         new Setting(contentEl)
-            .setName('Format')
+            .setName(t('timelineImageExportModalFormat'))
             .addDropdown(dropdown => {
-                dropdown.addOption('png', 'PNG');
-                dropdown.addOption('jpg', 'JPG');
+                dropdown.addOption('png', t('timelineImageExportModalPng'));
+                dropdown.addOption('jpg', t('timelineImageExportModalJpg'));
                 dropdown.setValue(this.choice.format);
                 dropdown.onChange(value => { this.choice.format = value === 'jpg' ? 'jpg' : 'png'; });
             });
 
         new Setting(contentEl)
-            .addButton(button => button.setButtonText('Cancel').onClick(() => this.close()))
-            .addButton(button => button.setButtonText('Export').setCta().onClick(() => {
+            .addButton(button => button.setButtonText(t('cancel')).onClick(() => this.close()))
+            .addButton(button => button.setButtonText(t('export')).setCta().onClick(() => {
                 this.close();
                 this.onExport({ ...this.choice });
             }));

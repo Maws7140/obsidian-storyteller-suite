@@ -74,8 +74,9 @@ export class LinkSuggestionsModal extends Modal {
         for (const suggestion of this.suggestions) {
             const arrow = suggestion.direction === 'mutual' ? '↔' : '→';
             const kindLabel = t(suggestion.kind);
-            const description = suggestion.label
-                ? `${kindLabel} · ${suggestion.label} — ${suggestion.detail}`
+            const label = suggestion.labelDisplay ?? suggestion.label;
+            const description = label
+                ? `${kindLabel} · ${label} — ${suggestion.detail}`
                 : `${kindLabel} — ${suggestion.detail}`;
             const pending = this.pendingKeys.has(suggestion.key);
             new Setting(this.listEl)
@@ -119,7 +120,7 @@ export class LinkSuggestionsModal extends Modal {
     private async writeAcceptedLink(suggestion: LinkSuggestion): Promise<void> {
         const characters = await this.plugin.listCharacters();
         const source = characters.find(c => c.name === suggestion.source);
-        if (!source) throw new Error(`Source character not found: ${suggestion.source}`);
+        if (!source) throw new Error(t('linkSuggestionsModalSourceCharacterNotFound', suggestion.source));
         const incoming = connectionForSuggestion(suggestion);
         const existing = parseTypedRelationships(source.connections ?? []);
         if (existing.some(rel => sameConnection(rel, incoming))) return;

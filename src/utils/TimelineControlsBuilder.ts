@@ -3,6 +3,7 @@
 
 import { setIcon, Menu, Notice, Setting, DropdownComponent } from 'obsidian';
 import { t } from '../i18n/strings';
+import { themeDisplayName } from '../calendar/themes';
 import StorytellerSuitePlugin from '../main';
 import { TimelineRenderer } from './NativeTimelineRenderer';
 import { TimelineUIState, TimelineGroupMode, Event, Story } from '../types';
@@ -60,9 +61,9 @@ export interface DisplayMenuExtras {
 }
 
 const DENSITY_PRESETS = [
-    { key: 'compact', value: 30, label: 'Compact rows' },
-    { key: 'balanced', value: 50, label: 'Balanced rows' },
-    { key: 'spacious', value: 70, label: 'Spacious rows' }
+    { key: 'compact', value: 30, get label() { return t('timelineControlsBuilderCompactRows'); } },
+    { key: 'balanced', value: 50, get label() { return t('timelineControlsBuilderBalancedRows'); } },
+    { key: 'spacious', value: 70, get label() { return t('timelineControlsBuilderSpaciousRows'); } }
 ] as const;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -80,12 +81,12 @@ export function createTimelineThemeDropdown(plugin: StorytellerSuitePlugin, cont
     const registry = new CalendarRegistry(plugin);
     const dropdown = new DropdownComponent(container);
     dropdown.selectEl.addClass('storyteller-theme-select');
-    dropdown.selectEl.setAttr('aria-label', 'Timeline theme');
+    dropdown.selectEl.setAttr('aria-label', t('settingsTimelineTheme'));
     const populate = () => {
         dropdown.selectEl.empty();
-        registry.listThemes().forEach(theme => { dropdown.addOption(theme.id, theme.name); });
-        dropdown.addOption(EDIT_THEME_OPTION, 'Edit theme…');
-        dropdown.addOption(MANAGE_THEMES_OPTION, 'Manage themes…');
+        registry.listThemes().forEach(theme => { dropdown.addOption(theme.id, themeDisplayName(theme)); });
+        dropdown.addOption(EDIT_THEME_OPTION, t('timelineControlsBuilderEditTheme'));
+        dropdown.addOption(MANAGE_THEMES_OPTION, t('timelineControlsBuilderManageThemes'));
         dropdown.setValue(registry.getActiveTheme().id);
     };
     populate();
@@ -234,8 +235,8 @@ export class TimelineControlsBuilder {
         const btn = container.createEl('button', {
             cls: `clickable-icon storyteller-toolbar-btn storyteller-orientation-toggle${this.state.timelineOrientation === 'vertical' ? ' is-active' : ''}`,
             attr: {
-                'aria-label': this.state.timelineOrientation === 'vertical' ? 'Use horizontal timeline' : 'Use vertical timeline',
-                'title': this.state.timelineOrientation === 'vertical' ? 'Horizontal timeline' : 'Vertical timeline'
+                'aria-label': this.state.timelineOrientation === 'vertical' ? t('timelineControlsBuilderUseHorizontalTimeline') : t('timelineControlsBuilderUseVerticalTimeline'),
+                'title': this.state.timelineOrientation === 'vertical' ? t('timelineControlsBuilderHorizontalTimeline') : t('timelineControlsBuilderVerticalTimeline')
             }
         });
         const sync = () => {
@@ -277,7 +278,7 @@ export class TimelineControlsBuilder {
         const groupingContainer = container.createDiv('storyteller-grouping-container');
         const select = groupingContainer.createEl('select', {
             cls: 'dropdown storyteller-grouping-select',
-            attr: { 'aria-label': 'Grouping mode' }
+            attr: { 'aria-label': t('timelineControlsBuilderGroupingMode') }
         });
 
         [
@@ -285,10 +286,10 @@ export class TimelineControlsBuilder {
             { value: 'location', label: t('byLocation') },
             { value: 'group', label: t('byGroup') },
             { value: 'character', label: t('byCharacter') },
-            { value: 'track', label: 'By Track' },
-            { value: 'item', label: 'By Item' },
-            { value: 'culture', label: 'By Culture' },
-            { value: 'magicSystem', label: 'By Magic System' }
+            { value: 'track', label: t('timelineControlsBuilderByTrack') },
+            { value: 'item', label: t('timelineControlsBuilderByItem') },
+            { value: 'culture', label: t('timelineControlsBuilderByCulture') },
+            { value: 'magicSystem', label: t('timelineControlsBuilderByMagicSystem') }
         ].forEach(opt => {
             const option = select.createEl('option', { value: opt.value, text: opt.label });
             if (opt.value === this.state.groupMode) {
@@ -325,7 +326,7 @@ export class TimelineControlsBuilder {
     createZoomInButton(container: HTMLElement): HTMLButtonElement {
         const btn = container.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
-            attr: { 'aria-label': 'Zoom in', 'title': 'Zoom in' }
+            attr: { 'aria-label': t('timelineControlsBuilderZoomIn'), 'title': t('timelineControlsBuilderZoomIn') }
         });
         setIcon(btn, 'zoom-in');
         btn.addEventListener('click', () => this.callbacks.getRenderer()?.zoomBy(0.25));
@@ -336,7 +337,7 @@ export class TimelineControlsBuilder {
     createZoomOutButton(container: HTMLElement): HTMLButtonElement {
         const btn = container.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
-            attr: { 'aria-label': 'Zoom out', 'title': 'Zoom out' }
+            attr: { 'aria-label': t('timelineControlsBuilderZoomOut'), 'title': t('timelineControlsBuilderZoomOut') }
         });
         setIcon(btn, 'zoom-out');
         btn.addEventListener('click', () => this.callbacks.getRenderer()?.zoomBy(4));
@@ -351,8 +352,8 @@ export class TimelineControlsBuilder {
         const btn = container.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
             attr: {
-                'aria-label': 'Fit visible groups',
-                'title': 'Fit visible groups'
+                'aria-label': t('timelineControlsBuilderFitVisibleGroups'),
+                'title': t('timelineControlsBuilderFitVisibleGroups')
             }
         });
         setIcon(btn, 'rows-3');
@@ -415,8 +416,8 @@ export class TimelineControlsBuilder {
     private promptStoryToday(story: Story, onSet: () => void): void {
         const calendar = new CalendarRegistry(this.plugin).calendarFor(story);
         new PromptModal(this.plugin.app, {
-            title: `Today in ${story.name}`,
-            label: `A date in ${calendar.name}. Leave blank for the default today.`,
+            title: t('timelineControlsBuilderTodayIn0', story.name),
+            label: t('timelineControlsBuilderADateIn0Leave', calendar.name),
             defaultValue: story.customToday ?? '',
             validator: value => todayTextProblem(value, calendar),
             onSubmit: value => { void this.plugin.setStoryToday(story.id, value).then(onSet); },
@@ -446,7 +447,7 @@ export class TimelineControlsBuilder {
 
         const sync = () => {
             const on = this.state.editMode;
-            label.setText(on ? 'Editing' : 'Edit');
+            label.setText(on ? t('timelineControlsBuilderEditing') : t('edit'));
             btn.toggleClass('is-active', on);
             btn.setAttribute('aria-pressed', String(on));
         };
@@ -469,8 +470,8 @@ export class TimelineControlsBuilder {
         const btn = container.createEl('button', {
             cls: `clickable-icon storyteller-toolbar-btn${this.state.narrativeOrder ? ' is-active' : ''}`,
             attr: {
-                'aria-label': 'Toggle narrative order',
-                'title': this.state.narrativeOrder ? 'Show chronological order' : 'Show narrative order'
+                'aria-label': t('timelineControlsBuilderToggleNarrativeOrder'),
+                'title': this.state.narrativeOrder ? t('timelineControlsBuilderShowChronologicalOrder') : t('timelineControlsBuilderShowNarrativeOrder')
             }
         });
         setIcon(btn, 'book-open');
@@ -478,7 +479,7 @@ export class TimelineControlsBuilder {
         btn.addEventListener('click', () => {
             this.state.narrativeOrder = !this.state.narrativeOrder;
             btn.toggleClass('is-active', this.state.narrativeOrder);
-            btn.setAttribute('title', this.state.narrativeOrder ? 'Show chronological order' : 'Show narrative order');
+            btn.setAttribute('title', this.state.narrativeOrder ? t('timelineControlsBuilderShowChronologicalOrder') : t('timelineControlsBuilderShowNarrativeOrder'));
             this.callbacks.getRenderer()?.setNarrativeOrder(this.state.narrativeOrder);
         });
 
@@ -492,8 +493,8 @@ export class TimelineControlsBuilder {
         const btn = container.createEl('button', {
             cls: `clickable-icon storyteller-toolbar-btn${this.state.showEras ? ' is-active' : ''}`,
             attr: {
-                'aria-label': 'Toggle era backgrounds',
-                'title': this.state.showEras ? 'Hide era backgrounds' : 'Show era backgrounds'
+                'aria-label': t('timelineControlsBuilderToggleEraBackgrounds'),
+                'title': this.state.showEras ? t('timelineControlsBuilderHideEraBackgrounds') : t('timelineControlsBuilderShowEraBackgrounds')
             }
         });
         setIcon(btn, 'layers');
@@ -501,7 +502,7 @@ export class TimelineControlsBuilder {
         btn.addEventListener('click', () => {
             this.state.showEras = !this.state.showEras;
             btn.toggleClass('is-active', this.state.showEras);
-            btn.setAttribute('title', this.state.showEras ? 'Hide era backgrounds' : 'Show era backgrounds');
+            btn.setAttribute('title', this.state.showEras ? t('timelineControlsBuilderHideEraBackgrounds') : t('timelineControlsBuilderShowEraBackgrounds'));
             this.callbacks.getRenderer()?.setShowEras(this.state.showEras);
         });
 
@@ -515,10 +516,10 @@ export class TimelineControlsBuilder {
     createNewEventButton(container: HTMLElement): HTMLButtonElement {
         const btn = container.createEl('button', {
             cls: 'storyteller-toolbar-btn-labelled',
-            attr: { 'aria-label': 'Create a new event', 'title': 'Create a new event' }
+            attr: { 'aria-label': t('timelineBlockExtensionCreateANewEvent'), 'title': t('timelineBlockExtensionCreateANewEvent') }
         });
         setIcon(btn.createSpan('storyteller-toolbar-btn-icon'), 'calendar-plus');
-        btn.createSpan({ cls: 'storyteller-toolbar-btn-text', text: 'New event' });
+        btn.createSpan({ cls: 'storyteller-toolbar-btn-text', text: t('timelineBlockExtensionNewEvent') });
         btn.addEventListener('click', () => {
             const renderer = this.callbacks.getRenderer();
             void openNewEventModal(this.plugin, {
@@ -561,13 +562,13 @@ export class TimelineControlsBuilder {
         const wrapper = container.createDiv('storyteller-view-mode-controls');
         const group = wrapper.createDiv('storyteller-segment');
         group.setAttribute('role', 'radiogroup');
-        group.setAttribute('aria-label', 'Timeline view');
+        group.setAttribute('aria-label', t('timelineControlsBuilderTimelineView'));
 
         const modes: { id: TimelineViewMode; label: string; icon: string; hint: string }[] = [
-            { id: 'chronology', label: 'Chronology', icon: 'list-tree', hint: 'Original grouped chronological lanes' },
-            { id: 'timeline', label: 'Timeline', icon: 'git-branch', hint: 'Card timeline with horizontal or vertical orientation' },
-            { id: 'gantt', label: 'Gantt', icon: 'align-left', hint: 'Durations as bars, with dependencies' },
-            { id: 'calendar', label: 'Calendar', icon: 'calendar', hint: 'Month grid in the story calendar' }
+            { id: 'chronology', label: t('timelineControlsBuilderChronology'), icon: 'list-tree', hint: t('timelineControlsBuilderOriginalGroupedChronologicalLanes') },
+            { id: 'timeline', label: t('timeline'), icon: 'git-branch', hint: t('timelineControlsBuilderCardTimelineWithHorizontalOr') },
+            { id: 'gantt', label: t('timelineControlsBuilderGantt'), icon: 'align-left', hint: t('timelineControlsBuilderDurationsAsBarsWithDependencies') },
+            { id: 'calendar', label: t('timelineControlsBuilderCalendar'), icon: 'calendar', hint: t('timelineControlsBuilderMonthGridInTheStory') }
         ];
 
         const current = (): TimelineViewMode => timelineViewMode(this.state);
@@ -586,12 +587,12 @@ export class TimelineControlsBuilder {
 
         const orientation = wrapper.createDiv('storyteller-segment storyteller-timeline-orientation-segment');
         orientation.setAttribute('role', 'radiogroup');
-        orientation.setAttribute('aria-label', 'Timeline orientation');
+        orientation.setAttribute('aria-label', t('timelineControlsBuilderTimelineOrientation'));
         const orientationButtons = (['horizontal', 'vertical'] as const).map(value => {
             const label = value === 'horizontal' ? 'Horizontal' : 'Vertical';
             const btn = orientation.createEl('button', {
                 cls: 'storyteller-segment-btn',
-                attr: { role: 'radio', title: `${label} timeline`, 'aria-label': label }
+                attr: { role: 'radio', title: t('timelineControlsBuilder0Timeline', label), 'aria-label': label }
             });
             const icon = btn.createSpan('storyteller-segment-icon');
             setIcon(icon, value === 'horizontal' ? 'move-horizontal' : 'move-vertical');
@@ -611,10 +612,10 @@ export class TimelineControlsBuilder {
         // or image, with the details on hover.
         const minimal = wrapper.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn storyteller-minimal-toggle',
-            attr: { 'aria-label': 'Minimal timeline: icons only, details on hover', title: 'Minimal: icons only, details on hover' }
+            attr: { 'aria-label': t('timelineControlsBuilderMinimalTimelineIconsOnlyDetails'), title: t('timelineControlsBuilderMinimalIconsOnlyDetailsOn') }
         });
         setIcon(minimal.createSpan('storyteller-segment-icon'), 'circle-dot');
-        minimal.createSpan({ cls: 'storyteller-segment-label', text: 'Minimal' });
+        minimal.createSpan({ cls: 'storyteller-segment-label', text: t('timelineControlsBuilderMinimal') });
         minimal.addEventListener('click', () => {
             if (this.state.ganttMode || this.state.timelineLayout !== 'timeline') return;
             this.state.minimal = !this.state.minimal;
@@ -692,7 +693,7 @@ export class TimelineControlsBuilder {
 
         const out = group.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
-            attr: { 'aria-label': 'Zoom out', 'title': 'Show more time' }
+            attr: { 'aria-label': t('timelineControlsBuilderZoomOut'), 'title': t('timelineControlsBuilderShowMoreTime') }
         });
         setIcon(out, 'zoom-out');
         out.addEventListener('click', () => {
@@ -702,7 +703,7 @@ export class TimelineControlsBuilder {
 
         const readout = group.createEl('button', {
             cls: 'storyteller-zoom-readout',
-            attr: { 'aria-label': 'Time on screen', 'aria-haspopup': 'menu', 'title': 'Jump to a span' }
+            attr: { 'aria-label': t('timelineControlsBuilderTimeOnScreen'), 'aria-haspopup': 'menu', 'title': t('timelineControlsBuilderJumpToASpan') }
         });
         this.zoomReadoutEl = readout.createSpan({ cls: 'storyteller-zoom-readout-text' });
         const caret = readout.createSpan('storyteller-toolbar-caret');
@@ -712,21 +713,21 @@ export class TimelineControlsBuilder {
             const renderer = this.callbacks.getRenderer();
             const jump = (apply: () => void) => { apply(); this.updateZoomReadout(); };
             const menu = new Menu();
-            menu.addItem(item => item.setTitle('Fit every event').setIcon('maximize-2')
+            menu.addItem(item => item.setTitle(t('timelineControlsBuilderFitEveryEvent')).setIcon('maximize-2')
                 .onClick(() => jump(() => renderer?.fitToView())));
             menu.addSeparator();
-            menu.addItem(item => item.setTitle('Show a decade').setIcon('calendar-range')
+            menu.addItem(item => item.setTitle(t('timelineControlsBuilderShowADecade')).setIcon('calendar-range')
                 .onClick(() => jump(() => renderer?.zoomPresetYears(10))));
-            menu.addItem(item => item.setTitle('Show a century').setIcon('calendar-range')
+            menu.addItem(item => item.setTitle(t('timelineControlsBuilderShowACentury')).setIcon('calendar-range')
                 .onClick(() => jump(() => renderer?.zoomPresetYears(100))));
-            menu.addItem(item => item.setTitle('Jump to today').setIcon('calendar-clock')
+            menu.addItem(item => item.setTitle(t('timelineControlsBuilderJumpToToday')).setIcon('calendar-clock')
                 .onClick(() => jump(() => renderer?.moveToToday())));
             const story = this.plugin.getActiveStory();
             if (story) {
-                menu.addItem(item => item.setTitle('Set today for this story…').setIcon('pencil')
+                menu.addItem(item => item.setTitle(t('timelineControlsBuilderSetTodayForThisStory')).setIcon('pencil')
                     .onClick(() => this.promptStoryToday(story, () => jump(() => this.callbacks.getRenderer()?.moveToToday()))));
                 if (story.customToday) {
-                    menu.addItem(item => item.setTitle('Use the default today').setIcon('rotate-ccw')
+                    menu.addItem(item => item.setTitle(t('settingsUseDefaultToday')).setIcon('rotate-ccw')
                         .onClick(() => { void this.plugin.setStoryToday(story.id, undefined).then(() => jump(() => this.callbacks.getRenderer()?.moveToToday())); }));
                 }
             }
@@ -735,7 +736,7 @@ export class TimelineControlsBuilder {
 
         const zoomIn = group.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
-            attr: { 'aria-label': 'Zoom in', 'title': 'Show less time' }
+            attr: { 'aria-label': t('timelineControlsBuilderZoomIn'), 'title': t('timelineControlsBuilderShowLessTime') }
         });
         setIcon(zoomIn, 'zoom-in');
         zoomIn.addEventListener('click', () => {
@@ -775,7 +776,7 @@ export class TimelineControlsBuilder {
         });
         const icon = btn.createSpan('storyteller-toolbar-btn-icon');
         setIcon(icon, 'sliders-horizontal');
-        btn.createSpan({ cls: 'storyteller-toolbar-btn-text', text: 'Show' });
+        btn.createSpan({ cls: 'storyteller-toolbar-btn-text', text: t('campaignShow') });
         const badge = btn.createSpan({ cls: 'storyteller-toolbar-badge' });
         const caret = btn.createSpan('storyteller-toolbar-caret');
         setIcon(caret, 'chevron-down');
@@ -784,11 +785,11 @@ export class TimelineControlsBuilder {
         // density change how the same events are arranged, not what is on
         // screen, so folding them into the number would make it mean nothing.
         const layers = () => [
-            { name: 'Era backgrounds', on: this.state.showEras },
-            { name: 'Presence bands', on: this.state.showPresence === true },
-            { name: 'Scenes', on: extras.getShowScenes() },
-            { name: 'Paths not taken', on: extras.getShowPathsNotTaken() },
-            { name: 'Vault notes', on: extras.getShowWatchedNotes() }
+            { name: t('timelineControlsBuilderEraBackgrounds'), on: this.state.showEras },
+            { name: t('timelineControlsBuilderPresenceBands'), on: this.state.showPresence === true },
+            { name: t('scenes'), on: extras.getShowScenes() },
+            { name: t('timelineControlsBuilderPathsNotTaken'), on: extras.getShowPathsNotTaken() },
+            { name: t('timelineControlsBuilderVaultNotes'), on: extras.getShowWatchedNotes() }
         ];
 
         const syncBadge = () => {
@@ -796,8 +797,8 @@ export class TimelineControlsBuilder {
             badge.setText(String(on.length));
             badge.toggleClass('is-empty', on.length === 0);
             const summary = on.length ? on.map(layer => layer.name).join(', ') : 'no extra layers';
-            btn.setAttribute('aria-label', `Show: ${summary}`);
-            btn.setAttribute('title', `Showing ${summary}`);
+            btn.setAttribute('aria-label', t('timelineControlsBuilderShow0', summary));
+            btn.setAttribute('title', t('timelineControlsBuilderShowing0', summary));
         };
         syncBadge();
 
@@ -812,7 +813,7 @@ export class TimelineControlsBuilder {
                 }));
             };
 
-            check('Era backgrounds', this.state.showEras, () => {
+            check(t('timelineControlsBuilderEraBackgrounds'), this.state.showEras, () => {
                 this.state.showEras = !this.state.showEras;
                 renderer?.setShowEras(this.state.showEras);
             });
@@ -820,7 +821,7 @@ export class TimelineControlsBuilder {
             // the hint carries the condition, because a checked layer that
             // draws nothing reads as broken.
             menu.addItem(item => item
-                .setTitle(this.state.groupMode === 'character' ? 'Presence bands' : 'Presence bands (group by character)')
+                .setTitle(this.state.groupMode === 'character' ? t('timelineControlsBuilderPresenceBands') : t('timelineControlsBuilderPresenceBandsGroupByCharacter'))
                 .setChecked(this.state.showPresence === true)
                 .setDisabled(this.state.groupMode !== 'character')
                 .onClick(() => {
@@ -831,17 +832,17 @@ export class TimelineControlsBuilder {
                 }));
             check('Scenes', extras.getShowScenes(), () => extras.setShowScenes(!extras.getShowScenes()));
             // Choices a campaign passed over, from Campaign mode's scene events.
-            check('Paths not taken', extras.getShowPathsNotTaken(), () => extras.setShowPathsNotTaken(!extras.getShowPathsNotTaken()));
-            check('Vault notes', extras.getShowWatchedNotes(), () => extras.setShowWatchedNotes(!extras.getShowWatchedNotes()));
-            menu.addItem(item => item.setTitle('Manage eras…').setIcon('calendar-range')
+            check(t('timelineControlsBuilderPathsNotTaken'), extras.getShowPathsNotTaken(), () => extras.setShowPathsNotTaken(!extras.getShowPathsNotTaken()));
+            check(t('timelineControlsBuilderVaultNotes'), extras.getShowWatchedNotes(), () => extras.setShowWatchedNotes(!extras.getShowWatchedNotes()));
+            menu.addItem(item => item.setTitle(t('timelineControlsBuilderManageEras')).setIcon('calendar-range')
                 .onClick(() => extras.onManageEras()));
 
             menu.addSeparator();
-            check('Stack overlapping events', this.state.stackEnabled, () => {
+            check(t('timelineControlsBuilderStackOverlappingEvents'), this.state.stackEnabled, () => {
                 this.state.stackEnabled = !this.state.stackEnabled;
                 this.callbacks.onRendererUpdate();
             });
-            check('Narrative order', this.state.narrativeOrder, () => {
+            check(t('timelineControlsBuilderNarrativeOrder'), this.state.narrativeOrder, () => {
                 this.state.narrativeOrder = !this.state.narrativeOrder;
                 renderer?.setNarrativeOrder(this.state.narrativeOrder);
             });
@@ -869,13 +870,13 @@ export class TimelineControlsBuilder {
     createIconsDropdown(container: HTMLElement): HTMLSelectElement {
         const select = container.createEl('select', {
             cls: 'dropdown storyteller-icons-select',
-            attr: { 'aria-label': 'Icons on the timeline' }
+            attr: { 'aria-label': t('timelineControlsBuilderIconsOnTheTimeline') }
         });
         const current = parseTimelineIconMode(this.state.icons) ?? defaultTimelineIconMode(this.plugin.settings.timelineShowIcons);
         [
-            { value: 'off', label: 'Off' },
-            { value: 'icons', label: 'Icons' },
-            { value: 'images', label: 'Icons and images' }
+            { value: 'off', label: t('timelineControlsBuilderOff') },
+            { value: 'icons', label: t('iconPickerModalIcons') },
+            { value: 'images', label: t('timelineControlsBuilderIconsAndImages') }
         ].forEach(opt => {
             const option = select.createEl('option', { value: opt.value, text: opt.label });
             if (opt.value === current) option.selected = true;
@@ -894,9 +895,9 @@ export class TimelineControlsBuilder {
      */
     createDensityPresetButton(container: HTMLElement): HTMLButtonElement {
         const presets = [
-            { key: 'compact', value: 30, label: 'Compact density' },
-            { key: 'balanced', value: 50, label: 'Balanced density' },
-            { key: 'spacious', value: 70, label: 'Spacious density' }
+            { key: 'compact', value: 30, label: t('timelineControlsBuilderCompactDensity') },
+            { key: 'balanced', value: 50, label: t('timelineControlsBuilderBalancedDensity') },
+            { key: 'spacious', value: 70, label: t('timelineControlsBuilderSpaciousDensity') }
         ];
         const nearest = presets.reduce((best, p) => Math.abs(p.value - this.state.density) < Math.abs(best.value - this.state.density) ? p : best, presets[1]);
         let idx = presets.findIndex(p => p.key === nearest.key);
@@ -928,7 +929,7 @@ export class TimelineControlsBuilder {
      */
     addStackToggle(setting: Setting): void {
         setting.addToggle(toggle => {
-            toggle.setTooltip('Stack items')
+            toggle.setTooltip(t('timelineControlsBuilderStackItems'))
                 .setValue(this.state.stackEnabled)
                 .onChange(value => {
                     this.state.stackEnabled = value;
@@ -945,8 +946,8 @@ export class TimelineControlsBuilder {
         const btn = container.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
             attr: {
-                'aria-label': t('copyRange') || 'Copy range',
-                'title': t('copyRange') || 'Copy range'
+                'aria-label': t('copyRange'),
+                'title': t('copyRange')
             }
         });
         setIcon(btn, 'copy');
@@ -958,11 +959,11 @@ export class TimelineControlsBuilder {
             try {
                 const range = renderer.getVisibleRange();
                 if (!range) return;
-                const text = `Timeline range: ${range.start.toISOString()} — ${range.end.toISOString()}`;
+                const text = t('timelineControlsBuilderTimelineRange', range.start.toISOString(), range.end.toISOString());
                 void navigator.clipboard?.writeText(text);
                 new Notice(t('copyRange'));
             } catch {
-                new Notice('Could not copy timeline range');
+                new Notice(t('timelineControlsBuilderCouldNotCopyTimelineRange'));
             }
         });
 
@@ -1028,8 +1029,8 @@ export class TimelineControlsBuilder {
         const btn = container.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
             attr: {
-                'aria-label': 'Manage timeline tracks',
-                'title': 'Manage timeline tracks'
+                'aria-label': t('cmdManageTracks'),
+                'title': t('cmdManageTracks')
             }
         });
         setIcon(btn, 'layers-2');
@@ -1057,8 +1058,8 @@ export class TimelineControlsBuilder {
         const btn = container.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
             attr: {
-                'aria-label': 'Manage timeline eras',
-                'title': 'Manage timeline eras & periods'
+                'aria-label': t('timelineControlsBuilderManageTimelineEras'),
+                'title': t('cmdManageEras')
             }
         });
         setIcon(btn, 'calendar-range');
@@ -1078,8 +1079,8 @@ export class TimelineControlsBuilder {
         const btn = container.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
             attr: {
-                'aria-label': 'Check timeline conflicts',
-                'title': 'Detect timeline conflicts'
+                'aria-label': t('timelineControlsBuilderCheckTimelineConflicts'),
+                'title': t('cmdDetectConflicts')
             }
         });
         setIcon(btn, 'alert-triangle');
@@ -1096,9 +1097,9 @@ export class TimelineControlsBuilder {
             const warningCount = conflicts.filter(c => c.severity === 'warning').length;
 
             if (conflicts.length === 0) {
-                new Notice('✓ no timeline conflicts detected');
+                new Notice(t('timelineControlsBuilderNoTimelineConflictsDetected'));
             } else {
-                new Notice(`Found ${errorCount} error(s), ${warningCount} warning(s)`);
+                new Notice(t('timelineControlsBuilderFound0ErrorS1', errorCount, warningCount));
             }
         })(); });
 
@@ -1112,8 +1113,8 @@ export class TimelineControlsBuilder {
         const btn = container.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
             attr: {
-                'aria-label': 'Generate timeline from tags',
-                'title': 'Generate events from tagged notes'
+                'aria-label': t('cmdTimelineFromTags'),
+                'title': t('timelineControlsBuilderGenerateEventsFromTaggedNotes')
             }
         });
         setIcon(btn, 'hash');

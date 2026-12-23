@@ -3,6 +3,7 @@ import type StorytellerSuitePlugin from '../main';
 import type { TimelineFork, Event } from '../types';
 import { EventSuggestModal } from './EventSuggestModal';
 import { setButtonDestructive } from '../utils/ButtonStyles';
+import { t } from '../i18n/strings';
 
 export type TimelineForkModalSubmitCallback = (fork: TimelineFork) => Promise<void>;
 export type TimelineForkModalDeleteCallback = (fork: TimelineFork) => Promise<void>;
@@ -54,27 +55,27 @@ export class TimelineForkModal extends Modal {
         contentEl.empty();
 
         contentEl.createEl('h2', {
-            text: this.isNew ? 'Create Timeline Fork' : `Edit Timeline Fork: ${this.fork.name}`
+            text: this.isNew ? t('timelineForkModalCreateTimelineFork') : t('timelineForkModalEditTimelineFork0', this.fork.name)
         });
 
         // Name
         new Setting(contentEl)
-            .setName('Fork name')
-            .setDesc('Descriptive name for this alternate timeline')
+            .setName(t('timelineForkModalForkName'))
+            .setDesc(t('timelineForkModalDescriptiveNameForThisAlternate'))
             .addText(text => text
-                .setPlaceholder('E.g., "what if the hero died?"')
+                .setPlaceholder(t('timelineForkModalEGWhatIfThe'))
                 .setValue(this.fork.name)
                 .onChange(value => this.fork.name = value)
             );
 
         // Divergence Event (with suggester)
         const divergenceEventSetting = new Setting(contentEl)
-            .setName('Divergence event')
-            .setDesc('The event where this timeline branches from the main timeline');
+            .setName(t('timelineForkModalDivergenceEvent'))
+            .setDesc(t('timelineForkModalTheEventWhereThisTimeline'));
 
         let divergenceEventTextInput: TextComponent | null = null;
         divergenceEventSetting.addText(text => text
-            .setPlaceholder('Select or enter event name...')
+            .setPlaceholder(t('timelineForkModalSelectOrEnterEventName'))
             .setValue(this.fork.divergenceEvent)
             .onChange(value => this.fork.divergenceEvent = value)
             .then(component => {
@@ -83,7 +84,7 @@ export class TimelineForkModal extends Modal {
         );
 
         divergenceEventSetting.addButton(button => button
-            .setButtonText('Select event')
+            .setButtonText(t('eventModalSelectEvent'))
             .onClick(async () => {
                 new EventSuggestModal(
                     this.app,
@@ -99,8 +100,8 @@ export class TimelineForkModal extends Modal {
 
         // Divergence Date
         new Setting(contentEl)
-            .setName('Divergence date')
-            .setDesc('When this timeline diverges (yyyy-mm-dd format)')
+            .setName(t('timelineForkModalDivergenceDate'))
+            .setDesc(t('timelineForkModalWhenThisTimelineDivergesYyyy'))
             .addText(text => text
                 .setPlaceholder('E.g., 1985-02-15')
                 .setValue(this.fork.divergenceDate)
@@ -109,14 +110,14 @@ export class TimelineForkModal extends Modal {
 
         // Status
         new Setting(contentEl)
-            .setName('Status')
-            .setDesc('Current status of this timeline fork')
+            .setName(t('status'))
+            .setDesc(t('timelineForkModalCurrentStatusOfThisTimeline'))
             .addDropdown(dropdown => dropdown
                 .addOptions({
                     'exploring': 'Exploring',
-                    'canon': 'Canon (This is the main timeline)',
+                    'canon': t('timelineForkModalCanonThisIsTheMain'),
                     'abandoned': 'Abandoned',
-                    'merged': 'Merged back to main timeline'
+                    'merged': t('timelineForkModalMergedBackToMainTimeline')
                 })
                 .setValue(this.fork.status || 'exploring')
                 .onChange(value => this.fork.status = value as 'exploring' | 'canon' | 'abandoned' | 'merged')
@@ -124,8 +125,8 @@ export class TimelineForkModal extends Modal {
 
         // Color Picker
         const colorSetting = new Setting(contentEl)
-            .setName('Timeline color')
-            .setDesc('Color for visualizing this fork in the timeline view');
+            .setName(t('timelineForkModalTimelineColor'))
+            .setDesc(t('timelineForkModalColorForVisualizingThisFork'));
 
         let colorTextInput: TextComponent | null = null;
         colorSetting.addText(text => {
@@ -138,7 +139,7 @@ export class TimelineForkModal extends Modal {
         });
 
         colorSetting.addButton(button => button
-            .setButtonText('Random')
+            .setButtonText(t('eraModalRandom'))
             .onClick(() => {
                 this.fork.color = this.plugin.generateRandomColor();
                 colorTextInput?.setValue(this.fork.color);
@@ -147,8 +148,8 @@ export class TimelineForkModal extends Modal {
 
         // Description
         new Setting(contentEl)
-            .setName('Description')
-            .setDesc('How does this timeline differ from the main timeline?')
+            .setName(t('description'))
+            .setDesc(t('timelineForkModalHowDoesThisTimelineDiffer'))
             .setClass('storyteller-modal-setting-vertical')
             .addTextArea(text => {
                 text.setValue(this.fork.description || '')
@@ -159,8 +160,8 @@ export class TimelineForkModal extends Modal {
 
         // Notes
         new Setting(contentEl)
-            .setName('Notes')
-            .setDesc('Additional notes about this timeline fork')
+            .setName(t('timelineForkModalNotes'))
+            .setDesc(t('timelineForkModalAdditionalNotesAboutThisTimeline'))
             .setClass('storyteller-modal-setting-vertical')
             .addTextArea(text => {
                 text.setValue(this.fork.notes || '')
@@ -172,10 +173,10 @@ export class TimelineForkModal extends Modal {
         // Display altered entities if editing existing fork
         if (!this.isNew) {
             const alteredSection = contentEl.createDiv('storyteller-fork-altered-entities');
-            alteredSection.createEl('h3', { text: 'Altered entities' });
+            alteredSection.createEl('h3', { text: t('timelineForkModalAlteredEntities') });
 
             if (this.fork.alteredCharacters && this.fork.alteredCharacters.length > 0) {
-                alteredSection.createEl('h4', { text: 'Characters:' });
+                alteredSection.createEl('h4', { text: t('timelineForkModalCharacters') });
                 const charList = alteredSection.createEl('ul');
                 this.fork.alteredCharacters.forEach(char => {
                     charList.createEl('li', { text: `${char.entityId}: ${char.changes}` });
@@ -183,7 +184,7 @@ export class TimelineForkModal extends Modal {
             }
 
             if (this.fork.alteredLocations && this.fork.alteredLocations.length > 0) {
-                alteredSection.createEl('h4', { text: 'Locations:' });
+                alteredSection.createEl('h4', { text: t('timelineForkModalLocations') });
                 const locList = alteredSection.createEl('ul');
                 this.fork.alteredLocations.forEach(loc => {
                     locList.createEl('li', { text: `${loc.entityId}: ${loc.changes}` });
@@ -191,7 +192,7 @@ export class TimelineForkModal extends Modal {
             }
 
             if (this.fork.linkedEvents && this.fork.linkedEvents.length > 0) {
-                alteredSection.createEl('h4', { text: 'Fork-specific events:' });
+                alteredSection.createEl('h4', { text: t('timelineForkModalForkSpecificEvents') });
                 const eventList = alteredSection.createEl('ul');
                 this.fork.linkedEvents.forEach(eventId => {
                     eventList.createEl('li', { text: eventId });
@@ -203,15 +204,15 @@ export class TimelineForkModal extends Modal {
         const buttonsSetting = new Setting(contentEl);
 
         buttonsSetting.addButton(button => button
-            .setButtonText('Save')
+            .setButtonText(t('save'))
             .setCta()
             .onClick(async () => {
                 if (!this.fork.name) {
-                    new Notice('Fork name is required');
+                    new Notice(t('timelineForkModalForkNameIsRequired'));
                     return;
                 }
                 if (!this.fork.divergenceEvent) {
-                    new Notice('Divergence event is required');
+                    new Notice(t('timelineForkModalDivergenceEventIsRequired'));
                     return;
                 }
                 await this.onSubmit(this.fork);
@@ -220,13 +221,13 @@ export class TimelineForkModal extends Modal {
         );
 
         buttonsSetting.addButton(button => button
-            .setButtonText('Cancel')
+            .setButtonText(t('cancel'))
             .onClick(() => this.close())
         );
 
         if (!this.isNew && this.onDelete) {
             buttonsSetting.addButton(button => setButtonDestructive(button
-                .setButtonText('Delete'))
+                .setButtonText(t('delete')))
                 .onClick(async () => {
                     if (this.onDelete) {
                         await this.onDelete(this.fork);

@@ -41,7 +41,7 @@ async function renderMagicSystemsList(container: HTMLElement, context: Dashboard
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (magicSystems.length === 0) {
-        listContainer.createEl('p', { text: t('noMagicSystemsFound') + (filter ? t('matchingFilter') : '') });
+        listContainer.createEl('p', { text: filter ? t('noMagicSystemsFoundMatchingFilter') : t('noMagicSystemsFound') });
         return;
     }
 

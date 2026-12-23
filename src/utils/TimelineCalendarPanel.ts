@@ -24,6 +24,7 @@ import {
     buildMonthGrid, daySpanOf, layoutCalendarWeek, shiftMonth, weekdayIndex
 } from './TimelineCalendarGrid';
 import type { CalendarDaySpan, CalendarMonthGrid, CalendarMonthRef, CalendarWeekLayout } from './TimelineCalendarGrid';
+import { t } from '../i18n/strings';
 
 /** Height of a week's day-number row, in pixels. */
 const DAY_LABEL_PX = 30;
@@ -90,7 +91,7 @@ export class TimelineCalendarPanel {
     constructor(parent: HTMLElement, private readonly host: TimelineCalendarHost) {
         this.el = parent.createDiv('storyteller-timeline-calendar');
         this.el.setAttribute('role', 'region');
-        this.el.setAttribute('aria-label', 'Story calendar');
+        this.el.setAttribute('aria-label', t('timelineCalendarPanelStoryCalendar'));
         this.el.hide();
     }
 
@@ -143,27 +144,27 @@ export class TimelineCalendarPanel {
         title.createSpan({ cls: 'storyteller-timeline-calendar-title-year', text: formatCalendarYear(cal, grid.ref.year) });
         title.createSpan({
             cls: 'storyteller-timeline-calendar-title-count',
-            text: eventCount === 1 ? '1 event' : `${eventCount} events`
+            text: eventCount === 1 ? t('timelineCalendarPanel1Event') : t('timelineCalendarPanel0Events', eventCount)
         });
 
         const nav = header.createDiv('storyteller-timeline-calendar-nav-group');
         const today = nav.createEl('button', {
             cls: 'storyteller-timeline-calendar-today',
-            text: 'Today',
-            attr: { 'aria-label': 'Show today', 'title': 'Show today' }
+            text: t('today'),
+            attr: { 'aria-label': t('timelineCalendarPanelShowToday'), 'title': t('timelineCalendarPanelShowToday') }
         });
         today.addEventListener('click', () => this.host.showToday());
 
         const previous = nav.createEl('button', {
             cls: 'clickable-icon storyteller-timeline-calendar-nav',
-            attr: { 'aria-label': 'Previous month', 'title': 'Previous month' }
+            attr: { 'aria-label': t('timelineCalendarPanelPreviousMonth'), 'title': t('timelineCalendarPanelPreviousMonth') }
         });
         setIcon(previous, 'chevron-left');
         previous.addEventListener('click', () => this.host.showMonth(shiftMonth(cal, grid.ref, -1)));
 
         const next = nav.createEl('button', {
             cls: 'clickable-icon storyteller-timeline-calendar-nav',
-            attr: { 'aria-label': 'Next month', 'title': 'Next month' }
+            attr: { 'aria-label': t('timelineCalendarPanelNextMonth'), 'title': t('timelineCalendarPanelNextMonth') }
         });
         setIcon(next, 'chevron-right');
         next.addEventListener('click', () => this.host.showMonth(shiftMonth(cal, grid.ref, 1)));
@@ -261,8 +262,8 @@ export class TimelineCalendarPanel {
         for (const overflow of layout.overflow) {
             const more = week.createEl('button', {
                 cls: 'storyteller-timeline-calendar-more',
-                text: `+${overflow.hidden} more`,
-                attr: { 'aria-label': `Show ${overflow.hidden} more events` }
+                text: t('timelineCalendarPanel0More', overflow.hidden),
+                attr: { 'aria-label': t('timelineCalendarPanelShow0MoreEvents', overflow.hidden) }
             });
             more.setCssStyles({ gridColumn: String(overflow.column + 1), gridRow: String(moreRow) });
             more.addEventListener('click', event => {
@@ -435,7 +436,7 @@ export class TimelineCalendarPanel {
                 row.addEventListener('click', () => this.host.openItem(item));
             }
         }
-        if (!list.hasChildNodes()) list.createDiv({ cls: 'storyteller-timeline-calendar-empty', text: 'No dated events this month.' });
+        if (!list.hasChildNodes()) list.createDiv({ cls: 'storyteller-timeline-calendar-empty', text: t('timelineCalendarPanelNoDatedEventsThisMonth') });
     }
 }
 

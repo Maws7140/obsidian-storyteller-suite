@@ -105,8 +105,8 @@ export class LocationModal extends ResponsiveModal {
      */
     private renderDefinedFieldsSection(contentEl: HTMLElement): void {
         const body = createCollapsibleModalSection(contentEl, {
-            title: 'Your fields',
-            description: 'Typed fields you defined in settings for locations',
+            title: t('bookModalYourFields'),
+            description: t('locationModalTypedFieldsYouDefinedIn'),
             icon: 'list-checks',
             open: true,
         });
@@ -138,11 +138,11 @@ export class LocationModal extends ResponsiveModal {
                                     (variableValues, entityFileNames) => { void (async () => {
                                         try {
                                             await this.applyTemplateToLocationWithVariables(defaultTemplate, variableValues);
-                                            new Notice('Default template applied');
+                                            new Notice(t('sceneDefaultTemplateApplied'));
                                             this.refresh();
                                         } catch {
                                             
-                                            new Notice('Error applying default template');
+                                            new Notice(t('sceneDefaultTemplateError'));
                                         }
                                         resolve();
                                     })(); },
@@ -154,10 +154,10 @@ export class LocationModal extends ResponsiveModal {
                         // No variables, apply directly
                         try {
                             await this.applyTemplateToLocation(defaultTemplate);
-                            new Notice('Default template applied');
+                            new Notice(t('sceneDefaultTemplateApplied'));
                         } catch {
                             
-                            new Notice('Error applying default template');
+                            new Notice(t('sceneDefaultTemplateError'));
                         }
                     }
                 }
@@ -201,11 +201,11 @@ export class LocationModal extends ResponsiveModal {
         // --- Template Selector (for new locations) ---
         if (this.isNew) {
             new Setting(contentEl)
-                .setName('Start from template')
-                .setDesc('Optionally start with a pre-configured location template')
+                .setName(t('sceneStartFromTemplate'))
+                .setDesc(t('locationModalOptionallyStartWithAPre'))
                 .addButton(button => button
-                    .setButtonText('Choose template')
-                    .setTooltip('Select a location template')
+                    .setButtonText(t('sceneChooseTemplate'))
+                    .setTooltip(t('locationModalSelectALocationTemplate'))
                     .onClick(() => {
                         new TemplatePickerModal(
                             this.app,
@@ -224,11 +224,11 @@ export class LocationModal extends ResponsiveModal {
                                                 (variableValues, entityFileNames) => { void (async () => {
                                                     try {
                                                         await this.applyTemplateToLocationWithVariables(template, variableValues);
-                                                        new Notice(`Template "${template.name}" applied`);
+                                                        new Notice(t('templateApplied', template.name));
                                                         this.refresh();
                                                     } catch {
                                                         
-                                                        new Notice('Error applying template');
+                                                        new Notice(t('sceneTemplateError'));
                                                     }
                                                     resolve();
                                                 })(); },
@@ -240,7 +240,7 @@ export class LocationModal extends ResponsiveModal {
                                     // No variables, apply directly
                                     await this.applyTemplateToLocation(template);
                                     this.refresh();
-                                    new Notice(`Template "${template.name}" applied`);
+                                    new Notice(t('templateApplied', template.name));
                                 }
                             })(); },
                             'location' // Filter to location templates only
@@ -309,19 +309,19 @@ export class LocationModal extends ResponsiveModal {
         // --- Hierarchical Location Type ---
         if (this.shows('type')) {
             new Setting(contentEl)
-                .setName('Hierarchy type')
-                .setDesc('Type in the location hierarchy (world, continent, city, building, etc.)')
+                .setName(t('locationModalHierarchyType'))
+                .setDesc(t('locationModalTypeInTheLocationHierarchy'))
                 .addDropdown(dropdown => {
                     dropdown
-                        .addOption('', 'None')
-                        .addOption('world', 'World')
-                        .addOption('continent', 'Continent')
-                        .addOption('region', 'Region')
-                        .addOption('city', 'City')
-                        .addOption('district', 'District')
-                        .addOption('building', 'Building')
-                        .addOption('room', 'Room')
-                        .addOption('custom', 'Custom')
+                        .addOption('', t('noneOption'))
+                        .addOption('world', t('campaignRailWorld'))
+                        .addOption('continent', t('locationModalContinent'))
+                        .addOption('region', t('region'))
+                        .addOption('city', t('locationModalCity'))
+                        .addOption('district', t('locationModalDistrict'))
+                        .addOption('building', t('locationModalBuilding'))
+                        .addOption('room', t('locationModalRoom'))
+                        .addOption('custom', t('custom'))
                         .setValue(this.location.type || '')
                         .onChange(value => {
                             this.location.type = (value || undefined) as Location['type'];
@@ -336,8 +336,8 @@ export class LocationModal extends ResponsiveModal {
         const placeVisible = this.shows('locationType') || this.shows('region') || this.shows('status');
         const placeBody = placeVisible
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Place details',
-                description: 'What kind of place this is, its region, and its current state',
+                title: t('locationModalPlaceDetails'),
+                description: t('locationModalWhatKindOfPlaceThis'),
                 icon: 'map-pin',
                 open: Boolean(this.location.locationType || this.location.region || this.location.status),
             })
@@ -372,8 +372,8 @@ export class LocationModal extends ResponsiveModal {
 
         if (this.shows('history')) {
             const historyBody = createCollapsibleModalSection(contentEl, {
-                title: 'History',
-                description: 'Origin and events that shaped this place',
+                title: t('history'),
+                description: t('locationModalOriginAndEventsThatShaped'),
                 icon: 'book-open',
                 open: Boolean(this.location.history),
             });
@@ -395,8 +395,8 @@ export class LocationModal extends ResponsiveModal {
         const hierVisible = this.shows('parentLocationId') || this.shows('childLocationIds') || this.shows('mapBindings');
         const hierBody = hierVisible
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Hierarchy and maps',
-                description: 'Parent and child places, and where this place appears on maps',
+                title: t('locationModalHierarchyAndMaps'),
+                description: t('locationModalParentAndChildPlacesAnd'),
                 icon: 'network',
                 open: Boolean(this.location.parentLocationId || this.location.childLocationIds?.length || this.location.mapBindings?.length),
             })
@@ -405,7 +405,7 @@ export class LocationModal extends ResponsiveModal {
         // --- Parent Location (Hierarchical) ---
         const locationService = new LocationService(this.plugin);
         if (hierBody && this.shows('parentLocationId')) {
-            hierBody.createEl('h4', { text: 'Parent location' });
+            hierBody.createEl('h4', { text: t('locationModalParentLocation') });
             const parentLocationContainer = hierBody.createDiv('storyteller-location-picker-container');
             new LocationPicker(
                 this.plugin,
@@ -415,7 +415,7 @@ export class LocationModal extends ResponsiveModal {
                     if (locationId) {
                         // Check for circular reference
                         if (await this.wouldCreateCircularReferenceById(locationId)) {
-                            new Notice('Cannot set parent to a descendant location (would create circular reference)');
+                            new Notice(t('locationModalCannotSetParentToA'));
                             return;
                         }
                     }
@@ -433,7 +433,7 @@ export class LocationModal extends ResponsiveModal {
 
         if (hierBody && this.shows('childLocationIds')) {
             // --- Child Locations ---
-            hierBody.createEl('h4', { text: 'Child locations' });
+            hierBody.createEl('h4', { text: t('locationModalChildLocations') });
             const childLocationsContainer = hierBody.createDiv('storyteller-child-locations');
         
             if (this.location.childLocationIds && this.location.childLocationIds.length > 0) {
@@ -460,13 +460,13 @@ export class LocationModal extends ResponsiveModal {
                     }
                 }
             } else {
-                childLocationsContainer.createDiv({ text: 'No child locations', cls: 'no-children' });
+                childLocationsContainer.createDiv({ text: t('locationModalNoChildLocations'), cls: 'no-children' });
             }
         }
 
         // --- Map Bindings ---
         if (hierBody && this.shows('mapBindings')) {
-            hierBody.createEl('h4', { text: 'Map bindings' });
+            hierBody.createEl('h4', { text: t('locationModalMapBindings') });
             const mapBindingsContainer = hierBody.createDiv('storyteller-map-bindings');
         
             if (this.location.mapBindings && this.location.mapBindings.length > 0) {
@@ -476,7 +476,7 @@ export class LocationModal extends ResponsiveModal {
                     const mapName = getMapName(binding.mapId);
                     li.createSpan({ cls: 'map-id', text: mapName });
                     li.createSpan({ cls: 'map-coords', text: `[${binding.coordinates[0]}, ${binding.coordinates[1]}]` });
-                    const removeButton = li.createEl('button', { cls: 'remove-binding-btn', text: 'Remove' });
+                    const removeButton = li.createEl('button', { cls: 'remove-binding-btn', text: t('campaignRemove') });
                     removeButton.addEventListener('click', () => { void (async () => {
                         await locationService.removeMapBinding(this.location.id || this.location.name, binding.mapId);
                         this.location.mapBindings = this.location.mapBindings?.filter(b => b.mapId !== binding.mapId);
@@ -484,24 +484,24 @@ export class LocationModal extends ResponsiveModal {
                     })(); });
                 }
             } else {
-                mapBindingsContainer.createDiv({ text: 'No map bindings', cls: 'no-bindings' });
+                mapBindingsContainer.createDiv({ text: t('locationModalNoMapBindings'), cls: 'no-bindings' });
             }
         
             for (const map of maps.filter(m => m.placementGrid?.areas.some(a => a.locationId === this.location.id) && !this.location.mapBindings?.some(b => b.mapId === (m.id || m.name)))) {
                 const row = mapBindingsContainer.createDiv();
-                row.createSpan({ text: `${map.name} (grid area)` });
-                const remove = row.createEl('button', { text: 'Remove from map' });
+                row.createSpan({ text: t('locationModal0GridArea', map.name) });
+                const remove = row.createEl('button', { text: t('locationModalRemoveFromMap') });
                 remove.onclick = () => { void (async () => {
                     try { await locationService.removeMapBinding(this.location.id || this.location.name, map.id || map.name); this.refresh(); }
-                    catch (error) { new Notice(`Removal failed: ${String(error)}`); }
+                    catch (error) { new Notice(t('gridControllerRemovalFailed0', String(error))); }
                 })(); };
             }
             new Setting(hierBody)
                 .addButton(button => button
-                    .setButtonText('Add map binding')
+                    .setButtonText(t('locationModalAddMapBinding'))
                     .setIcon('plus')
                     .onClick(() => {
-                        new Notice('Add map binding functionality - select map and coordinates');
+                        new Notice(t('locationModalAddMapBindingFunctionalitySelect'));
                         // TODO: Implement map binding modal
                     }));
         }
@@ -509,8 +509,8 @@ export class LocationModal extends ResponsiveModal {
         // --- Associated Images ---
         if (this.shows('images')) {
             const imagesBody = createCollapsibleModalSection(contentEl, {
-                title: 'Associated images',
-                description: 'Gallery pictures of this place',
+                title: t('associatedImages'),
+                description: t('locationModalGalleryPicturesOfThisPlace'),
                 icon: 'images',
                 open: Boolean(this.location.images?.length),
             });
@@ -581,8 +581,8 @@ export class LocationModal extends ResponsiveModal {
         if (this.shows('entityRefs')) {
             // --- Entities at Location ---
             const whoBody = createCollapsibleModalSection(contentEl, {
-                title: 'Who is here',
-                description: 'Characters, events, and items placed at this location',
+                title: t('locationModalWhoIsHere'),
+                description: t('locationModalCharactersEventsAndItemsPlaced'),
                 icon: 'users',
                 open: Boolean(this.location.entityRefs?.length),
             });
@@ -603,7 +603,7 @@ export class LocationModal extends ResponsiveModal {
                     }
                 
                     if (isSupportedType) {
-                        const removeButton = li.createEl('button', { cls: 'remove-entity-btn', text: 'Remove' });
+                        const removeButton = li.createEl('button', { cls: 'remove-entity-btn', text: t('campaignRemove') });
                         removeButton.addEventListener('click', () => { void (async () => {
                             // Use comprehensive removal that also clears entity's location reference
                             if (supportedTypes.includes(entityRef.entityType)) {
@@ -631,12 +631,12 @@ export class LocationModal extends ResponsiveModal {
                     }
                 }
             } else {
-                entitiesContainer.createDiv({ text: 'No entities at this location', cls: 'no-entities' });
+                entitiesContainer.createDiv({ text: t('locationModalNoEntitiesAtThisLocation'), cls: 'no-entities' });
             }
         
             new Setting(whoBody)
                 .addButton(button => button
-                    .setButtonText('Add character')
+                    .setButtonText(t('addCharacter'))
                     .setIcon('user')
                     .onClick(() => {
                         new AddEntityToLocationModal(
@@ -661,7 +661,7 @@ export class LocationModal extends ResponsiveModal {
                         ).open();
                     }))
                 .addButton(button => button
-                    .setButtonText('Add event')
+                    .setButtonText(t('compendiumEntryModalAddEvent'))
                     .setIcon('calendar')
                     .onClick(() => {
                         new AddEntityToLocationModal(
@@ -686,7 +686,7 @@ export class LocationModal extends ResponsiveModal {
                         ).open();
                     }))
                 .addButton(button => button
-                    .setButtonText('Add item')
+                    .setButtonText(t('compendiumEntryModalAddItem'))
                     .setIcon('box')
                     .onClick(() => {
                         new AddEntityToLocationModal(
@@ -715,8 +715,8 @@ export class LocationModal extends ResponsiveModal {
         const worldVisible = this.shows('cultures') || this.shows('balance') || this.shows('linkedEconomies') || this.shows('groups');
         const worldBody = worldVisible
             ? createCollapsibleModalSection(contentEl, {
-                title: 'World-building',
-                description: 'Cultures, finances, economies, and groups this place belongs to',
+                title: t('characterModalWorldBuilding'),
+                description: t('locationModalCulturesFinancesEconomiesAndGroups'),
                 icon: 'globe',
                 open: Boolean(
                     this.location.cultures?.length || this.location.balance || this.location.ledger?.length
@@ -727,7 +727,7 @@ export class LocationModal extends ResponsiveModal {
 
         if (worldBody && this.shows('cultures')) {
             // --- Cultures ---
-            worldBody.createEl('h4', { text: 'Cultures' });
+            worldBody.createEl('h4', { text: t('cultures') });
             if (!Array.isArray(this.location.cultures)) this.location.cultures = [];
             const locCultureChips = worldBody.createDiv('storyteller-linked-chips');
             const renderLocCultureChips = () => {
@@ -735,7 +735,7 @@ export class LocationModal extends ResponsiveModal {
                 for (const name of this.location.cultures!) {
                     const chip = locCultureChips.createSpan({ cls: 'storyteller-linked-chip' });
                     chip.createSpan({ text: name });
-                    const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                    const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                     setIcon(rm, 'x');
                     rm.addEventListener('click', () => {
                         this.location.cultures = this.location.cultures!.filter(n => n !== name);
@@ -746,9 +746,9 @@ export class LocationModal extends ResponsiveModal {
             renderLocCultureChips();
             const allCulturesForLoc = await this.plugin.listCultures();
             new Setting(worldBody)
-                .setName('Add culture')
+                .setName(t('characterModalAddCulture'))
                 .addDropdown(dd => {
-                    dd.addOption('', '— select culture —');
+                    dd.addOption('', t('characterModalSelectCulture'));
                     allCulturesForLoc.forEach(c => { dd.addOption(c.name, c.name); });
                     dd.onChange(val => {
                         if (val && !this.location.cultures!.includes(val)) {
@@ -762,10 +762,10 @@ export class LocationModal extends ResponsiveModal {
 
         if (worldBody && this.shows('balance')) {
             // --- Finances ---
-            worldBody.createEl('h4', { text: 'Finances' });
+            worldBody.createEl('h4', { text: t('characterModalFinances') });
             new Setting(worldBody)
-                .setName('Treasury / balance')
-                .setDesc('Economic wealth of this location (e.g. "5000gp 200sp"). Auto-computed from ledger blocks if present.')
+                .setName(t('locationModalTreasuryBalance'))
+                .setDesc(t('locationModalEconomicWealthOfThisLocation'))
                 .addText(text => text
                     .setValue(this.location.balance || '')
                     .onChange(val => { this.location.balance = val.trim() || undefined; this.location.balanceAuto = false; })
@@ -773,14 +773,14 @@ export class LocationModal extends ResponsiveModal {
             if (this.location.ledger && this.location.ledger.length > 0) {
                 worldBody.createDiv('storyteller-ledger-preview').createEl('p', {
                     cls: 'storyteller-ledger-note',
-                    text: `${this.location.ledger.length} transaction(s) in note`
+                    text: t('characterModal0TransactionSInNote', this.location.ledger.length)
                 });
             }
         }
 
         if (worldBody && this.shows('linkedEconomies')) {
             // --- Linked Economies ---
-            worldBody.createEl('h4', { text: 'Economies' });
+            worldBody.createEl('h4', { text: t('economies') });
             if (!Array.isArray(this.location.linkedEconomies)) this.location.linkedEconomies = [];
             const locEconChips = worldBody.createDiv('storyteller-linked-chips');
             const renderLocEconChips = () => {
@@ -788,7 +788,7 @@ export class LocationModal extends ResponsiveModal {
                 for (const name of (this.location.linkedEconomies ?? [])) {
                     const chip = locEconChips.createSpan({ cls: 'storyteller-linked-chip' });
                     chip.createSpan({ text: name });
-                    const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                    const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                     setIcon(rm, 'x');
                     rm.addEventListener('click', () => {
                         this.location.linkedEconomies = this.location.linkedEconomies!.filter(n => n !== name);
@@ -799,9 +799,9 @@ export class LocationModal extends ResponsiveModal {
             renderLocEconChips();
             const allEconomiesForLoc = await this.plugin.listEconomies();
             new Setting(worldBody)
-                .setName('Add economy')
+                .setName(t('characterModalAddEconomy'))
                 .addDropdown(dd => {
-                    dd.addOption('', '— select economy —');
+                    dd.addOption('', t('characterModalSelectEconomy'));
                     allEconomiesForLoc.forEach(e => { dd.addOption(e.name, e.name); });
                     dd.onChange(val => {
                         if (val && !(this.location.linkedEconomies ?? []).includes(val)) {
@@ -865,8 +865,8 @@ export class LocationModal extends ResponsiveModal {
         // --- Custom Fields ---
         if (this.shows('customFields')) {
             const customFieldsBody = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Additional properties specific to this project',
+                title: t('customFields'),
+                description: t('bookModalAdditionalPropertiesSpecificToThis'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys(this.location.customFields || {}).length),
             });
@@ -876,9 +876,9 @@ export class LocationModal extends ResponsiveModal {
         if (!this.isNew && this.onDelete) {
             this.createFooterButton(footerEl, t('deleteLocation'), async () => {
                 if (await confirmWithModal(this.app, {
-                    title: t('confirm') || 'Confirm',
+                    title: t('confirm'),
                     body: t('confirmDeleteLocation', this.location.name),
-                    confirmText: t('delete') || 'Delete',
+                    confirmText: t('delete'),
                 })) {
                     if (this.onDelete) {
                         try {
@@ -900,7 +900,7 @@ export class LocationModal extends ResponsiveModal {
             this.close();
         });
 
-        this.createFooterButton(footerEl, this.isNew ? 'Create location' : 'Save changes', async () => {
+        this.createFooterButton(footerEl, this.isNew ? t('createLocation') : t('saveChanges'), async () => {
             if (!this.location.name?.trim()) {
                 new Notice(t('locationNameRequired'));
                 return;
@@ -994,7 +994,7 @@ export class LocationModal extends ResponsiveModal {
 
     private async applyTemplateToLocation(template: Template): Promise<void> {
         if (!template.entities.locations || template.entities.locations.length === 0) {
-            new Notice('This template does not contain any locations');
+            new Notice(t('locationModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -1004,7 +1004,7 @@ export class LocationModal extends ResponsiveModal {
 
     private async applyTemplateToLocationWithVariables(template: Template, variableValues: Record<string, TemplateVariableValue>): Promise<void> {
         if (!template.entities.locations || template.entities.locations.length === 0) {
-            new Notice('This template does not contain any locations');
+            new Notice(t('locationModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -1123,7 +1123,7 @@ export class LocationModal extends ResponsiveModal {
             itemEl.createSpan({ text: imagePath });
             new ButtonComponent(itemEl)
                 .setClass('storyteller-modal-list-remove')
-                .setTooltip(`Remove ${imagePath}`)
+                .setTooltip(t('removeX', imagePath))
                 .setIcon('cross')
                 .onClick(() => {
                     if (this.location.images) {

@@ -11,6 +11,7 @@ import {
     ParsedScene,
     ChapterPattern
 } from '../ImportTypes';
+import { t } from '../../i18n/strings';
 
 /**
  * Scene break patterns
@@ -153,7 +154,7 @@ export class PlainTextParser implements DocumentParser {
 
         // If no chapters found, treat entire activeDocument as one chapter
         if (matches.length === 0) {
-            warnings.push('No chapter markers found. Treating entire activeDocument as one chapter.');
+            warnings.push(t('plainTextParserNoChapterMarkersFoundTreating'));
             const chapter: ParsedChapter = {
                 title: fileName.replace(/\.(txt|md)$/i, ''),
                 number: 1,
@@ -169,7 +170,7 @@ export class PlainTextParser implements DocumentParser {
                     totalWords: countWords(content),
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'No chapters detected'
+                    detectionMethod: t('pdfParserNoChaptersDetected')
                 },
                 chapters: [chapter],
                 warnings,
@@ -192,7 +193,7 @@ export class PlainTextParser implements DocumentParser {
 
             // Skip empty chapters
             if (chapterContent.length === 0) {
-                warnings.push(`Chapter ${match.number} is empty and was skipped.`);
+                warnings.push(t('plainTextParserChapterEmptySkipped', match.number ?? ''));
                 continue;
             }
 
@@ -215,7 +216,7 @@ export class PlainTextParser implements DocumentParser {
         if (numbers.length > 1) {
             const sequential = numbers.every((n, i) => i === 0 || n === numbers[i - 1] + 1);
             if (!sequential) {
-                warnings.push('Chapter numbering is not sequential. Please review chapter numbers.');
+                warnings.push(t('docxParserChapterNumberingIsNotSequential'));
             }
         }
 

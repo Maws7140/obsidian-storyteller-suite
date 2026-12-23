@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
+import { sourceHasText } from '../helpers/localizedSource';
 
 /**
  * Source-scan checks for the look-b entity modals. Each modal now groups its
@@ -74,7 +75,7 @@ describe.each(MODALS)('$file section layout', ({ file, keys, sections }) => {
 
     it('titles its sections with the expected names', () => {
         for (const title of sections) {
-            expect(source, `${file} is missing section '${title}'`).toContain(`title: '${title}'`);
+            expect(sourceHasText(source, 'title: ', title), `${file} is missing section '${title}'`).toBe(true);
         }
     });
 

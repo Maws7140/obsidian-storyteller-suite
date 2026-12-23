@@ -1,3 +1,4 @@
+import { t } from '../i18n/strings';
 /**
  * Variable Substitution Engine
  * Handles replacement of {{variableName}} with actual values
@@ -42,7 +43,7 @@ export class VariableSubstitution {
                 let replacement: string;
                 if (value === null || value === undefined) {
                     replacement = '';
-                    warnings.push(`Variable "{{${variableName}}}" has no value, replaced with empty string`);
+                    warnings.push(t('variableSubstitutionNoValue', `{{${variableName}}}`));
                 } else if (typeof value === 'boolean') {
                     replacement = value.toString();
                 } else if (typeof value === 'number') {
@@ -51,7 +52,7 @@ export class VariableSubstitution {
                     replacement = value.join(', ');
                 } else if (typeof value === 'object') {
                     replacement = JSON.stringify(value);
-                    warnings.push(`Variable "{{${variableName}}}" is an object, converted to JSON`);
+                    warnings.push(t('variableSubstitutionObject', `{{${variableName}}}`));
                 } else {
                     replacement = value.toString();
                 }
@@ -59,9 +60,9 @@ export class VariableSubstitution {
                 result = result.replace(fullMatch, replacement);
             } else {
                 if (strictMode) {
-                    errors.push(`Variable "{{${variableName}}}" not found in provided values`);
+                    errors.push(t('variableSubstitutionMissingStrict', `{{${variableName}}}`));
                 } else {
-                    warnings.push(`Variable "{{${variableName}}}" not found, leaving as-is`);
+                    warnings.push(t('variableSubstitutionMissingKept', `{{${variableName}}}`));
                 }
             }
         });
@@ -305,7 +306,7 @@ export class VariableSubstitution {
                 const replacement = value !== null && value !== undefined ? value.toString() : '';
                 result = result.replace(pattern, replacement);
             } else {
-                warnings.push(`Variable "{{${variableName}}}" not found in values`);
+                warnings.push(t('variableSubstitutionMissingInValues', `{{${variableName}}}`));
             }
         });
 

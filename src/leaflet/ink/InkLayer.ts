@@ -19,6 +19,7 @@ import type { InkDoc, InkItem } from './model';
 import { rectsIntersect } from './geometry';
 import { getBrush } from './brushes';
 import type { Bounds, Point } from './geometry';
+import { t } from './i18n';
 
 /** Name of the Leaflet pane that holds the ink SVG. */
 export const INK_PANE = 'storyteller-ink';
@@ -163,7 +164,7 @@ class InkSurface {
 		// A <title>, not aria-label: Obsidian's tooltip handler treats any [aria-label] as an HTMLElement
 		// and throws on SVG elements.
 		const title = doc.createElementNS(SVG_NS, 'title');
-		title.textContent = 'Map drawing';
+		title.textContent = t('settingsMapDrawing');
 		svg.appendChild(title);
 		// Positioning lives in styles.css on .ink-svg.
 		this.defsEl = doc.createElementNS(SVG_NS, 'defs');

@@ -1,6 +1,7 @@
 import {describe,it,expect} from 'vitest';
 import {locationBindingOnMap,containEntityInArea} from '../../src/leaflet/grid/AreaNodeBridge';
 import {readFileSync} from 'node:fs';
+import {sourceHasText} from '../helpers/localizedSource';
 import type {StoryMap,Location} from '../../src/types';
 const map:StoryMap={id:'m',name:'Map',scale:'region',markers:[],placementGrid:{version:1,size:10,width:25,height:25,presets:{},areas:[{locationId:'a',cells:['0,0','2,2'],labelCell:'2,2'}],agreements:[]}};
 describe('areas extend native map nodes',()=>{
@@ -10,7 +11,7 @@ describe('areas extend native map nodes',()=>{
  it('does not create a pin for an empty area',()=>expect(locationBindingOnMap({id:'b',name:'B'},map)).toBeUndefined());
  it('keeps Add location on its original placement path',()=>{const source=readFileSync('src/views/MapView.ts','utf8');const body=source.slice(source.indexOf('private showAddLocationModal'),source.indexOf('private async ensureLocationMapBinding'));expect(body).toContain('this.enablePlacementMode');expect(body).not.toContain('gridController.pick');});
  it('area canvas does not replace native click popups or draw duplicate labels',()=>{const source=readFileSync('src/leaflet/grid/GridController.ts','utf8');expect(source).not.toContain("map.on('click', this.inspect)");expect(source).not.toContain('ctx.strokeText');expect(source).toContain("map.on('storyteller:edit-area'");});
- it('native location popup contains the area edit action and tooltip',()=>{const source=readFileSync('src/leaflet/MapEntityRenderer.ts','utf8');expect(source).toContain("text: 'Edit location area'");expect(source).toContain('marker.bindTooltip(tooltip');expect(source).toContain('this.buildLocationPopup(location)');});
+ it('native location popup contains the area edit action and tooltip',()=>{const source=readFileSync('src/leaflet/MapEntityRenderer.ts','utf8');expect(sourceHasText(source,'text: ','Edit location area')).toBe(true);expect(source).toContain('marker.bindTooltip(tooltip');expect(source).toContain('this.buildLocationPopup(location)');});
 });
 
 describe('grid editor mode isolation',()=>{

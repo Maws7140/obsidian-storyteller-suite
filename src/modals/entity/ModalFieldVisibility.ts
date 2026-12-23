@@ -1,3 +1,4 @@
+import { t } from '../../i18n/strings';
 /**
  * Optional fields in the entity modals, and which of them a vault has chosen to
  * hide.
@@ -20,29 +21,29 @@ export interface ModalFieldDef {
 }
 
 /** Settings help for the free-form switch. Defined fields are not affected by it. */
-const FREE_FORM_DESCRIPTION = 'Name and value rows you add by hand. Defined fields always show, whatever this is set to.';
+const FREE_FORM_DESCRIPTION = () => t('modalFieldVisibilityNameAndValueRowsYou');
 
 /**
  * Character modal fields that may be hidden. Name is deliberately absent: it is
  * required to save, so it can never be turned off.
  */
 export const CHARACTER_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'profileImage', label: 'Profile image', group: 'Basics' },
-    { key: 'description', label: 'Description', group: 'Basics' },
-    { key: 'traits', label: 'Traits', group: 'Basics' },
-    { key: 'backstory', label: 'Backstory', group: 'Basics' },
-    { key: 'status', label: 'Status', group: 'Basics' },
-    { key: 'affiliation', label: 'Affiliation', group: 'Basics' },
-    { key: 'physicalAttributes', label: 'Physical attributes (gender, race, age, height)', group: 'Detail' },
-    { key: 'quirks', label: 'Quirks', group: 'Detail' },
-    { key: 'location', label: 'Current location and location history', group: 'Detail' },
-    { key: 'cultures', label: 'Cultures', group: 'World-building' },
-    { key: 'inventory', label: 'Inventory and balance', group: 'World-building' },
-    { key: 'economies', label: 'Economies', group: 'World-building' },
-    { key: 'groups', label: 'Groups', group: 'World-building' },
-    { key: 'connections', label: 'Connections', group: 'World-building' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Advanced', description: FREE_FORM_DESCRIPTION },
-    { key: 'dndStats', label: 'D&D stats', group: 'Advanced' },
+    { key: 'profileImage', get label() { return t('modalFieldVisibilityProfileImage'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'description', get label() { return t('modalFieldVisibilityDescription'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'traits', get label() { return t('modalFieldVisibilityTraits'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'backstory', get label() { return t('modalFieldVisibilityBackstory'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'status', get label() { return t('modalFieldVisibilityStatus'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'affiliation', get label() { return t('modalFieldVisibilityAffiliation'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'physicalAttributes', get label() { return t('modalFieldVisibilityPhysicalAttributesGenderRaceAgeHeight'); }, get group() { return t('modalFieldVisibilityDetail'); } },
+    { key: 'quirks', get label() { return t('modalFieldVisibilityQuirks'); }, get group() { return t('modalFieldVisibilityDetail'); } },
+    { key: 'location', get label() { return t('modalFieldVisibilityCurrentLocationAndLocationHistory'); }, get group() { return t('modalFieldVisibilityDetail'); } },
+    { key: 'cultures', get label() { return t('modalFieldVisibilityCultures'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'inventory', get label() { return t('modalFieldVisibilityInventoryAndBalance'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'economies', get label() { return t('modalFieldVisibilityEconomies'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'groups', get label() { return t('modalFieldVisibilityGroups'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'connections', get label() { return t('modalFieldVisibilityConnections'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilityAdvanced'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
+    { key: 'dndStats', get label() { return t('modalFieldVisibilityDDStats'); }, get group() { return t('modalFieldVisibilityAdvanced'); } },
 ];
 
 /**
@@ -50,20 +51,20 @@ export const CHARACTER_MODAL_FIELDS: ModalFieldDef[] = [
  * absent from the character set.
  */
 export const ITEM_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'profileImage', label: 'Item image', group: 'Basics' },
-    { key: 'description', label: 'Description', group: 'Basics' },
-    { key: 'history', label: 'History', group: 'Basics' },
-    { key: 'whereToFind', label: 'Where to find', group: 'Basics' },
-    { key: 'owners', label: 'Current owners', group: 'Ownership' },
-    { key: 'creator', label: 'Creator', group: 'Ownership' },
-    { key: 'quantity', label: 'Quantity', group: 'Ownership' },
-    { key: 'pastOwners', label: 'Past owners', group: 'Ownership' },
-    { key: 'location', label: 'Current location', group: 'World-building' },
-    { key: 'associatedEvents', label: 'Associated events', group: 'World-building' },
-    { key: 'associatedCharacters', label: 'Associated characters', group: 'World-building' },
-    { key: 'groups', label: 'Groups', group: 'World-building' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Advanced', description: FREE_FORM_DESCRIPTION },
-    { key: 'campaignUse', label: 'Campaign use', group: 'Advanced' },
+    { key: 'profileImage', get label() { return t('modalFieldVisibilityItemImage'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'description', get label() { return t('modalFieldVisibilityDescription'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'history', get label() { return t('modalFieldVisibilityHistory'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'whereToFind', get label() { return t('modalFieldVisibilityWhereToFind'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'owners', get label() { return t('modalFieldVisibilityCurrentOwners'); }, get group() { return t('modalFieldVisibilityOwnership'); } },
+    { key: 'creator', get label() { return t('modalFieldVisibilityCreator'); }, get group() { return t('modalFieldVisibilityOwnership'); } },
+    { key: 'quantity', get label() { return t('modalFieldVisibilityQuantity'); }, get group() { return t('modalFieldVisibilityOwnership'); } },
+    { key: 'pastOwners', get label() { return t('modalFieldVisibilityPastOwners'); }, get group() { return t('modalFieldVisibilityOwnership'); } },
+    { key: 'location', get label() { return t('modalFieldVisibilityCurrentLocation'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'associatedEvents', get label() { return t('modalFieldVisibilityAssociatedEvents'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'associatedCharacters', get label() { return t('modalFieldVisibilityAssociatedCharacters'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'groups', get label() { return t('modalFieldVisibilityGroups'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilityAdvanced'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
+    { key: 'campaignUse', get label() { return t('modalFieldVisibilityCampaignUse'); }, get group() { return t('modalFieldVisibilityAdvanced'); } },
 ];
 
 /**
@@ -73,42 +74,42 @@ export const ITEM_MODAL_FIELDS: ModalFieldDef[] = [
  * page understandable while the modal itself owns the field layout.
  */
 export const EVENT_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'dateTime', label: 'Date or range', group: 'Core' },
-    { key: 'status', label: 'Status', group: 'Core' },
-    { key: 'description', label: 'Description', group: 'Core' },
-    { key: 'outcome', label: 'Outcome', group: 'Core' },
-    { key: 'characters', label: 'Characters involved', group: 'Core' },
-    { key: 'location', label: 'Location', group: 'Core' },
-    { key: 'narrative', label: 'Narrative (flashbacks and flash-forwards)', group: 'Sections' },
-    { key: 'timeline', label: 'Timeline options', group: 'Sections' },
-    { key: 'provenance', label: 'Provenance', group: 'Sections' },
-    { key: 'icon', label: 'Timeline icon', group: 'Sections' },
-    { key: 'media', label: 'Media', group: 'Sections' },
-    { key: 'organization', label: 'Organization (tags, groups, branches)', group: 'Sections' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Sections', description: FREE_FORM_DESCRIPTION },
+    { key: 'dateTime', get label() { return t('modalFieldVisibilityDateOrRange'); }, get group() { return t('modalFieldVisibilityCore'); } },
+    { key: 'status', get label() { return t('modalFieldVisibilityStatus'); }, get group() { return t('modalFieldVisibilityCore'); } },
+    { key: 'description', get label() { return t('modalFieldVisibilityDescription'); }, get group() { return t('modalFieldVisibilityCore'); } },
+    { key: 'outcome', get label() { return t('modalFieldVisibilityOutcome'); }, get group() { return t('modalFieldVisibilityCore'); } },
+    { key: 'characters', get label() { return t('modalFieldVisibilityCharactersInvolved'); }, get group() { return t('modalFieldVisibilityCore'); } },
+    { key: 'location', get label() { return t('modalFieldVisibilityLocation'); }, get group() { return t('modalFieldVisibilityCore'); } },
+    { key: 'narrative', get label() { return t('modalFieldVisibilityNarrativeFlashbacksAndFlashForwards'); }, get group() { return t('modalFieldVisibilitySections'); } },
+    { key: 'timeline', get label() { return t('modalFieldVisibilityTimelineOptions'); }, get group() { return t('modalFieldVisibilitySections'); } },
+    { key: 'provenance', get label() { return t('modalFieldVisibilityProvenance'); }, get group() { return t('modalFieldVisibilitySections'); } },
+    { key: 'icon', get label() { return t('modalFieldVisibilityTimelineIcon'); }, get group() { return t('modalFieldVisibilitySections'); } },
+    { key: 'media', get label() { return t('modalFieldVisibilityMedia'); }, get group() { return t('modalFieldVisibilitySections'); } },
+    { key: 'organization', get label() { return t('modalFieldVisibilityOrganizationTagsGroupsBranches'); }, get group() { return t('modalFieldVisibilitySections'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilitySections'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
 ];
 
 /**
  * Location modal fields that may be hidden. Name is required, so it is absent.
  */
 export const LOCATION_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'profileImage', label: 'Image', group: 'Basics' },
-    { key: 'description', label: 'Description', group: 'Basics' },
-    { key: 'history', label: 'History', group: 'Basics' },
-    { key: 'locationType', label: 'Type', group: 'Basics' },
-    { key: 'type', label: 'Hierarchy type', group: 'Basics' },
-    { key: 'region', label: 'Region', group: 'Basics' },
-    { key: 'status', label: 'Status', group: 'Basics' },
-    { key: 'parentLocationId', label: 'Parent location', group: 'Place' },
-    { key: 'childLocationIds', label: 'Child locations', group: 'Place' },
-    { key: 'images', label: 'Associated images', group: 'Place' },
-    { key: 'mapBindings', label: 'Map bindings', group: 'Place' },
-    { key: 'entityRefs', label: 'Entities here', group: 'Place' },
-    { key: 'cultures', label: 'Cultures', group: 'World-building' },
-    { key: 'balance', label: 'Finances (treasury and ledger note)', group: 'World-building' },
-    { key: 'linkedEconomies', label: 'Economies', group: 'World-building' },
-    { key: 'groups', label: 'Groups', group: 'World-building' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Advanced', description: FREE_FORM_DESCRIPTION },
+    { key: 'profileImage', get label() { return t('modalFieldVisibilityImage'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'description', get label() { return t('modalFieldVisibilityDescription'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'history', get label() { return t('modalFieldVisibilityHistory'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'locationType', get label() { return t('modalFieldVisibilityType'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'type', get label() { return t('modalFieldVisibilityHierarchyType'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'region', get label() { return t('modalFieldVisibilityRegion'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'status', get label() { return t('modalFieldVisibilityStatus'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'parentLocationId', get label() { return t('modalFieldVisibilityParentLocation'); }, get group() { return t('modalFieldVisibilityPlace'); } },
+    { key: 'childLocationIds', get label() { return t('modalFieldVisibilityChildLocations'); }, get group() { return t('modalFieldVisibilityPlace'); } },
+    { key: 'images', get label() { return t('modalFieldVisibilityAssociatedImages'); }, get group() { return t('modalFieldVisibilityPlace'); } },
+    { key: 'mapBindings', get label() { return t('modalFieldVisibilityMapBindings'); }, get group() { return t('modalFieldVisibilityPlace'); } },
+    { key: 'entityRefs', get label() { return t('modalFieldVisibilityEntitiesHere'); }, get group() { return t('modalFieldVisibilityPlace'); } },
+    { key: 'cultures', get label() { return t('modalFieldVisibilityCultures'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'balance', get label() { return t('modalFieldVisibilityFinancesTreasuryAndLedgerNote'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'linkedEconomies', get label() { return t('modalFieldVisibilityEconomies'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'groups', get label() { return t('modalFieldVisibilityGroups'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilityAdvanced'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
 ];
 
 /**
@@ -118,27 +119,27 @@ export const LOCATION_MODAL_FIELDS: ModalFieldDef[] = [
  * for those groups.
  */
 export const GROUP_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'profileImage', label: 'Profile image', group: 'Basics' },
-    { key: 'description', label: 'Description', group: 'Basics' },
-    { key: 'color', label: 'Color', group: 'Basics' },
-    { key: 'tags', label: 'Tags', group: 'Basics' },
-    { key: 'memberCharacters', label: 'Characters', group: 'Members' },
-    { key: 'memberLocations', label: 'Locations', group: 'Members' },
-    { key: 'memberEvents', label: 'Events', group: 'Members' },
-    { key: 'memberItems', label: 'Items', group: 'Members' },
-    { key: 'history', label: 'History', group: 'Faction details' },
-    { key: 'structure', label: 'Structure', group: 'Faction details' },
-    { key: 'goals', label: 'Goals', group: 'Faction details' },
-    { key: 'resources', label: 'Resources', group: 'Faction details' },
-    { key: 'strength', label: 'Strength', group: 'Faction details' },
-    { key: 'status', label: 'Status', group: 'Faction details' },
-    { key: 'powerInfluence', label: 'Power and influence (military, economic, political)', group: 'Faction details' },
-    { key: 'identity', label: 'Identity (colors, emblem, motto, territories)', group: 'Faction details' },
-    { key: 'groupRelationships', label: 'Inter-group relationships', group: 'Relationships' },
-    { key: 'linkedCulture', label: 'Linked culture', group: 'Relationships' },
-    { key: 'parentGroup', label: 'Parent group', group: 'Relationships' },
-    { key: 'subgroups', label: 'Subgroups', group: 'Relationships' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Advanced', description: FREE_FORM_DESCRIPTION },
+    { key: 'profileImage', get label() { return t('modalFieldVisibilityProfileImage'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'description', get label() { return t('modalFieldVisibilityDescription'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'color', get label() { return t('modalFieldVisibilityColor'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'tags', get label() { return t('modalFieldVisibilityTags'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'memberCharacters', get label() { return t('modalFieldVisibilityCharacters'); }, get group() { return t('modalFieldVisibilityMembers'); } },
+    { key: 'memberLocations', get label() { return t('modalFieldVisibilityLocations'); }, get group() { return t('modalFieldVisibilityMembers'); } },
+    { key: 'memberEvents', get label() { return t('modalFieldVisibilityEvents'); }, get group() { return t('modalFieldVisibilityMembers'); } },
+    { key: 'memberItems', get label() { return t('modalFieldVisibilityItems'); }, get group() { return t('modalFieldVisibilityMembers'); } },
+    { key: 'history', get label() { return t('modalFieldVisibilityHistory'); }, get group() { return t('modalFieldVisibilityFactionDetails'); } },
+    { key: 'structure', get label() { return t('modalFieldVisibilityStructure'); }, get group() { return t('modalFieldVisibilityFactionDetails'); } },
+    { key: 'goals', get label() { return t('modalFieldVisibilityGoals'); }, get group() { return t('modalFieldVisibilityFactionDetails'); } },
+    { key: 'resources', get label() { return t('modalFieldVisibilityResources'); }, get group() { return t('modalFieldVisibilityFactionDetails'); } },
+    { key: 'strength', get label() { return t('modalFieldVisibilityStrength'); }, get group() { return t('modalFieldVisibilityFactionDetails'); } },
+    { key: 'status', get label() { return t('modalFieldVisibilityStatus'); }, get group() { return t('modalFieldVisibilityFactionDetails'); } },
+    { key: 'powerInfluence', get label() { return t('modalFieldVisibilityPowerAndInfluenceMilitaryEconomicPolitical'); }, get group() { return t('modalFieldVisibilityFactionDetails'); } },
+    { key: 'identity', get label() { return t('modalFieldVisibilityIdentityColorsEmblemMottoTerritories'); }, get group() { return t('modalFieldVisibilityFactionDetails'); } },
+    { key: 'groupRelationships', get label() { return t('modalFieldVisibilityInterGroupRelationships'); }, get group() { return t('modalFieldVisibilityRelationships'); } },
+    { key: 'linkedCulture', get label() { return t('modalFieldVisibilityLinkedCulture'); }, get group() { return t('modalFieldVisibilityRelationships'); } },
+    { key: 'parentGroup', get label() { return t('modalFieldVisibilityParentGroup'); }, get group() { return t('modalFieldVisibilityRelationships'); } },
+    { key: 'subgroups', get label() { return t('modalFieldVisibilitySubgroups'); }, get group() { return t('modalFieldVisibilityRelationships'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilityAdvanced'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
 ];
 
 /**
@@ -146,59 +147,59 @@ export const GROUP_MODAL_FIELDS: ModalFieldDef[] = [
  * separate switches so a vault can keep, say, religion and drop customs.
  */
 export const CULTURE_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'profileImage', label: 'Profile image', group: 'Basics' },
-    { key: 'techLevel', label: 'Technology level', group: 'Basics' },
-    { key: 'governmentType', label: 'Government type', group: 'Basics' },
-    { key: 'status', label: 'Status', group: 'Basics' },
-    { key: 'languages', label: 'Languages', group: 'Basics' },
-    { key: 'population', label: 'Population', group: 'Basics' },
-    { key: 'description', label: 'Description', group: 'Writing' },
-    { key: 'values', label: 'Values and beliefs', group: 'Writing' },
-    { key: 'religion', label: 'Religion', group: 'Writing' },
-    { key: 'socialStructure', label: 'Social structure', group: 'Writing' },
-    { key: 'history', label: 'History', group: 'Writing' },
-    { key: 'namingConventions', label: 'Naming conventions', group: 'Writing' },
-    { key: 'customs', label: 'Customs and traditions', group: 'Writing' },
-    { key: 'linkedCharacters', label: 'Characters', group: 'World-building' },
-    { key: 'linkedLocations', label: 'Locations', group: 'World-building' },
-    { key: 'balance', label: 'Collective wealth', group: 'World-building' },
-    { key: 'linkedEconomies', label: 'Economies', group: 'World-building' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Advanced', description: FREE_FORM_DESCRIPTION },
+    { key: 'profileImage', get label() { return t('modalFieldVisibilityProfileImage'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'techLevel', get label() { return t('modalFieldVisibilityTechnologyLevel'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'governmentType', get label() { return t('modalFieldVisibilityGovernmentType'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'status', get label() { return t('modalFieldVisibilityStatus'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'languages', get label() { return t('modalFieldVisibilityLanguages'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'population', get label() { return t('modalFieldVisibilityPopulation'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'description', get label() { return t('modalFieldVisibilityDescription'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'values', get label() { return t('modalFieldVisibilityValuesAndBeliefs'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'religion', get label() { return t('modalFieldVisibilityReligion'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'socialStructure', get label() { return t('modalFieldVisibilitySocialStructure'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'history', get label() { return t('modalFieldVisibilityHistory'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'namingConventions', get label() { return t('modalFieldVisibilityNamingConventions'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'customs', get label() { return t('modalFieldVisibilityCustomsAndTraditions'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'linkedCharacters', get label() { return t('modalFieldVisibilityCharacters'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'linkedLocations', get label() { return t('modalFieldVisibilityLocations'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'balance', get label() { return t('modalFieldVisibilityCollectiveWealth'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'linkedEconomies', get label() { return t('modalFieldVisibilityEconomies'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilityAdvanced'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
 ];
 
 /**
  * Economy modal fields that may be hidden.
  */
 export const ECONOMY_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'profileImage', label: 'Profile image', group: 'Basics' },
-    { key: 'economicSystem', label: 'Economic system', group: 'Basics' },
-    { key: 'status', label: 'Status', group: 'Basics' },
-    { key: 'description', label: 'Description', group: 'Writing' },
-    { key: 'industries', label: 'Industries', group: 'Writing' },
-    { key: 'taxation', label: 'Taxation', group: 'Writing' },
-    { key: 'linkedCharacters', label: 'Characters', group: 'World-building' },
-    { key: 'linkedLocations', label: 'Locations', group: 'World-building' },
-    { key: 'linkedCultures', label: 'Cultures', group: 'World-building' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Advanced', description: FREE_FORM_DESCRIPTION },
+    { key: 'profileImage', get label() { return t('modalFieldVisibilityProfileImage'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'economicSystem', get label() { return t('modalFieldVisibilityEconomicSystem'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'status', get label() { return t('modalFieldVisibilityStatus'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'description', get label() { return t('modalFieldVisibilityDescription'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'industries', get label() { return t('modalFieldVisibilityIndustries'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'taxation', get label() { return t('modalFieldVisibilityTaxation'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'linkedCharacters', get label() { return t('modalFieldVisibilityCharacters'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'linkedLocations', get label() { return t('modalFieldVisibilityLocations'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'linkedCultures', get label() { return t('modalFieldVisibilityCultures'); }, get group() { return t('modalFieldVisibilityWorldBuilding'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilityAdvanced'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
 ];
 
 /**
  * Magic system modal fields that may be hidden.
  */
 export const MAGIC_SYSTEM_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'profileImage', label: 'Representative image', group: 'Basics' },
-    { key: 'systemType', label: 'System type', group: 'Basics' },
-    { key: 'rarity', label: 'Rarity', group: 'Basics' },
-    { key: 'powerLevel', label: 'Power level', group: 'Basics' },
-    { key: 'status', label: 'Status', group: 'Basics' },
-    { key: 'description', label: 'Description', group: 'Writing' },
-    { key: 'rules', label: 'Rules and mechanics', group: 'Writing' },
-    { key: 'source', label: 'Source', group: 'Writing' },
-    { key: 'costs', label: 'Costs and consequences', group: 'Writing' },
-    { key: 'limitations', label: 'Limitations', group: 'Writing' },
-    { key: 'training', label: 'Training and learning', group: 'Writing' },
-    { key: 'history', label: 'History', group: 'Writing' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Advanced', description: FREE_FORM_DESCRIPTION },
+    { key: 'profileImage', get label() { return t('modalFieldVisibilityRepresentativeImage'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'systemType', get label() { return t('modalFieldVisibilitySystemType'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'rarity', get label() { return t('modalFieldVisibilityRarity'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'powerLevel', get label() { return t('modalFieldVisibilityPowerLevel'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'status', get label() { return t('modalFieldVisibilityStatus'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'description', get label() { return t('modalFieldVisibilityDescription'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'rules', get label() { return t('modalFieldVisibilityRulesAndMechanics'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'source', get label() { return t('modalFieldVisibilitySource'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'costs', get label() { return t('modalFieldVisibilityCostsAndConsequences'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'limitations', get label() { return t('modalFieldVisibilityLimitations'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'training', get label() { return t('modalFieldVisibilityTrainingAndLearning'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'history', get label() { return t('modalFieldVisibilityHistory'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilityAdvanced'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
 ];
 
 /**
@@ -206,24 +207,24 @@ export const MAGIC_SYSTEM_MODAL_FIELDS: ModalFieldDef[] = [
  * areas are separate switches because most vaults use only some of them.
  */
 export const COMPENDIUM_ENTRY_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'entryType', label: 'Entry type', group: 'Basics' },
-    { key: 'rarity', label: 'Rarity', group: 'Basics' },
-    { key: 'dangerRating', label: 'Danger rating', group: 'Basics' },
-    { key: 'profileImage', label: 'Profile image', group: 'Basics' },
-    { key: 'description', label: 'Description', group: 'Lore' },
-    { key: 'behavior', label: 'Behavior and ecology', group: 'Lore' },
-    { key: 'properties', label: 'Properties', group: 'Lore' },
-    { key: 'history', label: 'History and lore', group: 'Lore' },
-    { key: 'dimorphism', label: 'Dimorphism', group: 'Lore' },
-    { key: 'huntingNotes', label: 'Hunting notes', group: 'Lore' },
-    { key: 'linkedLocations', label: 'Locations', group: 'Links' },
-    { key: 'linkedCharacters', label: 'Characters', group: 'Links' },
-    { key: 'linkedItems', label: 'Items', group: 'Links' },
-    { key: 'linkedMagicSystems', label: 'Magic systems', group: 'Links' },
-    { key: 'linkedCultures', label: 'Cultures', group: 'Links' },
-    { key: 'linkedEvents', label: 'Events', group: 'Links' },
-    { key: 'groups', label: 'Groups', group: 'Links' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Advanced', description: FREE_FORM_DESCRIPTION },
+    { key: 'entryType', get label() { return t('modalFieldVisibilityEntryType'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'rarity', get label() { return t('modalFieldVisibilityRarity'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'dangerRating', get label() { return t('modalFieldVisibilityDangerRating'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'profileImage', get label() { return t('modalFieldVisibilityProfileImage'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'description', get label() { return t('modalFieldVisibilityDescription'); }, get group() { return t('modalFieldVisibilityLore'); } },
+    { key: 'behavior', get label() { return t('modalFieldVisibilityBehaviorAndEcology'); }, get group() { return t('modalFieldVisibilityLore'); } },
+    { key: 'properties', get label() { return t('modalFieldVisibilityProperties'); }, get group() { return t('modalFieldVisibilityLore'); } },
+    { key: 'history', get label() { return t('modalFieldVisibilityHistoryAndLore'); }, get group() { return t('modalFieldVisibilityLore'); } },
+    { key: 'dimorphism', get label() { return t('modalFieldVisibilityDimorphism'); }, get group() { return t('modalFieldVisibilityLore'); } },
+    { key: 'huntingNotes', get label() { return t('modalFieldVisibilityHuntingNotes'); }, get group() { return t('modalFieldVisibilityLore'); } },
+    { key: 'linkedLocations', get label() { return t('modalFieldVisibilityLocations'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedCharacters', get label() { return t('modalFieldVisibilityCharacters'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedItems', get label() { return t('modalFieldVisibilityItems'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedMagicSystems', get label() { return t('modalFieldVisibilityMagicSystems'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedCultures', get label() { return t('modalFieldVisibilityCultures'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedEvents', get label() { return t('modalFieldVisibilityEvents'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'groups', get label() { return t('modalFieldVisibilityGroups'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilityAdvanced'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
 ];
 
 /**
@@ -231,72 +232,72 @@ export const COMPENDIUM_ENTRY_MODAL_FIELDS: ModalFieldDef[] = [
  * content, so only the supporting fields can be switched off.
  */
 export const REFERENCE_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'category', label: 'Category', group: 'Basics' },
-    { key: 'tags', label: 'Tags', group: 'Basics' },
-    { key: 'profileImage', label: 'Profile image', group: 'Basics' },
-    { key: 'content', label: 'Content', group: 'Basics' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Advanced', description: FREE_FORM_DESCRIPTION },
+    { key: 'category', get label() { return t('modalFieldVisibilityCategory'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'tags', get label() { return t('modalFieldVisibilityTags'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'profileImage', get label() { return t('modalFieldVisibilityProfileImage'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'content', get label() { return t('modalFieldVisibilityContent'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilityAdvanced'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
 ];
 
 /**
  * Scene modal fields that may be hidden. Title is required, so it is absent.
  */
 export const SCENE_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'chapterId', label: 'Chapter', group: 'Placement' },
-    { key: 'date', label: 'Date', group: 'Placement' },
-    { key: 'campaignBoardMapId', label: 'Campaign board map', group: 'Placement' },
-    { key: 'playDuration', label: 'Scene length (campaign time)', group: 'Placement' },
-    { key: 'status', label: 'Status', group: 'Writing' },
-    { key: 'priority', label: 'Priority in chapter', group: 'Writing' },
-    { key: 'povCharacter', label: 'POV character', group: 'Writing' },
-    { key: 'emotion', label: 'Emotional tone', group: 'Writing' },
-    { key: 'intensity', label: 'Intensity', group: 'Writing' },
-    { key: 'synopsis', label: 'Synopsis', group: 'Writing' },
-    { key: 'tags', label: 'Tags', group: 'Writing' },
-    { key: 'icon', label: 'Timeline icon', group: 'Writing' },
-    { key: 'profileImage', label: 'Profile image', group: 'Writing' },
-    { key: 'content', label: 'Content', group: 'Writing' },
-    { key: 'beats', label: 'Beat sheet', group: 'Writing' },
-    { key: 'linkedCharacters', label: 'Characters', group: 'Links' },
-    { key: 'linkedLocations', label: 'Locations', group: 'Links' },
-    { key: 'linkedEvents', label: 'Events', group: 'Links' },
-    { key: 'linkedItems', label: 'Items', group: 'Links' },
-    { key: 'linkedGroups', label: 'Groups', group: 'Links' },
-    { key: 'setupScenes', label: 'Sets up scenes', group: 'Links' },
-    { key: 'payoffScenes', label: 'Paid off by scenes', group: 'Links' },
-    { key: 'branches', label: 'Branches (existing scenes only)', group: 'Links' },
+    { key: 'chapterId', get label() { return t('modalFieldVisibilityChapter'); }, get group() { return t('modalFieldVisibilityPlacement'); } },
+    { key: 'date', get label() { return t('modalFieldVisibilityDate'); }, get group() { return t('modalFieldVisibilityPlacement'); } },
+    { key: 'campaignBoardMapId', get label() { return t('modalFieldVisibilityCampaignBoardMap'); }, get group() { return t('modalFieldVisibilityPlacement'); } },
+    { key: 'playDuration', get label() { return t('modalFieldVisibilitySceneLengthCampaignTime'); }, get group() { return t('modalFieldVisibilityPlacement'); } },
+    { key: 'status', get label() { return t('modalFieldVisibilityStatus'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'priority', get label() { return t('modalFieldVisibilityPriorityInChapter'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'povCharacter', get label() { return t('modalFieldVisibilityPovCharacter'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'emotion', get label() { return t('modalFieldVisibilityEmotionalTone'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'intensity', get label() { return t('modalFieldVisibilityIntensity'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'synopsis', get label() { return t('modalFieldVisibilitySynopsis'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'tags', get label() { return t('modalFieldVisibilityTags'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'icon', get label() { return t('modalFieldVisibilityTimelineIcon'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'profileImage', get label() { return t('modalFieldVisibilityProfileImage'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'content', get label() { return t('modalFieldVisibilityContent'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'beats', get label() { return t('modalFieldVisibilityBeatSheet'); }, get group() { return t('modalFieldVisibilityWriting'); } },
+    { key: 'linkedCharacters', get label() { return t('modalFieldVisibilityCharacters'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedLocations', get label() { return t('modalFieldVisibilityLocations'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedEvents', get label() { return t('modalFieldVisibilityEvents'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedItems', get label() { return t('modalFieldVisibilityItems'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedGroups', get label() { return t('modalFieldVisibilityGroups'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'setupScenes', get label() { return t('modalFieldVisibilitySetsUpScenes'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'payoffScenes', get label() { return t('modalFieldVisibilityPaidOffByScenes'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'branches', get label() { return t('modalFieldVisibilityBranchesExistingScenesOnly'); }, get group() { return t('modalFieldVisibilityLinks'); } },
 ];
 
 /**
  * Chapter modal fields that may be hidden. Title is required, so it is absent.
  */
 export const CHAPTER_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'number', label: 'Number', group: 'Basics' },
-    { key: 'tags', label: 'Tags', group: 'Basics' },
-    { key: 'profileImage', label: 'Profile image', group: 'Basics' },
-    { key: 'summary', label: 'Summary', group: 'Basics' },
-    { key: 'bookId', label: 'Book', group: 'Basics' },
-    { key: 'linkedCharacters', label: 'Characters', group: 'Links' },
-    { key: 'linkedLocations', label: 'Locations', group: 'Links' },
-    { key: 'linkedEvents', label: 'Events', group: 'Links' },
-    { key: 'linkedItems', label: 'Items', group: 'Links' },
-    { key: 'linkedGroups', label: 'Groups', group: 'Links' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Advanced', description: FREE_FORM_DESCRIPTION },
+    { key: 'number', get label() { return t('modalFieldVisibilityNumber'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'tags', get label() { return t('modalFieldVisibilityTags'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'profileImage', get label() { return t('modalFieldVisibilityProfileImage'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'summary', get label() { return t('modalFieldVisibilitySummary'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'bookId', get label() { return t('modalFieldVisibilityBook'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'linkedCharacters', get label() { return t('modalFieldVisibilityCharacters'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedLocations', get label() { return t('modalFieldVisibilityLocations'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedEvents', get label() { return t('modalFieldVisibilityEvents'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedItems', get label() { return t('modalFieldVisibilityItems'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'linkedGroups', get label() { return t('modalFieldVisibilityGroups'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilityAdvanced'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
 ];
 
 /**
  * Book modal fields that may be hidden. Title is required, so it is absent.
  */
 export const BOOK_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'series', label: 'Series', group: 'Basics' },
-    { key: 'bookNumber', label: 'Book number', group: 'Basics' },
-    { key: 'genre', label: 'Genre', group: 'Basics' },
-    { key: 'status', label: 'Status', group: 'Basics' },
-    { key: 'coverImagePath', label: 'Cover image', group: 'Basics' },
-    { key: 'description', label: 'Description', group: 'Basics' },
-    { key: 'synopsis', label: 'Synopsis', group: 'Basics' },
-    { key: 'linkedChapters', label: 'Chapters', group: 'Structure' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Advanced', description: FREE_FORM_DESCRIPTION },
+    { key: 'series', get label() { return t('modalFieldVisibilitySeries'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'bookNumber', get label() { return t('modalFieldVisibilityBookNumber'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'genre', get label() { return t('modalFieldVisibilityGenre'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'status', get label() { return t('modalFieldVisibilityStatus'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'coverImagePath', get label() { return t('modalFieldVisibilityCoverImage'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'description', get label() { return t('modalFieldVisibilityDescription'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'synopsis', get label() { return t('modalFieldVisibilitySynopsis'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'linkedChapters', get label() { return t('modalFieldVisibilityChapters'); }, get group() { return t('modalFieldVisibilityStructure'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilityAdvanced'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
 ];
 
 /**
@@ -304,15 +305,15 @@ export const BOOK_MODAL_FIELDS: ModalFieldDef[] = [
  * deliberately absent: it decides which configuration sections exist.
  */
 export const MAP_MODAL_FIELDS: ModalFieldDef[] = [
-    { key: 'description', label: 'Description', group: 'Basics' },
-    { key: 'scale', label: 'Scale', group: 'Basics' },
-    { key: 'profileImage', label: 'Profile image', group: 'Basics' },
-    { key: 'correspondingLocationId', label: 'Corresponding location', group: 'Links' },
-    { key: 'imageMapSettings', label: 'Image map settings (background, width, height)', group: 'Configuration' },
-    { key: 'realWorldSettings', label: 'Real-world map settings (coordinates, tiles, dark mode)', group: 'Configuration' },
-    { key: 'zoomLimits', label: 'Zoom limits (min and max)', group: 'Configuration' },
-    { key: 'groups', label: 'Groups', group: 'Links' },
-    { key: 'customFields', label: 'Free-form custom fields', group: 'Advanced', description: FREE_FORM_DESCRIPTION },
+    { key: 'description', get label() { return t('modalFieldVisibilityDescription'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'scale', get label() { return t('modalFieldVisibilityScale'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'profileImage', get label() { return t('modalFieldVisibilityProfileImage'); }, get group() { return t('modalFieldVisibilityBasics'); } },
+    { key: 'correspondingLocationId', get label() { return t('modalFieldVisibilityCorrespondingLocation'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'imageMapSettings', get label() { return t('modalFieldVisibilityImageMapSettingsBackgroundWidthHeight'); }, get group() { return t('modalFieldVisibilityConfiguration'); } },
+    { key: 'realWorldSettings', get label() { return t('modalFieldVisibilityRealWorldMapSettingsCoordinatesTilesDark'); }, get group() { return t('modalFieldVisibilityConfiguration'); } },
+    { key: 'zoomLimits', get label() { return t('modalFieldVisibilityZoomLimitsMinAndMax'); }, get group() { return t('modalFieldVisibilityConfiguration'); } },
+    { key: 'groups', get label() { return t('modalFieldVisibilityGroups'); }, get group() { return t('modalFieldVisibilityLinks'); } },
+    { key: 'customFields', get label() { return t('modalFieldVisibilityFreeFormCustomFields'); }, get group() { return t('modalFieldVisibilityAdvanced'); }, get description() { return FREE_FORM_DESCRIPTION(); } },
 ];
 
 /** Entity modals that support hiding fields. */

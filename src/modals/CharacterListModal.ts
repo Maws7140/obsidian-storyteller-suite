@@ -103,7 +103,7 @@ export class CharacterListModal extends Modal {
 
         // Handle empty results
         if (filteredCharacters.length === 0) {
-            container.createEl('p', { text: t('noCharactersFound') + (filter ? t('matchingFilter') : '') });
+            container.createEl('p', { text: filter ? t('noCharactersFoundMatchingFilter') : t('noCharactersFound') });
             return;
         }
 
@@ -144,9 +144,9 @@ export class CharacterListModal extends Modal {
                 .setClass('mod-warning') // Visual warning styling
                 .onClick(async () => {
                     if (await confirmWithModal(this.app, {
-                        title: t('confirm') || 'Confirm',
+                        title: t('confirm'),
                         body: t('confirmDeleteCharacterTrash', character.name),
-                        confirmText: t('delete') || 'Delete',
+                        confirmText: t('delete'),
                     })) {
                         if (character.filePath) {
                             await this.plugin.deleteCharacter(character.filePath);

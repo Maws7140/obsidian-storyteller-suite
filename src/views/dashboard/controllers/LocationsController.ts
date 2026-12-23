@@ -23,7 +23,7 @@ export const locationsController: DashboardTabController = {
                     action: async () => {
                         await context.plugin.saveLocation(loc);
                     },
-                    successNotice: `Location "${loc.name}" created.`,
+                    successNotice: t('created', t('location'), loc.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'location-created',
                 });
@@ -43,7 +43,7 @@ function renderLocationsList(container: HTMLElement, context: DashboardControlle
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (locations.length === 0) {
-        listContainer.createEl('p', { text: t('noLocationsFound') + (filter ? t('matchingFilter') : '') });
+        listContainer.createEl('p', { text: filter ? t('noLocationsFoundMatchingFilter') : t('noLocationsFound') });
         return listContainer;
     }
 
@@ -56,7 +56,7 @@ function renderLocationsList(container: HTMLElement, context: DashboardControlle
                 imgEl.src = context.getImageSrc(location.profileImagePath);
                 imgEl.alt = location.name;
             } catch {
-                pfpContainer.createSpan({ text: '?', title: 'Error loading image' });
+                pfpContainer.createSpan({ text: '?', title: t('errorLoadingImage') });
             }
         } else {
             pfpContainer.createDiv({ cls: 'storyteller-pfp-placeholder', text: location.name.substring(0, 1).toUpperCase() });
@@ -88,7 +88,7 @@ function renderLocationsList(container: HTMLElement, context: DashboardControlle
                     action: async () => {
                         await context.plugin.saveLocation(updatedData);
                     },
-                    successNotice: `Location "${updatedData.name}" updated.`,
+                    successNotice: t('updated', t('location'), updatedData.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'location-updated',
                 });
@@ -97,7 +97,7 @@ function renderLocationsList(container: HTMLElement, context: DashboardControlle
         context.addDeleteButton(actionsEl, async () => {
             if (location.filePath) {
                 await context.mutationRunner.runDelete({
-                    confirmMessage: `Are you sure you want to delete "${location.name}"?`,
+                    confirmMessage: t('deleteConfirm', location.name),
                     action: async () => {
                         await context.plugin.deleteLocation(location.filePath!);
                     },

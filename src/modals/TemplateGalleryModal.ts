@@ -3,12 +3,14 @@
  * Provides visual browsing of templates with filtering and preview
  */
 
+import { enumLabel } from '../i18n/enumLabels';
 import { App, Modal, ButtonComponent, setIcon } from 'obsidian';
 import { MapTemplate } from '../types';
 // TODO: Maps feature - MapTemplates to be reimplemented
 // import { getAllTemplates, getTemplateCategories, applyTemplate } from '../utils/MapTemplates';
 import StorytellerSuitePlugin from '../main';
 import { PromptModal } from './ui/PromptModal';
+import { t } from '../i18n/strings';
 
 type TemplateCategoryOption = {
     id: MapTemplate['category'] | 'all';
@@ -44,9 +46,9 @@ export class TemplateGalleryModal extends Modal {
 
         // Header
         const headerEl = contentEl.createDiv('storyteller-template-header');
-        headerEl.createEl('h2', { text: 'Choose a map template' });
+        headerEl.createEl('h2', { text: t('templateGalleryModalChooseAMapTemplate') });
         headerEl.createEl('p', {
-            text: 'Select a template to start with, or create a blank map',
+            text: t('templateGalleryModalSelectATemplateToStart'),
             cls: 'storyteller-template-subtitle'
         });
 
@@ -67,7 +69,7 @@ export class TemplateGalleryModal extends Modal {
         const filterContainer = container.createDiv('storyteller-template-filter');
 
         const categories: TemplateCategoryOption[] = [
-            { id: 'all', label: 'All Templates', icon: 'layout-grid' },
+            { id: 'all', label: t('templateGalleryModalAllTemplates'), icon: 'layout-grid' },
             ...getTemplateCategories()
         ];
 
@@ -106,7 +108,7 @@ export class TemplateGalleryModal extends Modal {
             const emptyState = gridContainer.createDiv('storyteller-empty-state');
             const emptyIcon = emptyState.createDiv({ cls: 'storyteller-empty-icon' });
             setIcon(emptyIcon, 'inbox');
-            emptyState.createEl('p', { text: 'No templates in this category' });
+            emptyState.createEl('p', { text: t('templateGalleryModalNoTemplatesInThisCategory') });
             return;
         }
 
@@ -127,7 +129,7 @@ export class TemplateGalleryModal extends Modal {
 
         // Category badge
         const badge = preview.createSpan({
-            text: template.category.charAt(0).toUpperCase() + template.category.slice(1),
+            text: enumLabel('templateCategory', template.category),
             cls: 'storyteller-template-badge'
         });
         badge.setAttribute('data-category', template.category);
@@ -147,14 +149,14 @@ export class TemplateGalleryModal extends Modal {
             const markerInfo = details.createSpan({ cls: 'storyteller-template-detail' });
             const markerIcon = markerInfo.createSpan();
             setIcon(markerIcon, 'map-pin');
-            markerInfo.createSpan({ text: ` ${template.markers.length} markers` });
+            markerInfo.createSpan({ text: t('templateGalleryModal0Markers', template.markers.length) });
         }
 
         if (template.gridEnabled) {
             const gridInfo = details.createSpan({ cls: 'storyteller-template-detail' });
             const gridIcon = gridInfo.createSpan();
             setIcon(gridIcon, 'grid');
-            gridInfo.createSpan({ text: ' Grid enabled' });
+            gridInfo.createSpan({ text: t('templateGalleryModalGridEnabled') });
         }
 
         const sizeInfo = details.createSpan({ cls: 'storyteller-template-detail' });
@@ -166,7 +168,7 @@ export class TemplateGalleryModal extends Modal {
         const actions = card.createDiv('storyteller-template-actions');
 
         new ButtonComponent(actions)
-                .setButtonText('Use template')
+                .setButtonText(t('templateGalleryModalUseTemplate'))
             .setCta()
             .onClick(() => {
                 this.selectTemplate(template);
@@ -183,12 +185,12 @@ export class TemplateGalleryModal extends Modal {
 
         // Prompt for map name using PromptModal
         new PromptModal(this.app, {
-            title: 'Name Your Map',
-            label: 'Map Name',
+            title: t('templateGalleryModalNameYourMap'),
+            label: t('templateGalleryModalMapName'),
             defaultValue: `My ${template.name}`,
             validator: (value) => {
                 if (!value || !value.trim()) {
-                    return 'Map name cannot be empty';
+                    return t('templateGalleryModalMapNameCannotBeEmpty');
                 }
                 return null;
             },
@@ -202,13 +204,13 @@ export class TemplateGalleryModal extends Modal {
         const footer = container.createDiv('storyteller-template-footer');
 
         new ButtonComponent(footer)
-            .setButtonText('Cancel')
+            .setButtonText(t('cancel'))
             .onClick(() => {
                 this.close();
             });
 
         new ButtonComponent(footer)
-            .setButtonText('Create blank map')
+            .setButtonText(t('templateGalleryModalCreateBlankMap'))
             .onClick(() => {
                 const blankTemplate = this.templates.find(t => t.id === 'blank-canvas');
                 if (blankTemplate) {

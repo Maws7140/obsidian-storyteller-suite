@@ -10,6 +10,7 @@ import type StorytellerSuitePlugin from '../main';
 import { TemplateVariable } from '../templates/TemplateTypes';
 import { findTemplateEntityType, getTemplateEntityLabel } from '../templates/TemplateEntityRegistry';
 import { VARIABLE_NAME_PATTERN } from '../templates/VariableBulkParser';
+import { t } from '../i18n/strings';
 
 export class TemplateVariableEditorModal extends ResponsiveModal {
     private plugin: StorytellerSuitePlugin;
@@ -67,10 +68,10 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
     private renderHeader(container: HTMLElement): void {
         const header = container.createDiv('variable-editor-header');
         header.createEl('h2', {
-            text: this.isNewVariable ? 'Create New Variable' : `Edit Variable: {{${this.variable.name}}}`
+            text: this.isNewVariable ? t('templateVariableEditorModalCreateNewVariable') : t('templateVariableEditorModalEditVariable0', this.variable.name)
         });
         header.createEl('p', {
-            text: 'Define a variable that users can customize when applying this template. Use {{variableName}} in entity fields and content.',
+            text: t('templateVariableEditorModalDefineAVariableThatUsers'),
             cls: 'variable-editor-subtitle'
         });
     }
@@ -78,10 +79,10 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
     private renderForm(container: HTMLElement): void {
         // Variable Name
         new Setting(container)
-            .setName('Variable name')
-            .setDesc('Internal name used in {{variableName}} syntax. Use camelCase, no spaces.')
+            .setName(t('templateVariableEditorModalVariableName'))
+            .setDesc(t('templateVariableEditorModalInternalNameUsedInVariablename'))
             .addText(text => {
-                text.setPlaceholder('E.g., charactername, kingdomage')
+                text.setPlaceholder(t('templateVariableEditorModalEGCharacternameKingdomage'))
                     .setValue(this.variable.name);
                 
                 const inputEl = text.inputEl;
@@ -116,10 +117,10 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
 
         // Variable Label
         new Setting(container)
-            .setName('Display label')
-            .setDesc('User-friendly label shown in the template application UI')
+            .setName(t('templateVariableEditorModalDisplayLabel'))
+            .setDesc(t('templateVariableEditorModalUserFriendlyLabelShownIn'))
             .addText(text => text
-                .setPlaceholder('E.g., character name, kingdom age')
+                .setPlaceholder(t('templateVariableEditorModalEGCharacterNameKingdom'))
                 .setValue(this.variable.label)
                 .onChange(value => {
                     this.variable.label = value;
@@ -128,14 +129,14 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
 
         // Variable Type
         new Setting(container)
-            .setName('Variable type')
-            .setDesc('Data type for this variable')
+            .setName(t('templateVariableEditorModalVariableType'))
+            .setDesc(t('templateVariableEditorModalDataTypeForThisVariable'))
             .addDropdown(dropdown => dropdown
-                .addOption('text', 'Text - single line text input')
-                .addOption('number', 'Number - numeric input')
-                .addOption('boolean', 'Boolean - true/false toggle')
-                .addOption('select', 'Select - dropdown with predefined options')
-                .addOption('date', 'Date - date picker')
+                .addOption('text', t('templateVariableEditorModalTextSingleLineTextInput'))
+                .addOption('number', t('templateVariableEditorModalNumberNumericInput'))
+                .addOption('boolean', t('templateVariableEditorModalBooleanTrueFalseToggle'))
+                .addOption('select', t('templateVariableEditorModalSelectDropdownWithPredefinedOptions'))
+                .addOption('date', t('templateVariableEditorModalDateDatePicker'))
                 .setValue(this.variable.type)
                 .onChange(value => {
                     this.variable.type = value as TemplateVariable['type'];
@@ -149,11 +150,11 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
 
         // Description
         new Setting(container)
-            .setName('Description')
-            .setDesc('Help text explaining what this variable controls')
+            .setName(t('description'))
+            .setDesc(t('templateVariableEditorModalHelpTextExplainingWhatThis'))
             .addTextArea(text => {
                 text
-                    .setPlaceholder('E.g., the name of the main character in your story')
+                    .setPlaceholder(t('templateVariableEditorModalEGTheNameOf'))
                     .setValue(this.variable.description || '')
                     .onChange(value => {
                         this.variable.description = value;
@@ -167,7 +168,7 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
             this.renderUsageInfo(container);
         } else {
             container.createDiv('variable-usage-empty').createEl('p', {
-                text: '💡 Tip: After saving, use {{' + this.variable.name + '}} in your entity fields and section content.',
+                text: t('templateVariableTip', this.variable.name),
                 cls: 'setting-item-description'
             });
         }
@@ -201,14 +202,14 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
 
     private renderDefaultValueField(container: HTMLElement): void {
         const setting = new Setting(container)
-            .setName('Default value')
-            .setDesc('Default value for this variable (optional)');
+            .setName(t('templateVariableEditorModalDefaultValue'))
+            .setDesc(t('templateVariableEditorModalDefaultValueForThisVariable'));
 
         switch (this.variable.type) {
             case 'text':
             case 'date':
                 setting.addText(text => text
-                    .setPlaceholder(this.variable.type === 'date' ? 'YYYY-MM-DD' : 'Enter default value')
+                    .setPlaceholder(this.variable.type === 'date' ? t('templateVariableEditorModalYyyyMmDd') : t('templateVariableEditorModalEnterDefaultValue'))
                     .setValue(this.variable.defaultValue?.toString() || '')
                     .onChange(value => {
                         this.variable.defaultValue = value;
@@ -218,7 +219,7 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
 
             case 'number':
                 setting.addText(text => text
-                    .setPlaceholder('Enter default number')
+                    .setPlaceholder(t('templateVariableEditorModalEnterDefaultNumber'))
                     .setValue(this.variable.defaultValue?.toString() || '')
                     .onChange(value => {
                         const num = parseFloat(value);
@@ -239,7 +240,7 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
             case 'select':
                 // For select, default value should be one of the options
                 setting.addText(text => text
-                    .setPlaceholder('Enter default selection (must match an option)')
+                    .setPlaceholder(t('templateVariableEditorModalEnterDefaultSelectionMustMatch'))
                     .setValue(this.variable.defaultValue?.toString() || '')
                     .onChange(value => {
                         this.variable.defaultValue = value;
@@ -252,14 +253,14 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
     private renderOptionsField(container: HTMLElement): void {
         const optionsContainer = container.createDiv('variable-options-section');
 
-        optionsContainer.createEl('h4', { text: 'Select options' });
+        optionsContainer.createEl('h4', { text: t('templateVariableEditorModalSelectOptions') });
         optionsContainer.createEl('p', {
-            text: 'Enter options one per line. Users will choose from these values.',
+            text: t('templateVariableEditorModalEnterOptionsOnePerLine'),
             cls: 'setting-item-description'
         });
 
         const textarea = optionsContainer.createEl('textarea', {
-            placeholder: 'Option 1\nOption 2\nOption 3',
+            placeholder: t('templateVariableEditorModalOption1Option2Option'),
             value: (this.variable.options || []).join('\n')
         });
         textarea.rows = 6;
@@ -281,9 +282,9 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
     private renderUsageInfo(container: HTMLElement): void {
         const usageSection = container.createDiv('variable-usage-section');
 
-        usageSection.createEl('h4', { text: 'Variable usage' });
+        usageSection.createEl('h4', { text: t('templateVariableEditorModalVariableUsage') });
         usageSection.createEl('p', {
-            text: `This variable is used in ${this.variable.usedIn!.length} location(s):`,
+            text: t('templateVariableEditorModalThisVariableIsUsedIn', this.variable.usedIn!.length),
             cls: 'setting-item-description'
         });
 
@@ -301,7 +302,7 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
     private renderExamplePreview(container: HTMLElement): void {
         const previewSection = container.createDiv('variable-example-preview');
 
-        previewSection.createEl('h4', { text: 'Example usage' });
+        previewSection.createEl('h4', { text: t('templateVariableEditorModalExampleUsage') });
 
         const exampleCode = previewSection.createEl('code', {
             cls: 'variable-example-code'
@@ -330,7 +331,7 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
         exampleCode.textContent = exampleText;
 
         previewSection.createEl('p', {
-            text: 'When applying the template, users will be prompted to provide a value for this variable.',
+            text: t('templateVariableEditorModalWhenApplyingTheTemplateUsers'),
             cls: 'setting-item-description'
         });
     }
@@ -338,11 +339,11 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
     private renderFooter(container: HTMLElement): void {
         const footer = container.createDiv('variable-editor-footer');
 
-        const cancelBtn = footer.createEl('button', { text: 'Cancel' });
+        const cancelBtn = footer.createEl('button', { text: t('cancel') });
         cancelBtn.addEventListener('click', () => this.close());
 
         const saveBtn = footer.createEl('button', {
-            text: this.isNewVariable ? 'Create Variable' : 'Save Changes',
+            text: this.isNewVariable ? t('templateVariableEditorModalCreateVariable') : t('templateVariableEditorModalSaveChanges'),
             cls: 'mod-cta'
         });
         saveBtn.addEventListener('click', () => this.handleSave());
@@ -351,7 +352,7 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
     private handleSave(): void {
         // Validation
         if (!this.variable.name || this.variable.name.trim() === '') {
-            new Notice('Please enter a variable name');
+            new Notice(t('templateVariableEditorModalPleaseEnterAVariableName'));
             return;
         }
 
@@ -359,25 +360,25 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
         // are legal — rejecting them here refused names the bulk panel produces
         // and that the template body would have substituted fine.
         if (!VARIABLE_NAME_PATTERN.test(this.variable.name)) {
-            new Notice('Variable name must start with a letter or underscore and contain only letters, numbers and underscores');
+            new Notice(t('templateVariableEditorModalVariableNameMustStartWith'));
             return;
         }
 
         if (!this.variable.label || this.variable.label.trim() === '') {
-            new Notice('Please enter a display label');
+            new Notice(t('templateVariableEditorModalPleaseEnterADisplayLabel'));
             return;
         }
 
         // Validate select type has options
         if (this.variable.type === 'select') {
             if (!this.variable.options || this.variable.options.length === 0) {
-                new Notice('Select type variables must have at least one option');
+                new Notice(t('templateVariableEditorModalSelectTypeVariablesMustHave'));
                 return;
             }
 
             // Validate default value is one of the options
             if (this.variable.defaultValue && !this.variable.options.includes(this.variable.defaultValue as string)) {
-                new Notice('Default value must be one of the provided options');
+                new Notice(t('templateVariableEditorModalDefaultValueMustBeOne'));
                 return;
             }
         }
@@ -386,7 +387,7 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
         if (this.variable.type === 'date' && this.variable.defaultValue) {
             const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
             if (!dateRegex.test(this.variable.defaultValue as string)) {
-                new Notice('Date default value must be in yyyy-mm-dd format');
+                new Notice(t('templateVariableEditorModalDateDefaultValueMustBe'));
                 return;
             }
         }
@@ -394,7 +395,7 @@ export class TemplateVariableEditorModal extends ResponsiveModal {
         // Call onSave callback
         this.onSave(this.variable);
 
-        new Notice(`Variable {{${this.variable.name}}} ${this.isNewVariable ? 'created' : 'updated'} successfully!`);
+        new Notice(t(this.isNewVariable ? 'templateVariableCreated' : 'templateVariableUpdated', this.variable.name));
         this.close();
     }
 

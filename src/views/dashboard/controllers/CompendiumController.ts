@@ -1,10 +1,11 @@
 import type { DashboardControllerContext, DashboardTabController } from './types';
+import { t, tPlural } from '../../../i18n/strings';
 
 export const compendiumController: DashboardTabController = {
     id: 'compendium',
     async render(container, context) {
         container.empty();
-        context.renderHeaderControls(container, 'Compendium', async (filter: string) => {
+        context.renderHeaderControls(container, t('compendium'), async (filter: string) => {
             context.setCurrentFilter(filter);
             await renderCompendiumList(container, context);
         }, () => {
@@ -14,13 +15,13 @@ export const compendiumController: DashboardTabController = {
                         action: async () => {
                             await context.plugin.saveCompendiumEntry(entry);
                         },
-                        successNotice: `Entry "${entry.name}" created.`,
+                        successNotice: t('created', t('entry'), entry.name),
                         refreshMode: 'immediate',
                         refreshDetail: 'compendium-entry-created',
                     });
                 }).open();
             });
-        }, 'New Entry');
+        }, t('newEntry'));
 
         await renderCompendiumList(container, context);
     },
@@ -39,7 +40,7 @@ async function renderCompendiumList(container: HTMLElement, context: DashboardCo
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (entries.length === 0) {
-        listContainer.createEl('p', { text: 'No compendium entries found.' + (filter ? ' (matching filter)' : '') });
+        listContainer.createEl('p', { text: filter ? t('noCompendiumEntriesFoundFiltered') : t('noCompendiumEntriesFound') });
         return;
     }
 
@@ -81,10 +82,10 @@ async function renderCompendiumList(container: HTMLElement, context: DashboardCo
         const meta = infoEl.createDiv('storyteller-list-item-extra');
         const locCount = entry.linkedLocations?.length ?? 0;
         const charCount = entry.linkedCharacters?.length ?? 0;
-        if (locCount > 0) meta.createSpan({ text: `${locCount} location${locCount > 1 ? 's' : ''}` });
+        if (locCount > 0) meta.createSpan({ text: tPlural('locationCountOne', 'locationCountOther', locCount) });
         if (charCount > 0) {
             if (locCount > 0) meta.appendText(' • ');
-            meta.createSpan({ text: `${charCount} character${charCount > 1 ? 's' : ''}` });
+            meta.createSpan({ text: tPlural('characterCountOne', 'characterCountOther', charCount) });
         }
 
         if (entry.description) {
@@ -100,7 +101,7 @@ async function renderCompendiumList(container: HTMLElement, context: DashboardCo
                         action: async () => {
                             await context.plugin.saveCompendiumEntry(updated);
                         },
-                        successNotice: `Entry "${updated.name}" updated.`,
+                        successNotice: t('updated', t('entry'), updated.name),
                         refreshMode: 'immediate',
                         refreshDetail: 'compendium-entry-updated',
                     });
@@ -115,7 +116,7 @@ async function renderCompendiumList(container: HTMLElement, context: DashboardCo
         context.addDeleteButton(actionsEl, async () => {
             if (entry.filePath) {
                 await context.mutationRunner.runDelete({
-                    confirmMessage: `Delete "${entry.name}"?`,
+                    confirmMessage: t('deleteNamedConfirm', entry.name),
                     action: async () => {
                         await context.plugin.deleteCompendiumEntry(entry.filePath!);
                     },

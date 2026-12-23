@@ -20,6 +20,7 @@ import cytoscape, { Core, EventObject, LayoutOptions, StylesheetJson } from 'cyt
 import StorytellerSuitePlugin from '../main';
 import { extractBranchesFromMarkdown, extractEncounterTableFromMarkdown } from '../utils/BranchParser';
 import { Scene } from '../types';
+import { t } from '../i18n/strings';
 
 export const VIEW_TYPE_SCENE_GRAPH = 'storyteller-scene-graph';
 
@@ -45,7 +46,7 @@ export class SceneGraphView extends ItemView {
     }
 
     getViewType(): string { return VIEW_TYPE_SCENE_GRAPH; }
-    getDisplayText(): string { return 'Scene graph'; }
+    getDisplayText(): string { return t('sceneGraph'); }
     getIcon(): string { return 'git-branch'; }
 
     async onOpen(): Promise<void> {
@@ -60,21 +61,21 @@ export class SceneGraphView extends ItemView {
 
         const refreshBtn = toolbar.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
-            attr: { 'aria-label': 'Refresh' },
+            attr: { 'aria-label': t('refresh') },
         });
         setIcon(refreshBtn, 'refresh-cw');
         refreshBtn.addEventListener('click', () => { void this.buildGraph(); });
 
         const fitBtn = toolbar.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
-            attr: { 'aria-label': 'Fit to screen' },
+            attr: { 'aria-label': t('sceneGraphViewFitToScreen') },
         });
         setIcon(fitBtn, 'maximize');
         fitBtn.addEventListener('click', () => this.cy?.fit(undefined, 40));
 
         const layoutToggleBtn = toolbar.createEl('button', {
             cls: 'storyteller-scene-graph-layout-btn storyteller-toolbar-btn',
-            attr: { 'aria-label': 'Toggle layout direction' },
+            attr: { 'aria-label': t('sceneGraphViewToggleLayoutDirection') },
         });
         this.updateLayoutToggleButton(layoutToggleBtn);
         layoutToggleBtn.addEventListener('click', () => {
@@ -89,7 +90,7 @@ export class SceneGraphView extends ItemView {
 
         const runBtn = toolbar.createEl('button', {
             cls: 'storyteller-scene-graph-run-btn storyteller-toolbar-btn',
-            text: 'Run from here',
+            text: t('sceneGraphViewRunFromHere'),
         });
         setIcon(runBtn.createSpan({ cls: 'storyteller-scene-graph-run-icon' }), 'swords');
         runBtn.disabled = true;
@@ -129,7 +130,7 @@ export class SceneGraphView extends ItemView {
             scenes = await this.plugin.listScenes();
         } catch {
             this.containerEl2.empty();
-            this.containerEl2.createEl('p', { text: 'No active story selected.' });
+            this.containerEl2.createEl('p', { text: t('sceneGraphViewNoActiveStorySelected') });
             return;
         }
         this._scenes = scenes;
@@ -342,7 +343,7 @@ export class SceneGraphView extends ItemView {
             })(); });
 
         } catch {
-            new Notice('Failed to render scene graph. Check console for details.');
+            new Notice(t('sceneGraphViewFailedToRenderSceneGraph'));
             
         }
     }
@@ -352,8 +353,8 @@ export class SceneGraphView extends ItemView {
         setIcon(button.createSpan({ cls: 'storyteller-scene-graph-layout-icon' }), 'panel-left');
         button.createSpan({
             text: this.layoutDirection === 'left-to-right'
-                ? ' Left to right'
-                : ' Top to bottom',
+                ? t('sceneGraphViewLeftToRight')
+                : t('sceneGraphViewTopToBottom'),
         });
     }
 

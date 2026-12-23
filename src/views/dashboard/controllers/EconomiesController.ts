@@ -1,6 +1,6 @@
 import { setIcon } from 'obsidian';
 import { EconomyDetailModal } from '../../../modals/EconomyDetailModal';
-import { t } from '../../../i18n/strings';
+import { t, tPlural } from '../../../i18n/strings';
 import type { DashboardControllerContext, DashboardTabController } from './types';
 
 export const economiesController: DashboardTabController = {
@@ -46,7 +46,7 @@ async function renderEconomiesList(container: HTMLElement, context: DashboardCon
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (economies.length === 0) {
-        listContainer.createEl('p', { text: t('noEconomiesFound') + (filter ? t('matchingFilter') : '') });
+        listContainer.createEl('p', { text: filter ? t('noEconomiesFoundMatchingFilter') : t('noEconomiesFound') });
         return;
     }
 
@@ -78,24 +78,24 @@ async function renderEconomiesList(container: HTMLElement, context: DashboardCon
         const meta = infoEl.createDiv('storyteller-list-item-extra');
         if (economy.economicSystem) meta.createSpan({ text: economy.economicSystem });
         if (economy.currencies && economy.currencies.length > 0) {
-            meta.createSpan({ text: ` • ${economy.currencies.length} ${economy.currencies.length === 1 ? 'currency' : 'currencies'}` });
+            meta.createSpan({ text: tPlural('currencyCountOne', 'currencyCountOther', economy.currencies.length) });
         }
         if (economy.tradeRoutes && economy.tradeRoutes.length > 0) {
-            meta.createSpan({ text: ` • ${economy.tradeRoutes.length} trade ${economy.tradeRoutes.length === 1 ? 'route' : 'routes'}` });
+            meta.createSpan({ text: tPlural('tradeRouteCountOne', 'tradeRouteCountOther', economy.tradeRoutes.length) });
         }
 
         const linkedCounts = ([
-            ['chars', (economy.linkedCharacters || []).length],
-            ['loc', (economy.linkedLocations || []).length],
-            ['cultures', (economy.linkedCultures || []).length],
-        ] satisfies [string, number][]).filter(([, count]) => count > 0);
+            ['economyLinkedCharacters', (economy.linkedCharacters || []).length],
+            ['economyLinkedLocations', (economy.linkedLocations || []).length],
+            ['economyLinkedCultures', (economy.linkedCultures || []).length],
+        ] as const).filter(([, count]) => count > 0);
 
         if (linkedCounts.length > 0) {
             const linksRow = infoEl.createDiv('storyteller-economy-links-row');
-            for (const [label, count] of linkedCounts) {
+            for (const [key, count] of linkedCounts) {
                 linksRow.createSpan({
                     cls: 'storyteller-economy-link-count',
-                    text: `${count} ${label}`
+                    text: t(key, count)
                 });
             }
         }
@@ -134,7 +134,7 @@ async function renderEconomiesList(container: HTMLElement, context: DashboardCon
         });
         context.addOpenFileButton(actionsEl, economy.filePath);
 
-        const detailBtn = actionsEl.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Details' } });
+        const detailBtn = actionsEl.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('details') } });
         setIcon(detailBtn, 'book-open');
         detailBtn.addEventListener('click', () => {
             new EconomyDetailModal(context.app, context.plugin, economy).open();

@@ -13,6 +13,7 @@ import type StorytellerSuitePlugin from '../main';
 import { VIEW_TYPE_PLAYER_SCREEN } from '../campaign/PlayerPush';
 import { FogOfWarLayer } from '../campaign/FogOfWar';
 import type { PlayerPush, PlayerScreenState, PlayerView } from '../campaign/PlayerPush';
+import { t } from '../i18n/strings';
 
 export { VIEW_TYPE_PLAYER_SCREEN };
 
@@ -44,7 +45,7 @@ export class PlayerScreenView extends ItemView {
 	}
 
 	getDisplayText(): string {
-		return 'Player screen';
+		return t('campaignPlayerScreen');
 	}
 
 	getIcon(): string {
@@ -81,7 +82,7 @@ export class PlayerScreenView extends ItemView {
 		if (controls.mode === 'blank') {
 			// A blank screen still shows pushed popups: the DM can put a handout on black.
 		} else if (!view) {
-			screen.createDiv({ cls: 'storyteller-player-screen-empty', text: 'Waiting for the DM…' });
+			screen.createDiv({ cls: 'storyteller-player-screen-empty', text: t('playerScreenViewWaitingForTheDm') });
 		} else {
 			this.drawHeader(screen, view, controls.voteOpen && Boolean(view.choices?.length));
 			const main = screen.createDiv('storyteller-player-screen-main');
@@ -102,7 +103,7 @@ export class PlayerScreenView extends ItemView {
 		const header = screen.createDiv('storyteller-player-screen-header');
 		header.createSpan({ cls: 'storyteller-player-screen-header-scene', text: view.sceneName ?? view.sessionName });
 		if (view.date) header.createSpan({ cls: 'storyteller-player-screen-header-date', text: view.date });
-		if (voting) header.createSpan({ cls: 'storyteller-player-screen-badge', text: 'Vote' });
+		if (voting) header.createSpan({ cls: 'storyteller-player-screen-badge', text: t('campaignPlayerFlagVote') });
 	}
 
 	private drawBoard(stage: HTMLElement, view: PlayerView): void {
@@ -180,7 +181,7 @@ export class PlayerScreenView extends ItemView {
 
 		if (view.initiative) {
 			const block = side.createDiv({ cls: 'storyteller-player-screen-block storyteller-player-screen-initiative', attr: { 'data-sts-part': 'player-initiative' } });
-			block.createDiv({ cls: 'storyteller-player-screen-section-label', text: `Round ${view.initiative.round}` });
+			block.createDiv({ cls: 'storyteller-player-screen-section-label', text: t('playerScreenViewRound0', view.initiative.round) });
 			for (const entry of view.initiative.order) {
 				const row = block.createDiv('storyteller-player-screen-turn'
 					+ (entry.acting ? ' is-acting' : '')
@@ -193,7 +194,7 @@ export class PlayerScreenView extends ItemView {
 
 		if (view.choices && view.choices.length > 0) {
 			const vote = side.createDiv({ cls: 'storyteller-player-screen-block storyteller-player-screen-vote', attr: { 'data-sts-part': 'player-vote' } });
-			vote.createDiv({ cls: 'storyteller-player-screen-section-label', text: 'Vote' });
+			vote.createDiv({ cls: 'storyteller-player-screen-section-label', text: t('campaignPlayerFlagVote') });
 			for (const choice of view.choices) {
 				const row = vote.createDiv('storyteller-player-screen-vote-row');
 				row.createSpan({ cls: 'storyteller-player-screen-choice is-inline', text: String(choice.number) });
@@ -203,7 +204,7 @@ export class PlayerScreenView extends ItemView {
 
 		if (view.party.length > 0) {
 			const party = side.createDiv({ cls: 'storyteller-player-screen-block', attr: { 'data-sts-part': 'player-party' } });
-			party.createDiv({ cls: 'storyteller-player-screen-section-label', text: 'Party' });
+			party.createDiv({ cls: 'storyteller-player-screen-section-label', text: t('campaignRailParty') });
 			for (const member of view.party) {
 				const row = party.createDiv('storyteller-player-screen-member');
 				const top = row.createDiv('storyteller-player-screen-member-top');
@@ -225,7 +226,7 @@ export class PlayerScreenView extends ItemView {
 
 		if (view.clocks.length > 0) {
 			const clocks = side.createDiv({ cls: 'storyteller-player-screen-block', attr: { 'data-sts-part': 'player-clocks' } });
-			clocks.createDiv({ cls: 'storyteller-player-screen-section-label', text: 'Clocks' });
+			clocks.createDiv({ cls: 'storyteller-player-screen-section-label', text: t('campaignTrackerClocks') });
 			for (const clock of view.clocks) {
 				const row = clocks.createDiv('storyteller-player-screen-clock');
 				row.createSpan({ cls: 'storyteller-player-screen-clock-name', text: clock.name });
@@ -246,7 +247,7 @@ export class PlayerScreenView extends ItemView {
 			head.createEl('h2', { cls: 'storyteller-player-screen-card-title', text: cardTitle(push) });
 			const dismiss = head.createEl('button', {
 				cls: 'clickable-icon storyteller-player-screen-dismiss',
-				attr: { 'aria-label': 'Remove from story' },
+				attr: { 'aria-label': t('playerScreenViewRemoveFromStory') },
 			});
 			setIcon(dismiss, 'x');
 			dismiss.addEventListener('click', () => this.plugin.playerScreen.dismiss(push.id));
@@ -264,9 +265,9 @@ export class PlayerScreenView extends ItemView {
 		this.renderMarkdown(card.createDiv({ cls: 'storyteller-player-screen-card-body' }), popup.markdown);
 		const foot = card.createDiv({ cls: 'storyteller-player-screen-popup-foot' });
 		if (count > 1) {
-			foot.createSpan({ cls: 'storyteller-player-screen-queue', text: `1 of ${count}` });
+			foot.createSpan({ cls: 'storyteller-player-screen-queue', text: t('playerScreenView1Of0', count) });
 		}
-		const close = foot.createEl('button', { cls: 'mod-cta', text: 'Close' });
+		const close = foot.createEl('button', { cls: 'mod-cta', text: t('close') });
 		close.addEventListener('click', () => this.plugin.playerScreen.dismiss(popup.id));
 	}
 

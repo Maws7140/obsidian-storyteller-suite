@@ -29,6 +29,7 @@ import { RectTool, EllipseTool } from './tools/shape';
 import { handleEditorKey, isTypingTarget } from './tools/keyboard';
 import type { EditorKeyOptions } from './tools/keyboard';
 import type { InkLeafletNamespace as InkToolLeafletNamespace, InkTool, InkToolContext, InkToolMap } from './tools/types';
+import { t } from './i18n';
 
 /** The Leaflet namespace the editor needs: the layer's classes and the tools' event helpers. */
 export type InkEditorLeaflet = InkLayerLeafletNamespace & InkToolLeafletNamespace;
@@ -317,12 +318,12 @@ export class InkEditor {
 		const left = makeEl(doc, 'div', 'ink-dock ink-dock-left ink-ui');
 		this.stopPropagationOf(left);
 		this.toolbar = new InkToolbar(left, this.store, this.host);
-		this.finishButton = makeEl(doc, 'button', 'ink-finish', { type: 'button', 'aria-label': 'Finish drawing' });
+		this.finishButton = makeEl(doc, 'button', 'ink-finish', { type: 'button', 'aria-label': t('inkEditorFinishDrawing') });
 		const finishIcon = makeEl(doc, 'span', 'ink-icon');
 		this.host.icon(finishIcon, 'check');
 		this.finishButton.appendChild(finishIcon);
 		const finishLabel = makeEl(doc, 'span', 'ink-finish-label');
-		finishLabel.textContent = 'Finish';
+		finishLabel.textContent = t('inkEditorFinish');
 		this.finishButton.appendChild(finishLabel);
 		this.finishButton.hidden = true;
 		this.finishButton.addEventListener('click', () => {
@@ -336,7 +337,7 @@ export class InkEditor {
 		const right = makeEl(doc, 'div', 'ink-dock ink-dock-right ink-ui');
 		this.stopPropagationOf(right);
 		const side = makeEl(doc, 'div', 'ink-side');
-		const tabs = makeEl(doc, 'div', 'ink-side-tabs', { role: 'tablist', 'aria-label': 'Map Ink panels' });
+		const tabs = makeEl(doc, 'div', 'ink-side-tabs', { role: 'tablist', 'aria-label': t('inkEditorMapInkPanels') });
 		const propertiesTab = this.tabButton('properties', 'Properties', 'sliders-horizontal');
 		const layersTab = this.tabButton('layers', 'Layers', 'layers');
 		const collapse = makeEl(doc, 'button', 'ink-side-collapse', { type: 'button' });
@@ -358,9 +359,9 @@ export class InkEditor {
 			layersTab.setAttribute('aria-selected', String(active === 'layers'));
 			propertiesTab.classList.toggle('ink-side-tab-active', active === 'properties');
 			layersTab.classList.toggle('ink-side-tab-active', active === 'layers');
-			collapse.setAttribute('aria-label', collapsed ? 'Expand Map Ink panels' : 'Collapse Map Ink panels');
+			collapse.setAttribute('aria-label', collapsed ? t('inkEditorExpandMapInkPanels') : t('inkEditorCollapseMapInkPanels'));
 			collapse.setAttribute('aria-expanded', String(!collapsed));
-			collapse.setAttribute('title', collapsed ? 'Expand panels' : 'Collapse panels');
+			collapse.setAttribute('title', collapsed ? t('inkEditorExpandPanels') : t('inkEditorCollapsePanels'));
 			this.host.icon(collapseIcon, collapsed ? 'chevron-left' : 'chevron-right');
 		};
 		const showTab = (name: 'properties' | 'layers'): void => {

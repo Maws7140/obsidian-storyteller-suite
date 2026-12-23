@@ -12,6 +12,7 @@ import {
     TemplateEntityType
 } from '../templates/TemplateTypes';
 import { TEMPLATE_ENTITY_TYPES, getTemplateEntityLabel } from '../templates/TemplateEntityRegistry';
+import { t } from '../i18n/strings';
 
 export interface SaveNoteAsTemplateResult {
     name: string;
@@ -60,25 +61,25 @@ export class SaveNoteAsTemplateModal extends ResponsiveModal {
         const { contentEl } = this;
 
         contentEl.empty();
-        contentEl.createEl('h2', { text: 'Save note as template' });
+        contentEl.createEl('h2', { text: t('saveNoteAsTemplateModalSaveNoteAsTemplate') });
 
         // Template Name
         new Setting(contentEl)
-            .setName('Template name')
-            .setDesc('A descriptive name for this template')
+            .setName(t('createTemplateFromEntityModalTemplateName'))
+            .setDesc(t('saveNoteAsTemplateModalADescriptiveNameForThis'))
             .addText(text => text
-                .setPlaceholder('Enter template name')
+                .setPlaceholder(t('createTemplateFromEntityModalEnterTemplateName'))
                 .setValue(this.templateName)
                 .onChange(value => this.templateName = value)
             );
 
         // Description
         new Setting(contentEl)
-            .setName('Description')
-            .setDesc('Describe what this template provides')
+            .setName(t('description'))
+            .setDesc(t('saveNoteAsTemplateModalDescribeWhatThisTemplateProvides'))
             .addTextArea(text => {
                 text
-                    .setPlaceholder('Enter description')
+                    .setPlaceholder(t('createTemplateFromEntityModalEnterDescription'))
                     .setValue(this.description)
                     .onChange(value => this.description = value);
                 text.inputEl.rows = 3;
@@ -86,8 +87,8 @@ export class SaveNoteAsTemplateModal extends ResponsiveModal {
 
         // Entity Type
         new Setting(contentEl)
-            .setName('Entity type')
-            .setDesc('What type of entity is this template for?')
+            .setName(t('settingsEntityType'))
+            .setDesc(t('saveNoteAsTemplateModalWhatTypeOfEntityIs'))
             .addDropdown(dropdown => {
                 TEMPLATE_ENTITY_TYPES.forEach(entityType => {
                     dropdown.addOption(entityType, getTemplateEntityLabel(entityType));
@@ -99,47 +100,47 @@ export class SaveNoteAsTemplateModal extends ResponsiveModal {
 
         // Genre
         new Setting(contentEl)
-            .setName('Genre')
-            .setDesc('Genre classification for this template')
+            .setName(t('genre'))
+            .setDesc(t('createTemplateFromEntityModalGenreClassificationForThisTemplate'))
             .addDropdown(dropdown => dropdown
-                .addOption('fantasy', 'Fantasy')
-                .addOption('scifi', 'Sci-fi')
-                .addOption('mystery', 'Mystery')
-                .addOption('horror', 'Horror')
-                .addOption('romance', 'Romance')
-                .addOption('historical', 'Historical')
-                .addOption('western', 'Western')
-                .addOption('thriller', 'Thriller')
-                .addOption('custom', 'Custom')
+                .addOption('fantasy', t('createTemplateFromEntityModalFantasy'))
+                .addOption('scifi', t('createTemplateFromEntityModalSciFi'))
+                .addOption('mystery', t('createTemplateFromEntityModalMystery'))
+                .addOption('horror', t('createTemplateFromEntityModalHorror'))
+                .addOption('romance', t('createTemplateFromEntityModalRomance'))
+                .addOption('historical', t('createTemplateFromEntityModalHistorical'))
+                .addOption('western', t('createTemplateFromEntityModalWestern'))
+                .addOption('thriller', t('createTemplateFromEntityModalThriller'))
+                .addOption('custom', t('custom'))
                 .setValue(this.genre)
                 .onChange(value => this.genre = value as TemplateGenre)
             );
 
         // Category
         new Setting(contentEl)
-            .setName('Category')
-            .setDesc('Template scope')
+            .setName(t('category'))
+            .setDesc(t('createTemplateFromEntityModalTemplateScope'))
             .addDropdown(dropdown => dropdown
-                .addOption('single-entity', 'Single entity')
-                .addOption('entity-set', 'Entity set')
-                .addOption('full-world', 'Full world')
+                .addOption('single-entity', t('createTemplateFromEntityModalSingleEntity'))
+                .addOption('entity-set', t('createTemplateFromEntityModalEntitySet'))
+                .addOption('full-world', t('createTemplateFromEntityModalFullWorld'))
                 .setValue(this.category)
                 .onChange(value => this.category = value as TemplateCategory)
             );
 
         // Tags
         new Setting(contentEl)
-            .setName('Tags')
-            .setDesc('Comma-separated tags for searching (e.g., hero, brave, protagonist)')
+            .setName(t('tags'))
+            .setDesc(t('saveNoteAsTemplateModalCommaSeparatedTagsForSearching'))
             .addText(text => text
-                .setPlaceholder('Tag1, tag2, tag3')
+                .setPlaceholder(t('createTemplateFromEntityModalTag1Tag2Tag3'))
                 .setValue(this.tags)
                 .onChange(value => this.tags = value)
             );
 
         // Info text
         contentEl.createEl('p', {
-            text: 'Tip: Use {{variableName}} in your note to create customizable fields.',
+            text: t('saveNoteAsTemplateModalTipUseVariablenameInYour'),
             cls: 'setting-item-description',
             attr: { style: 'margin-top: 1em; font-style: italic;' }
         });
@@ -151,14 +152,14 @@ export class SaveNoteAsTemplateModal extends ResponsiveModal {
         buttonContainer.setCssStyles({ gap: '0.5em' });
         buttonContainer.setCssStyles({ justifyContent: 'flex-end' });
 
-        const cancelButton = buttonContainer.createEl('button', { text: 'Cancel' });
+        const cancelButton = buttonContainer.createEl('button', { text: t('cancel') });
         cancelButton.addEventListener('click', () => {
             this.onCancel();
             this.close();
         });
 
         const saveButton = buttonContainer.createEl('button', {
-            text: 'Save template',
+            text: t('saveNoteAsTemplateModalSaveTemplate'),
             cls: 'mod-cta'
         });
         saveButton.addEventListener('click', () => this.handleSave());
@@ -167,12 +168,12 @@ export class SaveNoteAsTemplateModal extends ResponsiveModal {
     private handleSave(): void {
         // Validate
         if (!this.templateName || this.templateName.trim() === '') {
-            new Notice('Please enter a template name');
+            new Notice(t('createTemplateFromEntityModalPleaseEnterATemplateName'));
             return;
         }
 
         if (!this.description || this.description.trim() === '') {
-            new Notice('Please enter a description');
+            new Notice(t('createTemplateFromEntityModalPleaseEnterADescription'));
             return;
         }
 

@@ -1,4 +1,5 @@
 import * as L from 'leaflet';
+import { t } from '../i18n/strings';
 
 export interface PlacementOverlayOptions {
     /** Main instruction, e.g. "Click map to place Character". */
@@ -42,7 +43,7 @@ export function createPlacementOverlay(parent: HTMLElement, options: PlacementOv
     const cancel = doc.win.createEl('button');
     cancel.type = 'button';
     cancel.className = 'placement-cancel';
-    cancel.textContent = 'Cancel';
+    cancel.textContent = t('cancel');
     cancel.addEventListener('click', e => {
         e.preventDefault();
         options.onCancel();

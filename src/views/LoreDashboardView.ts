@@ -24,6 +24,7 @@ import { TENSION_GROUPS, planEntitySync } from '../lore/lorelog';
 import type { LorelogElementUse, LorelogFactItem, LorelogOpenItem, TensionGroup } from '../lore/lorelog';
 import { LorelogCycleModal } from '../modals/LorelogCycleModal';
 import { LorelogSyncModal } from '../modals/LorelogSyncModal';
+import { t } from '../i18n/strings';
 
 export const VIEW_TYPE_LORE_DASHBOARD = 'storyteller-lore-dashboard';
 
@@ -89,51 +90,51 @@ export class LoreDashboardView extends ItemView {
 		root.addClass('storyteller-lore-dashboard');
 
 		const story = this.plugin.getActiveStory();
-		root.createEl('h2', { text: `${LORELOG_NAME} lore` });
-		root.createEl('p', { text: story ? `Story: ${story.name}` : 'No active story. Select one to see its world log.', cls: 'storyteller-lore-muted' });
+		root.createEl('h2', { text: t('loreDashboardView0Lore', LORELOG_NAME) });
+		root.createEl('p', { text: story ? t('loreDashboardViewStory0', story.name) : t('loreDashboardViewNoActiveStorySelectOne'), cls: 'storyteller-lore-muted' });
 
 		const toolbar = root.createDiv({ cls: 'storyteller-lore-toolbar' });
 		if (!story) return;
 		if (!this.state) {
-			toolbar.createEl('button', { text: 'Create world log', cls: 'mod-cta' }).addEventListener('click', () => {
+			toolbar.createEl('button', { text: t('loreDashboardViewCreateWorldLog'), cls: 'mod-cta' }).addEventListener('click', () => {
 				void (async () => {
 					try {
 						const file = await createWorldLog(this.plugin);
 						await openWorldLogAtLine(this.plugin, file, 1);
 						await this.refresh();
 					} catch {
-						new Notice(`Could not create the ${LORELOG_NAME} world log.`);
+						new Notice(t('loreDashboardViewCouldNotCreateThe0', LORELOG_NAME));
 					}
 				})();
 			});
-			root.createEl('p', { text: `The world log holds the cycles of this story. It lives in the story folder as ${WORLD_LOG_FILE_NAME}.` });
+			root.createEl('p', { text: t('loreDashboardViewTheWorldLogHoldsThe', WORLD_LOG_FILE_NAME) });
 			return;
 		}
 
 		const state = this.state;
-		toolbar.createEl('button', { text: 'Add cycle', cls: 'mod-cta' }).addEventListener('click', () => {
+		toolbar.createEl('button', { text: t('calendarManagerModalAddCycle'), cls: 'mod-cta' }).addEventListener('click', () => {
 			new LorelogCycleModal(this.plugin).open();
 		});
-		toolbar.createEl('button', { text: 'Add build session' }).addEventListener('click', () => {
+		toolbar.createEl('button', { text: t('cmdAddBuildSession') }).addEventListener('click', () => {
 			void (async () => {
 				try {
 					const number = await addBuildSession(this.plugin);
-					new Notice(`Added build ${number}.`);
+					new Notice(t('loreDashboardViewAddedBuild0', number));
 					await this.refresh();
 				} catch {
-					new Notice(`Could not add a build session to the ${LORELOG_NAME} world log.`);
+					new Notice(t('loreDashboardViewCouldNotAddABuild', LORELOG_NAME));
 				}
 			})();
 		});
-		toolbar.createEl('button', { text: 'Apply ripples to entities' }).addEventListener('click', () => this.openSync());
-		toolbar.createEl('button', { text: 'Open world log' }).addEventListener('click', () => {
+		toolbar.createEl('button', { text: t('loreDashboardViewApplyRipplesToEntities') }).addEventListener('click', () => this.openSync());
+		toolbar.createEl('button', { text: t('loreDashboardViewOpenWorldLog') }).addEventListener('click', () => {
 			void openWorldLogAtLine(this.plugin, state.file, 1);
 		});
-		toolbar.createEl('button', { text: 'Refresh' }).addEventListener('click', () => { void this.refresh(); });
+		toolbar.createEl('button', { text: t('refresh') }).addEventListener('click', () => { void this.refresh(); });
 
 		this.renderCounts(root, state);
-		this.renderLinkList(root, 'Open questions', state.summary.openQuestions, state.file, 'No open questions.');
-		this.renderLinkList(root, 'Open needs', state.summary.openNeeds, state.file, 'No open needs.');
+		this.renderLinkList(root, t('loreDashboardViewOpenQuestions'), state.summary.openQuestions, state.file, t('loreDashboardViewNoOpenQuestions'));
+		this.renderLinkList(root, t('loreDashboardViewOpenNeeds'), state.summary.openNeeds, state.file, t('loreDashboardViewNoOpenNeeds'));
 		this.renderTensions(root, state);
 		this.renderFacts(root, state);
 		this.renderRetractions(root, state);
@@ -153,8 +154,8 @@ export class LoreDashboardView extends ItemView {
 		stat('Facts', c.facts);
 		stat('Provisional', c.provisional);
 		stat('Retracted', c.retracted);
-		stat('Open questions', state.summary.openQuestions.length);
-		stat('Open needs', state.summary.openNeeds.length);
+		stat(t('loreDashboardViewOpenQuestions'), state.summary.openQuestions.length);
+		stat(t('loreDashboardViewOpenNeeds'), state.summary.openNeeds.length);
 	}
 
 	private section(root: HTMLElement, title: string): HTMLElement {
@@ -183,7 +184,7 @@ export class LoreDashboardView extends ItemView {
 		const body = this.section(root, 'Tensions');
 		const groups = TENSION_GROUPS.filter((group) => state.summary.tensions[group].length > 0);
 		if (groups.length === 0) {
-			body.createEl('p', { text: 'No tensions yet.', cls: 'storyteller-lore-muted' });
+			body.createEl('p', { text: t('loreDashboardViewNoTensionsYet'), cls: 'storyteller-lore-muted' });
 			return;
 		}
 		for (const group of groups) {
@@ -198,18 +199,18 @@ export class LoreDashboardView extends ItemView {
 	}
 
 	private renderFacts(root: HTMLElement, state: WorldLogState): void {
-		const body = this.section(root, 'Recent facts');
+		const body = this.section(root, t('loreDashboardViewRecentFacts'));
 		const recent = state.summary.facts.slice(-10).reverse();
 		if (recent.length === 0) {
-			body.createEl('p', { text: 'No facts yet.', cls: 'storyteller-lore-muted' });
+			body.createEl('p', { text: t('loreDashboardViewNoFactsYet'), cls: 'storyteller-lore-muted' });
 		} else {
 			const list = body.createEl('ul');
 			for (const fact of recent) this.factRow(list, fact, state.file);
 		}
 		const provisional = state.summary.provisional;
-		body.createEl('h4', { text: `Provisional (${provisional.length})` });
+		body.createEl('h4', { text: t('loreDashboardViewProvisional0', provisional.length) });
 		if (provisional.length === 0) {
-			body.createEl('p', { text: 'No provisional facts.', cls: 'storyteller-lore-muted' });
+			body.createEl('p', { text: t('loreDashboardViewNoProvisionalFacts'), cls: 'storyteller-lore-muted' });
 			return;
 		}
 		const list = body.createEl('ul');
@@ -219,20 +220,20 @@ export class LoreDashboardView extends ItemView {
 	private factRow(list: HTMLElement, fact: LorelogFactItem, file: TFile): void {
 		const li = list.createEl('li');
 		this.lineLink(li, fact.text, file, fact.line);
-		if (fact.provisional) li.createSpan({ text: ' provisional', cls: 'storyteller-lore-badge' });
+		if (fact.provisional) li.createSpan({ text: t('loreDashboardViewProvisional'), cls: 'storyteller-lore-badge' });
 	}
 
 	private renderRetractions(root: HTMLElement, state: WorldLogState): void {
 		const body = this.section(root, 'Retractions');
 		if (state.summary.retractions.length === 0) {
-			body.createEl('p', { text: 'Nothing retracted.', cls: 'storyteller-lore-muted' });
+			body.createEl('p', { text: t('loreDashboardViewNothingRetracted'), cls: 'storyteller-lore-muted' });
 			return;
 		}
 		const list = body.createEl('ul');
 		for (const item of state.summary.retractions) {
 			const li = list.createEl('li');
 			this.lineLink(li, item.text, state.file, item.line);
-			if (item.reason) li.createSpan({ text: ` because ${item.reason}`, cls: 'storyteller-lore-muted' });
+			if (item.reason) li.createSpan({ text: t('loreDashboardViewBecause0', item.reason), cls: 'storyteller-lore-muted' });
 		}
 	}
 
@@ -240,7 +241,7 @@ export class LoreDashboardView extends ItemView {
 		const body = this.section(root, 'Elements');
 		const elements = state.summary.elements.slice(0, 40);
 		if (elements.length === 0) {
-			body.createEl('p', { text: 'No tagged elements yet.', cls: 'storyteller-lore-muted' });
+			body.createEl('p', { text: t('loreDashboardViewNoTaggedElementsYet'), cls: 'storyteller-lore-muted' });
 			return;
 		}
 		const list = body.createEl('ul');
@@ -258,7 +259,7 @@ export class LoreDashboardView extends ItemView {
 				void this.app.workspace.openLinkText(ref.filePath as string, '', false);
 			});
 		} else {
-			li.createSpan({ text: label, attr: { title: ref ? 'Entity without a note file' : 'No entity note yet' } });
+			li.createSpan({ text: label, attr: { title: ref ? t('loreDashboardViewEntityWithoutANoteFile') : t('loreDashboardViewNoEntityNoteYet') } });
 		}
 		li.createSpan({ text: ` ${element.type} x${element.count}`, cls: 'storyteller-lore-muted' });
 		if (element.state) li.createSpan({ text: ` ${element.state}`, cls: 'storyteller-lore-badge' });

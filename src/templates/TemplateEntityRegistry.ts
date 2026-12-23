@@ -1,4 +1,5 @@
 import type { TemplateEntities, TemplateEntityType } from './TemplateTypes';
+import { t } from '../i18n/strings';
 
 export interface TemplateEntityTypeDefinition {
     type: TemplateEntityType;
@@ -9,21 +10,21 @@ export interface TemplateEntityTypeDefinition {
 }
 
 export const TEMPLATE_ENTITY_DEFINITIONS: readonly TemplateEntityTypeDefinition[] = [
-    { type: 'character', label: 'Character', pluralKey: 'characters', folderName: 'Characters', idPrefix: 'CHAR' },
-    { type: 'location', label: 'Location', pluralKey: 'locations', folderName: 'Locations', idPrefix: 'LOC' },
-    { type: 'event', label: 'Event', pluralKey: 'events', folderName: 'Events', idPrefix: 'EVT' },
-    { type: 'item', label: 'Item', pluralKey: 'items', folderName: 'Items', idPrefix: 'ITEM' },
-    { type: 'group', label: 'Group', pluralKey: 'groups', folderName: 'Groups', idPrefix: 'GROUP' },
-    { type: 'map', label: 'Map', pluralKey: 'maps', folderName: 'Maps', idPrefix: 'MAP' },
-    { type: 'culture', label: 'Culture', pluralKey: 'cultures', folderName: 'Cultures', idPrefix: 'CULT' },
-    { type: 'economy', label: 'Economy', pluralKey: 'economies', folderName: 'Economies', idPrefix: 'ECON' },
-    { type: 'magicSystem', label: 'Magic System', pluralKey: 'magicSystems', folderName: 'MagicSystems', idPrefix: 'MAGIC' },
-    { type: 'chapter', label: 'Chapter', pluralKey: 'chapters', folderName: 'Chapters', idPrefix: 'CHAP' },
-    { type: 'scene', label: 'Scene', pluralKey: 'scenes', folderName: 'Scenes', idPrefix: 'SCENE' },
-    { type: 'reference', label: 'Reference', pluralKey: 'references', folderName: 'References', idPrefix: 'REF' },
-    { type: 'compendiumEntry', label: 'Compendium Entry', pluralKey: 'compendiumEntries', folderName: 'CompendiumEntries', idPrefix: 'COMP' },
-    { type: 'book', label: 'Book', pluralKey: 'books', folderName: 'Books', idPrefix: 'BOOK' },
-    { type: 'campaignSession', label: 'Campaign Session', pluralKey: 'campaignSessions', folderName: 'CampaignSessions', idPrefix: 'SESS' }
+    { type: 'character', get label() { return t('templateEntityRegistryCharacter'); }, pluralKey: 'characters', folderName: 'Characters', idPrefix: 'CHAR' },
+    { type: 'location', get label() { return t('templateEntityRegistryLocation'); }, pluralKey: 'locations', folderName: 'Locations', idPrefix: 'LOC' },
+    { type: 'event', get label() { return t('templateEntityRegistryEvent'); }, pluralKey: 'events', folderName: 'Events', idPrefix: 'EVT' },
+    { type: 'item', get label() { return t('templateEntityRegistryItem'); }, pluralKey: 'items', folderName: 'Items', idPrefix: 'ITEM' },
+    { type: 'group', get label() { return t('templateEntityRegistryGroup'); }, pluralKey: 'groups', folderName: 'Groups', idPrefix: 'GROUP' },
+    { type: 'map', get label() { return t('templateEntityRegistryMap'); }, pluralKey: 'maps', folderName: 'Maps', idPrefix: 'MAP' },
+    { type: 'culture', get label() { return t('templateEntityRegistryCulture'); }, pluralKey: 'cultures', folderName: 'Cultures', idPrefix: 'CULT' },
+    { type: 'economy', get label() { return t('templateEntityRegistryEconomy'); }, pluralKey: 'economies', folderName: 'Economies', idPrefix: 'ECON' },
+    { type: 'magicSystem', get label() { return t('templateEntityRegistryMagicSystem'); }, pluralKey: 'magicSystems', folderName: 'MagicSystems', idPrefix: 'MAGIC' },
+    { type: 'chapter', get label() { return t('templateEntityRegistryChapter'); }, pluralKey: 'chapters', folderName: 'Chapters', idPrefix: 'CHAP' },
+    { type: 'scene', get label() { return t('templateEntityRegistryScene'); }, pluralKey: 'scenes', folderName: 'Scenes', idPrefix: 'SCENE' },
+    { type: 'reference', get label() { return t('templateEntityRegistryReference'); }, pluralKey: 'references', folderName: 'References', idPrefix: 'REF' },
+    { type: 'compendiumEntry', get label() { return t('templateEntityRegistryCompendiumEntry'); }, pluralKey: 'compendiumEntries', folderName: 'CompendiumEntries', idPrefix: 'COMP' },
+    { type: 'book', get label() { return t('templateEntityRegistryBook'); }, pluralKey: 'books', folderName: 'Books', idPrefix: 'BOOK' },
+    { type: 'campaignSession', get label() { return t('templateEntityRegistryCampaignSession'); }, pluralKey: 'campaignSessions', folderName: 'CampaignSessions', idPrefix: 'SESS' }
 ];
 
 export const TEMPLATE_ENTITY_TYPES: readonly TemplateEntityType[] =
@@ -32,7 +33,7 @@ export const TEMPLATE_ENTITY_TYPES: readonly TemplateEntityType[] =
 export function getTemplateEntityDefinition(entityType: TemplateEntityType): TemplateEntityTypeDefinition {
     const definition = TEMPLATE_ENTITY_DEFINITIONS.find(item => item.type === entityType);
     if (!definition) {
-        throw new Error(`Unknown template entity type: ${entityType}`);
+        throw new Error(t('templateEntityRegistryUnknownType', entityType));
     }
     return definition;
 }

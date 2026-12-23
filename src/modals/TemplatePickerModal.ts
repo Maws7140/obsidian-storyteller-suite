@@ -6,6 +6,7 @@
 import { App, SuggestModal } from 'obsidian';
 import type StorytellerSuitePlugin from '../main';
 import { Template, TemplateEntityType } from '../templates/TemplateTypes';
+import { t } from '../i18n/strings';
 
 export class TemplatePickerModal extends SuggestModal<Template> {
     private plugin: StorytellerSuitePlugin;
@@ -25,8 +26,8 @@ export class TemplatePickerModal extends SuggestModal<Template> {
 
         this.setPlaceholder(
             entityType
-                ? `Search ${entityType} templates...`
-                : 'Search templates...'
+                ? t('templatePickerModalSearch0Templates', entityType)
+                : t('templatePickerModalSearchTemplates')
         );
     }
 
@@ -84,7 +85,7 @@ export class TemplatePickerModal extends SuggestModal<Template> {
 
         if (template.isBuiltIn) {
             titleEl.createSpan({
-                text: 'Built-in',
+                text: t('builtIn'),
                 cls: 'template-badge template-badge-builtin'
             });
         }
@@ -97,7 +98,7 @@ export class TemplatePickerModal extends SuggestModal<Template> {
         // Show usage count if available
         if (template.usageCount && template.usageCount > 0) {
             el.createDiv({
-                text: `Used ${template.usageCount} times`,
+                text: t('templatePickerModalUsed0Times', template.usageCount),
                 cls: 'template-suggestion-meta'
             });
         }
@@ -105,7 +106,7 @@ export class TemplatePickerModal extends SuggestModal<Template> {
         // Show entity types
         if (template.entityTypes && template.entityTypes.length > 0) {
             const metaEl = el.createDiv({ cls: 'template-suggestion-meta' });
-            metaEl.createSpan({ text: 'Contains: ' });
+            metaEl.createSpan({ text: t('contains') });
             template.entityTypes.slice(0, 3).forEach(type => {
                 metaEl.createSpan({
                     text: type,
@@ -113,7 +114,7 @@ export class TemplatePickerModal extends SuggestModal<Template> {
                 });
             });
             if (template.entityTypes.length > 3) {
-                metaEl.createSpan({ text: ` +${template.entityTypes.length - 3} more` });
+                metaEl.createSpan({ text: t('templatePickerModal0More', template.entityTypes.length - 3) });
             }
         }
 

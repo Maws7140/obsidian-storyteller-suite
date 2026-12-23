@@ -19,6 +19,7 @@ import {
     getTemplateEntityCounts,
     getTemplateEntityFolder
 } from './TemplateEntityRegistry';
+import { t } from '../i18n/strings';
 
 interface TemplateNoteManagerLike {
     getAllNoteTemplates(): Template[];
@@ -412,7 +413,7 @@ export class TemplateStorageManager {
      */
     async saveTemplate(template: Template): Promise<void> {
         if (template.isBuiltIn) {
-            throw new Error('Cannot save built-in templates. Create a copy first.');
+            throw new Error(t('templateStorageManagerCannotSaveBuiltInTemplates'));
         }
 
         this.autoPopulateEntityTypes(template);
@@ -420,7 +421,7 @@ export class TemplateStorageManager {
         // Validate template
         const validation = this.validateTemplate(template);
         if (!validation.isValid) {
-            throw new Error(`Invalid template: ${validation.errors.join(', ')}`);
+            throw new Error(t('templateStorageManagerInvalidTemplate', validation.errors.join(', ')));
         }
 
         // Update modified timestamp
@@ -462,10 +463,10 @@ export class TemplateStorageManager {
         await this.loadUserTemplates();
         const reloadedTemplate = this.userTemplates.get(template.id);
         if (!reloadedTemplate) {
-            throw new Error(`Template "${template.name}" was written but could not be reloaded from ${filePath}`);
+            throw new Error(t('templateStorageManagerReloadFailed', template.name, filePath));
         }
 
-        new Notice(`Template "${template.name}" saved successfully`);
+        new Notice(t('templateStorageManagerTemplate0SavedSuccessfully', template.name));
     }
 
     /**
@@ -474,7 +475,7 @@ export class TemplateStorageManager {
     async deleteTemplate(id: string): Promise<void> {
         const template = this.userTemplates.get(id);
         if (!template) {
-            throw new Error('Template not found or is built-in');
+            throw new Error(t('templateStorageManagerTemplateNotFoundOrIs'));
         }
 
         for (const filePath of this.getTemplateCandidatePaths(id)) {
@@ -485,7 +486,7 @@ export class TemplateStorageManager {
         }
 
         this.userTemplates.delete(id);
-        new Notice(`Template "${template.name}" deleted`);
+        new Notice(t('templateStorageManagerTemplate0Deleted', template.name));
     }
 
     /**
@@ -495,7 +496,7 @@ export class TemplateStorageManager {
     async copyTemplate(sourceId: string, newName: string): Promise<Template> {
         const source = this.getTemplate(sourceId);
         if (!source) {
-            throw new Error('Source template not found');
+            throw new Error(t('templateStorageManagerSourceTemplateNotFound'));
         }
 
         // Deep clone
@@ -577,7 +578,7 @@ export class TemplateStorageManager {
     async exportTemplate(templateId: string, includeBundledImages: boolean = false): Promise<TemplateExportData> {
         const template = this.getTemplate(templateId);
         if (!template) {
-            throw new Error('Template not found');
+            throw new Error(t('templateNoteManagerTemplateNotFound'));
         }
 
         const exportData: TemplateExportData = {
@@ -603,7 +604,7 @@ export class TemplateStorageManager {
         const templates = templateIds.map(id => {
             const template = this.getTemplate(id);
             if (!template) {
-                throw new Error(`Template not found: ${id}`);
+                throw new Error(t('templateStorageManagerTemplateNotFound', id));
             }
             return this.prepareTemplateForSharing(template);
         });
@@ -638,7 +639,7 @@ export class TemplateStorageManager {
         options: { generateNewIds?: boolean } = {}
     ): Promise<Template[]> {
         if (!sharedPackage || sharedPackage.packageVersion !== '1.0.0' || !Array.isArray(sharedPackage.templates)) {
-            throw new Error('Invalid or unsupported template package');
+            throw new Error(t('templateStorageManagerInvalidOrUnsupportedTemplatePackage'));
         }
 
         const generateNewIds = options.generateNewIds ?? true;
@@ -687,7 +688,7 @@ export class TemplateStorageManager {
             // Importing the same file again would add another copy of the same template
             const existing = this.findExistingUserCopy(exportData.template);
             if (existing) {
-                throw new Error(`"${existing.name}" is already in your library. Import skipped.`);
+                throw new Error(t('templateStorageManagerAlreadyInLibrary', existing.name));
             }
 
             // Generate new ID to avoid conflicts

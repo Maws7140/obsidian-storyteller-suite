@@ -1,4 +1,5 @@
 import type { Location, StoryMap } from '../types';
+import { t } from '../i18n/strings';
 
 /**
  * Pure helpers for the location marker "Create child location" and
@@ -65,5 +66,5 @@ export function findChildLocationMaps(
 
 /** User-facing message when neither the location nor its children have a map. */
 export function noChildMapMessage(locationName: string): string {
-    return `No map is linked to ${locationName} or its child locations. Create a map and set its location to ${locationName}.`;
+    return t('mapChildNavigationNoMapIsLinkedTo', locationName, locationName);
 }

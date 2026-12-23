@@ -14,6 +14,7 @@ import {
   decodeShareCode,
   parsePortableDocument,
 } from './TimelineDocuments';
+import { t } from '../i18n/strings';
 
 type ThemeListener = () => void;
 const themeListeners = new Set<ThemeListener>();
@@ -75,7 +76,7 @@ export class CalendarRegistry {
   }
 
   async saveCalendar(calendar: CalendarSystem): Promise<void> {
-    if (this.isBuiltInCalendar(calendar.id)) throw new Error('Built-in calendars cannot be overwritten. Duplicate it first.');
+    if (this.isBuiltInCalendar(calendar.id)) throw new Error(t('calendarRegistryBuiltInCalendarsCannotBe'));
     const values = [...(this.plugin.settings.calendarSystems || [])];
     const saved = structuredCloneSafe(calendar);
     const index = values.findIndex(value => value.id === saved.id);
@@ -86,7 +87,7 @@ export class CalendarRegistry {
   }
 
   async deleteCalendar(id: string): Promise<void> {
-    if (this.isBuiltInCalendar(id)) throw new Error('Built-in calendars cannot be deleted.');
+    if (this.isBuiltInCalendar(id)) throw new Error(t('calendarRegistryBuiltInCalendarsCannotBe2'));
     this.plugin.settings.calendarSystems = (this.plugin.settings.calendarSystems || [])
       .filter(calendar => calendar.id !== id);
     const story = this.plugin.getActiveStory();
@@ -96,23 +97,23 @@ export class CalendarRegistry {
 
   async setActiveCalendar(id: string): Promise<void> {
     const story = this.requireStory();
-    if (!this.listCalendars().some(calendar => calendar.id === id)) throw new Error('Calendar not found.');
+    if (!this.listCalendars().some(calendar => calendar.id === id)) throw new Error(t('calendarRegistryCalendarNotFound'));
     story.activeCalendarId = id;
     await this.plugin.saveSettings();
   }
 
   async setActiveTheme(id: string): Promise<void> {
     const story = this.requireStory();
-    if (!this.listThemes().some(theme => theme.id === id)) throw new Error('Timeline theme not found.');
+    if (!this.listThemes().some(theme => theme.id === id)) throw new Error(t('calendarRegistryTimelineThemeNotFound'));
     story.activeTimelineThemeId = id;
     await this.plugin.saveSettings();
     notifyTimelineThemeChange();
   }
 
   async saveTheme(theme: TimelineTheme): Promise<TimelineTheme> {
-    if (this.isBuiltInTheme(theme.id)) throw new Error('Built-in themes cannot be overwritten. Duplicate it first.');
+    if (this.isBuiltInTheme(theme.id)) throw new Error(t('calendarRegistryBuiltInThemesCannotBe'));
     const saved = sanitizeTheme(theme);
-    if (!saved.name) throw new Error('Give the theme a name.');
+    if (!saved.name) throw new Error(t('timelineThemeModalGiveTheThemeAName'));
     const values = [...(this.plugin.settings.timelineThemes || [])];
     const index = values.findIndex(value => value.id === saved.id);
     if (index >= 0) values[index] = saved;
@@ -124,7 +125,7 @@ export class CalendarRegistry {
   }
 
   async deleteTheme(id: string): Promise<void> {
-    if (this.isBuiltInTheme(id)) throw new Error('Built-in themes cannot be deleted.');
+    if (this.isBuiltInTheme(id)) throw new Error(t('calendarRegistryBuiltInThemesCannotBe2'));
     this.plugin.settings.timelineThemes = (this.plugin.settings.timelineThemes || [])
       .filter(theme => theme.id !== id);
     // Any story using it falls back to the native theme, not just the active
@@ -173,7 +174,7 @@ export class CalendarRegistry {
 
   private requireStory() {
     const story = this.plugin.getActiveStory();
-    if (!story) throw new Error('Select a story before changing its dating system or timeline theme.');
+    if (!story) throw new Error(t('calendarRegistrySelectAStoryBeforeChanging'));
     return story;
   }
 }

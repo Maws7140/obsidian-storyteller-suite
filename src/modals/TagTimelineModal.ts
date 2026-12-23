@@ -40,11 +40,11 @@ export class TagTimelineModal extends Modal {
         this.locations = await this.plugin.listLocations();
 
         // Title
-        contentEl.createEl('h2', { text: 'Generate timeline from tags' });
+        contentEl.createEl('h2', { text: t('cmdTimelineFromTags') });
 
         // Description
         contentEl.createDiv({
-            text: 'Automatically create timeline events from notes with specific tags. Events will be extracted based on your chosen date strategy.',
+            text: t('tagTimelineModalAutomaticallyCreateTimelineEventsFrom'),
             cls: 'storyteller-tag-timeline-desc'
         });
 
@@ -53,17 +53,17 @@ export class TagTimelineModal extends Modal {
 
         // Generate button
         new Setting(contentEl)
-            .setName('Generate preview')
-            .setDesc('Scan notes and preview events that will be created')
+            .setName(t('tagTimelineModalGeneratePreview'))
+            .setDesc(t('tagTimelineModalScanNotesAndPreviewEvents'))
             .addButton(btn => btn
-                .setButtonText('Generate')
+                .setButtonText(t('tagTimelineModalGenerate'))
                 .setCta()
                 .onClick(() => this.generatePreview())
             );
 
         // Preview section
         const previewSection = contentEl.createDiv({ cls: 'storyteller-tag-timeline-preview-section' });
-        previewSection.createEl('h3', { text: 'Preview' });
+        previewSection.createEl('h3', { text: t('previewBtn') });
 
         this.previewListEl = previewSection.createDiv({ cls: 'storyteller-tag-timeline-preview-list' });
         this.renderPreviewList();
@@ -73,8 +73,8 @@ export class TagTimelineModal extends Modal {
         // One event by hand, tagged with whatever tags are chosen above, for
         // the moment that has no note to generate it from.
         buttonContainer.addButton(btn => btn
-            .setButtonText('New event')
-            .setTooltip('Create one event by hand, with the chosen tags')
+            .setButtonText(t('timelineBlockExtensionNewEvent'))
+            .setTooltip(t('tagTimelineModalCreateOneEventByHand'))
             .onClick(() => {
                 const tags = this.selectedTags.map(tag => tag.replace(/^#/, '')).filter(Boolean);
                 void openNewEventModal(this.plugin, {
@@ -84,13 +84,13 @@ export class TagTimelineModal extends Modal {
             })
         );
         buttonContainer.addButton(btn => btn
-            .setButtonText('Create events')
+            .setButtonText(t('tagTimelineModalCreateEvents'))
             .setCta()
             .setDisabled(this.previews.length === 0)
             .onClick(() => this.createEvents())
         );
         buttonContainer.addButton(btn => btn
-            .setButtonText(t('cancel') || 'Cancel')
+            .setButtonText(t('cancel'))
             .onClick(() => this.close())
         );
 
@@ -100,18 +100,18 @@ export class TagTimelineModal extends Modal {
 
     private async renderOptions(containerEl: HTMLElement): Promise<void> {
         const optionsEl = containerEl.createDiv({ cls: 'storyteller-tag-timeline-options' });
-        optionsEl.createEl('h3', { text: 'Options' });
+        optionsEl.createEl('h3', { text: t('tagTimelineModalOptions') });
 
         // Tag selection
         const allTags = await this.generator.getAllTags();
         const tagStats = await this.generator.getTagStatistics();
 
         new Setting(optionsEl)
-            .setName('Tags to include')
-            .setDesc('Select tags to filter notes (leave empty for all tags)')
+            .setName(t('tagTimelineModalTagsToInclude'))
+            .setDesc(t('tagTimelineModalSelectTagsToFilterNotes'))
             .addText(text => {
                 text
-                    .setPlaceholder('Enter tags (comma-separated)')
+                    .setPlaceholder(t('tagTimelineModalEnterTagsCommaSeparated'))
                     .onChange(value => {
                         this.selectedTags = value
                             .split(',')
@@ -124,7 +124,7 @@ export class TagTimelineModal extends Modal {
         // Show available tags
         if (allTags.length > 0) {
             const tagListEl = optionsEl.createDiv({ cls: 'storyteller-tag-list' });
-            tagListEl.createEl('small', { text: 'Available tags:' });
+            tagListEl.createEl('small', { text: t('tagTimelineModalAvailableTags') });
             const tagListContainer = tagListEl.createDiv({ cls: 'storyteller-tag-chips' });
 
             allTags.slice(0, 20).forEach(tag => {
@@ -143,21 +143,21 @@ export class TagTimelineModal extends Modal {
             });
 
             if (allTags.length > 20) {
-                tagListEl.createEl('small', { text: `... and ${allTags.length - 20} more` });
+                tagListEl.createEl('small', { text: t('mapEntityRendererAnd0More', allTags.length - 20) });
             }
         }
 
         // Date extraction strategy
         new Setting(optionsEl)
-            .setName('Date extraction strategy')
-            .setDesc('How to extract dates from notes')
+            .setName(t('tagTimelineModalDateExtractionStrategy'))
+            .setDesc(t('tagTimelineModalHowToExtractDatesFrom'))
             .addDropdown(dropdown => {
                 dropdown
-                    .addOption('auto', 'Auto (try all methods)')
-                    .addOption('frontmatter', 'From frontmatter')
-                    .addOption('content', 'From content')
-                    .addOption('file-created', 'File creation date')
-                    .addOption('file-modified', 'File modification date')
+                    .addOption('auto', t('tagTimelineModalAutoTryAllMethods'))
+                    .addOption('frontmatter', t('tagTimelineModalFromFrontmatter'))
+                    .addOption('content', t('tagTimelineModalFromContent'))
+                    .addOption('file-created', t('tagTimelineModalFileCreationDate'))
+                    .addOption('file-modified', t('tagTimelineModalFileModificationDate'))
                     .setValue(this.options.dateStrategy)
                     .onChange(value => {
                         this.options.dateStrategy = value as TagTimelineOptions['dateStrategy'];
@@ -166,12 +166,12 @@ export class TagTimelineModal extends Modal {
 
         // Frontmatter field
         new Setting(optionsEl)
-            .setName('Frontmatter date field')
-            .setDesc('Field name to extract date from (when using frontmatter strategy)')
+            .setName(t('tagTimelineModalFrontmatterDateField'))
+            .setDesc(t('tagTimelineModalFieldNameToExtractDate'))
             .addText(text => {
                 text
                     .setValue(this.options.dateFrontmatterField || 'date')
-                    .setPlaceholder('Date')
+                    .setPlaceholder(t('campaignDate'))
                     .onChange(value => {
                         this.options.dateFrontmatterField = value;
                     });
@@ -179,8 +179,8 @@ export class TagTimelineModal extends Modal {
 
         // Include content
         new Setting(optionsEl)
-            .setName('Include note content')
-            .setDesc('Add note content as event description')
+            .setName(t('tagTimelineModalIncludeNoteContent'))
+            .setDesc(t('tagTimelineModalAddNoteContentAsEvent'))
             .addToggle(toggle => {
                 toggle
                     .setValue(this.options.includeContent || false)
@@ -191,8 +191,8 @@ export class TagTimelineModal extends Modal {
 
         // Max content length
         new Setting(optionsEl)
-            .setName('Max description length')
-            .setDesc('Maximum characters for event description')
+            .setName(t('tagTimelineModalMaxDescriptionLength'))
+            .setDesc(t('tagTimelineModalMaximumCharactersForEventDescription'))
             .addText(text => {
                 text
                     .setValue(String(this.options.maxContentLength || 500))
@@ -205,12 +205,12 @@ export class TagTimelineModal extends Modal {
 
         // Default status
         new Setting(optionsEl)
-            .setName('Default status')
-            .setDesc('Status for generated events')
+            .setName(t('tagTimelineModalDefaultStatus'))
+            .setDesc(t('tagTimelineModalStatusForGeneratedEvents'))
             .addText(text => {
                 text
                     .setValue(this.options.defaultStatus || 'Generated')
-                    .setPlaceholder('Generated')
+                    .setPlaceholder(t('tagTimelineModalGenerated'))
                     .onChange(value => {
                         this.options.defaultStatus = value;
                     });
@@ -236,15 +236,15 @@ export class TagTimelineModal extends Modal {
     }
 
     private async generatePreview(): Promise<void> {
-        new Notice('Scanning notes for tags...');
+        new Notice(t('tagTimelineModalScanningNotesForTags'));
 
         try {
             this.previews = await this.generator.generateFromTags(this.options);
 
             if (this.previews.length === 0) {
-                new Notice('No notes found with the selected tags');
+                new Notice(t('tagTimelineModalNoNotesFoundWithThe'));
             } else {
-                new Notice(`Found ${this.previews.length} potential events`);
+                new Notice(t('tagTimelineModalFound0PotentialEvents', this.previews.length));
             }
 
             this.renderPreviewList();
@@ -255,7 +255,7 @@ export class TagTimelineModal extends Modal {
                 createBtn.disabled = this.previews.length === 0;
             }
         } catch (error) {
-            new Notice(`Error generating preview: ${error}`);
+            new Notice(t('tagTimelineModalErrorGeneratingPreview0', String(error)));
             
         }
     }
@@ -266,7 +266,7 @@ export class TagTimelineModal extends Modal {
 
         if (this.previews.length === 0) {
             this.previewListEl.createDiv({
-                text: 'No events to preview. Click "Generate Preview" to scan your notes.',
+                text: t('tagTimelineModalNoEventsToPreviewClick'),
                 cls: 'storyteller-empty-state'
             });
             return;
@@ -278,12 +278,12 @@ export class TagTimelineModal extends Modal {
         // Show validation summary
         const summaryEl = this.previewListEl.createDiv({ cls: 'storyteller-preview-summary' });
         summaryEl.createDiv({
-            text: `Valid: ${valid.length}`,
+            text: t('tagTimelineModalValid0', valid.length),
             cls: 'storyteller-preview-stat storyteller-preview-valid'
         });
         if (invalid.length > 0) {
             summaryEl.createDiv({
-                text: `Invalid: ${invalid.length}`,
+                text: t('tagTimelineModalInvalid0', invalid.length),
                 cls: 'storyteller-preview-stat storyteller-preview-invalid'
             });
         }
@@ -321,7 +321,7 @@ export class TagTimelineModal extends Modal {
         }
 
         headerEl.createSpan({
-            text: preview.event.name || 'Untitled',
+            text: preview.event.name || t('tagTimelineModalUntitled'),
             cls: 'storyteller-preview-name'
         });
 
@@ -339,38 +339,38 @@ export class TagTimelineModal extends Modal {
 
         if (preview.event.dateTime) {
             detailsEl.createDiv({
-                text: `Date: ${preview.event.dateTime}`,
+                text: t('tagTimelineModalDate0', preview.event.dateTime),
                 cls: 'storyteller-preview-detail'
             });
         }
 
         detailsEl.createDiv({
-            text: `Source: ${preview.sourceFile.path}`,
+            text: t('tagTimelineModalSource0', preview.sourceFile.path),
             cls: 'storyteller-preview-detail storyteller-preview-source'
         });
 
         detailsEl.createDiv({
-            text: `Method: ${preview.extractionMethod}`,
+            text: t('tagTimelineModalMethod0', preview.extractionMethod),
             cls: 'storyteller-preview-detail storyteller-preview-method'
         });
 
         if (preview.event.characters && preview.event.characters.length > 0) {
             detailsEl.createDiv({
-                text: `Characters: ${preview.event.characters.join(', ')}`,
+                text: t('tagTimelineModalCharacters0', preview.event.characters.join(', ')),
                 cls: 'storyteller-preview-detail'
             });
         }
 
         if (preview.event.location) {
             detailsEl.createDiv({
-                text: `Location: ${this.resolveLocationName(preview.event.location)}`,
+                text: t('itemLocationLabel', this.resolveLocationName(preview.event.location)),
                 cls: 'storyteller-preview-detail'
             });
         }
 
         if (preview.event.tags && preview.event.tags.length > 0) {
             detailsEl.createDiv({
-                text: `Tags: ${preview.event.tags.join(', ')}`,
+                text: t('tagTimelineModalTags0', preview.event.tags.join(', ')),
                 cls: 'storyteller-preview-detail'
             });
         }
@@ -402,11 +402,11 @@ export class TagTimelineModal extends Modal {
         const { valid } = TagTimelineGenerator.validateGeneratedEvents(this.previews);
 
         if (valid.length === 0) {
-            new Notice('No valid events to create');
+            new Notice(t('tagTimelineModalNoValidEventsToCreate'));
             return;
         }
 
-        new Notice(`Creating ${valid.length} events...`);
+        new Notice(t('tagTimelineModalCreating0Events', valid.length));
 
         let created = 0;
         let failed = 0;
@@ -438,7 +438,7 @@ export class TagTimelineModal extends Modal {
             }
         }
 
-        new Notice(`Created ${created} events${failed > 0 ? `, ${failed} failed` : ''}`);
+        new Notice(failed > 0 ? t('tagTimelineCreatedFailed', created, failed) : t('tagTimelineCreated', created));
         this.close();
     }
     onClose(): void {

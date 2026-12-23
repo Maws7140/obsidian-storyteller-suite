@@ -41,7 +41,7 @@ async function renderCulturesList(container: HTMLElement, context: DashboardCont
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (cultures.length === 0) {
-        listContainer.createEl('p', { text: t('noCulturesFound') + (filter ? t('matchingFilter') : '') });
+        listContainer.createEl('p', { text: filter ? t('noCulturesFoundMatchingFilter') : t('noCulturesFound') });
         return;
     }
 

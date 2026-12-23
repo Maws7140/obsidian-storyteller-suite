@@ -40,7 +40,7 @@ export class DashboardModal extends ResponsiveModal {
             { id: 'characters', label: t('characters'), icon: 'user' },
             { id: 'locations', label: t('locations'), icon: 'map-pin' },
             { id: 'events', label: t('events'), icon: 'calendar' },
-            { id: 'maps', label: 'Maps', icon: 'map' },
+            { id: 'maps', label: t('maps'), icon: 'map' },
             { id: 'gallery', label: t('gallery'), icon: 'image' }
         ];
 
@@ -173,10 +173,10 @@ export class DashboardModal extends ResponsiveModal {
 
     private renderMapsTab() {
         new Setting(this.contentContainer)
-            .setName('Maps')
-            .setDesc('Manage and view your story maps')
+            .setName(t('maps'))
+            .setDesc(t('dashboardModalManageAndViewYourStory'))
             .addButton(button => button
-                .setButtonText('View maps')
+                .setButtonText(t('dashboardModalViewMaps'))
                 .setCta()
                 .onClick(async () => {
                     this.close();

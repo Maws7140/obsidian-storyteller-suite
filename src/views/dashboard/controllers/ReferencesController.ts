@@ -5,7 +5,7 @@ export const referencesController: DashboardTabController = {
     id: 'references',
     async render(container, context) {
         container.empty();
-        context.renderHeaderControls(container, 'References', async (filter: string) => {
+        context.renderHeaderControls(container, t('references'), async (filter: string) => {
             context.setCurrentFilter(filter);
             await renderReferencesList(container, context);
         }, () => {
@@ -15,7 +15,7 @@ export const referencesController: DashboardTabController = {
                         action: async () => {
                             await context.plugin.saveReference(ref);
                         },
-                        successNotice: `Reference "${ref.name}" created.`,
+                        successNotice: t('created', t('reference'), ref.name),
                         refreshMode: 'immediate',
                         refreshDetail: 'reference-created',
                     });
@@ -41,7 +41,7 @@ async function renderReferencesList(container: HTMLElement, context: DashboardCo
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (references.length === 0) {
-        const emptyMsg = listContainer.createEl('p', { text: t('noReferencesFound') + (filter ? t('matchingFilter') : '') });
+        const emptyMsg = listContainer.createEl('p', { text: filter ? t('noReferencesFoundMatchingFilter') : t('noReferencesFound') });
         emptyMsg.addClass('storyteller-empty-state');
         return;
     }
@@ -65,7 +65,7 @@ async function renderReferencesList(container: HTMLElement, context: DashboardCo
         const infoEl = itemEl.createDiv('storyteller-list-item-info');
         infoEl.createEl('strong', { text: ref.name });
         if (ref.category) {
-            infoEl.createSpan({ text: ` (${ref.category})`, cls: 'storyteller-list-item-status' });
+            infoEl.createSpan({ text: t('inParens', ref.category), cls: 'storyteller-list-item-status' });
         }
         if (ref.content) {
             const preview = ref.content.length > 120 ? ref.content.substring(0, 120) + '...' : ref.content;
@@ -84,7 +84,7 @@ async function renderReferencesList(container: HTMLElement, context: DashboardCo
                         action: async () => {
                             await context.plugin.saveReference(updated);
                         },
-                        successNotice: `Reference "${updated.name}" updated.`,
+                        successNotice: t('updated', t('reference'), updated.name),
                         refreshMode: 'immediate',
                         refreshDetail: 'reference-updated',
                     });
@@ -99,7 +99,7 @@ async function renderReferencesList(container: HTMLElement, context: DashboardCo
         context.addDeleteButton(actionsEl, async () => {
             if (ref.filePath) {
                 await context.mutationRunner.runDelete({
-                    confirmMessage: `Delete reference "${ref.name}"?`,
+                    confirmMessage: t('deleteReferenceConfirm', ref.name),
                     action: async () => {
                         await context.plugin.deleteReference(ref.filePath!);
                     },

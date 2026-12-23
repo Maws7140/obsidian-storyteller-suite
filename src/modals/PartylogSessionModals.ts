@@ -4,6 +4,7 @@
  * the log block.
  */
 import { App, Modal, Notice, Setting } from 'obsidian';
+import { t, type TranslationKey } from '../i18n/strings';
 
 export interface SessionHeaderValues {
     number?: number;
@@ -65,7 +66,7 @@ export class SessionHeaderModal extends Modal {
     onOpen(): void {
         const { contentEl } = this;
         contentEl.empty();
-        contentEl.createEl('h3', { text: 'Session header' });
+        contentEl.createEl('h3', { text: t('campaignSessionHeader') });
 
         const draft = {
             number: this.initial.number !== undefined ? String(this.initial.number) : '',
@@ -79,39 +80,39 @@ export class SessionHeaderModal extends Modal {
             goals: this.initial.goals,
         };
 
-        new Setting(contentEl).setName('Session number').addText(text => {
+        new Setting(contentEl).setName(t('campaignSessionNumber')).addText(text => {
             text.setValue(draft.number).setPlaceholder('7').onChange(value => { draft.number = value; });
         });
-        new Setting(contentEl).setName('Date').addText(text => {
+        new Setting(contentEl).setName(t('campaignDate')).addText(text => {
             text.setValue(draft.date).setPlaceholder('2026-01-31').onChange(value => { draft.date = value; });
         });
-        new Setting(contentEl).setName('Duration').addText(text => {
+        new Setting(contentEl).setName(t('campaignDuration')).addText(text => {
             text.setValue(draft.duration).onChange(value => { draft.duration = value; });
         });
-        new Setting(contentEl).setName('Players').setDesc('One per line, as player (character).').addTextArea(text => {
+        new Setting(contentEl).setName(t('campaignPlayers')).setDesc(t('campaignPlayersDesc')).addTextArea(text => {
             text.setValue(draft.players).onChange(value => { draft.players = value; });
             text.inputEl.rows = 3;
         });
-        new Setting(contentEl).setName('Scribe').addText(text => {
+        new Setting(contentEl).setName(t('campaignScribe')).addText(text => {
             text.setValue(draft.scribe).onChange(value => { draft.scribe = value; });
         });
-        new Setting(contentEl).setName('Absent').setDesc('Comma separated.').addText(text => {
+        new Setting(contentEl).setName(t('campaignAbsent')).setDesc(t('campaignCommaSeparated')).addText(text => {
             text.setValue(draft.absent).onChange(value => { draft.absent = value; });
         });
-        new Setting(contentEl).setName('Mood').addText(text => {
+        new Setting(contentEl).setName(t('campaignMood')).addText(text => {
             text.setValue(draft.mood).onChange(value => { draft.mood = value; });
         });
-        new Setting(contentEl).setName('Recap').addTextArea(text => {
+        new Setting(contentEl).setName(t('campaignRecap')).addTextArea(text => {
             text.setValue(draft.recap).onChange(value => { draft.recap = value; });
             text.inputEl.rows = 3;
         });
-        new Setting(contentEl).setName('Goals').addTextArea(text => {
+        new Setting(contentEl).setName(t('campaignGoals')).addTextArea(text => {
             text.setValue(draft.goals).onChange(value => { draft.goals = value; });
             text.inputEl.rows = 2;
         });
 
         new Setting(contentEl)
-            .addButton(button => button.setButtonText('Save header').setCta().onClick(() => {
+            .addButton(button => button.setButtonText(t('campaignSaveHeader')).setCta().onClick(() => {
                 this.onSubmitValues({
                     number: parseNumber(draft.number),
                     date: draft.date.trim(),
@@ -125,7 +126,7 @@ export class SessionHeaderModal extends Modal {
                 });
                 this.close();
             }))
-            .addButton(button => button.setButtonText('Cancel').onClick(() => this.close()));
+            .addButton(button => button.setButtonText(t('cancel')).onClick(() => this.close()));
     }
 }
 
@@ -143,24 +144,24 @@ export class SessionEndModal extends Modal {
     onOpen(): void {
         const { contentEl } = this;
         contentEl.empty();
-        contentEl.createEl('h3', { text: 'End session' });
+        contentEl.createEl('h3', { text: t('campaignEndSessionTitle') });
 
         const advancements: AdvancementInput[] = [];
         const draft = { character: this.partyNames[0] ?? '', detail: '', gains: '', changes: '', hook: '', notes: '', endSession: true };
 
-        contentEl.createEl('h4', { text: 'Advancements' });
+        contentEl.createEl('h4', { text: t('campaignAdvancements') });
         const advancementList = contentEl.createDiv('storyteller-campaign-end-advancements');
         const renderAdvancements = () => {
             advancementList.empty();
             if (advancements.length === 0) {
-                advancementList.createDiv({ cls: 'storyteller-campaign-empty-text', text: 'No advancements yet.' });
+                advancementList.createDiv({ cls: 'storyteller-campaign-empty-text', text: t('campaignNoAdvancements') });
             }
             advancements.forEach((entry, index) => {
                 const row = advancementList.createDiv('storyteller-campaign-end-advancement');
                 const gains = entry.gains.length ? `, ${entry.gains.join(', ')}` : '';
-                row.createSpan({ text: `${entry.character}: ${entry.detail || 'advanced'}${gains}` });
-                const remove = row.createEl('button', { cls: 'storyteller-campaign-progress-remove', attr: { 'aria-label': 'Remove advancement' } });
-                remove.setText('Remove');
+                row.createSpan({ text: `${entry.character}: ${entry.detail || t('campaignAdvanced')}${gains}` });
+                const remove = row.createEl('button', { cls: 'storyteller-campaign-progress-remove', attr: { 'aria-label': t('campaignRemoveAdvancement') } });
+                remove.setText(t('delete'));
                 remove.addEventListener('click', () => {
                     advancements.splice(index, 1);
                     renderAdvancements();
@@ -169,43 +170,43 @@ export class SessionEndModal extends Modal {
         };
         renderAdvancements();
 
-        const addRow = new Setting(contentEl).setName('Add advancement');
+        const addRow = new Setting(contentEl).setName(t('campaignAddAdvancement'));
         if (this.partyNames.length > 0) {
             addRow.addDropdown(dropdown => {
                 for (const name of this.partyNames) dropdown.addOption(name, name);
                 dropdown.setValue(draft.character).onChange(value => { draft.character = value; });
             });
         } else {
-            addRow.setDesc('Add party members to the session first.');
+            addRow.setDesc(t('campaignAddPartyFirst'));
         }
-        addRow.addText(text => text.setPlaceholder('Rogue 6').onChange(value => { draft.detail = value; }));
-        addRow.addText(text => text.setPlaceholder('Expertise, extra attack').onChange(value => { draft.gains = value; }));
-        addRow.addButton(button => button.setButtonText('Add').onClick(() => {
+        addRow.addText(text => text.setPlaceholder(t('campaignAdvancementExample')).onChange(value => { draft.detail = value; }));
+        addRow.addText(text => text.setPlaceholder(t('campaignGainsExample')).onChange(value => { draft.gains = value; }));
+        addRow.addButton(button => button.setButtonText(t('campaignAdd')).onClick(() => {
             if (!draft.character.trim()) {
-                new Notice('Choose the character who advanced.');
+                new Notice(t('campaignChooseAdvanced'));
                 return;
             }
             advancements.push({ character: draft.character.trim(), detail: draft.detail.trim(), gains: splitList(draft.gains) });
             renderAdvancements();
         }));
 
-        new Setting(contentEl).setName('Changes as tag lines').setDesc('One per line, as tags. Use a tag for each change to the party.').addTextArea(text => {
-            text.setPlaceholder('One tag per line').onChange(value => { draft.changes = value; });
+        new Setting(contentEl).setName(t('campaignChangesAsTags')).setDesc(t('campaignChangesAsTagsDesc')).addTextArea(text => {
+            text.setPlaceholder(t('campaignOneTagPerLine')).onChange(value => { draft.changes = value; });
             text.inputEl.rows = 3;
         });
-        new Setting(contentEl).setName('Hook for the next session').addText(text => {
-            text.setPlaceholder('The shipment arrives in three days.').onChange(value => { draft.hook = value; });
+        new Setting(contentEl).setName(t('campaignHookLabel')).addText(text => {
+            text.setPlaceholder(t('campaignHookPlaceholder')).onChange(value => { draft.hook = value; });
         });
-        new Setting(contentEl).setName('Debrief notes').addTextArea(text => {
+        new Setting(contentEl).setName(t('campaignDebriefNotes')).addTextArea(text => {
             text.onChange(value => { draft.notes = value; });
             text.inputEl.rows = 2;
         });
-        new Setting(contentEl).setName('Mark session completed').addToggle(toggle => {
+        new Setting(contentEl).setName(t('campaignMarkCompleted')).addToggle(toggle => {
             toggle.setValue(draft.endSession).onChange(value => { draft.endSession = value; });
         });
 
         new Setting(contentEl)
-            .addButton(button => button.setButtonText('Save end of session').setCta().onClick(() => {
+            .addButton(button => button.setButtonText(t('campaignSaveEnd')).setCta().onClick(() => {
                 this.onSubmitValues({
                     advancements: advancements.map(entry => ({ ...entry, gains: [...entry.gains] })),
                     changeLines: splitLines(draft.changes),
@@ -215,7 +216,7 @@ export class SessionEndModal extends Modal {
                 });
                 this.close();
             }))
-            .addButton(button => button.setButtonText('Cancel').onClick(() => this.close()));
+            .addButton(button => button.setButtonText(t('cancel')).onClick(() => this.close()));
     }
 }
 
@@ -231,26 +232,26 @@ export class InterludeModal extends Modal {
     onOpen(): void {
         const { contentEl } = this;
         contentEl.empty();
-        contentEl.createEl('h3', { text: 'Interlude' });
+        contentEl.createEl('h3', { text: t('campaignInterlude') });
 
         const draft = { title: '', summary: '', changes: '' };
-        new Setting(contentEl).setName('Title').addText(text => {
-            text.setPlaceholder('One week, coast road').onChange(value => { draft.title = value; });
+        new Setting(contentEl).setName(t('campaignTitleLabel')).addText(text => {
+            text.setPlaceholder(t('campaignInterludeTitlePlaceholder')).onChange(value => { draft.title = value; });
         });
-        new Setting(contentEl).setName('Summary').addTextArea(text => {
+        new Setting(contentEl).setName(t('campaignSummaryLabel')).addTextArea(text => {
             text.onChange(value => { draft.summary = value; });
             text.inputEl.rows = 3;
         });
-        new Setting(contentEl).setName('Changes as tag lines').setDesc('One per line, as tags. Use a tag for each change the interlude made.').addTextArea(text => {
+        new Setting(contentEl).setName(t('campaignChangesAsTags')).setDesc(t('campaignChangesAsTagsDescInterlude')).addTextArea(text => {
             text.onChange(value => { draft.changes = value; });
             text.inputEl.rows = 3;
         });
 
         new Setting(contentEl)
-            .addButton(button => button.setButtonText('Add interlude').setCta().onClick(() => {
+            .addButton(button => button.setButtonText(t('campaignAddInterlude')).setCta().onClick(() => {
                 const title = draft.title.trim();
                 if (!title) {
-                    new Notice('Enter a title for the interlude.');
+                    new Notice(t('campaignInterludeTitleRequired'));
                     return;
                 }
                 this.onSubmitValues({
@@ -260,7 +261,7 @@ export class InterludeModal extends Modal {
                 });
                 this.close();
             }))
-            .addButton(button => button.setButtonText('Cancel').onClick(() => this.close()));
+            .addButton(button => button.setButtonText(t('cancel')).onClick(() => this.close()));
     }
 }
 
@@ -273,13 +274,13 @@ export interface ProgressAddValues {
     size: number;
 }
 
-const PROGRESS_KIND_OPTIONS: ReadonlyArray<{ value: ProgressAddKind; label: string }> = [
-    { value: 'clock', label: 'Clock' },
-    { value: 'track', label: 'Track' },
-    { value: 'timer', label: 'Timer' },
-    { value: 'thread', label: 'Thread' },
-    { value: 'goal', label: 'Goal' },
-    { value: 'quest', label: 'Quest' },
+const PROGRESS_KIND_OPTIONS: ReadonlyArray<{ value: ProgressAddKind; labelKey: TranslationKey }> = [
+    { value: 'clock', labelKey: 'campaignTagKindClock' },
+    { value: 'track', labelKey: 'campaignTagKindTrack' },
+    { value: 'timer', labelKey: 'campaignTagKindTimer' },
+    { value: 'thread', labelKey: 'campaignTagKindThread' },
+    { value: 'goal', labelKey: 'campaignTagKindGoal' },
+    { value: 'quest', labelKey: 'campaignTagKindQuest' },
 ];
 
 /** Adds a clock, track, timer, thread, goal or quest to the live session. */
@@ -296,31 +297,31 @@ export class AddProgressModal extends Modal {
     onOpen(): void {
         const { contentEl } = this;
         contentEl.empty();
-        contentEl.createEl('h3', { text: 'Add progress' });
+        contentEl.createEl('h3', { text: t('campaignAddProgress') });
 
         const draft: { name: string; kind: ProgressAddKind; size: number } = { name: '', kind: this.initialKind, size: 4 };
-        new Setting(contentEl).setName('Name').addText(text => {
-            text.setPlaceholder('Ritual').onChange(value => { draft.name = value; });
+        new Setting(contentEl).setName(t('campaignNameLabel')).addText(text => {
+            text.setPlaceholder(t('campaignProgressNamePlaceholder')).onChange(value => { draft.name = value; });
         });
-        new Setting(contentEl).setName('Type').addDropdown(dropdown => {
-            for (const option of PROGRESS_KIND_OPTIONS) dropdown.addOption(option.value, option.label);
+        new Setting(contentEl).setName(t('campaignTypeLabel')).addDropdown(dropdown => {
+            for (const option of PROGRESS_KIND_OPTIONS) dropdown.addOption(option.value, t(option.labelKey));
             dropdown.setValue(draft.kind).onChange(value => { draft.kind = value as ProgressAddKind; });
         });
-        new Setting(contentEl).setName('Size').setDesc('Segments for clocks and tracks, starting count for timers.').addDropdown(dropdown => {
+        new Setting(contentEl).setName(t('campaignSize')).setDesc(t('campaignSizeDesc')).addDropdown(dropdown => {
             for (let size = 2; size <= 24; size += 1) dropdown.addOption(String(size), String(size));
             dropdown.setValue(String(draft.size)).onChange(value => { draft.size = Number.parseInt(value, 10); });
         });
 
         new Setting(contentEl)
-            .addButton(button => button.setButtonText('Add').setCta().onClick(() => {
+            .addButton(button => button.setButtonText(t('campaignAdd')).setCta().onClick(() => {
                 const name = draft.name.trim();
                 if (!name) {
-                    new Notice('Enter a name.');
+                    new Notice(t('campaignEnterName'));
                     return;
                 }
                 this.onSubmitValues({ name, kind: draft.kind, size: draft.size });
                 this.close();
             }))
-            .addButton(button => button.setButtonText('Cancel').onClick(() => this.close()));
+            .addButton(button => button.setButtonText(t('cancel')).onClick(() => this.close()));
     }
 }

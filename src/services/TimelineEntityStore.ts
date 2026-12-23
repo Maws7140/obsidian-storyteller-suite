@@ -4,6 +4,7 @@ import { TimelineEra, TimelineFork, TimelineTrack } from '../types';
 import { buildFrontmatter, parseSectionsFromMarkdown, EntityType } from '../yaml/EntitySections';
 import { getTemplateSections } from '../utils/EntityTemplates';
 import { planMigration } from '../utils/TimelineMigrationPlan';
+import { t } from '../i18n/strings';
 
 /** The three timeline entities that live in vault notes. */
 export type TimelineEntityKind = 'era' | 'track' | 'branch';
@@ -29,19 +30,19 @@ const KINDS: Record<TimelineEntityKind, KindConfig> = {
     era: {
         entityType: 'timelineEra',
         folder: 'timelineEra',
-        label: 'Era',
+        get label() { return t('timelineEntityStoreEra'); },
         sections: [{ heading: 'Description', field: 'description' }]
     },
     track: {
         entityType: 'timelineTrack',
         folder: 'timelineTrack',
-        label: 'Track',
+        get label() { return t('timelineEntityStoreTrack'); },
         sections: [{ heading: 'Description', field: 'description' }]
     },
     branch: {
         entityType: 'timelineBranch',
         folder: 'timelineBranch',
-        label: 'Branch',
+        get label() { return t('timelineEntityStoreBranch'); },
         sections: [
             { heading: 'Description', field: 'description' },
             { heading: 'Notes', field: 'notes' }
@@ -256,7 +257,7 @@ export class TimelineEntityStore {
             if (file instanceof TFile) {
                 await this.plugin.app.fileManager.trashFile(file);
             } else {
-                new Notice(`Could not find the ${KINDS[kind].label.toLowerCase()} note at ${entity.filePath}`);
+                new Notice(t('timelineEntityStoreCouldNotFindThe0', KINDS[kind].label.toLowerCase(), entity.filePath));
             }
         }
         this.cache[kind] = this.cache[kind].filter(item => item.id !== id);

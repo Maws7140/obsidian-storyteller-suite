@@ -232,12 +232,30 @@ the frontmatter keys, and the bulk variable importer.
 
 ## Translations
 
-Storyteller Suite currently ships with:
+The interface follows the language you pick in Obsidian's settings. Storyteller
+Suite ships these interface languages:
 
-- English
-- Chinese
+| Code | Language | Interface strings |
+| --- | --- | --- |
+| `de` | German (Deutsch) | 652 / 5232 (12%) |
+| `en` | English | 5232 / 5232 (100%) |
+| `es` | Spanish (Español) | 605 / 5232 (12%) |
+| `fr` | French (Français) | 608 / 5232 (12%) |
+| `zh` | Chinese (中文) | 5232 / 5232 (100%) |
 
-See `TRANSLATION_GUIDE.md` if you want to contribute another language.
+An incomplete language falls back to English for the strings it does not have
+yet, so a partly translated interface is safe to use. Run `npm run i18n:report`
+for every language, or `node scripts/i18n-report.mjs <code>` for the missing keys
+of one language, and see `TRANSLATION_GUIDE.md` to contribute.
+
+Coverage counts translated keys. A few older screens still build their labels in
+TypeScript, so English text can remain even at 100% coverage; moving those
+strings into the JSON files is separate code work.
+
+Only interface text is translated. Frontmatter property names, folder
+placeholder names, relationship identifiers and the fixed note headings stay in
+English on disk, because Bases, Dataview, templates and earlier notes all rely on
+those exact values. See the translation guide for the reasoning.
 
 ## Support
 

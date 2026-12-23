@@ -1,6 +1,6 @@
 import { EventRef, Notice, Setting } from 'obsidian';
 import StorytellerSuitePlugin from '../../main';
-import { t } from '../../i18n/strings';
+import { t, tPlural } from '../../i18n/strings';
 
 export type GroupableEntityType = 'character' | 'event' | 'location' | 'item' | 'compendiumEntry';
 
@@ -82,8 +82,8 @@ export class EntityGroupSelector {
             const totalGroups = (this.plugin.settings.groups ?? []).length;
             this.containerEl.createEl('p', {
                 text: totalGroups > 0
-                    ? `No groups in this story. ${totalGroups} group${totalGroups === 1 ? '' : 's'} belong${totalGroups === 1 ? 's' : ''} to other stories — switch stories or fix their story id to use them here.`
-                    : 'No groups available. Create groups in the groups section.'
+                    ? tPlural('groupsOtherStoriesOne', 'groupsOtherStoriesOther', totalGroups)
+                    : t('entityGroupSelectorNoGroupsAvailableCreateGroups')
             });
             return;
         }
@@ -118,7 +118,7 @@ export class EntityGroupSelector {
                 const removeBtn = tag.createEl('button', {
                     text: '×',
                     cls: 'remove-group-btn',
-                    attr: { type: 'button', 'aria-label': `Remove ${group.name}`, title: `Remove ${group.name}` },
+                    attr: { type: 'button', 'aria-label': t('removeX', group.name), title: t('removeX', group.name) },
                 });
                 removeBtn.onclick = () => {
                     void this.removeGroup(group.id);
@@ -141,7 +141,7 @@ export class EntityGroupSelector {
         } catch (error) {
             this.selectedGroupIds.delete(groupId);
             this.setSelectedGroupIds(Array.from(this.selectedGroupIds));
-            const message = error instanceof Error ? error.message : 'Failed to add group';
+            const message = error instanceof Error ? error.message : t('entityGroupSelectorFailedToAddGroup');
             new Notice(message);
         }
 
@@ -163,7 +163,7 @@ export class EntityGroupSelector {
         } catch (error) {
             this.selectedGroupIds.add(groupId);
             this.setSelectedGroupIds(Array.from(this.selectedGroupIds));
-            const message = error instanceof Error ? error.message : 'Failed to remove group';
+            const message = error instanceof Error ? error.message : t('entityGroupSelectorFailedToRemoveGroup');
             new Notice(message);
         }
 

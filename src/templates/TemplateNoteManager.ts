@@ -10,6 +10,7 @@ import { NoteToTemplateConverter } from './NoteToTemplateConverter';
 import { TemplateStorageManager } from './TemplateStorageManager';
 import { parseFrontmatterFromContent as parseFM } from '../yaml/EntitySections';
 import { TEMPLATE_ENTITY_TYPES, getTemplateEntityFolder } from './TemplateEntityRegistry';
+import { t } from '../i18n/strings';
 
 const TEMPLATE_GENRES: readonly TemplateGenre[] = [
     'fantasy',
@@ -280,12 +281,12 @@ export class TemplateNoteManager {
         // Load the template from the new note
         const templateFile = this.app.vault.getAbstractFileByPath(targetFilePath);
         if (!(templateFile instanceof TFile)) {
-            throw new Error('Failed to create template note file');
+            throw new Error(t('templateNoteManagerFailedToCreateTemplateNote'));
         }
         const template = await this.loadTemplateFromNote(templateFile);
 
         if (!template) {
-            throw new Error('Failed to create template from note');
+            throw new Error(t('templateNoteManagerFailedToCreateTemplateFrom'));
         }
 
         // Sync to JSON for compatibility
@@ -397,7 +398,7 @@ export class TemplateNoteManager {
     async deleteNoteTemplate(id: string): Promise<void> {
         const template = this.noteTemplates.get(id);
         if (!template) {
-            throw new Error('Template not found');
+            throw new Error(t('templateNoteManagerTemplateNotFound'));
         }
 
         const noteFilePath = template.noteFilePath;

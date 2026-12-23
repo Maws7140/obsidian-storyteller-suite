@@ -2,6 +2,7 @@ import { App, FuzzySuggestModal, Notice, prepareFuzzySearch, FuzzyMatch } from '
 import { CompendiumEntry } from '../types';
 import StorytellerSuitePlugin from '../main';
 import { scheduleSuggestRefresh } from './utils/SuggestModalRefresh';
+import { t } from '../i18n/strings';
 
 export class CompendiumEntrySuggestModal extends FuzzySuggestModal<CompendiumEntry> {
     plugin: StorytellerSuitePlugin;
@@ -12,7 +13,7 @@ export class CompendiumEntrySuggestModal extends FuzzySuggestModal<CompendiumEnt
         super(app);
         this.plugin = plugin;
         this.onChoose = onChoose;
-        this.setPlaceholder('Select compendium entry…');
+        this.setPlaceholder(t('compendiumEntrySuggestModalSelectCompendiumEntry'));
     }
 
     getSuggestions(query: string): FuzzyMatch<CompendiumEntry>[] {
@@ -35,7 +36,7 @@ export class CompendiumEntrySuggestModal extends FuzzySuggestModal<CompendiumEnt
             this.entries = await this.plugin.listCompendiumEntries();
         } catch {
             
-            new Notice('Error loading compendium entries.');
+            new Notice(t('compendiumEntrySuggestModalErrorLoadingCompendiumEntries'));
             this.entries = [];
         }
         scheduleSuggestRefresh(this);
@@ -46,7 +47,7 @@ export class CompendiumEntrySuggestModal extends FuzzySuggestModal<CompendiumEnt
     }
 
     getItemText(item: CompendiumEntry): string {
-        return item.name || 'Unnamed entry';
+        return item.name || t('compendiumEntrySuggestModalUnnamedEntry');
     }
 
     onChooseItem(item: CompendiumEntry, evt: MouseEvent | KeyboardEvent): void {

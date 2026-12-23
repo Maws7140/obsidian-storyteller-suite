@@ -14,6 +14,7 @@ import {
     getTemplateEntityPluralKey
 } from './TemplateEntityRegistry';
 import { getLinkFieldDefinition } from './TemplateLinkFields';
+import { t } from '../i18n/strings';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -84,19 +85,19 @@ export class TemplateValidator {
         result: TemplateValidationResult
     ): void {
         if (!template.id) {
-            result.errors.push('Template ID is required');
+            result.errors.push(t('templateValidatorTemplateIdIsRequired'));
         }
         if (!template.name || template.name.trim() === '') {
-            result.errors.push('Template name is required');
+            result.errors.push(t('templateValidatorTemplateNameIsRequired'));
         }
         if (!template.version) {
-            result.errors.push('Template version is required');
+            result.errors.push(t('templateValidatorTemplateVersionIsRequired'));
         }
         if (!template.category) {
-            result.errors.push('Template category is required');
+            result.errors.push(t('templateValidatorTemplateCategoryIsRequired'));
         }
         if (!template.genre) {
-            result.errors.push('Template genre is required');
+            result.errors.push(t('templateValidatorTemplateGenreIsRequired'));
         }
     }
 
@@ -372,12 +373,12 @@ export class TemplateValidator {
 
             // Validate field name
             if (!placeholder.field || placeholder.field.trim() === '') {
-                result.errors.push(`Placeholder ${index}: field name is required`);
+                result.errors.push(t('templateValidatorPlaceholderFieldRequired', index));
             }
 
             // Validate placeholder text
             if (!placeholder.placeholderText || placeholder.placeholderText.trim() === '') {
-                result.warnings.push(`Placeholder ${index}: placeholder text is empty`);
+                result.warnings.push(t('templateValidatorPlaceholderTextEmpty', index));
             }
 
             // Validate validation rule if present
@@ -408,27 +409,27 @@ export class TemplateValidator {
         template.variables.forEach((variable, index) => {
             // Validate variable name
             if (!variable.name || variable.name.trim() === '') {
-                result.errors.push(`Variable ${index}: name is required`);
+                result.errors.push(t('templateValidatorVariableNameRequired', index));
             } else if (variableNames.has(variable.name)) {
-                result.errors.push(`Variable ${index}: duplicate variable name "${variable.name}"`);
+                result.errors.push(t('templateValidatorVariableDuplicate', index, variable.name));
             } else {
                 variableNames.add(variable.name);
             }
 
             // Validate label
             if (!variable.label || variable.label.trim() === '') {
-                result.warnings.push(`Variable ${index}: label is empty`);
+                result.warnings.push(t('templateValidatorVariableLabelEmpty', index));
             }
 
             // Validate type
             const validTypes = ['text', 'number', 'boolean', 'select', 'date'];
             if (!validTypes.includes(variable.type)) {
-                result.errors.push(`Variable ${index}: invalid type "${variable.type}"`);
+                result.errors.push(t('templateValidatorVariableInvalidType', index, variable.type));
             }
 
             // Validate select options
             if (variable.type === 'select' && (!variable.options || variable.options.length === 0)) {
-                result.errors.push(`Variable ${index}: select type requires options`);
+                result.errors.push(t('templateValidatorVariableSelectNeedsOptions', index));
             }
 
             // Validate usedIn references
@@ -465,7 +466,7 @@ export class TemplateValidator {
         actualTypes.forEach(type => {
             if (!declaredTypes.has(type)) {
                 result.warnings.push(
-                    `Template contains ${type} entities but they are not listed in entityTypes`
+                    t('templateValidatorTemplateContainsEntitiesButThey', type)
                 );
             }
         });
@@ -473,7 +474,7 @@ export class TemplateValidator {
         declaredTypes.forEach(type => {
             if (!actualTypes.has(type)) {
                 result.warnings.push(
-                    `Template declares ${type} in entityTypes but contains no ${type} entities`
+                    t('templateValidatorTemplateDeclaresInEntitytypesBut', type, type)
                 );
             }
         });
@@ -496,9 +497,9 @@ export class TemplateValidator {
 
         links.forEach((link, index) => {
             if (!link.id || link.id.trim() === '') {
-                result.errors.push(`Link ${index}: id is required`);
+                result.errors.push(t('templateValidatorLinkIdRequired', index));
             } else if (seenIds.has(link.id)) {
-                result.errors.push(`Link ${index}: duplicate link id "${link.id}"`);
+                result.errors.push(t('templateValidatorLinkDuplicate', index, link.id));
             } else {
                 seenIds.add(link.id);
             }
@@ -542,7 +543,7 @@ export class TemplateValidator {
 
             // Required links must have a label
             if (link.required && (!link.label || link.label.trim() === '')) {
-                result.errors.push(`Link ${index}: required links must have a label`);
+                result.errors.push(t('templateValidatorLinkNeedsLabel', index));
             }
         });
     }
@@ -554,13 +555,13 @@ export class TemplateValidator {
         const errors: string[] = [];
 
         if (!template.name || template.name.trim() === '') {
-            errors.push('Template name is required');
+            errors.push(t('templateValidatorTemplateNameIsRequired'));
         }
         if (!template.category) {
-            errors.push('Template category is required');
+            errors.push(t('templateValidatorTemplateCategoryIsRequired'));
         }
         if (!template.genre) {
-            errors.push('Template genre is required');
+            errors.push(t('templateValidatorTemplateGenreIsRequired'));
         }
 
         return {

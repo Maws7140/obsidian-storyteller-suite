@@ -34,6 +34,7 @@ import type { InkMenuItem } from '../host';
 import { handleEditorKey, isTypingTarget, pxOffset, PASTE_OFFSET_PX } from './keyboard';
 import type { EditorKeyOptions } from './keyboard';
 import type { InkSelectMap, InkToolContext, InkToolLike } from './selectTypes';
+import { t } from '../i18n';
 
 const DRAG_SLOP = 2;
 const TOUCH_SLOP = 8;
@@ -533,7 +534,7 @@ class SelectTool implements InkToolLike {
 		const item = store.doc.items.find(i => i.id === id);
 		if (!item) return;
 		if (item.locked) {
-			ctx.host.showMenu([{ title: 'Unlock', icon: 'unlock', onClick: () => this.run(d => setLocked(d, [id], false)) }], e);
+			ctx.host.showMenu([{ title: t('selectUnlock'), icon: 'unlock', onClick: () => this.run(d => setLocked(d, [id], false)) }], e);
 			return;
 		}
 		if (!selectable(store.doc, id)) return;
@@ -544,33 +545,33 @@ class SelectTool implements InkToolLike {
 		const items: InkMenuItem[] = [];
 		if (item.kind === 'text' && ctx.onEditText) {
 			const edit = ctx.onEditText;
-			items.push({ title: 'Edit text', icon: 'pencil', onClick: () => edit(id) });
+			items.push({ title: t('selectEditText'), icon: 'pencil', onClick: () => edit(id) });
 		}
-		items.push({ title: 'Duplicate', icon: 'copy', separatorBefore: items.length > 0, onClick: () => this.duplicate() });
-		items.push({ title: 'Bring forward', icon: 'arrow-up', separatorBefore: true, onClick: () => this.reorderSel(sel, 'forward') });
-		items.push({ title: 'Send backward', icon: 'arrow-down', onClick: () => this.reorderSel(sel, 'backward') });
-		items.push({ title: 'Bring to front', icon: 'bring-to-front', onClick: () => this.reorderSel(sel, 'front') });
-		items.push({ title: 'Send to back', icon: 'send-to-back', onClick: () => this.reorderSel(sel, 'back') });
+		items.push({ title: t('duplicate'), icon: 'copy', separatorBefore: items.length > 0, onClick: () => this.duplicate() });
+		items.push({ title: t('selectBringForward'), icon: 'arrow-up', separatorBefore: true, onClick: () => this.reorderSel(sel, 'forward') });
+		items.push({ title: t('selectSendBackward'), icon: 'arrow-down', onClick: () => this.reorderSel(sel, 'backward') });
+		items.push({ title: t('selectBringToFront'), icon: 'bring-to-front', onClick: () => this.reorderSel(sel, 'front') });
+		items.push({ title: t('selectSendToBack'), icon: 'send-to-back', onClick: () => this.reorderSel(sel, 'back') });
 		items.push({
-			title: 'Copy style', icon: 'pipette', separatorBefore: true,
+			title: t('selectCopyStyle'), icon: 'pipette', separatorBefore: true,
 			onClick: () => { this.styleClip = copyStyle(item); },
 		});
 		items.push({
-			title: 'Paste style', icon: 'paintbrush', disabled: this.styleClip === undefined,
+			title: t('selectPasteStyle'), icon: 'paintbrush', disabled: this.styleClip === undefined,
 			onClick: () => {
 				const clip = this.styleClip;
 				if (clip) this.run(d => pasteStyle(d, sel(), clip));
 			},
 		});
 		items.push({
-			title: 'Lock', icon: 'lock', separatorBefore: true,
+			title: t('selectLock'), icon: 'lock', separatorBefore: true,
 			onClick: () => {
 				this.run(d => setLocked(d, [id], true));
 				store.select(Array.from(store.selection).filter(x => x !== id));
 				this.sync();
 			},
 		});
-		items.push({ title: 'Delete', icon: 'trash-2', separatorBefore: true, onClick: () => this.deleteSel(sel) });
+		items.push({ title: t('delete'), icon: 'trash-2', separatorBefore: true, onClick: () => this.deleteSel(sel) });
 		ctx.host.showMenu(items, e);
 	}
 

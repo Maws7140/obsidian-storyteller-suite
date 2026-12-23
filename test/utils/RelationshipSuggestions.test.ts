@@ -7,6 +7,7 @@ import {
     LinkSuggestionCharacter
 } from '../../src/utils/RelationshipSuggestions';
 import type { Group } from '../../src/types';
+import { setLocale } from '../../src/i18n/strings';
 
 function person(name: string, extra: Partial<LinkSuggestionCharacter> = {}): LinkSuggestionCharacter {
     return { name, id: name.toLowerCase().replace(/\s+/g, '-'), ...extra } as LinkSuggestionCharacter;
@@ -237,5 +238,25 @@ describe('suggestImpliedLinks pair overlap', () => {
 
         const suggestions = suggestImpliedLinks({ characters: [aria, bran], groups });
         expect(suggestions.map(s => s.reason)).toEqual(['family-field']);
+    });
+});
+
+describe('shared-group label language', () => {
+    it('saves the English label and shows a translated one', () => {
+        setLocale('zh');
+        try {
+            const groups = [{ id: 'grp-guild', name: 'Ninth Bell Guild', members: [] }] as Array<Pick<Group, 'id' | 'name' | 'members'>>;
+            const [suggestion] = suggestImpliedLinks({
+                characters: [person('Mira', { groups: ['grp-guild'] }), person('Sera', { groups: ['grp-guild'] })],
+                groups
+            });
+            expect(suggestion?.label).toBe('same group: Ninth Bell Guild');
+            expect(suggestion?.labelDisplay).toBe('同组：Ninth Bell Guild');
+            expect(connectionForSuggestion(suggestion!)).toEqual({
+                target: 'Sera', type: 'acquaintance', direction: 'mutual', label: 'same group: Ninth Bell Guild'
+            });
+        } finally {
+            setLocale('en');
+        }
     });
 });

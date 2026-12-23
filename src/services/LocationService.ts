@@ -9,6 +9,7 @@ import { Notice, requestUrl } from 'obsidian';
 import type StorytellerSuitePlugin from '../main';
 import type { Location, MapBinding, EntityRef, Character, PlotItem } from '../types';
 import { getTrackedItemOwner, getOwners } from '../utils/ItemOwnership';
+import { t } from '../i18n/strings';
 
 export interface GetEntitiesAtLocationOptions {
     /** Include entities from child locations */
@@ -74,16 +75,14 @@ export class LocationService {
         const owners = getOwners(item);
         if (owners.length > 0) {
             new Notice(
-                `${item.name} is currently owned by ${owners.join(', ')}. ` +
-                `Setting its location may conflict with ownership tracking.`,
+                t('itemOwnedSetLocation', item.name, owners.join(', ')),
                 7000
             );
             return;
         }
 
         new Notice(
-            `${item.name} is currently in ${trackedOwner}'s inventory. ` +
-            `Setting its location may conflict with ownership tracking.`,
+            t('itemInInventorySetLocation', item.name, trackedOwner),
             7000
         );
     }
@@ -198,8 +197,7 @@ export class LocationService {
                 await this.warnIfItemHasTrackedOwner(item);
                 if (item.currentLocation && item.currentLocation !== (newLocation?.name || newLocationId)) {
                     new Notice(
-                        `${item.name} was previously at ${item.currentLocation}. ` +
-                        `It will be moved to ${newLocation?.name || newLocationId}.`,
+                        t('itemMovedFromTo', item.name, item.currentLocation, newLocation?.name || newLocationId),
                         7000
                     );
                 }
@@ -448,8 +446,7 @@ export class LocationService {
                         await this.warnIfItemHasTrackedOwner(item);
                         if (item.currentLocation && item.currentLocation !== (location.name || locationId)) {
                             new Notice(
-                                `${item.name} was previously at ${item.currentLocation}. ` +
-                                `It will be moved to ${location.name || locationId}.`,
+                                t('itemMovedFromTo', item.name, item.currentLocation, location.name || locationId),
                                 7000
                             );
                         }
@@ -585,7 +582,7 @@ export class LocationService {
     async createChildLocation(parentId: string, childLocation: Location): Promise<Location> {
         const parent = await this.getLocation(parentId);
         if (!parent) {
-            throw new Error(`Parent location not found: ${parentId}`);
+            throw new Error(t('locationServiceParentLocationNotFound', parentId));
         }
 
         // Ensure child has parent reference
@@ -619,7 +616,7 @@ export class LocationService {
         if (newParentId) {
             const descendants = await this.getLocationDescendants(locationId);
             if (descendants.some(d => d.id === newParentId || d.name === newParentId)) {
-                throw new Error('Cannot set parent to a descendant location (would create circular reference)');
+                throw new Error(t('locationModalCannotSetParentToA'));
             }
         }
 
@@ -691,12 +688,12 @@ export class LocationService {
             if (location.parentLocationId) {
                 const parent = await this.getLocation(location.parentLocationId);
                 if (!parent) {
-                    errors.push(`Location "${location.name}" has invalid parentLocationId: ${location.parentLocationId}`);
+                    errors.push(t('locationServiceInvalidParent', location.name, location.parentLocationId));
                 } else {
                     // Check for circular reference
                     const path = await this.getLocationPath(location.id || location.name);
                     if (path.length > 1 && path[0].id === location.id) {
-                        errors.push(`Circular reference detected in location hierarchy for "${location.name}"`);
+                        errors.push(t('locationServiceCircularReferenceDetectedInLocation', location.name));
                     }
                 }
             }
@@ -706,10 +703,10 @@ export class LocationService {
                 for (const childId of location.childLocationIds) {
                     const child = await this.getLocation(childId);
                     if (!child) {
-                        errors.push(`Location "${location.name}" references non-existent child: ${childId}`);
+                        errors.push(t('locationServiceMissingChild', location.name, childId));
                     } else if (child.parentLocationId !== (location.id || location.name) && child.parentLocationId !== location.name) {
                         // The parent may be referenced by id or by name (both are written by the location modal).
-                        errors.push(`Location "${child.name}" parentLocationId does not match parent "${location.name}"`);
+                        errors.push(t('locationServiceParentMismatch', child.name, location.name));
                     }
                 }
             }

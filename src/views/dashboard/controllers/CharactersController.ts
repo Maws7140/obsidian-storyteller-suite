@@ -23,7 +23,7 @@ export const charactersController: DashboardTabController = {
                     action: async () => {
                         await context.plugin.saveCharacter(char);
                     },
-                    successNotice: `Character "${char.name}" created.`,
+                    successNotice: t('created', t('character'), char.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'character-created',
                 });
@@ -59,7 +59,7 @@ function renderCharactersList(container: HTMLElement, context: DashboardControll
                 imgEl.src = context.getImageSrc(character.profileImagePath);
                 imgEl.alt = character.name;
             } catch {
-                imgContainer.createSpan({ text: '?', title: 'Error loading image' });
+                imgContainer.createSpan({ text: '?', title: t('errorLoadingImage') });
             }
         } else {
             imgContainer.createDiv({ cls: 'storyteller-pfp-placeholder', text: character.name.substring(0, 1) });
@@ -88,7 +88,7 @@ function renderCharactersList(container: HTMLElement, context: DashboardControll
                     action: async () => {
                         await context.plugin.saveCharacter(updatedData);
                     },
-                    successNotice: `Character "${updatedData.name}" updated.`,
+                    successNotice: t('updated', t('character'), updatedData.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'character-updated',
                 });
@@ -97,7 +97,7 @@ function renderCharactersList(container: HTMLElement, context: DashboardControll
         context.addDeleteButton(actionsEl, async () => {
             if (character.filePath) {
                 await context.mutationRunner.runDelete({
-                    confirmMessage: `Are you sure you want to delete "${character.name}"? This will move the file to system trash.`,
+                    confirmMessage: t('deleteTrashConfirm', character.name),
                     action: async () => {
                         await context.plugin.deleteCharacter(character.filePath!);
                     },

@@ -19,6 +19,7 @@ import type {
 } from '../types';
 import { LocationService } from '../services/LocationService';
 import { getTrackedItemOwner, isSameName, getOwners } from '../utils/ItemOwnership';
+import { t } from '../i18n/strings';
 
 // Union type for all loadable entities
 type LoadableEntity = Character | Event | PlotItem | Culture | Economy | MagicSystem | Group | Scene | Reference;
@@ -55,19 +56,19 @@ export class AddEntityToLocationModal extends Modal {
         this.modalEl.addClass('storyteller-modal-scroll');
         contentEl.addClass('storyteller-add-entity-modal');
 
-        contentEl.createEl('h2', { text: `Add ${this.entityType} to ${this.location.name}` });
+        contentEl.createEl('h2', { text: t('addEntityToLocationModalAdd0To1', this.entityType, this.location.name) });
 
         // Search input
         const searchContainer = contentEl.createDiv('search-container');
         this.searchInput = searchContainer.createEl('input', {
             type: 'text',
-            placeholder: `Search ${this.entityType}s...`,
+            placeholder: t('addEntityToLocationModalSearch0S', this.entityType),
             cls: 'storyteller-search-input'
         });
 
         // Relationship selector
         const relContainer = contentEl.createDiv('relationship-container');
-        relContainer.createEl('label', { text: 'Relationship:' });
+        relContainer.createEl('label', { text: t('addEntityToLocationModalRelationship') });
         this.relSelect = relContainer.createEl('select', { cls: 'storyteller-select' });
 
         const relationships = this.getRelationshipsForType(this.entityType);
@@ -77,7 +78,7 @@ export class AddEntityToLocationModal extends Modal {
 
         const actionContainer = contentEl.createDiv('storyteller-add-entity-actions');
         new ButtonComponent(actionContainer)
-            .setButtonText(`Create New ${this.getEntityTypeLabel()}`)
+            .setButtonText(t('addEntityToLocationModalCreateNew0', this.getEntityTypeLabel()))
             .setIcon('plus')
             .onClick(() => {
                 void this.openCreateEntityModal();
@@ -165,7 +166,7 @@ export class AddEntityToLocationModal extends Modal {
         const available = entities.filter(e => !existingIds.has(e.id || e.name));
 
         if (available.length === 0) {
-            this.resultsContainer.createDiv({ text: `No available ${this.getEntityTypeLabel().toLowerCase()}s`, cls: 'no-results' });
+            this.resultsContainer.createDiv({ text: t('addEntityToLocationModalNoAvailable0S', this.getEntityTypeLabel().toLowerCase()), cls: 'no-results' });
             return;
         }
 
@@ -199,9 +200,9 @@ export class AddEntityToLocationModal extends Modal {
         if (owners.length > 0) details.push(`Owner: ${owners.join(', ')}`);
         const trackedOwner = this.itemOwnerByName.get(this.normalizeName(item.name));
         if (trackedOwner && !owners.some(owner => isSameName(trackedOwner, owner))) {
-            details.push(`Carried by: ${trackedOwner}`);
+            details.push(t('addEntityToLocationModalCarriedBy', trackedOwner));
         }
-        if (item.currentLocation) details.push(`Current location: ${item.currentLocation}`);
+        if (item.currentLocation) details.push(t('addEntityToLocationModalCurrentLocation', item.currentLocation));
         return details.join(' | ');
     }
 
@@ -212,19 +213,19 @@ export class AddEntityToLocationModal extends Modal {
         const trackedOwner = this.itemOwnerByName.get(this.normalizeName(item.name));
         const owners = getOwners(item);
         if (owners.length > 0) {
-            warnings.push(`${item.name} is currently owned by ${owners.join(', ')}.`);
+            warnings.push(t('addEntityToLocationModalOwnedBy', item.name, owners.join(', ')));
         } else if (trackedOwner) {
-            warnings.push(`${item.name} is currently in ${trackedOwner}'s inventory.`);
+            warnings.push(t('addEntityToLocationModalInInventory', item.name, trackedOwner));
         }
         if (
             item.currentLocation &&
             item.currentLocation.toLowerCase() !== this.location.name.toLowerCase() &&
             item.currentLocation.toLowerCase() !== (this.location.id || '').toLowerCase()
         ) {
-            warnings.push(`${item.name} is currently at ${item.currentLocation}.`);
+            warnings.push(t('addEntityToLocationModalCurrentlyAt', item.name, item.currentLocation));
         }
         if (!warnings.length) return;
-        warnings.push(`Adding it here will set its current location to ${this.location.name}.`);
+        warnings.push(t('addEntityToLocationModalAddingItHereWillSet', this.location.name));
         new Notice(warnings.join(' '), 7000);
     }
 
@@ -239,7 +240,7 @@ export class AddEntityToLocationModal extends Modal {
             item: 'Item',
             culture: 'Culture',
             economy: 'Economy',
-            magicsystem: 'Magic System',
+            magicsystem: t('magicSystem'),
             group: 'Group',
             scene: 'Scene',
             reference: 'Reference'
@@ -335,11 +336,11 @@ export class AddEntityToLocationModal extends Modal {
                     break;
                 }
                 default:
-                    new Notice(`Cannot create ${this.getEntityTypeLabel()} from here yet.`);
+                    new Notice(t('addEntityToLocationModalCannotCreate0FromHere', this.getEntityTypeLabel()));
                     return;
             }
         } catch {
-            new Notice(`Could not open ${this.getEntityTypeLabel()} creator.`);
+            new Notice(t('addEntityToLocationModalCouldNotOpen0Creator', this.getEntityTypeLabel()));
         }
     }
 

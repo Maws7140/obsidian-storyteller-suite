@@ -12,6 +12,7 @@
  *   chips and thinner lines.
  */
 import { OBSIDIAN_NATIVE_THEME, type TimelineTheme } from './TimelineDocuments';
+import { t, type TranslationKey } from '../i18n/strings';
 
 export const HIGH_CONTRAST_THEME: TimelineTheme = {
   id: 'builtin:high-contrast',
@@ -99,3 +100,25 @@ export const BUILTIN_TIMELINE_THEMES: TimelineTheme[] = [
   PARCHMENT_THEME,
   QUIET_THEME,
 ];
+
+const BUILTIN_THEME_TEXT: Record<string, { name: TranslationKey; description: TranslationKey }> = {
+  'builtin:obsidian-native': { name: 'themesObsidianNative', description: 'themesObsidianNativeDescription' },
+  'builtin:high-contrast': { name: 'themesHighContrast', description: 'themesBlackCanvasWhiteTextAndSaturatedLane' },
+  'builtin:parchment': { name: 'themesParchment', description: 'themesWarmPaperInkTextAndSerifLabels' },
+  'builtin:quiet': { name: 'themesQuiet', description: 'themesObsidianSOwnColoursWithAQuiet' },
+};
+
+/**
+ * The name to show for a theme. Built-in themes keep their English name in stored and exported
+ * data, so this translates only for display; a theme the user made shows exactly what they typed.
+ */
+export function themeDisplayName(theme: TimelineTheme): string {
+  const keys = BUILTIN_THEME_TEXT[theme.id];
+  return keys ? t(keys.name) : theme.name;
+}
+
+/** The description to show for a theme, translated for built-in themes only. */
+export function themeDisplayDescription(theme: TimelineTheme): string {
+  const keys = BUILTIN_THEME_TEXT[theme.id];
+  return keys ? t(keys.description) : theme.description ?? '';
+}
