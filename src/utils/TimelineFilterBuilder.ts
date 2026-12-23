@@ -226,7 +226,7 @@ export class TimelineFilterBuilder {
 
         // Character chips
         this.state.filters.characters?.forEach(char => {
-            this.createFilterChip(container, `Character: ${char}`, () => {
+            this.createFilterChip(container, t('timelineChipCharacter', char), () => {
                 this.state.filters.characters?.delete(char);
                 this.renderFilterChips(container);
                 this.applyFilters();
@@ -237,7 +237,7 @@ export class TimelineFilterBuilder {
         this.state.filters.locations?.forEach(loc => {
             // Resolve location ID to display name
             const locationName = this.resolveLocationName(loc);
-            this.createFilterChip(container, `Location: ${locationName}`, () => {
+            this.createFilterChip(container, t('timelineChipLocation', locationName), () => {
                 this.state.filters.locations?.delete(loc);
                 this.renderFilterChips(container);
                 this.applyFilters();
@@ -248,7 +248,7 @@ export class TimelineFilterBuilder {
         this.state.filters.groups?.forEach(groupId => {
             const group = this.plugin.getGroups().find(g => g.id === groupId);
             const groupName = group ? group.name : groupId;
-            this.createFilterChip(container, `Group: ${groupName}`, () => {
+            this.createFilterChip(container, t('timelineChipGroup', groupName), () => {
                 this.state.filters.groups?.delete(groupId);
                 this.renderFilterChips(container);
                 this.applyFilters();
@@ -257,7 +257,7 @@ export class TimelineFilterBuilder {
 
         // Tag chips
         this.state.filters.tags?.forEach(tag => {
-            this.createFilterChip(container, `Tag: ${tag}`, () => {
+            this.createFilterChip(container, t('timelineChipTag', tag), () => {
                 this.state.filters.tags?.delete(tag);
                 this.renderFilterChips(container);
                 this.applyFilters();

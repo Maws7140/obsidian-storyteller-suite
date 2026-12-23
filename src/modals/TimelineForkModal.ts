@@ -114,9 +114,9 @@ export class TimelineForkModal extends Modal {
             .setDesc(t('timelineForkModalCurrentStatusOfThisTimeline'))
             .addDropdown(dropdown => dropdown
                 .addOptions({
-                    'exploring': 'Exploring',
+                    'exploring': t('forkExploring'),
                     'canon': t('timelineForkModalCanonThisIsTheMain'),
-                    'abandoned': 'Abandoned',
+                    'abandoned': t('forkAbandoned'),
                     'merged': t('timelineForkModalMergedBackToMainTimeline')
                 })
                 .setValue(this.fork.status || 'exploring')

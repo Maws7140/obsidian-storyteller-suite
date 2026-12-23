@@ -764,28 +764,28 @@ export class TemplateApplicationModal extends ResponsiveModal {
                 // Check if required (no default value) and empty
                 if ((variable.defaultValue === undefined || variable.defaultValue === '') &&
                     (value === undefined || value === '' || value === null)) {
-                    validationErrors.push(`${variable.label || variable.name} is required`);
+                    validationErrors.push(t('templateIssueRequired', variable.label || variable.name));
                 }
 
                 // Validate date format
                 if (variable.type === 'date' && value && value !== '') {
                     const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
                     if (!dateRegex.test(String(value))) {
-                        validationErrors.push(`${variable.label || variable.name} must be in YYYY-MM-DD format`);
+                        validationErrors.push(t('templateIssueDate', variable.label || variable.name));
                     }
                 }
 
                 // Validate number type
                 if (variable.type === 'number' && value !== undefined && value !== '') {
                     if (isNaN(parseFloat(String(value)))) {
-                        validationErrors.push(`${variable.label || variable.name} must be a valid number`);
+                        validationErrors.push(t('templateIssueNumber', variable.label || variable.name));
                     }
                 }
 
                 // Validate select has valid option
                 if (variable.type === 'select' && variable.options && variable.options.length > 0) {
                     if (value && !variable.options.includes(String(value))) {
-                        validationErrors.push(`${variable.label || variable.name} must be one of the available options`);
+                        validationErrors.push(t('templateIssueOption', variable.label || variable.name));
                     }
                 }
             });
@@ -802,12 +802,12 @@ export class TemplateApplicationModal extends ResponsiveModal {
         const includedFileNames = this.entityFileNames.filter(entityInfo => !this.excludedTemplateIds.has(entityInfo.templateId));
         includedFileNames.forEach(entityInfo => {
             if (!entityInfo.fileName || entityInfo.fileName.trim() === '') {
-                nameErrors.push(`${this.getEntityTypeLabel(entityInfo.entityType)} file name is required`);
+                nameErrors.push(t('templateIssueFileNameRequired', this.getEntityTypeLabel(entityInfo.entityType)));
             }
             // Validate filename doesn't contain invalid characters
             const invalidChars = /[\\/:"*?<>|#^[\]]+/g;
             if (invalidChars.test(entityInfo.fileName)) {
-                nameErrors.push(`${this.getEntityTypeLabel(entityInfo.entityType)} file name contains invalid characters`);
+                nameErrors.push(t('templateIssueFileNameInvalid', this.getEntityTypeLabel(entityInfo.entityType)));
             }
         });
 
@@ -823,7 +823,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
             const selection = this.linkSelections[link.id];
             const hasValue = Array.isArray(selection) ? selection.length > 0 : Boolean(selection);
             if (!hasValue) {
-                linkErrors.push(`${link.label || getTemplateEntityLabel(link.targetType)} is required`);
+                linkErrors.push(t('templateIssueRequired', link.label || getTemplateEntityLabel(link.targetType)));
             }
         });
 

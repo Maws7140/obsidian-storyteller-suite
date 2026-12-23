@@ -93,7 +93,7 @@ export class TimelineForkListModal extends ResponsiveModal {
 
             content.createDiv('storyteller-fork-meta', div => {
                 div.createEl('strong', { text: t('timelineForkListModalDiverges') });
-                const where = fork.divergenceEvent || 'unspecified event';
+                const where = fork.divergenceEvent || t('forkUnspecifiedEvent');
                 const when = fork.divergenceDate ? ` (${fork.divergenceDate})` : '';
                 div.createSpan({ text: `${where}${when}` });
             });

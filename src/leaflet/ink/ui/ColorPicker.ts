@@ -293,7 +293,7 @@ export class ColorPicker {
 	private applyValues(): void {
 		const colour = this.color;
 		const solid = colour !== null && colour !== 'none' ? normaliseHex(colour) : undefined;
-		const display = colour === null ? 'Mixed' : colour === 'none' ? 'No colour' : (solid ?? colour);
+		const display = colour === null ? t('inkColourMixed') : colour === 'none' ? t('inkColourNone') : (solid ?? colour);
 		this.trigger.setAttribute('aria-label', `${this.label}: ${display}`);
 		this.chip.className = colour === null
 			? 'ink-chip ink-chip-mixed'

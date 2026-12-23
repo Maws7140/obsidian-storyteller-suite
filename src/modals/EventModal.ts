@@ -532,10 +532,10 @@ export class EventModal extends ResponsiveModal {
             .setDesc(t('eventModalHowFirmlyThisEventIs'))
             .addDropdown(dropdown => dropdown
                 .addOptions({
-                    established: 'Established',
-                    reported: 'Reported',
-                    disputed: 'Disputed',
-                    legendary: 'Legendary'
+                    established: t('eventCertaintyEstablished'),
+                    reported: t('eventCertaintyReported'),
+                    disputed: t('eventCertaintyDisputed'),
+                    legendary: t('eventCertaintyLegendary')
                 })
                 .setValue(this.event.certainty || 'established')
                 .onChange(value => {

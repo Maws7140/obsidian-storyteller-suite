@@ -119,9 +119,9 @@ export class CultureListModal extends Modal {
 
             // Show additional info
             const metaInfo: string[] = [];
-            if (culture.governmentType) metaInfo.push(`Gov: ${culture.governmentType}`);
-            if (culture.techLevel) metaInfo.push(`Tech: ${culture.techLevel}`);
-            if (culture.status) metaInfo.push(`Status: ${culture.status}`);
+            if (culture.governmentType) metaInfo.push(t('cultureListGov', culture.governmentType));
+            if (culture.techLevel) metaInfo.push(t('cultureListTech', culture.techLevel));
+            if (culture.status) metaInfo.push(t('listMetaStatus', culture.status));
             if (metaInfo.length > 0) {
                 infoEl.createEl('p', { text: metaInfo.join(' | '), cls: 'storyteller-list-meta' });
             }

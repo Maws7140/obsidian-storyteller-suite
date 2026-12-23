@@ -119,9 +119,9 @@ export class MagicSystemListModal extends Modal {
 
             // Show additional info
             const metaInfo: string[] = [];
-            if (magicSystem.systemType) metaInfo.push(`Type: ${magicSystem.systemType}`);
-            if (magicSystem.rarity) metaInfo.push(`Rarity: ${magicSystem.rarity}`);
-            if (magicSystem.powerLevel) metaInfo.push(`Power: ${magicSystem.powerLevel}`);
+            if (magicSystem.systemType) metaInfo.push(t('magicListType', magicSystem.systemType));
+            if (magicSystem.rarity) metaInfo.push(t('magicListRarity', magicSystem.rarity));
+            if (magicSystem.powerLevel) metaInfo.push(t('magicListPower', magicSystem.powerLevel));
             if (metaInfo.length > 0) {
                 infoEl.createEl('p', { text: metaInfo.join(' | '), cls: 'storyteller-list-meta' });
             }

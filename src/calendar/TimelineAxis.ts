@@ -9,6 +9,7 @@
  * its pixel width); this module converts between days and pixels and produces
  * {@link AxisTick}s whose labels are drawn from the active calendar.
  */
+import { t } from '../i18n/strings';
 import type { CalendarSystem } from './types';
 import { formatCalendarYear } from './CalendarDateText';
 import {
@@ -337,7 +338,7 @@ export function generateTicks(
       const unitOfDay = Math.round(date.unitOfDay ?? 0);
       const label = cal.unitsPerDay === 1440
         ? `${String(Math.floor(unitOfDay / 60)).padStart(2, '0')}:${String(unitOfDay % 60).padStart(2, '0')}`
-        : `Unit ${unitOfDay}`;
+        : t('calendarUnitNumber', unitOfDay);
       push(absoluteDay, label, level);
     }
     return ticks;

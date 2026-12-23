@@ -152,7 +152,7 @@ export function graphEdgeLabel(value: string): string {
 
 /** The name and description to show for a built-in character sheet template. */
 export function sheetTemplateText(template: { id: string; name: string; description: string }): { name: string; description: string } {
-    const keys = SHEET_TEXT[template.id];
+    const keys = Object.prototype.hasOwnProperty.call(SHEET_TEXT, template.id) ? SHEET_TEXT[template.id] : undefined;
     return keys ? { name: t(keys.name), description: t(keys.description) } : { name: template.name, description: template.description };
 }
 

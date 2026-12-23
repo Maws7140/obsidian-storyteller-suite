@@ -783,7 +783,7 @@ export class TimelineView extends ItemView {
 
         const tally = this.renderer.getEventTally();
         const dateRange = this.renderer.getDateRange();
-        const plural = (n: number) => `${n} event${n !== 1 ? 's' : ''}`;
+        const plural = (n: number) => tPlural('eventCountOne', 'eventCountOther', n);
 
         if (tally.total === 0) {
             this.footerStatusEl.setText(t('noEventsFound'));
@@ -793,7 +793,7 @@ export class TimelineView extends ItemView {
             this.footerStatusEl.setText(t('timelineView0NoneDated', plural(tally.undated.length)));
         } else {
             let statusText = plural(tally.dated);
-            if (tally.undated.length > 0) statusText += `, ${tally.undated.length} undated`;
+            if (tally.undated.length > 0) statusText += t('timelineUndatedSuffix', tally.undated.length);
             if (dateRange) {
                 statusText += ` • ${this.renderer.formatDateSpan(dateRange.start, dateRange.end)}`;
             }

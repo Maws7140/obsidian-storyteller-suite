@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { enumLabel } from '../../src/i18n/enumLabels';
 import { setLocale } from '../../src/i18n/strings';
 import { BUILT_IN_SHEET_TEMPLATES } from '../../src/utils/CharacterSheetTemplates';
 import { dndTermLabel, graphEdgeLabel, healthLabel, relationLabel, sheetTemplateText } from '../../src/i18n/storedLabels';
@@ -90,4 +91,32 @@ describe('in-app guides', () => {
             });
         });
     }
+});
+
+describe('labels added for the runtime pass', () => {
+    it('leaves a custom sheet alone when its id matches an object method', () => {
+        const custom = { id: 'constructor', name: 'Mine', description: 'My sheet' };
+        expect(sheetTemplateText(custom)).toEqual({ name: 'Mine', description: 'My sheet' });
+    });
+
+    it('translates writing statuses and map scales but keeps custom ones', () => {
+        expect(enumLabel('sceneStatus', 'WIP')).toBe('WIP');
+        expect(enumLabel('mapScale', 'world')).toBe('World');
+        setLocale('zh');
+        expect(enumLabel('sceneStatus', 'Draft')).not.toBe('Draft');
+        expect(enumLabel('sceneStatus', 'Beta read')).toBe('Beta read');
+        expect(enumLabel('mapScale', 'world')).toBe('世界');
+    });
+
+    it('sets the language before the settings tab is built, and reads tab names when shown', () => {
+        const main = readFileSync('src/main.ts', 'utf8');
+        const onload = main.slice(main.indexOf('async onload()'));
+        expect(onload.indexOf('setLocale(')).toBeGreaterThan(-1);
+        expect(onload.indexOf('setLocale(')).toBeLessThan(onload.indexOf('new StorytellerSuiteSettingTab('));
+        const tab = readFileSync('src/StorytellerSuiteSettingTab.ts', 'utf8');
+        const start = tab.indexOf('private readonly TABS');
+        const tabs = tab.slice(start, tab.indexOf('];', start));
+        expect(tabs.match(/get label\(\)/g)).toHaveLength(9);
+        expect(tabs).not.toMatch(/label: t\(/);
+    });
 });

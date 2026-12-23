@@ -117,12 +117,12 @@ export class CompendiumEntryModal extends ResponsiveModal {
                 .setName(t('compendiumEntryModalEntryType'))
                 .addDropdown(dd => dd
                     .addOptions({
-                        'creature': 'Creature / Beast',
-                        'plant': 'Plant / Flora',
-                        'material': 'Material / Ore',
-                        'potion': 'Potion / Substance',
-                        'phenomenon': 'Phenomenon',
-                        'other': 'Other / Misc'
+                        'creature': t('compendiumTypeCreature'),
+                        'plant': t('compendiumTypePlant'),
+                        'material': t('compendiumTypeMaterial'),
+                        'potion': t('compendiumTypePotion'),
+                        'phenomenon': t('compendiumTypePhenomenon'),
+                        'other': t('compendiumTypeOther')
                     })
                     .setValue(this.entry.entryType || 'other')
                     .onChange(v => this.entry.entryType = v as CompendiumEntry['entryType'])
@@ -241,12 +241,12 @@ export class CompendiumEntryModal extends ResponsiveModal {
                     .setName(t('rarity'))
                     .addDropdown(dd => dd
                         .addOptions({
-                            '': '— none —',
-                            'common': 'Common',
-                            'uncommon': 'Uncommon',
-                            'rare': 'Rare',
-                            'legendary': 'Legendary',
-                            'mythical': 'Mythical'
+                            '': t('campaignNoneOption'),
+                            'common': t('enumRarityCommon'),
+                            'uncommon': t('enumRarityUncommon'),
+                            'rare': t('enumRarityRare'),
+                            'legendary': t('enumRarityLegendary'),
+                            'mythical': t('compendiumRarityMythical')
                         })
                         .setValue(this.entry.rarity || '')
                         .onChange(v => this.entry.rarity = (v || undefined) as CompendiumEntry['rarity'])
@@ -259,12 +259,12 @@ export class CompendiumEntryModal extends ResponsiveModal {
                     .setName(t('compendiumEntryModalDangerRating'))
                     .addDropdown(dd => dd
                         .addOptions({
-                            '': '— none —',
-                            'none': 'None',
-                            'low': 'Low',
-                            'medium': 'Medium',
-                            'high': 'High',
-                            'deadly': 'Deadly'
+                            '': t('campaignNoneOption'),
+                            'none': t('compendiumDangerNone'),
+                            'low': t('compendiumDangerLow'),
+                            'medium': t('compendiumDangerMedium'),
+                            'high': t('compendiumDangerHigh'),
+                            'deadly': t('compendiumDangerDeadly')
                         })
                         .setValue(this.entry.dangerRating || '')
                         .onChange(v => this.entry.dangerRating = (v || undefined) as CompendiumEntry['dangerRating'])

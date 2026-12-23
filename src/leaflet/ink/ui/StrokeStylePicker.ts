@@ -107,7 +107,7 @@ export class StrokeStylePicker {
 	constructor(parent: HTMLElement, options: StrokeStylePickerOptions) {
 		this.doc = parent.ownerDocument;
 		const doc = this.doc;
-		this.label = options.label ?? 'Line';
+		this.label = options.label ?? t('inkStrokeLine');
 		this.onDashChange = options.onDashChange;
 		this.onWidthChange = options.onWidthChange;
 		this.dash = options.dash;

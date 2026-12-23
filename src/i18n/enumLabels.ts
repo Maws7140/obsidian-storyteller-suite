@@ -82,6 +82,22 @@ const CONFLICTKIND: Readonly<Record<string, TranslationKey>> = {
     'custom': 'enumConflictKindCustom',
 };
 
+const MAPSCALE: Readonly<Record<string, TranslationKey>> = {
+    'world': 'enumMapScaleWorld',
+    'region': 'enumMapScaleRegion',
+    'city': 'enumMapScaleCity',
+    'building': 'enumMapScaleBuilding',
+    'custom': 'enumMapScaleCustom',
+};
+
+const SCENESTATUS: Readonly<Record<string, TranslationKey>> = {
+    'Outline': 'sceneStatusOutline',
+    'Draft': 'draft',
+    'WIP': 'sceneStatusWip',
+    'Revised': 'sceneStatusRevised',
+    'Final': 'sceneStatusFinal',
+};
+
 const GROUPS = {
     eraType: ERATYPE,
     trackType: TRACKTYPE,
@@ -92,6 +108,8 @@ const GROUPS = {
     compileStepKind: COMPILESTEPKIND,
     conflictSeverity: CONFLICTSEVERITY,
     conflictKind: CONFLICTKIND,
+    mapScale: MAPSCALE,
+    sceneStatus: SCENESTATUS,
 } as const;
 
 export type EnumLabelGroup = keyof typeof GROUPS;

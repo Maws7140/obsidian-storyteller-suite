@@ -809,7 +809,7 @@ export class NativeTimelineRenderer {
         const yearOnly = end.getTime() - start.getTime() > 20 * YEAR_MS;
         const from = this.formatDisplayDate(start.getTime(), yearOnly);
         const to = this.formatDisplayDate(end.getTime(), yearOnly);
-        return from === to ? from : `${from} to ${to}`;
+        return from === to ? from : t('dateRangeBetween', from, to);
     }
 
     /**
@@ -1361,7 +1361,7 @@ export class NativeTimelineRenderer {
         if (this.options.narrativeOrder && event.narrativeSequence !== undefined) {
             parts.push(`[${event.narrativeSequence}]`);
         }
-        parts.push(event.name || '(Untitled event)');
+        parts.push(event.name || t('timelineUntitledEvent'));
         return parts.join(' ');
     }
 
@@ -1455,7 +1455,7 @@ export class NativeTimelineRenderer {
                 });
                 if (group && capped) {
                     const hidden = run.length - shown;
-                    group.controlLabel = group.expanded ? t('nativeTimelineRendererShowFewer') : `+${hidden} more on ${this.dayLabel(group.start)}`;
+                    group.controlLabel = group.expanded ? t('nativeTimelineRendererShowFewer') : t('timelineMoreOnDay', hidden, this.dayLabel(group.start));
                     const controlWidth = this.controlChipWidth(ctx, group.controlLabel);
                     spans.push({ start: group.start, end: group.start, reservation: (controlWidth + CHIP_GAP) * pxToTime });
                     owners.push({ group });
@@ -2013,7 +2013,7 @@ export class NativeTimelineRenderer {
                         startDay: holiday.startDay,
                         endDay,
                         label: holiday.name,
-                        group: 'Holidays',
+                        group: t('timelineHolidays'),
                         color: holiday.color || this.color('holiday'),
                         row: cycles.length,
                         kind: 'holiday',
@@ -2324,7 +2324,7 @@ export class NativeTimelineRenderer {
     private dayLabel(time: number): string {
         const calendar = this.calendarRegistry.getActiveCalendar();
         const day = fromAbsolute(calendar, { absoluteDay: Math.floor(time / DAY_MS) + this.unixEpochAbsoluteDay() });
-        const month = monthsInYear(calendar, day.year)[day.month]?.name ?? `Month ${day.month + 1}`;
+        const month = monthsInYear(calendar, day.year)[day.month]?.name ?? t('calendarMonthNumber', day.month + 1);
         return `${month} ${day.day}, ${this.calendarYearLabel(calendar, day.year)}`;
     }
 
@@ -2570,7 +2570,7 @@ export class NativeTimelineRenderer {
         for (let count = 0; count < 10000; count++) {
             const day = toAbsolute(calendar, { year, month, day: 1 }).absoluteDay;
             const yearMonths = monthsInYear(calendar, year);
-            const monthName = yearMonths[month]?.name || `Month ${month + 1}`;
+            const monthName = yearMonths[month]?.name || t('calendarMonthNumber', month + 1);
             periods.push({ day, label: useYears ? this.calendarYearLabel(calendar, year) : `${monthName} ${this.calendarYearLabel(calendar, year)}` });
             if (useYears) year++;
             else if (++month >= yearMonths.length) { month = 0; year++; }
@@ -2672,10 +2672,10 @@ export class NativeTimelineRenderer {
     private drawTimelineEventCard(ctx: CanvasRenderingContext2D, item: NativeItem, calendar: ReturnType<CalendarRegistry['getActiveCalendar']>): void {
         const rect = item.rect!;
         const accent = item === this.selected ? this.color('accent') : item.laneColor;
-        const title = item.event.name || '(Untitled event)';
+        const title = item.event.name || t('timelineUntitledEvent');
         const narrativeDirection = narrativeDirectionOf(item.event);
         const dateLabel = this.verticalEventDate(item.start, calendar);
-        const meta = this.lanes.length > 1 ? item.laneLabel : (item.event.status || (item.event.isMilestone ? 'Milestone' : 'Event'));
+        const meta = this.lanes.length > 1 ? item.laneLabel : (item.event.status || (item.event.isMilestone ? t('milestone') : t('event')));
         ctx.save();
         // Opaque backing in the plot colour, so a leader or connector beneath
         // the card cannot show through it. The card fill below is translucent
@@ -2754,7 +2754,7 @@ export class NativeTimelineRenderer {
     private computeEventDate(time: number, calendar: ReturnType<CalendarRegistry['getActiveCalendar']>): string {
         const absoluteDay = time / DAY_MS + this.unixEpochAbsoluteDay();
         const date = fromAbsolute(calendar, { absoluteDay });
-        const month = monthsInYear(calendar, date.year)[date.month]?.name || `Month ${date.month + 1}`;
+        const month = monthsInYear(calendar, date.year)[date.month]?.name || t('calendarMonthNumber', date.month + 1);
         const label = `${month} ${date.day}, ${this.calendarYearLabel(calendar, date.year)}`;
         const clock = this.clockLabel(date, calendar);
         return clock ? `${label} ${clock}` : label;
@@ -3898,7 +3898,7 @@ export class NativeTimelineRenderer {
             if (!Number.isFinite(time)) return trimmed;
             const day = this.formatDisplayDate(time);
             return clock ? `${day} ${clock}` : day;
-        }).join(' to ');
+        }).reduce((from, to) => t('dateRangeBetween', from, to));
     }
 
     /** Conflicts recorded against this event, worst first. */
@@ -3956,7 +3956,7 @@ export class NativeTimelineRenderer {
         }
         const narrativeDirection = narrativeDirectionOf(event);
         if (narrativeDirection) {
-            const label = narrativeDirection === 'flashback' ? 'Flashback' : 'Flash-forward';
+            const label = narrativeDirection === 'flashback' ? t('campaignSceneKindFlashback') : t('timelineFlashForward');
             tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: t('nativeTimelineRendererNarrativeDirection0', label) });
         }
         if (event.narrativeMarkers?.narrativeContext) {

@@ -484,7 +484,7 @@ export class MapModal extends ResponsiveModal {
             const locationService = new (await import('../services/LocationService')).LocationService(this.plugin);
 
             // Get current location name for display
-            let currentLocationName = 'None';
+            let currentLocationName = t('none');
             if (this.map.correspondingLocationId) {
                 const currentLocation = await locationService.getLocation(this.map.correspondingLocationId);
                 if (currentLocation) {

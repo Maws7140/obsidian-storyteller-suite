@@ -11,7 +11,7 @@ import { encounterFlag } from '../utils/DiceRoller';
 import { CalendarRegistry } from '../calendar/CalendarRegistry';
 import type { CalendarSystem } from '../calendar/types';
 import { durationProblem } from '../campaign/CampaignTime';
-import { t as tr } from '../i18n/strings';
+import { t as tr, t } from '../i18n/strings';
 
 import {
     serializeBranches, serializeEncounterTable,
@@ -657,58 +657,58 @@ export class BranchEditorModal extends Modal {
         const hasCompendiumCatalog = this.compendiumOptions.length > 0;
 
         this.branches.forEach((branch, index) => {
-            const row = `Choice ${index + 1}`;
+            const row = t('branchIssueRow', index + 1);
 
             if (!branch.label?.trim()) {
-                issues.push(`${row}: label is empty.`);
+                issues.push(t('branchIssueLabelEmpty', row));
             }
 
             if (hasSceneCatalog && branch.targetSceneId && !sceneIds.has(branch.targetSceneId)) {
-                issues.push(`${row}: target scene ID not found (${branch.targetSceneId}).`);
+                issues.push(t('branchIssueTargetSceneId', row, branch.targetSceneId));
             } else if (hasSceneCatalog && branch.target && !sceneNames.has(this.normalizeName(branch.target))) {
-                issues.push(`${row}: target scene name not found (${branch.target}).`);
+                issues.push(t('branchIssueTargetSceneName', row, branch.target));
             }
 
             if (hasSceneCatalog && branch.failSceneId && !sceneIds.has(branch.failSceneId)) {
-                issues.push(`${row}: fail scene ID not found (${branch.failSceneId}).`);
+                issues.push(t('branchIssueFailSceneId', row, branch.failSceneId));
             } else if (hasSceneCatalog && branch.fail && !sceneNames.has(this.normalizeName(branch.fail))) {
-                issues.push(`${row}: fail scene name not found (${branch.fail}).`);
+                issues.push(t('branchIssueFailSceneName', row, branch.fail));
             }
 
             if (hasCharacterCatalog && branch.requiresCharacterId && !characterIds.has(branch.requiresCharacterId)) {
-                issues.push(`${row}: required character ID not found (${branch.requiresCharacterId}).`);
+                issues.push(t('branchIssueRequiredCharacterId', row, branch.requiresCharacterId));
             } else if (hasCharacterCatalog && branch.requiresCharacter && !characterNames.has(this.normalizeName(branch.requiresCharacter))) {
-                issues.push(`${row}: required character name not found (${branch.requiresCharacter}).`);
+                issues.push(t('branchIssueRequiredCharacterName', row, branch.requiresCharacter));
             }
 
             if (hasGroupCatalog && branch.requiresGroupStandingId && !groupIds.has(branch.requiresGroupStandingId)) {
-                issues.push(`${row}: required group ID not found (${branch.requiresGroupStandingId}).`);
+                issues.push(t('branchIssueRequiredGroupId', row, branch.requiresGroupStandingId));
             } else if (hasGroupCatalog && branch.requiresGroupStanding && !groupNames.has(this.normalizeName(branch.requiresGroupStanding))) {
-                issues.push(`${row}: required group name not found (${branch.requiresGroupStanding}).`);
+                issues.push(t('branchIssueRequiredGroupName', row, branch.requiresGroupStanding));
             }
 
             if (hasCompendiumCatalog && branch.requiresCompendiumEntryId && !compendiumIds.has(branch.requiresCompendiumEntryId)) {
-                issues.push(`${row}: required compendium entry ID not found (${branch.requiresCompendiumEntryId}).`);
+                issues.push(t('branchIssueRequiredCompendiumEntryId', row, branch.requiresCompendiumEntryId));
             } else if (hasCompendiumCatalog && branch.requiresCompendiumEntry && !compendiumNames.has(this.normalizeName(branch.requiresCompendiumEntry))) {
-                issues.push(`${row}: required compendium entry name not found (${branch.requiresCompendiumEntry}).`);
+                issues.push(t('branchIssueRequiredCompendiumEntryName', row, branch.requiresCompendiumEntry));
             }
 
             if (hasEventCatalog && branch.triggersEventId && !eventIds.has(branch.triggersEventId)) {
-                issues.push(`${row}: triggered event ID not found (${branch.triggersEventId}).`);
+                issues.push(t('branchIssueTriggeredEventId', row, branch.triggersEventId));
             } else if (hasEventCatalog && branch.triggersEvent && !eventNames.has(this.normalizeName(branch.triggersEvent))) {
-                issues.push(`${row}: triggered event name not found (${branch.triggersEvent}).`);
+                issues.push(t('branchIssueTriggeredEventName', row, branch.triggersEvent));
             }
 
             if (hasGroupCatalog && branch.changesGroupStandingId && !groupIds.has(branch.changesGroupStandingId)) {
-                issues.push(`${row}: outcome group ID not found (${branch.changesGroupStandingId}).`);
+                issues.push(t('branchIssueOutcomeGroupId', row, branch.changesGroupStandingId));
             } else if (hasGroupCatalog && branch.changesGroupStanding && !groupNames.has(this.normalizeName(branch.changesGroupStanding))) {
-                issues.push(`${row}: outcome group name not found (${branch.changesGroupStanding}).`);
+                issues.push(t('branchIssueOutcomeGroupName', row, branch.changesGroupStanding));
             }
 
             if (hasCompendiumCatalog && branch.revealsCompendiumEntryId && !compendiumIds.has(branch.revealsCompendiumEntryId)) {
-                issues.push(`${row}: revealed compendium entry ID not found (${branch.revealsCompendiumEntryId}).`);
+                issues.push(t('branchIssueRevealedCompendiumEntryId', row, branch.revealsCompendiumEntryId));
             } else if (hasCompendiumCatalog && branch.revealsCompendiumEntry && !compendiumNames.has(this.normalizeName(branch.revealsCompendiumEntry))) {
-                issues.push(`${row}: revealed compendium entry name not found (${branch.revealsCompendiumEntry}).`);
+                issues.push(t('branchIssueRevealedCompendiumEntryName', row, branch.revealsCompendiumEntry));
             }
         });
 

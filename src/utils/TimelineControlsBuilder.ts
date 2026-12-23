@@ -2,7 +2,7 @@
 // Provides factory methods for creating common timeline toolbar controls
 
 import { setIcon, Menu, Notice, Setting, DropdownComponent } from 'obsidian';
-import { t } from '../i18n/strings';
+import { t, tPlural } from '../i18n/strings';
 import { themeDisplayName } from '../calendar/themes';
 import StorytellerSuitePlugin from '../main';
 import { TimelineRenderer } from './NativeTimelineRenderer';
@@ -112,10 +112,6 @@ export function createTimelineThemeDropdown(plugin: StorytellerSuitePlugin, cont
     return dropdown;
 }
 
-function plural(count: number, one: string, many: string): string {
-    return `${count} ${count === 1 ? one : many}`;
-}
-
 /**
  * The visible span in the largest unit that still reads as a whole number, so
  * the readout says "3 decades" rather than "10957 days".
@@ -126,15 +122,15 @@ function plural(count: number, one: string, many: string): string {
  */
 export function formatSpan(ms: number): string {
     const days = Math.max(ms, 0) / DAY_MS;
-    if (days < 1.5) return 'a day';
-    if (days < 45) return plural(Math.round(days), 'day', 'days');
+    if (days < 1.5) return t('spanADay');
+    if (days < 45) return tPlural('spanDayOne', 'spanDayOther', Math.round(days));
     const months = days / 30.44;
-    if (months < 22) return plural(Math.round(months), 'month', 'months');
+    if (months < 22) return tPlural('spanMonthOne', 'spanMonthOther', Math.round(months));
     const years = days / 365.25;
-    if (years < 20) return plural(Math.round(years), 'year', 'years');
-    if (years < 100) return plural(Math.round(years / 10), 'decade', 'decades');
-    if (years < 1000) return plural(Math.round(years / 100), 'century', 'centuries');
-    return plural(Math.round(years / 1000), 'millennium', 'millennia');
+    if (years < 20) return tPlural('spanYearOne', 'spanYearOther', Math.round(years));
+    if (years < 100) return tPlural('spanDecadeOne', 'spanDecadeOther', Math.round(years / 10));
+    if (years < 1000) return tPlural('spanCenturyOne', 'spanCenturyOther', Math.round(years / 100));
+    return tPlural('spanMillenniumOne', 'spanMillenniumOther', Math.round(years / 1000));
 }
 
 function nearestDensity(density: number): typeof DENSITY_PRESETS[number] {
@@ -589,7 +585,7 @@ export class TimelineControlsBuilder {
         orientation.setAttribute('role', 'radiogroup');
         orientation.setAttribute('aria-label', t('timelineControlsBuilderTimelineOrientation'));
         const orientationButtons = (['horizontal', 'vertical'] as const).map(value => {
-            const label = value === 'horizontal' ? 'Horizontal' : 'Vertical';
+            const label = value === 'horizontal' ? t('timelineHorizontal') : t('timelineVertical');
             const btn = orientation.createEl('button', {
                 cls: 'storyteller-segment-btn',
                 attr: { role: 'radio', title: t('timelineControlsBuilder0Timeline', label), 'aria-label': label }
@@ -796,7 +792,7 @@ export class TimelineControlsBuilder {
             const on = layers().filter(layer => layer.on);
             badge.setText(String(on.length));
             badge.toggleClass('is-empty', on.length === 0);
-            const summary = on.length ? on.map(layer => layer.name).join(', ') : 'no extra layers';
+            const summary = on.length ? on.map(layer => layer.name).join(', ') : t('noExtraLayers');
             btn.setAttribute('aria-label', t('timelineControlsBuilderShow0', summary));
             btn.setAttribute('title', t('timelineControlsBuilderShowing0', summary));
         };

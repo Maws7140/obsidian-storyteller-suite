@@ -359,7 +359,7 @@ export class TimelineThemeEditorModal extends Modal {
         const describe = () => {
             const own = this.draft.colors?.[role];
             const state = !own ? t('timelineThemeModalInheritedFromObsidian')
-                : current.alpha <= 0 ? 'Hidden.'
+                : current.alpha <= 0 ? t('timelineThemeModalHidden')
                 : current.alpha < 1 ? t('timelineThemeModalSetByThisThemeOpacity', Math.round(current.alpha * 100))
                 : t('timelineThemeModalSetByThisTheme');
             setting.setDesc(`${spec.description} ${state}`);

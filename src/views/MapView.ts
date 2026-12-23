@@ -1,3 +1,4 @@
+import { enumLabel } from '../i18n/enumLabels';
 import { restoreMapMembership } from '../services/MapMembershipService';
 import { GridController } from '../leaflet/grid/GridController';
 // Map View - Full workspace view for interactive map visualization
@@ -7,7 +8,7 @@ import { ItemView, WorkspaceLeaf, setIcon, Menu, DropdownComponent, Notice, TFil
 import * as L from 'leaflet';
 import StorytellerSuitePlugin from '../main';
 import { Location, StoryMap, MapBinding } from '../types';
-import { t } from '../i18n/strings';
+import { t, tPlural } from '../i18n/strings';
 import { LeafletRenderer } from '../leaflet/renderer';
 import { buildMapExportFileName, uniqueExportPath } from '../leaflet/utils/MapImageExport';
 import { mapToBlockParams } from '../leaflet/utils/MapBlockParams';
@@ -1904,33 +1905,33 @@ export class MapView extends ItemView {
             this.currentMap.tileServer?.includes('openstreetmap') ||
             this.currentMap.tileServer?.includes('tile');
         
-        const type = isRealWorldMap ? 'Real-world' : 'Image-based';
+        const type = isRealWorldMap ? t('mapFooterRealWorld') : t('mapFooterImageBased');
         parts.push(type);
 
         // For real-world maps, show zoom level and effective location level
         if (isRealWorldMap) {
             const currentZoom = this.leafletRenderer?.getMap()?.getZoom() || this.currentZoom;
-            parts.push(`Zoom: ${Math.round(currentZoom)}`);
+            parts.push(t('mapFooterZoom', Math.round(currentZoom)));
             
             if (this.locationLevelMode === 'auto') {
                 const effectiveLevel = this.getEffectiveLevelForZoom(currentZoom);
                 const levelLabel = this.getLevelDisplayLabel(effectiveLevel, false);
-                parts.push(`Level: ${levelLabel}`);
+                parts.push(t('mapFooterLevel', levelLabel));
             } else {
                 const levelLabel = this.getLevelDisplayLabel(this.locationLevelMode, false);
-                parts.push(`Level: ${levelLabel}`);
+                parts.push(t('mapFooterLevel', levelLabel));
             }
         }
 
         // Scale
         if (this.currentMap.scale) {
-            const scaleText = this.currentMap.scale.charAt(0).toUpperCase() + this.currentMap.scale.slice(1);
+            const scaleText = enumLabel('mapScale', this.currentMap.scale);
             parts.push(scaleText);
         }
 
         // Marker count
         const markerCount = this.currentMap.markers?.length || 0;
-        parts.push(`${markerCount} marker${markerCount !== 1 ? 's' : ''}`);
+        parts.push(tPlural('mapMarkerCountOne', 'mapMarkerCountOther', markerCount));
 
         this.footerStatusEl.setText(parts.join(' • '));
     }

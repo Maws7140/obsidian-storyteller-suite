@@ -145,10 +145,10 @@ export class EconomyDetailModal extends Modal {
         // ── Linked Entities ───────────────────────────────────────────────────────
 
         const linkedGroups: [string, string[] | undefined][] = [
-            ['Characters',  this.economy.linkedCharacters],
-            ['Locations',   this.economy.linkedLocations],
-            ['Cultures',    this.economy.linkedCultures],
-            ['Factions',    this.economy.linkedFactions],
+            [t('characters'),  this.economy.linkedCharacters],
+            [t('locations'),   this.economy.linkedLocations],
+            [t('cultures'),    this.economy.linkedCultures],
+            [t('editStoryModalFactions'),    this.economy.linkedFactions],
         ];
         const anyLinked = linkedGroups.some(([, arr]) => arr && arr.length > 0);
 

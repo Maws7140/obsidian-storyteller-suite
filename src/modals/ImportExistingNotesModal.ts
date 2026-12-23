@@ -97,10 +97,10 @@ export class ImportExistingNotesModal extends Modal {
 
     private renderStepIndicator(): void {
         const labels: Array<[WizardStep, string]> = [
-            ['source', '1. Source'],
-            ['mapping', '2. Properties'],
-            ['placement', '3. Placement'],
-            ['preview', '4. Preview'],
+            ['source', t('importExistingStepSource')],
+            ['mapping', t('importExistingStepProperties')],
+            ['placement', t('importExistingStepPlacement')],
+            ['preview', t('importExistingStepPreview')],
         ];
         const bar = this.contentEl.createDiv({ cls: 'setting-item-description' });
         const current = labels.findIndex(([id]) => id === this.step);
@@ -358,7 +358,7 @@ export class ImportExistingNotesModal extends Modal {
     }
 
     private renderPreview(): void {
-        const folder = this.targetFolder() ?? '(unresolved folder)';
+        const folder = this.targetFolder() ?? t('importExistingUnresolvedFolder');
         const moves = this.plan.filter(entry => entry.decision.action === 'move').length;
         const stays = this.plan.filter(entry => entry.decision.action === 'stay').length;
         const skips = this.plan.filter(entry => entry.decision.action === 'skip');

@@ -570,8 +570,8 @@ export class ImportConfigModal extends Modal {
             const infoSpan = nameRow.createSpan();
             infoSpan.setCssStyles({ fontSize: '0.85em' });
             infoSpan.setCssStyles({ color: 'var(--text-muted)' });
-            const confidenceLabel = entity.confidence === 'high' ? 'High' : 
-                                   entity.confidence === 'medium' ? 'Med' : 'Low';
+            const confidenceLabel = entity.confidence === 'high' ? t('confidenceHigh') : 
+                                   entity.confidence === 'medium' ? t('confidenceMed') : t('confidenceLow');
             infoSpan.setText(t('importConfigModal0X1Confidence', entity.occurrences, confidenceLabel));
 
             // Action selection row
@@ -967,7 +967,7 @@ export class ImportConfigModal extends Modal {
 
                         if (result.success) {
                             const scenesMsg = result.stats.totalScenes > 0 
-                                ? ` and ${result.stats.totalScenes} scenes` 
+                                ? t('importConfigAndScenes', result.stats.totalScenes) 
                                 : '';
                             new Notice(t('importConfigModalSuccessfullyImported0Chapters1', result.stats.totalChapters, scenesMsg));
                             this.close();

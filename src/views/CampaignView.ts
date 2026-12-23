@@ -3148,7 +3148,7 @@ export class CampaignView extends ItemView {
             tags,
         });
         this.lastEncounter = { sceneName: this.currentScene?.name ?? '', total, row };
-        this.showRollToPlayers(`Encounter (${table.dice})`, total, row.label);
+        this.showRollToPlayers(t('playerEncounterRoll', table.dice), total, row.label);
         const timeLine = this.passCampaignTime(row.advances);
         return { total, row, logLines: [line, ...effectLines, ...(timeLine ? [timeLine] : [])] };
     }

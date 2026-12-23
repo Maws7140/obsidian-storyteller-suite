@@ -743,7 +743,7 @@ export class GridController {
                     modal.close();
                 });
             for (const marker of this.record.markers ?? [])
-                this.button(modal.contentEl, `Pin: ${marker.label || marker.id}`, async () => {
+                this.button(modal.contentEl, t('gridPin', marker.label || marker.id), async () => {
                     if (
                         !(await confirmWithModal(this.plugin.app, {
                             title: t('gridControllerRemovePin'),

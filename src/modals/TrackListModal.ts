@@ -124,16 +124,16 @@ export class TrackListModal extends ResponsiveModal {
 
                 const criteria: string[] = [];
                 if (track.filterCriteria.characters && track.filterCriteria.characters.length > 0) {
-                    criteria.push(`Characters: ${track.filterCriteria.characters.join(', ')}`);
+                    criteria.push(t('trackFilterCharacters', track.filterCriteria.characters.join(', ')));
                 }
                 if (track.filterCriteria.locations && track.filterCriteria.locations.length > 0) {
-                    criteria.push(`Locations: ${track.filterCriteria.locations.join(', ')}`);
+                    criteria.push(t('trackFilterLocations', track.filterCriteria.locations.join(', ')));
                 }
                 if (track.filterCriteria.groups && track.filterCriteria.groups.length > 0) {
-                    criteria.push(`Groups: ${track.filterCriteria.groups.join(', ')}`);
+                    criteria.push(t('trackFilterGroups', track.filterCriteria.groups.join(', ')));
                 }
                 if (track.filterCriteria.tags && track.filterCriteria.tags.length > 0) {
-                    criteria.push(`Tags: ${track.filterCriteria.tags.join(', ')}`);
+                    criteria.push(t('trackFilterTags', track.filterCriteria.tags.join(', ')));
                 }
                 if (track.filterCriteria.milestonesOnly) {
                     criteria.push(t('milestonesOnly'));

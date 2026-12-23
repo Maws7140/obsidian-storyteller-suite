@@ -518,7 +518,7 @@ export class NetworkGraphView extends ItemView {
             const on = activeGraphLayers(this.display());
             badge.setText(String(on.length));
             badge.toggleClass('is-empty', on.length === 0);
-            const summary = on.length ? on.join(', ') : 'no extra layers';
+            const summary = on.length ? on.join(', ') : t('noExtraLayers');
             btn.setAttribute('aria-label', t('timelineControlsBuilderShow0', summary));
             btn.setAttribute('title', t('timelineControlsBuilderShowing0', summary));
         };

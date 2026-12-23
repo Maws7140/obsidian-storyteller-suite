@@ -23,7 +23,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const PING_MS = 3200;
 
 function cardTitle(push: PlayerPush): string {
-	return push.target ? `For ${push.target}: ${push.heading}` : push.heading;
+	return push.target ? t('playerScreenFor', push.target, push.heading) : push.heading;
 }
 
 /** Party initials for the token, as on the DM's board. */

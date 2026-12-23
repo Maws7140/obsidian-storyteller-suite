@@ -5,11 +5,20 @@
  * each view maintains its own preferences independently.
  */
 
+import { enumLabel } from '../i18n/enumLabels';
 import { App, TFile, Notice, setIcon } from 'obsidian';
 import StorytellerSuitePlugin from '../main';
 import { Scene, Chapter } from '../types';
 import { scenePreview } from '../utils/ScenePreview';
 import { t, tPlural } from '../i18n/strings';
+
+/** Column heading on the board. The group key itself stays in English because drops write it to the note. */
+function kanbanGroupTitle(groupBy: string, key: string): string {
+    if (groupBy === 'status') return key === '(none)' ? t('kanbanNoStatus') : enumLabel('sceneStatus', key);
+    if (key === '(unassigned)') return t('kanbanUnassigned');
+    if (key === '(no POV)') return t('kanbanNoPov');
+    return key;
+}
 
 export type KanbanGroupBy = 'status' | 'chapter' | 'pov';
 export type WritingPanelMode = 'board' | 'arc' | 'heatmap' | 'holes';
@@ -128,7 +137,7 @@ export class WritingViewRenderers {
             }
 
             const hdr = col.createDiv('storyteller-kanban-col-header');
-            hdr.createSpan({ text: groupName, cls: 'storyteller-kanban-col-title' });
+            hdr.createSpan({ text: kanbanGroupTitle(groupBy, groupName), cls: 'storyteller-kanban-col-title' });
             hdr.createSpan({ text: String(groupScenes.length), cls: 'storyteller-kanban-col-count' });
 
             if (groupBy === 'chapter' && chapterByName.has(groupName)) {

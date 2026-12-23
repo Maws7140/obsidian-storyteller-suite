@@ -107,7 +107,7 @@ export function sanitizeGraphDisplay(raw: unknown): GraphDisplayOptions {
 /** The layers the "Show" menu badge counts: what is drawn, not how it is arranged. */
 export function activeGraphLayers(options: GraphDisplayOptions): string[] {
     return [
-        options.showImages && 'Images',
+        options.showImages && t('graphMenuImages'),
         options.showEdgeLabels && t('graphAppearanceRelationshipLabels'),
         options.showEnded && t('graphAppearanceEndedRelationships'),
         options.showImplied && t('graphAppearanceImpliedRelationships'),
@@ -348,7 +348,7 @@ export function buildGraphLegend(
 
     const title = GRAPH_COLOR_MODES.find(entry => entry.value === mode)?.label || t('settingsEntityType');
     return {
-        colorTitle: `Colour: ${title.toLowerCase()}`,
+        colorTitle: t('graphColourBy', title.toLowerCase()),
         colors: sortEntries(Array.from(colors.values())),
         shapes: mode === 'type' ? [] : sortEntries(Array.from(shapes.values())),
         relationships: Array.from(relationships.values()).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),

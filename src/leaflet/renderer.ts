@@ -727,6 +727,7 @@ export class LeafletRenderer extends Component {
             zoomControl: true,
             crs: L.CRS.Simple
         });
+        this.labelZoomButtons();
 
         const rc = new RasterCoords(this.map, svgInfo.width, svgInfo.height);
         rc.setup();
@@ -847,6 +848,7 @@ export class LeafletRenderer extends Component {
             minZoom: tileInfo.minZoom,
             maxZoom: tileInfo.maxZoom + 3
         });
+        this.labelZoomButtons();
 
         // Define bounds in pixel coordinates
         // In our coordinate system: (0,0) is top-left, (width, height) is bottom-right
@@ -1028,6 +1030,7 @@ export class LeafletRenderer extends Component {
             zoomControl: true,
             crs: L.CRS.Simple
         });
+        this.labelZoomButtons();
 
         // Initialize RasterCoords helper
         const rc = new RasterCoords(this.map, width, height);
@@ -1193,6 +1196,7 @@ export class LeafletRenderer extends Component {
                 });
             }
         });
+        this.labelZoomButtons();
 
         
     }
@@ -2475,6 +2479,16 @@ export class LeafletRenderer extends Component {
 
     getMap(): L.Map | null {
         return this.map;
+    }
+
+    /** Leaflet labels its zoom buttons in English, so set the interface language here. */
+    private labelZoomButtons(): void {
+        const labels = { in: t('timelineControlsBuilderZoomIn'), out: t('timelineControlsBuilderZoomOut') };
+        for (const side of ['in', 'out'] as const) {
+            const button = this.containerEl.querySelector(`.leaflet-control-zoom-${side}`);
+            button?.setAttribute('title', labels[side]);
+            button?.setAttribute('aria-label', labels[side]);
+        }
     }
 
     /**

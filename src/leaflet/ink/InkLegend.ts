@@ -282,7 +282,7 @@ export class InkLegend {
 	constructor(container: HTMLElement, host: InkHost, opts: InkLegendOptions = {}) {
 		this.doc = container.ownerDocument;
 		this.host = host;
-		const title = opts.title ?? 'Legend';
+		const title = opts.title ?? t('graphMenuLegend');
 
 		this.root = makeEl(this.doc, 'div', 'ink-legend');
 

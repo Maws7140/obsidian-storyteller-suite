@@ -40,10 +40,10 @@ export class CalendarManagerModal extends Modal {
         for (const calendar of this.registry.listCalendars()) {
             const builtIn = this.registry.isBuiltInCalendar(calendar.id);
             const detail = [
-                builtIn ? 'Built in' : 'Custom',
-                `${calendar.months.length} base months`,
-                `${daysInYear(calendar, 1)} days in year 1`,
-                calendar.id === activeId ? 'Active' : '',
+                builtIn ? t('timelineThemeModalBuiltIn') : t('custom'),
+                t('calendarManagerBaseMonths', calendar.months.length),
+                t('calendarManagerDaysInYearOne', daysInYear(calendar, 1)),
+                calendar.id === activeId ? t('active') : '',
             ].filter(Boolean).join(' · ');
             const row = new Setting(contentEl).setName(calendar.name).setDesc(detail);
             if (calendar.id !== activeId) {

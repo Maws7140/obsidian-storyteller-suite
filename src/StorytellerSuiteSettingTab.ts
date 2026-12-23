@@ -118,15 +118,15 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
     private activeTab: TabId = 'stories';
 
     private readonly TABS: TabDef[] = [
-        { id: 'stories',   icon: 'book-open',       label: t('stories')   },
-        { id: 'dashboard', icon: 'layout-dashboard', label: t('storytellerSuiteSettingTabDashboard') },
-        { id: 'modals',    icon: 'sliders-horizontal', label: t('storytellerSuiteSettingTabModals')    },
-        { id: 'folders',   icon: 'folder',           label: t('editStoryModalFolders')   },
-        { id: 'timeline',  icon: 'clock',            label: t('timeline')  },
-        { id: 'maps',      icon: 'map',              label: t('maps')      },
-        { id: 'templates', icon: 'file-text',        label: t('templates') },
-        { id: 'gallery',   icon: 'image',            label: t('gallery')   },
-        { id: 'help',      icon: 'circle-help',      label: t('storytellerSuiteSettingTabHelp')      },
+        { id: 'stories',   icon: 'book-open',       get label() { return t('stories'); } },
+        { id: 'dashboard', icon: 'layout-dashboard', get label() { return t('storytellerSuiteSettingTabDashboard'); } },
+        { id: 'modals',    icon: 'sliders-horizontal', get label() { return t('storytellerSuiteSettingTabModals'); } },
+        { id: 'folders',   icon: 'folder',           get label() { return t('editStoryModalFolders'); } },
+        { id: 'timeline',  icon: 'clock',            get label() { return t('timeline'); } },
+        { id: 'maps',      icon: 'map',              get label() { return t('maps'); } },
+        { id: 'templates', icon: 'file-text',        get label() { return t('templates'); } },
+        { id: 'gallery',   icon: 'image',            get label() { return t('gallery'); } },
+        { id: 'help',      icon: 'circle-help',      get label() { return t('storytellerSuiteSettingTabHelp'); } },
     ];
 
     constructor(app: App, plugin: StorytellerSuitePlugin) {

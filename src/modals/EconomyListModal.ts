@@ -119,11 +119,11 @@ export class EconomyListModal extends Modal {
 
             // Show additional info
             const metaInfo: string[] = [];
-            if (economy.economicSystem) metaInfo.push(`System: ${economy.economicSystem}`);
+            if (economy.economicSystem) metaInfo.push(t('economyListSystem', economy.economicSystem));
             if (economy.currencies && economy.currencies.length > 0) {
-                metaInfo.push(`Currencies: ${economy.currencies.length}`);
+                metaInfo.push(t('economyListCurrencies', economy.currencies.length));
             }
-            if (economy.status) metaInfo.push(`Status: ${economy.status}`);
+            if (economy.status) metaInfo.push(t('listMetaStatus', economy.status));
             if (metaInfo.length > 0) {
                 infoEl.createEl('p', { text: metaInfo.join(' | '), cls: 'storyteller-list-meta' });
             }

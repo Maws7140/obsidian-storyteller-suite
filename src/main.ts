@@ -1638,6 +1638,9 @@ export default class StorytellerSuitePlugin extends Plugin {
 	async onload() {
 		await this.loadSettings();
 
+		// The locale comes first so nothing below can read text in the wrong language.
+		setLocale(this.settings.language);
+
 		// Register the settings tab before any other startup work, so a failure
 		// later in onload (e.g. first-run setup on a fresh mobile vault) can't
 		// leave the options page blank (issue #146).
@@ -1660,9 +1663,6 @@ export default class StorytellerSuitePlugin extends Plugin {
 		if (!this.settings.disableLeafletGlobalExposure) {
 			(window as Window & { L: typeof L }).L = L;
 		}
-
-		// Initialize locale from settings
-		setLocale(this.settings.language);
 
 		// Initialize template manager
 		this.templateManager = new TemplateStorageManager(

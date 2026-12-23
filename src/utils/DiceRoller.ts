@@ -83,7 +83,7 @@ export function checkBranchConditions(
     if (branch.requiresCharacter) {
         const names = session.partyCharacterNames ?? [];
         if (!names.some(n => n.toLowerCase() === branch.requiresCharacter!.toLowerCase())) {
-            unmet.push(`${branch.requiresCharacter} not in party`);
+            unmet.push(t('diceNotInParty', branch.requiresCharacter));
         }
     }
 
