@@ -5652,5 +5652,6 @@
   "inkColourMixed": "Mixed",
   "inkColourNone": "No colour",
   "inkStrokeLine": "Line",
-  "gridPin": "Pin: {0}"
+  "gridPin": "Pin: {0}",
+  "loreDashboardTitle": "{0} dashboard"
 }

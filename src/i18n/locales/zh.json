@@ -5652,5 +5652,6 @@
   "inkColourMixed": "混合",
   "inkColourNone": "无颜色",
   "inkStrokeLine": "线条",
-  "gridPin": "图钉：{0}"
+  "gridPin": "图钉：{0}",
+  "loreDashboardTitle": "{0} 仪表板"
 }

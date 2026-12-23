@@ -26,6 +26,17 @@ import { LorelogCycleModal } from '../modals/LorelogCycleModal';
 import { LorelogSyncModal } from '../modals/LorelogSyncModal';
 import { t } from '../i18n/strings';
 
+/** Lorelog type codes stay as written; only the types that are English words are translated. */
+function lorelogTypeLabel(type: string): string {
+	switch (type) {
+		case 'Rule': return t('lorelogCycleModalRule');
+		case 'Tension': return t('lorelogCycleModalTension');
+		case 'Term': return t('lorelogCycleModalTerm');
+		case 'Need': return t('lorelogCycleModalNeed2');
+		default: return type;
+	}
+}
+
 export const VIEW_TYPE_LORE_DASHBOARD = 'storyteller-lore-dashboard';
 
 const TENSION_LABEL: Record<TensionGroup, string> = {
@@ -59,7 +70,7 @@ export class LoreDashboardView extends ItemView {
 	}
 
 	getDisplayText(): string {
-		return `${LORELOG_NAME} dashboard`;
+		return t('loreDashboardTitle', LORELOG_NAME);
 	}
 
 	getIcon(): string {
@@ -261,7 +272,7 @@ export class LoreDashboardView extends ItemView {
 		} else {
 			li.createSpan({ text: label, attr: { title: ref ? t('loreDashboardViewEntityWithoutANoteFile') : t('loreDashboardViewNoEntityNoteYet') } });
 		}
-		li.createSpan({ text: ` ${element.type} x${element.count}`, cls: 'storyteller-lore-muted' });
+		li.createSpan({ text: ` ${lorelogTypeLabel(element.type)} x${element.count}`, cls: 'storyteller-lore-muted' });
 		if (element.state) li.createSpan({ text: ` ${element.state}`, cls: 'storyteller-lore-badge' });
 	}
 
