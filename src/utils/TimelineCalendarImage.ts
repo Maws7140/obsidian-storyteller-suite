@@ -121,7 +121,7 @@ function paintMonth(
 
     ctx.fillStyle = theme.text;
     ctx.font = `600 20px ${theme.font}`;
-    ctx.fillText(`${grid.monthName} ${grid.ref.year}`, PAD, y + TITLE_HEIGHT / 2);
+    ctx.fillText(grid.title, PAD, y + TITLE_HEIGHT / 2);
     y += TITLE_HEIGHT;
 
     ctx.fillStyle = theme.muted;

@@ -10,7 +10,8 @@ import { ConflictDetector, conflictMessageDisplay } from './ConflictDetector';
 import { CalendarRegistry, onTimelineThemeChange } from '../calendar/CalendarRegistry';
 import type { TimelineTheme } from '../calendar/TimelineDocuments';
 import { GREGORIAN_CALENDAR } from '../calendar/builtins';
-import { parseToAbsoluteDay, formatAbsoluteDay, formatCalendarYear } from '../calendar/CalendarDateText';
+import { parseToAbsoluteDay, formatAbsoluteDay } from '../calendar/CalendarDateText';
+import { displayDay, displayMonthYear, displayYear } from '../calendar/CalendarDisplay';
 import { sidebarWidthFor } from './TimelineSidebarWidth';
 import { daysInYear, fromAbsolute, monthsInYear, normalYearLength, toAbsolute } from '../calendar/CalendarEngine';
 import type { CalendarSystem } from '../calendar/types';
@@ -58,7 +59,7 @@ import {
     NODE_GAP, NODE_HOVER_SCALE, NODE_MAX_TIERS, NODE_SIZE, nodeCornerRadius, nodeGlyphSize, placeIconNodes
 } from './TimelineIconLayout';
 import type { TimelineIconMode } from './TimelineIconLayout';
-import { t } from '../i18n/strings';
+import { getLocale, t } from '../i18n/strings';
 
 /** Every view the renderer can draw, for exporting one that is not on screen. */
 export type TimelineExportView = 'chronology' | 'timeline' | 'gantt' | 'calendar';
@@ -791,14 +792,14 @@ export class NativeTimelineRenderer {
         const calendar = this.calendarRegistry.getActiveCalendar();
         const absoluteDay = time / DAY_MS + this.unixEpochAbsoluteDay();
         if (calendar.id !== GREGORIAN_CALENDAR.id) {
-            if (yearOnly) return formatCalendarYear(calendar, fromAbsolute(calendar, { absoluteDay }).year);
+            if (yearOnly) return displayYear(calendar, fromAbsolute(calendar, { absoluteDay }).year);
             return formatAbsoluteDay(absoluteDay, calendar, 'day');
         }
-        if (yearOnly) return formatCalendarYear(GREGORIAN_CALENDAR, new Date(time).getUTCFullYear());
+        if (yearOnly) return displayYear(GREGORIAN_CALENDAR, new Date(time).getUTCFullYear());
         // Intl drops the sign of a year at or before zero, so name the era
         // there or 3001 BCE reads as 3001 AD.
         const beforeCommonEra = new Date(time).getUTCFullYear() <= 0;
-        return new Date(time).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC', ...(beforeCommonEra ? { era: 'short' } : {}) });
+        return new Date(time).toLocaleDateString(getLocale() === 'en' ? undefined : getLocale(), { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC', ...(beforeCommonEra ? { era: 'short' } : {}) });
     }
 
     /**
@@ -2324,8 +2325,7 @@ export class NativeTimelineRenderer {
     private dayLabel(time: number): string {
         const calendar = this.calendarRegistry.getActiveCalendar();
         const day = fromAbsolute(calendar, { absoluteDay: Math.floor(time / DAY_MS) + this.unixEpochAbsoluteDay() });
-        const month = monthsInYear(calendar, day.year)[day.month]?.name ?? t('calendarMonthNumber', day.month + 1);
-        return `${month} ${day.day}, ${this.calendarYearLabel(calendar, day.year)}`;
+        return displayDay(calendar, day);
     }
 
     /**
@@ -2570,8 +2570,7 @@ export class NativeTimelineRenderer {
         for (let count = 0; count < 10000; count++) {
             const day = toAbsolute(calendar, { year, month, day: 1 }).absoluteDay;
             const yearMonths = monthsInYear(calendar, year);
-            const monthName = yearMonths[month]?.name || t('calendarMonthNumber', month + 1);
-            periods.push({ day, label: useYears ? this.calendarYearLabel(calendar, year) : `${monthName} ${this.calendarYearLabel(calendar, year)}` });
+            periods.push({ day, label: useYears ? this.calendarYearLabel(calendar, year) : displayMonthYear(calendar, year, month) });
             if (useYears) year++;
             else if (++month >= yearMonths.length) { month = 0; year++; }
             if (day > absoluteEnd) break;
@@ -2754,8 +2753,7 @@ export class NativeTimelineRenderer {
     private computeEventDate(time: number, calendar: ReturnType<CalendarRegistry['getActiveCalendar']>): string {
         const absoluteDay = time / DAY_MS + this.unixEpochAbsoluteDay();
         const date = fromAbsolute(calendar, { absoluteDay });
-        const month = monthsInYear(calendar, date.year)[date.month]?.name || t('calendarMonthNumber', date.month + 1);
-        const label = `${month} ${date.day}, ${this.calendarYearLabel(calendar, date.year)}`;
+        const label = displayDay(calendar, date);
         const clock = this.clockLabel(date, calendar);
         return clock ? `${label} ${clock}` : label;
     }
@@ -2768,7 +2766,7 @@ export class NativeTimelineRenderer {
     }
 
     private calendarYearLabel(calendar: ReturnType<CalendarRegistry['getActiveCalendar']>, year: number): string {
-        return formatCalendarYear(calendar, year);
+        return displayYear(calendar, year);
     }
 
     /**

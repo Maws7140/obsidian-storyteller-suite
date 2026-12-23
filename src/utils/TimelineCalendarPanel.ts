@@ -14,7 +14,7 @@
  */
 import { Menu, setIcon } from 'obsidian';
 import type { App } from 'obsidian';
-import { formatCalendarYear } from '../calendar/CalendarDateText';
+import { displayMonthDay, displayYear } from '../calendar/CalendarDisplay';
 import type { CalendarSystem } from '../calendar/types';
 import type { EntityIconSource } from './EntityIcon';
 import type { TimelineMetrics } from './TimelineStyle';
@@ -141,7 +141,7 @@ export class TimelineCalendarPanel {
         const header = this.el.createDiv('storyteller-timeline-calendar-header');
         const title = header.createDiv('storyteller-timeline-calendar-title');
         title.createSpan({ cls: 'storyteller-timeline-calendar-title-month', text: grid.monthName });
-        title.createSpan({ cls: 'storyteller-timeline-calendar-title-year', text: formatCalendarYear(cal, grid.ref.year) });
+        title.createSpan({ cls: 'storyteller-timeline-calendar-title-year', text: displayYear(cal, grid.ref.year) });
         title.createSpan({
             cls: 'storyteller-timeline-calendar-title-count',
             text: eventCount === 1 ? t('timelineCalendarPanel1Event') : t('timelineCalendarPanel0Events', eventCount)
@@ -421,7 +421,7 @@ export class TimelineCalendarPanel {
             const section = list.createDiv('storyteller-timeline-calendar-agenda-day');
             section.toggleClass('is-today', day.absoluteDay === todayDay);
             const weekday = grid.weekdays[weekdayIndex(cal, day.absoluteDay)] ?? '';
-            const date = section.createDiv({ cls: 'storyteller-timeline-calendar-agenda-date', attr: { 'aria-label': `${weekday}, ${grid.monthName} ${day.day}` } });
+            const date = section.createDiv({ cls: 'storyteller-timeline-calendar-agenda-date', attr: { 'aria-label': `${weekday}, ${displayMonthDay(cal, { year: grid.ref.year, month: grid.ref.month, day: day.day })}` } });
             date.createSpan({ cls: 'storyteller-timeline-calendar-agenda-weekday', text: weekday.slice(0, 3) });
             date.createSpan({ cls: 'storyteller-timeline-calendar-agenda-daynum', text: String(day.day) });
             const entries = section.createDiv('storyteller-timeline-calendar-agenda-items');
