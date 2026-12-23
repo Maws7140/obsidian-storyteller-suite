@@ -850,8 +850,6 @@
   "galleryImagesAddedOther": "Added {0} images to the gallery.",
   "galleryImagesFailedOne": "Failed to import {0} image. Check console for details.",
   "galleryImagesFailedOther": "Failed to import {0} images. Check console for details.",
-  "groupsHiddenOne": "{0} group belongs to other stories and is hidden. Switch stories, or fix the group's story id if it should appear here.",
-  "groupsHiddenOther": "{0} groups belong to other stories and are hidden. Switch stories, or fix the group's story id if it should appear here.",
   "existingScenesAddOne": " Add {0} existing scene",
   "existingScenesAddOther": " Add {0} existing scenes",
   "bookReadyToCompileOne": "\"{1}\" is ready to compile ({0} scene).",

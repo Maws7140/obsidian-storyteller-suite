@@ -4489,7 +4489,8 @@ body.mod-rtl .storyteller-group-members {
   pointer-events: none;
 }
 
-.storyteller-empty-state.storyteller-empty-state {
+/* Centred over the graph only: in a list, absolute messages stack on each other. */
+.storyteller-graph-container > .storyteller-empty-state {
   position: absolute;
   top: 50%;
   left: 50%;

@@ -850,8 +850,6 @@
   "galleryImagesAddedOther": "已向图库添加 {0} 张图片。",
   "galleryImagesFailedOne": "{0} 张图片导入失败，详情请查看控制台。",
   "galleryImagesFailedOther": "{0} 张图片导入失败，详情请查看控制台。",
-  "groupsHiddenOne": "{0} 个分组属于其他故事，因此被隐藏。请切换故事，或修正该分组的 story id 使其显示在这里。",
-  "groupsHiddenOther": "{0} 个分组属于其他故事，因此被隐藏。请切换故事，或修正该分组的 story id 使其显示在这里。",
   "existingScenesAddOne": " 添加 {0} 个现有场景",
   "existingScenesAddOther": " 添加 {0} 个现有场景",
   "bookReadyToCompileOne": "「{1}」可以编译了（{0} 个场景）。",

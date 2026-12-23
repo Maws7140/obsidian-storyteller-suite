@@ -973,9 +973,10 @@ export class DashboardView extends ItemView {
         btn.setCssStyles({ padding: '6px 10px' });
         btn.setCssStyles({ borderRadius: '6px' });
         if (!forMeasure) {
-            btn.setCssStyles({ flex: '0 1 auto' });
-            btn.setCssStyles({ minWidth: '96px' });
-            btn.setCssStyles({ maxWidth: '220px' });
+            // The phone/tablet rail scrolls, so a tab never has to shrink below its label.
+            btn.setCssStyles(this.getDashboardLayoutMode() === 'desktop'
+                ? { flex: '0 1 auto', minWidth: '96px', maxWidth: '220px' }
+                : { flex: '0 0 auto', minWidth: 'max-content', padding: '8px 14px' });
         }
 
         const labelSpan = createSpan();
@@ -2205,16 +2206,6 @@ export class DashboardView extends ItemView {
             const emptyMsg = listContainer.createEl('p', { text: t('noGroupsFound'), cls: 'storyteller-empty-state' });
             emptyMsg.setCssStyles({ color: 'var(--text-muted)' });
             emptyMsg.setCssStyles({ fontStyle: 'italic' });
-            // Groups exist but are filtered out by story — "No groups found"
-            // alone reads as data loss, so say where they went.
-            const hiddenByStory = this.plugin.settings.groups.length - this.plugin.getGroups().length;
-            if (hiddenByStory > 0) {
-                const hintMsg = listContainer.createEl('p', {
-                    text: tPlural('groupsHiddenOne', 'groupsHiddenOther', hiddenByStory),
-                    cls: 'storyteller-empty-state'
-                });
-                hintMsg.setCssStyles({ color: 'var(--text-muted)', fontStyle: 'italic' });
-            }
             return;
         }
         const allCharacters = await this.plugin.listCharacters();
