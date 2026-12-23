@@ -266,7 +266,7 @@ export class BookModal extends ResponsiveModal {
         }
 
         if (!this.isNew && this.onDelete) {
-            this.createFooterButton(footerEl, 'Delete', async () => {
+            this.createFooterButton(footerEl, t('uiDelete'), async () => {
                 if (await confirmWithModal(this.app, {
                     title: t('confirm'),
                     body: t('bookModalDeleteBook0ThisWill', this.book.name),
@@ -278,7 +278,7 @@ export class BookModal extends ResponsiveModal {
             }, { warning: true });
         }
         footerEl.createDiv({ cls: 'storyteller-modal-button-spacer', attr: { 'aria-hidden': 'true' } });
-        this.createFooterButton(footerEl, 'Cancel', () => this.close());
+        this.createFooterButton(footerEl, t('uiCancel'), () => this.close());
         this.createFooterButton(footerEl, this.isNew ? t('bookModalCreateBook') : t('templateVariableEditorModalSaveChanges'), async () => {
             if (!this.book.name?.trim()) {
                 new Notice(t('bookModalBookTitleIsRequired'));

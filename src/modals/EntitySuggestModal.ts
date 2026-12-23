@@ -11,11 +11,11 @@ export interface EntitySuggestion {
 }
 
 const KIND_LABELS: Record<EntitySuggestion['kind'], string> = {
-    character: 'Character',
-    location: 'Location',
-    event: 'Event',
-    item: 'Item',
-    group: 'Group',
+    get character() { return t('entityLabelCharacter'); },
+    get location() { return t('entityLabelLocation'); },
+    get event() { return t('entityLabelEvent'); },
+    get item() { return t('entityLabelItem'); },
+    get group() { return t('entityLabelGroup'); },
 };
 
 /**

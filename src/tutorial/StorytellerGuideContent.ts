@@ -1,3 +1,6 @@
+import { getLocale } from '../i18n/strings';
+import { getGettingStartedGuideZh, getWhatsNewGuideZh } from './StorytellerGuideContent.zh';
+
 /** A screenshot shown under a guide section. Loaded from the web, so it is skipped quietly offline. */
 export interface StorytellerGuideImage {
     src: string;
@@ -17,13 +20,47 @@ export interface StorytellerGuideDocument {
     sections: StorytellerGuideSection[];
 }
 
+/** Translated guide text. Image addresses stay in the English guide. */
+export interface StorytellerGuideText {
+    title: string;
+    introHtml: string;
+    sections: Array<{ title: string; bodyHtml: string; images?: Array<{ alt: string; caption: string }> }>;
+}
+
 type RenderGuideOptions = {
     collapsible?: boolean;
     openFirstCount?: number;
     hideTitle?: boolean;
 };
 
+/** Puts translated text over the English guide, keeping its image addresses. */
+function withText(guide: StorytellerGuideDocument, text: StorytellerGuideText): StorytellerGuideDocument {
+    return {
+        title: text.title,
+        introHtml: text.introHtml,
+        sections: guide.sections.map((section, index) => {
+            const translated = text.sections[index];
+            if (!translated) return section;
+            return {
+                title: translated.title,
+                bodyHtml: translated.bodyHtml,
+                images: section.images?.map((image, i) => ({ ...image, ...translated.images?.[i] })),
+            };
+        }),
+    };
+}
+
 export function getGettingStartedGuide(version: string): StorytellerGuideDocument {
+    const guide = gettingStartedEnglish(version);
+    return getLocale() === 'zh' ? withText(guide, getGettingStartedGuideZh(version)) : guide;
+}
+
+export function getWhatsNewGuide(version: string): StorytellerGuideDocument {
+    const guide = whatsNewEnglish(version);
+    return getLocale() === 'zh' ? withText(guide, getWhatsNewGuideZh(version)) : guide;
+}
+
+function gettingStartedEnglish(version: string): StorytellerGuideDocument {
     return {
         title: 'Getting started',
         introHtml: `
@@ -140,7 +177,7 @@ export function getGettingStartedGuide(version: string): StorytellerGuideDocumen
 
 const RELEASE_SCREENSHOTS = 'https://raw.githubusercontent.com/Maws7140/obsidian-storyteller-suite/f1e9d78191cad4dbf4b1a07a1e8f36847532046a/screenshots/2.0';
 
-export function getWhatsNewGuide(version: string): StorytellerGuideDocument {
+function whatsNewEnglish(version: string): StorytellerGuideDocument {
     return {
         title: `What is new in ${version}`,
         introHtml: `

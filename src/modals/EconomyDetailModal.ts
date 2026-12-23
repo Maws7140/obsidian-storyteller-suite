@@ -70,7 +70,7 @@ export class EconomyDetailModal extends Modal {
         // ── Overview ─────────────────────────────────────────────────────────────
 
         if (this.economy.description) {
-            this.buildSection(contentEl, 'Overview', sec => {
+            this.buildSection(contentEl, t('economyOverview'), sec => {
                 sec.createEl('p', { text: this.economy.description });
             });
         }
@@ -78,7 +78,7 @@ export class EconomyDetailModal extends Modal {
         // ── Currencies ───────────────────────────────────────────────────────────
 
         if (this.economy.currencies && this.economy.currencies.length > 0) {
-            this.buildSection(contentEl, 'Currencies', sec => {
+            this.buildSection(contentEl, t('economyCurrencies'), sec => {
                 const grid = sec.createDiv('storyteller-economy-currencies-grid');
                 for (const cur of this.economy.currencies!) {
                     const card = grid.createDiv('storyteller-economy-currency-card');

@@ -467,7 +467,7 @@ export class ImportConfigModal extends Modal {
             // Characters section
             if (this.extractedCharacters.length > 0) {
                 this.renderEntitySection(
-                    'Characters',
+                    t('importCharactersHeading'),
                     'character',
                     this.extractedCharacters,
                     existingCharacters.map(c => ({ id: c.id || '', name: c.name }))
@@ -477,7 +477,7 @@ export class ImportConfigModal extends Modal {
             // Locations section
             if (this.extractedLocations.length > 0) {
                 this.renderEntitySection(
-                    'Locations',
+                    t('importLocationsHeading'),
                     'location',
                     this.extractedLocations,
                     existingLocations.map(l => ({ id: l.id || '', name: l.name }))

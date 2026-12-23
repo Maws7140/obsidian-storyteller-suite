@@ -364,7 +364,7 @@ export class InkLayersPanel {
 		const toIndex = up ? index + 1 : index - 1;
 		const name = layers[index].name;
 		if (toIndex < 0 || toIndex >= layers.length) {
-			this.announce(`${name} is already ${up ? 'at the top' : 'at the bottom'}.`);
+			this.announce(t(up ? 'inkLayerAlreadyTop' : 'inkLayerAlreadyBottom', name));
 			return;
 		}
 		const part = (event.target as HTMLElement | null)?.getAttribute?.('data-part') ?? 'handle';
@@ -373,7 +373,7 @@ export class InkLayersPanel {
 			this.store.moveLayer(id, toIndex);
 			return `${id}:${part}`;
 		});
-		this.announce(`${name} moved to position ${position} of ${layers.length}.`);
+		this.announce(t('inkLayerMoved', name, position, layers.length));
 	}
 
 	// ---- pointer reordering ---------------------------------------------------
@@ -417,7 +417,7 @@ export class InkLayersPanel {
 			this.store.moveLayer(drag.id, toIndex);
 			return `${drag.id}:handle`;
 		});
-		this.announce(`${name} moved to position ${layers.length - toIndex} of ${layers.length}.`);
+		this.announce(t('inkLayerMoved', name, layers.length - toIndex, layers.length));
 	}
 
 	private cancelDrag(): void {

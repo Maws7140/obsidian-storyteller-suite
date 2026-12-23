@@ -113,7 +113,7 @@ export class GridController {
         this.canvas = host.createEl('canvas', { cls: 'st-grid-canvas' });
         this.ctx = this.canvas.getContext('2d')!;
         this.toolbar = toolbarHost.createDiv('st-grid-controls');
-        this.button(this.toolbar, 'Grid', () => this.setGridVisible(!this.show));
+        this.button(this.toolbar, t('gridToggle'), () => this.setGridVisible(!this.show));
         this.button(this.toolbar, t('gridControllerLocationArea'), () => this.pick()).classList.add('st-grid-mode-action');
         this.button(this.toolbar, t('gridControllerGridSettings'), () => {
             if (this.editing) {
@@ -251,14 +251,14 @@ export class GridController {
             this.grid.presets[this.editing?.type ?? 'custom'] = this.radius;
             new Notice(t('gridControllerPresetWillBeSavedWith'));
         });
-        this.button(this.panel, 'Undo', () => {
+        this.button(this.panel, t('uiUndo'), () => {
             if (this.history.length) {
                 this.future.push([...this.selected]);
                 this.selected = new Set(this.history.pop());
                 this.draw();
             }
         });
-        this.button(this.panel, 'Redo', () => {
+        this.button(this.panel, t('uiRedo'), () => {
             if (this.future.length) {
                 this.history.push([...this.selected]);
                 this.selected = new Set(this.future.pop());
@@ -289,8 +289,8 @@ export class GridController {
                     this.draw();
                 }).open();
         });
-        this.button(this.panel, 'Save', () => this.save());
-        this.button(this.panel, 'Cancel', () => this.cancel());
+        this.button(this.panel, t('uiSave'), () => this.save());
+        this.button(this.panel, t('uiCancel'), () => this.cancel());
         this.panel.createDiv({
             text: t('gridControllerDragToPaintSpaceDrag'),
         });

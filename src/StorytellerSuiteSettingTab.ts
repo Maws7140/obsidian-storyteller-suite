@@ -31,6 +31,7 @@ import {
 import { FolderSuggestModal } from './modals/FolderSuggestModal';
 import { CustomSheetTemplateModal } from './modals/CustomSheetTemplateModal';
 import { getGettingStartedGuide, renderGuideDocument } from './tutorial/StorytellerGuideContent';
+import { sheetTemplateText } from './i18n/storedLabels';
 import { BUILT_IN_SHEET_TEMPLATES } from './utils/CharacterSheetTemplates';
 import { themeDisplayName } from './calendar/themes';
 import { setLocale, t, tPlural, getAvailableLanguages, getLanguageName, isLanguageAvailable } from './i18n/strings';
@@ -1855,8 +1856,9 @@ export class StorytellerSuiteSettingTab extends PluginSettingTab {
         const builtInGrid = container.createDiv('sts-sheet-tpl-grid');
         for (const tpl of BUILT_IN_SHEET_TEMPLATES) {
             const card = builtInGrid.createDiv('sts-sheet-tpl-card sts-sheet-tpl-card--builtin');
-            card.createDiv({ text: tpl.name, cls: 'sts-sheet-tpl-card-name' });
-            card.createDiv({ text: tpl.description, cls: 'sts-sheet-tpl-card-desc' });
+            const text = sheetTemplateText(tpl);
+            card.createDiv({ text: text.name, cls: 'sts-sheet-tpl-card-name' });
+            card.createDiv({ text: text.description, cls: 'sts-sheet-tpl-card-desc' });
         }
 
         // Custom templates list

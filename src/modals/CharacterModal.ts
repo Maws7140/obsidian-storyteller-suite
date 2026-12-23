@@ -6,6 +6,7 @@ import { LocationService } from '../services/LocationService';
 import { parseSectionsFromMarkdown } from '../yaml/EntitySections';
 import StorytellerSuitePlugin from '../main';
 import { t } from '../i18n/strings';
+import { dndTermLabel } from '../i18n/storedLabels';
 import { addImageSelectionButtons } from '../utils/ImageSelectionHelper';
 import { ResponsiveModal } from './ResponsiveModal';
 import { TemplatePickerModal } from './TemplatePickerModal';
@@ -1084,11 +1085,11 @@ export class CharacterModal extends ResponsiveModal {
             return inp;
         };
 
-        mkText(row1, 'Class', () => ch.dndClass, v => { ch.dndClass = v || undefined; });
-        mkText(row1, 'Subclass', () => ch.dndSubclass, v => { ch.dndSubclass = v || undefined; });
-        mkText(row1, 'Race', () => ch.dndRace, v => { ch.dndRace = v || undefined; });
-        mkNum(row1, 'Level', () => ch.dndLevel, v => { ch.dndLevel = v; });
-        mkText(row1, 'Hit Dice', () => ch.dndHitDice, v => { ch.dndHitDice = v || undefined; });
+        mkText(row1, t('dndClass'), () => ch.dndClass, v => { ch.dndClass = v || undefined; });
+        mkText(row1, t('dndSubclass'), () => ch.dndSubclass, v => { ch.dndSubclass = v || undefined; });
+        mkText(row1, t('dndRace'), () => ch.dndRace, v => { ch.dndRace = v || undefined; });
+        mkNum(row1, t('dndLevel'), () => ch.dndLevel, v => { ch.dndLevel = v; });
+        mkText(row1, t('dndHitDice'), () => ch.dndHitDice, v => { ch.dndHitDice = v || undefined; });
 
         // Ability score grid (STR DEX CON INT WIS CHA)
         body.createEl('label', { text: t('characterModalAbilityScores'), cls: 'storyteller-dnd-label' });
@@ -1101,7 +1102,7 @@ export class CharacterModal extends ResponsiveModal {
 
         for (const [label, field] of STATS) {
             const cell = statGrid.createDiv('storyteller-dnd-stat-cell');
-            cell.createDiv({ cls: 'storyteller-dnd-stat-name', text: label });
+            cell.createDiv({ cls: 'storyteller-dnd-stat-name', text: dndTermLabel(label) });
             const inp = cell.createEl('input', { attr: { type: 'number', min: '1', max: '30', placeholder: '10' } });
             const score = ch[field];
             inp.value = score != null ? String(score) : '';
@@ -1127,12 +1128,12 @@ export class CharacterModal extends ResponsiveModal {
 
         // HP / AC / Speed / Prof Bonus row
         const row2 = body.createDiv('storyteller-dnd-row');
-        mkNum(row2, 'Max HP', () => ch.dndMaxHp, v => { ch.dndMaxHp = v; });
+        mkNum(row2, t('dndMaxHp'), () => ch.dndMaxHp, v => { ch.dndMaxHp = v; });
         mkNum(row2, t('characterModalCurrentHp'), () => ch.dndCurrentHp, v => { ch.dndCurrentHp = v; });
-        mkNum(row2, 'Temp HP', () => ch.dndTempHp, v => { ch.dndTempHp = v; });
-        mkNum(row2, 'AC', () => ch.dndAc, v => { ch.dndAc = v; });
-        mkNum(row2, 'Speed', () => ch.dndSpeed, v => { ch.dndSpeed = v; });
-        mkNum(row2, 'Prof. Bonus', () => ch.dndProficiencyBonus, v => { ch.dndProficiencyBonus = v; });
+        mkNum(row2, t('dndTempHp'), () => ch.dndTempHp, v => { ch.dndTempHp = v; });
+        mkNum(row2, t('dndAc'), () => ch.dndAc, v => { ch.dndAc = v; });
+        mkNum(row2, t('dndSpeed'), () => ch.dndSpeed, v => { ch.dndSpeed = v; });
+        mkNum(row2, t('dndProfBonus'), () => ch.dndProficiencyBonus, v => { ch.dndProficiencyBonus = v; });
 
         // Conditions chip input
         const mkChips = (parent: HTMLElement, label: string, get: () => string[] | undefined, set: (v: string[]) => void, suggestions: string[]) => {
@@ -1142,7 +1143,7 @@ export class CharacterModal extends ResponsiveModal {
             const render = () => {
                 chipWrap.empty();
                 for (const val of current) {
-                    const chip = chipWrap.createSpan({ cls: 'storyteller-dnd-condition', text: val });
+                    const chip = chipWrap.createSpan({ cls: 'storyteller-dnd-condition', text: dndTermLabel(val) });
                     chip.setCssStyles({ cursor: 'pointer' });
                     chip.setAttribute('title', t('campaignClickToRemove'));
                     chip.addEventListener('click', () => { current = current.filter(v => v !== val); set(current); render(); });
@@ -1150,7 +1151,7 @@ export class CharacterModal extends ResponsiveModal {
                 // Quick-add select
                 const sel = chipWrap.createEl('select', { cls: 'storyteller-dnd-chip-add' });
                 sel.createEl('option', { value: '', text: t('characterModalAdd') });
-                for (const s of suggestions) if (!current.includes(s)) sel.createEl('option', { value: s, text: s });
+                for (const s of suggestions) if (!current.includes(s)) sel.createEl('option', { value: s, text: dndTermLabel(s) });
                 sel.addEventListener('change', () => { if (sel.value) { current = [...current, sel.value]; set(current); render(); } });
             };
             render();
@@ -1164,7 +1165,7 @@ export class CharacterModal extends ResponsiveModal {
             'Performance', 'Persuasion', 'Religion', 'Sleight of Hand', 'Stealth', 'Survival'];
         const SAVES = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 
-        mkChips(body, 'Conditions', () => ch.dndConditions, v => { ch.dndConditions = v.length ? v : undefined; }, CONDITIONS);
+        mkChips(body, t('dndConditions'), () => ch.dndConditions, v => { ch.dndConditions = v.length ? v : undefined; }, CONDITIONS);
         mkChips(body, t('characterModalSkillProficiencies'), () => ch.dndSkillProficiencies, v => { ch.dndSkillProficiencies = v.length ? v : undefined; }, SKILLS);
         mkChips(body, t('characterModalSavingThrowProficiencies'), () => ch.dndSavingThrowProficiencies, v => { ch.dndSavingThrowProficiencies = v.length ? v : undefined; }, SAVES);
     }

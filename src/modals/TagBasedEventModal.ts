@@ -154,7 +154,7 @@ export class TagBasedEventModal extends ResponsiveModal {
 
         // Action Buttons
         footerEl.createDiv({ cls: 'storyteller-modal-button-spacer', attr: { 'aria-hidden': 'true' } });
-        this.createFooterButton(footerEl, 'Cancel', () => {
+        this.createFooterButton(footerEl, t('uiCancel'), () => {
             this.close();
         });
         this.createFooterButton(footerEl, t('tagBasedEventModalGenerateEvents'), async () => {

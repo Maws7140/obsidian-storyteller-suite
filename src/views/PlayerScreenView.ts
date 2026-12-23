@@ -14,6 +14,7 @@ import { VIEW_TYPE_PLAYER_SCREEN } from '../campaign/PlayerPush';
 import { FogOfWarLayer } from '../campaign/FogOfWar';
 import type { PlayerPush, PlayerScreenState, PlayerView } from '../campaign/PlayerPush';
 import { t } from '../i18n/strings';
+import { healthLabel } from '../i18n/storedLabels';
 
 export { VIEW_TYPE_PLAYER_SCREEN };
 
@@ -188,7 +189,7 @@ export class PlayerScreenView extends ItemView {
 					+ (entry.isPlayer ? ' is-player' : '')
 					+ (entry.out ? ' is-out' : ''));
 				row.createSpan({ cls: 'storyteller-player-screen-turn-name', text: entry.name });
-				if (entry.health) row.createSpan({ cls: `storyteller-player-screen-turn-health is-${entry.health.toLowerCase()}`, text: entry.health });
+				if (entry.health) row.createSpan({ cls: `storyteller-player-screen-turn-health is-${entry.health.toLowerCase()}`, text: healthLabel(entry.health) });
 			}
 		}
 

@@ -147,7 +147,7 @@ export class MapView extends ItemView {
     }
 
     getDisplayText(): string {
-        return this.currentMap ? this.currentMap.name : 'Map';
+        return this.currentMap ? this.currentMap.name : t('mapViewFallbackTitle');
     }
 
     getIcon(): string {
@@ -1651,7 +1651,7 @@ export class MapView extends ItemView {
             }
 
             getItemText(entity: NamedEntity): string {
-                return entity.name || entity.id || 'Unnamed';
+                return entity.name || entity.id || t('uiUnnamed');
             }
 
             onChooseItem(entity: NamedEntity, evt: MouseEvent | KeyboardEvent): void {

@@ -8,7 +8,7 @@
 - Keep plugin settings reachable if startup fails on mobile.
 - Interpret short negative years such as `-335-01-02` as historical BCE dates, while preserving expanded ISO years written by timeline editing.
 - Clean up Obsidian review findings without raising the minimum Obsidian version (1.7.2). CI and release builds now require zero Obsidian lint errors and warnings.
-- Complete the Chinese interface translation (#154). The dashboard, campaign view, scene and branch editors, settings, templates, dialogs, commands and notices now all read from the translation files. German, Spanish and French remain partial and fall back to English. Property names, session logs and other text saved into your notes stay in English, so existing notes, Bases and Dataview queries keep working.
+- Complete the Chinese interface translation (#154). The dashboard, campaign view, scene and branch editors, settings, templates, dialogs, commands, notices and in-app guides now read from the translation files. German, Spanish and French remain partial and fall back to English. Property names, session logs and other text saved into your notes stay in English, so existing notes, Bases and Dataview queries keep working.
 - Restore folder placeholder hints such as `{storyName}` and `{bookName}` that some translations had dropped.
 - Remove about 400 unused translation entries, and add translation checks and `npm run i18n:report` for contributors.
 - Line up the dashboard's filter row and lists with its header and tabs.

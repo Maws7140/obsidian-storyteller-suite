@@ -18,10 +18,17 @@ import { ResponsiveModal } from './ResponsiveModal';
 import { PARTYLOG_NAME } from '../campaign/PartylogExport';
 import { t } from '../i18n/strings';
 
+const ITEM_NOUNS = {
+	character: 'partylogNounCharacter',
+	location: 'partylogNounLocation',
+	group: 'partylogNounFaction',
+	item: 'partylogNounItem',
+} as const;
+
 function itemLabel(item: ImportPlanItem): string {
-	const noun = item.kind === 'group' ? 'faction' : item.kind;
 	if (item.kind === 'session') return t('importPartylogModalCreateSession');
-	return `${item.action === 'create' ? 'Create' : 'Update'} ${noun}`;
+	const noun = t(ITEM_NOUNS[item.kind]);
+	return item.action === 'create' ? t('partylogCreateItem', noun) : t('partylogUpdateItem', noun);
 }
 
 class VaultNotePicker extends FuzzySuggestModal<TFile> {

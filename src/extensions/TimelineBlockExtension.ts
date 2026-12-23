@@ -50,7 +50,7 @@ class TimelineBlockChild extends MarkdownRenderChild {
         // story's theme or today and letting the writer think theirs applied.
         if (wanted && !theme) this.showProblem(t('timelineBlockExtensionUnknownTimelineThemeUsingThe', this.config.theme ?? ''));
         const todayProblem = this.config.today ? todayTextProblem(this.config.today, registry.getActiveCalendar()) : null;
-        if (todayProblem) this.showProblem(`${todayProblem} Using the story's today.`);
+        if (todayProblem) this.showProblem(t('timelineUsingStoryToday', todayProblem));
         const renderer = new TimelineRenderer(this.containerEl, this.plugin, {
             themeId: theme?.id,
             groupMode: this.config.groupMode,

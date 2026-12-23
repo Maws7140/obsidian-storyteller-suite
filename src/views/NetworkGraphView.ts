@@ -538,7 +538,7 @@ export class NetworkGraphView extends ItemView {
                 menu.addItem(item => item.setTitle(title).setChecked(display[key] === true)
                     .onClick(() => set({ [key]: !display[key] })));
             };
-            check('Images', 'showImages');
+            check(t('graphMenuImages'), 'showImages');
             check(t('graphAppearanceRelationshipLabels'), 'showEdgeLabels');
             check(t('graphAppearanceEndedRelationships'), 'showEnded');
             check(t('graphAppearanceImpliedRelationships'), 'showImplied');
@@ -546,7 +546,7 @@ export class NetworkGraphView extends ItemView {
             check(t('graphAppearanceUnconnectedEntities'), 'showIsolated');
             menu.addSeparator();
             check(t('networkGraphViewSizeByConnections'), 'sizeByConnections');
-            check('Legend', 'legendVisible');
+            check(t('graphMenuLegend'), 'legendVisible');
             menu.addSeparator();
             GRAPH_SPACINGS.forEach(spacing => {
                 menu.addItem(item => item.setTitle(t('networkGraphView0Spacing', spacing.label))

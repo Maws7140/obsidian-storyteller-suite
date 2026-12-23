@@ -2,7 +2,7 @@ import type { DateTime } from 'luxon';
 import type { Event, TimelineEra } from '../types';
 import { parseTimelineDate } from './DateParsing';
 import type StorytellerSuitePlugin from '../main';
-import { t } from '../i18n/strings';
+import { t, tPlural } from '../i18n/strings';
 
 function eventBoundaryText(value: string, boundary: 'start' | 'end'): string {
     const parts = value.split(/\s+(?:to|through|until|thru)\s+|\s*\.\.\s*|\s+[–—]\s+/i).map(part => part.trim()).filter(Boolean);
@@ -578,18 +578,19 @@ export class EraManager {
 
         const diff = endParsed.start.diff(startParsed.start, ['years', 'months', 'days']);
 
+        const years = Math.round(diff.years);
+        const months = Math.round(diff.months);
+        const days = Math.round(diff.days);
+        const monthText = tPlural('durationMonth', 'durationMonths', months);
+        const dayText = tPlural('durationDay', 'durationDays', days);
+
         if (diff.years > 0) {
-            const months = Math.round(diff.months);
-            return `${Math.round(diff.years)} year${diff.years !== 1 ? 's' : ''}${
-                months > 0 ? `, ${months} month${months !== 1 ? 's' : ''}` : ''
-            }`;
-        } else if (diff.months > 0) {
-            const days = Math.round(diff.days);
-            return `${Math.round(diff.months)} month${diff.months !== 1 ? 's' : ''}${
-                days > 0 ? `, ${days} day${days !== 1 ? 's' : ''}` : ''
-            }`;
-        } else {
-            return `${Math.round(diff.days)} day${diff.days !== 1 ? 's' : ''}`;
+            const yearText = tPlural('durationYear', 'durationYears', years);
+            return months > 0 ? t('durationJoin', yearText, monthText) : yearText;
         }
+        if (diff.months > 0) {
+            return days > 0 ? t('durationJoin', monthText, dayText) : monthText;
+        }
+        return dayText;
     }
 }

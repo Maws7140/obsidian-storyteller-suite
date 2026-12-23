@@ -56,7 +56,7 @@ export class ChapterSuggestModal extends FuzzySuggestModal<Chapter | 'new'> {
 
     getItems(): (Chapter | 'new')[] { return ['new' as const, ...this.chapters]; }
     getItemText(item: Chapter | 'new'): string {
-        if (item === 'new') return '+ New chapter';
+        if (item === 'new') return t('chapterNew');
         return `${item.number != null ? `${item.number}. ` : ''}${item.name || t('chapterSuggestModalUnnamedChapter')}`;
     }
     onChooseItem(item: Chapter | 'new'): void { this.onChoose(item); }

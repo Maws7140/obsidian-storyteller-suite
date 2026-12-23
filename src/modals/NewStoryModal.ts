@@ -88,12 +88,12 @@ export class NewStoryModal extends Modal {
 
     private async trySubmit() {
         if (!this.name) {
-            this.showError('Story name is required.');
+            this.showError(t('storyNameRequired'));
             this.nameInput.inputEl.focus();
             return;
         }
         if (this.existingNames.includes(this.name.toLowerCase())) {
-            this.showError('A story with this name already exists.');
+            this.showError(t('storyNameTaken'));
             this.nameInput.inputEl.focus();
             return;
         }
@@ -101,7 +101,7 @@ export class NewStoryModal extends Modal {
             await this.onSubmit(this.name, this.description);
             this.close();
         } catch {
-            this.showError('Failed to create story.');
+            this.showError(t('storyCreateFailed'));
         }
     }
 

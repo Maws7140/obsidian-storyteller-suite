@@ -206,7 +206,7 @@ export function renderEncounterWidget(container: HTMLElement, table: EncounterTa
     const tableEl = root.createEl('table', { cls: 'storyteller-encounter-table' });
     const thead = tableEl.createEl('thead');
     const headerRow = thead.createEl('tr');
-    for (const col of ['Roll', 'Event', 'Target']) {
+    for (const col of [t('encounterRoll'), t('entityLabelEvent'), t('encounterTarget')]) {
         headerRow.createEl('th', { text: col });
     }
 

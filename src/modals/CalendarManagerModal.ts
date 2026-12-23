@@ -105,7 +105,7 @@ class CalendarEditorModal extends Modal {
         const { contentEl } = this;
         contentEl.empty();
         contentEl.createEl('h2', { text: t('calendarManagerModalCalendarDesigner') });
-        this.section('Identity');
+        this.section(t('calendarSectionIdentity'));
         new Setting(contentEl).setName(t('name')).addText(text => text.setValue(this.draft.name).onChange(value => {
             this.draft.name = value;
         }));
@@ -128,14 +128,14 @@ class CalendarEditorModal extends Modal {
                 this.draft.epochAbsoluteDay = integer(value, 0);
             }));
 
-        this.section('Months');
+        this.section(t('calendarSectionMonths'));
         this.draft.months.forEach((month, index) => this.renderMonth(month, index));
         new Setting(contentEl).addButton(button => button.setButtonText(t('calendarManagerModalAddMonth')).onClick(() => {
             this.draft.months.push({ name: `Month ${this.draft.months.length + 1}`, days: 30 });
             this.render();
         }));
 
-        this.section('Week');
+        this.section(t('calendarSectionWeek'));
         new Setting(contentEl).setName(t('calendarManagerModalWeekdayNames')).setDesc(t('calendarManagerModalCommaSeparatedLeaveBlankFor'))
             .addTextArea(text => {
                 text.setValue(this.draft.week?.days.join(', ') || '').onChange(value => {
@@ -166,9 +166,9 @@ class CalendarEditorModal extends Modal {
         this.renderHolidays();
         this.renderYearOverrides();
 
-        this.section('Preview');
+        this.section(t('calendarSectionPreview'));
         const previewYears = [1, 2, 3, 4, 5].map(year =>
-            `Year ${year}: ${monthsInYear(this.draft, year).length} months, ${daysInYear(this.draft, year)} days`,
+            t('calendarPreviewYear', year, monthsInYear(this.draft, year).length, daysInYear(this.draft, year)),
         );
         contentEl.createEl('p', { text: previewYears.join('  ·  ') });
 
@@ -204,7 +204,7 @@ class CalendarEditorModal extends Modal {
     }
 
     private renderLeapRule(): void {
-        this.section('Leap rule');
+        this.section(t('calendarSectionLeapRule'));
         const rule = this.draft.leapRule;
         const mode = rule?.cycleYears ? 'pattern' : rule?.everyYears ? 'periodic' : 'none';
         new Setting(this.contentEl).setName(t('calendarManagerModalRuleType')).addDropdown(dropdown => dropdown

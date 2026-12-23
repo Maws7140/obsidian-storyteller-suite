@@ -150,7 +150,7 @@ export function renderLedgerWidget(
         const table = parent.createEl('table', { cls: 'storyteller-ledger-table' });
         const thead = table.createEl('thead');
         const headerRow = thead.createEl('tr');
-        for (const col of ['Date', 'Amount', 'Description', '']) {
+        for (const col of [t('ledgerDate'), t('ledgerAmount'), t('ledgerDescription'), '']) {
             headerRow.createEl('th', { text: col });
         }
         const tbody = table.createEl('tbody');

@@ -37,7 +37,7 @@ export class WritingPanelView extends ItemView {
     }
 
     getViewType(): string { return VIEW_TYPE_WRITING_PANEL; }
-    getDisplayText(): string { return `Writing — ${this._mode.charAt(0).toUpperCase() + this._mode.slice(1)}`; }
+    getDisplayText(): string { return t('writingPanelTitle', MODES.find(m => m.id === this._mode)?.label ?? this._mode); }
     getIcon(): string { return 'columns-3'; }
 
     async onOpen(): Promise<void> {

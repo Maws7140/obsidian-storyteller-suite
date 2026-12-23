@@ -626,7 +626,7 @@ export class IconPickerModal extends Modal {
         }
         if (!this.saveCopy.checked) {
             this.setValue(url);
-            this.setStatus('Linked. The timeline loads this image from the site, and PNG export may not include it.');
+            this.setStatus(t('iconImageLinked'));
             return;
         }
         this.setBusy(true, t('iconPickerModalDownloadingImage'));
@@ -906,19 +906,19 @@ export function addIconSetting(
 
 /** Short text for the settings row: the value and its colour, or None. */
 export function describeSelection(icon: string | undefined, colour: string | undefined): string {
-    if (!icon) return 'None';
+    if (!icon) return t('iconNone');
     const text = shortenValue(icon, 60);
-    return colour ? `${text}, colour ${colour}` : text;
+    return colour ? t('iconWithColour', text, colour) : text;
 }
 
 function describeValue(value: string): string {
     const parsed = parseIconValue(value);
     switch (parsed?.kind) {
-        case 'lucide': return `Icon: ${parsed.ref}`;
+        case 'lucide': return t('iconNamed', parsed.ref);
         case 'ink': return t('iconPickerModalMapSymbol', parsed.ref);
         case 'pack': return t('iconPickerModalIconPack', shortenValue(value, 60));
-        case 'emoji': return 'Emoji';
-        case 'vault': return `Image: ${shortenValue(parsed.ref, 60)}`;
+        case 'emoji': return t('iconEmojiKind');
+        case 'vault': return t('iconVaultImage', shortenValue(parsed.ref, 60));
         case 'url': return t('iconPickerModalWebImage', shortenValue(parsed.ref, 60));
         case 'data': return t('iconPickerModalEmbeddedImage');
         default: return shortenValue(value, 60);

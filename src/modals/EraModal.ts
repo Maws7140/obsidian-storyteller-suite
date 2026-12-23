@@ -228,7 +228,7 @@ export class EraModal extends ResponsiveModal {
             }, { warning: true });
         }
         footerEl.createDiv({ cls: 'storyteller-modal-button-spacer', attr: { 'aria-hidden': 'true' } });
-        this.createFooterButton(footerEl, 'Cancel', () => {
+        this.createFooterButton(footerEl, t('uiCancel'), () => {
             this.close();
         });
         this.createFooterButton(footerEl, this.isNew ? t('eraModalCreateEra') : t('templateVariableEditorModalSaveChanges'), async () => {

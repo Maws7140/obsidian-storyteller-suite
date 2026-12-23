@@ -217,7 +217,7 @@ export class TimelineThemeEditorModal extends Modal {
         const el = this.formEl;
         el.empty();
 
-        this.section('Identity');
+        this.section(t('calendarSectionIdentity'));
         new Setting(el).setName(t('name')).addText(text => text.setValue(this.draft.name).onChange(value => {
             this.draft.name = value;
         }));
@@ -234,7 +234,7 @@ export class TimelineThemeEditorModal extends Modal {
         this.renderPalette();
         this.renderBackground();
 
-        this.section('Typography');
+        this.section(t('themeSectionTypography'));
         new Setting(el)
             .setName(t('timelineThemeModalLabelFont'))
             .setDesc(t('timelineThemeModalACssFontFamilyFor'))
@@ -243,29 +243,29 @@ export class TimelineThemeEditorModal extends Modal {
                 .setValue(this.draft.font || '')
                 .onChange(value => { this.draft.font = value.trim() || undefined; this.changed(); }));
 
-        this.section('Events');
+        this.section(t('uiEvents'));
         this.slider(t('timelineThemeModalCornerRadius'), t('timelineThemeModalRoundingOfEventChipsAnd'), 0, 16, 1,
             this.draft.event?.radius ?? DEFAULT_TIMELINE_METRICS.eventRadius,
             value => { (this.draft.event ||= {}).radius = value; });
         this.slider(t('timelineThemeModalChipHeight'), t('timelineThemeModalHeightOfAnEventChip'), 16, 48, 1,
             this.draft.event?.height ?? DEFAULT_TIMELINE_METRICS.eventHeight,
             value => { (this.draft.event ||= {}).height = value; });
-        this.slider('Opacity', t('timelineThemeModalHowSolidEventsDrawIn'), 20, 100, 5,
+        this.slider(t('themeOpacity'), t('timelineThemeModalHowSolidEventsDrawIn'), 20, 100, 5,
             Math.round((this.draft.event?.opacity ?? DEFAULT_TIMELINE_METRICS.eventOpacity) * 100),
             value => { (this.draft.event ||= {}).opacity = value / 100; });
 
-        this.section('Lanes');
+        this.section(t('themeSectionLanes'));
         this.slider(t('timelineThemeModalLabelWidth'), t('timelineThemeModalWidthOfTheLaneName'), 80, 400, 2,
             this.draft.lane?.labelWidth ?? DEFAULT_TIMELINE_METRICS.laneLabelWidth,
             value => { (this.draft.lane ||= {}).labelWidth = value; });
         this.slider(t('timelineThemeModalMinimumHeight'), t('timelineThemeModalSmallestALaneMayBe'), 20, 200, 2,
             this.draft.lane?.height ?? DEFAULT_TIMELINE_METRICS.laneMinHeight,
             value => { (this.draft.lane ||= {}).height = value; });
-        this.slider('Gap', t('timelineThemeModalSpaceBelowTheLastRow'), 0, 40, 1,
+        this.slider(t('themeGap'), t('timelineThemeModalSpaceBelowTheLastRow'), 0, 40, 1,
             this.draft.lane?.gap ?? DEFAULT_TIMELINE_METRICS.laneGap,
             value => { (this.draft.lane ||= {}).gap = value; });
 
-        this.section('Axis');
+        this.section(t('themeSectionAxis'));
         this.slider(t('timelineThemeModalLabelDensity'), t('timelineThemeModalHowTightlyDateLabelsPack'), 0, 100, 5,
             this.draft.axis?.density ?? DEFAULT_TIMELINE_METRICS.axisDensity,
             value => { (this.draft.axis ||= {}).density = value; });
@@ -280,7 +280,7 @@ export class TimelineThemeEditorModal extends Modal {
                 this.changed();
             }));
 
-        this.section('Connectors');
+        this.section(t('themeSectionConnectors'));
         this.slider(t('timelineThemeModalLineWidth'), t('timelineThemeModalThicknessOfDependencyArrowsAnd'), 0.5, 6, 0.25,
             this.draft.connectors?.width ?? DEFAULT_TIMELINE_METRICS.connectorWidth,
             value => { (this.draft.connectors ||= {}).width = value; });
@@ -296,7 +296,7 @@ export class TimelineThemeEditorModal extends Modal {
                     this.changed();
                 }));
 
-        this.section('Share');
+        this.section(t('themeSectionShare'));
         new Setting(el)
             .setName(t('timelineThemeModalShareCode'))
             .setDesc(t('timelineThemeModalCopyThisThemeAsA'))
@@ -522,7 +522,7 @@ export class TimelineThemeEditorModal extends Modal {
         this.slider(t('timelineThemeModalImageOpacity'), t('timelineThemeModalHowStronglyTheImageShows'), 0, 100, 5,
             Math.round((background.opacity ?? 0.35) * 100),
             value => { this.draft.background = { ...(this.draft.background || {}), opacity: value / 100 }; });
-        this.slider('Blur', t('timelineThemeModalSoftenTheImageSoLabels'), 0, 24, 1,
+        this.slider(t('themeBlur'), t('timelineThemeModalSoftenTheImageSoLabels'), 0, 24, 1,
             background.blur ?? 0,
             value => { this.draft.background = { ...(this.draft.background || {}), blur: value }; });
     }

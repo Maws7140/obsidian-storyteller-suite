@@ -59,7 +59,7 @@ export class EraListModal extends ResponsiveModal {
 
         // Close button
         footerEl.createDiv({ cls: 'storyteller-modal-button-spacer', attr: { 'aria-hidden': 'true' } });
-        this.createFooterButton(footerEl, 'Close', () => {
+        this.createFooterButton(footerEl, t('uiClose'), () => {
             this.close();
         });
     }

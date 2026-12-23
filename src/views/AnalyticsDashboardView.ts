@@ -308,9 +308,9 @@ export class AnalyticsDashboardView extends ItemView {
         const grid = section.createDiv('storyteller-analytics-grid');
 
         this.createStatCard(grid, t('totalWords'), this.analytics?.totalWords?.toLocaleString() || '0', 'file-text');
-        this.createStatCard(grid, 'Characters', this.analytics?.characterScreenTime?.length.toString() || '0', 'users');
-        this.createStatCard(grid, 'Events', this.analytics?.totalEvents?.toString() || '0', 'calendar');
-        this.createStatCard(grid, 'POVs', this.analytics?.povStats?.length.toString() || '0', 'eye');
+        this.createStatCard(grid, t('statCharacters'), this.analytics?.characterScreenTime?.length.toString() || '0', 'users');
+        this.createStatCard(grid, t('uiEvents'), this.analytics?.totalEvents?.toString() || '0', 'calendar');
+        this.createStatCard(grid, t('uiPovs'), this.analytics?.povStats?.length.toString() || '0', 'eye');
     }
 
     createStatCard(container: HTMLElement, label: string, value: string, icon: string): void {

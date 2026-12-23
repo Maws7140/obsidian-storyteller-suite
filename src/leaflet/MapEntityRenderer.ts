@@ -1307,12 +1307,12 @@ export class MapEntityRenderer {
         const section = container.createDiv({ cls: 'popup-section' });
         if (location) {
             const paragraph = section.createEl('p');
-            paragraph.appendText('At: ');
+            paragraph.appendText(t('mapPopupAt'));
             paragraph.createEl('strong', { text: location.name });
         }
         if (event.dateTime) {
             const paragraph = section.createEl('p');
-            paragraph.appendText('Date: ');
+            paragraph.appendText(t('mapPopupDate'));
             paragraph.createEl('strong', { text: event.dateTime });
         }
         if (event.description) {
@@ -1349,12 +1349,12 @@ export class MapEntityRenderer {
         const section = container.createDiv({ cls: 'popup-section' });
         if (location) {
             const paragraph = section.createEl('p');
-            paragraph.appendText('At: ');
+            paragraph.appendText(t('mapPopupAt'));
             paragraph.createEl('strong', { text: location.name });
         }
         if (entityRef.relationship) {
             const paragraph = section.createEl('p');
-            paragraph.appendText('Relationship: ');
+            paragraph.appendText(t('mapPopupRelationship'));
             paragraph.createEl('em', { text: entityRef.relationship });
         }
 

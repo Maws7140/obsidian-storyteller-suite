@@ -38,7 +38,7 @@ export interface CustomFieldDefinition {
 export const CUSTOM_FIELD_TYPE_LABELS: Record<CustomFieldType, string> = {
     get text() { return t('customFieldDefinitionsText'); },
     get textarea() { return t('customFieldDefinitionsLongTextKeepsLineBreaks'); },
-    number: 'Number',
+    get number() { return t('fieldTypeNumber'); },
     get list() { return t('customFieldDefinitionsListOfText'); },
     get link() { return t('customFieldDefinitionsLinkToOneEntity'); },
     get links() { return t('customFieldDefinitionsLinksToManyEntities'); },
@@ -118,7 +118,7 @@ export function validateCustomFieldKey(
     if (clash) return clash;
     const lower = key.toLowerCase();
     if (taken.some(name => name.trim().toLowerCase() === lower)) {
-        return `"${key}" is already defined for this entity type.`;
+        return t('fieldAlreadyDefined', key);
     }
     return null;
 }
@@ -144,7 +144,7 @@ export function builtInKeyProblem(
         'customFields', 'filePath', 'sections', 'connections', 'entityRefs', 'locationHistory',
     ]);
     for (const name of builtIn) {
-        if (name.toLowerCase() === lower) return `"${key}" is a built-in property for this entity type.`;
+        if (name.toLowerCase() === lower) return t('fieldBuiltIn', key);
     }
     return null;
 }

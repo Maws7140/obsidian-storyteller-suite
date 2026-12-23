@@ -5,6 +5,7 @@ import { CharacterSheetGenerator, SheetData } from '../utils/CharacterSheetGener
 import { BUILT_IN_SHEET_TEMPLATES } from '../utils/CharacterSheetTemplates';
 import { sanitizeNode } from '../utils/HtmlSanitize';
 import { t } from '../i18n/strings';
+import { sheetTemplateText } from '../i18n/storedLabels';
 
 export class CharacterSheetPreviewModal extends Modal {
     private generator: CharacterSheetGenerator;
@@ -37,7 +38,7 @@ export class CharacterSheetPreviewModal extends Modal {
 
         const builtInGroup = select.createEl('optgroup', { attr: { label: t('builtIn') } });
         for (const tpl of BUILT_IN_SHEET_TEMPLATES) {
-            const opt = builtInGroup.createEl('option', { text: tpl.name, value: tpl.id });
+            const opt = builtInGroup.createEl('option', { text: sheetTemplateText(tpl).name, value: tpl.id });
             if (tpl.id === this.selectedTemplateId) opt.selected = true;
         }
 

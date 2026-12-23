@@ -79,7 +79,7 @@ export function dashPreview(doc: Document, dash: DashStyle): Element {
 }
 
 function dashName(dash: DashStyle): string {
-	return DASH_STYLES.find(d => d.id === dash)?.name ?? 'Solid';
+	return DASH_STYLES.find(d => d.id === dash)?.name ?? t('inkSolid');
 }
 
 export class StrokeStylePicker {

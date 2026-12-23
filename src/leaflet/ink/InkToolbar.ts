@@ -351,7 +351,7 @@ export class InkToolbar {
 	private renderBrushes(): void {
 		this.brushScroll.replaceChildren();
 		this.brushButtons = [];
-		this.brushScroll.appendChild(this.brushOption(null, 'None', 'No brush'));
+		this.brushScroll.appendChild(this.brushOption(null, t('iconNone'), t('inkNoBrush')));
 		const query = this.brushQuery;
 		if (query) {
 			const found = BRUSHES.filter(brush => matchesBrush(brush, query));

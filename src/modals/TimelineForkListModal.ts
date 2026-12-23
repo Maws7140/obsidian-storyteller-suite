@@ -8,10 +8,10 @@ import { t, tPlural } from '../i18n/strings';
 
 /** Reads better than the stored value, and keeps the badge text in one place. */
 const STATUS_LABELS: Record<TimelineFork['status'], string> = {
-    exploring: 'Exploring',
-    canon: 'Canon',
-    abandoned: 'Abandoned',
-    merged: 'Merged'
+    get exploring() { return t('forkExploring'); },
+    get canon() { return t('forkCanon'); },
+    get abandoned() { return t('forkAbandoned'); },
+    get merged() { return t('forkMerged'); }
 };
 
 /**
@@ -59,7 +59,7 @@ export class TimelineForkListModal extends ResponsiveModal {
         if (this.forks.length > 1) {
             this.createFooterButton(footerEl, t('timelineForkListModalCompareAll'), () => { void this.openOnTimeline('__compare__'); });
         }
-        this.createFooterButton(footerEl, 'Close', () => this.close());
+        this.createFooterButton(footerEl, t('uiClose'), () => this.close());
     }
 
     private renderForkList() {

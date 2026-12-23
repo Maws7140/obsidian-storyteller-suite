@@ -962,10 +962,10 @@ export class TemplateEditorModal extends ResponsiveModal {
         const footer = container.createDiv('storyteller-modal-footer template-editor-footer');
 
         footer.createDiv({ cls: 'storyteller-modal-button-spacer' });
-        this.createFooterButton(footer, 'Cancel', () => this.close());
+        this.createFooterButton(footer, t('uiCancel'), () => this.close());
 
         if (!this.template.isEditable) {
-            this.createFooterButton(footer, 'Duplicate', () => this.handleDuplicate(), { cta: true });
+            this.createFooterButton(footer, t('uiDuplicate'), () => this.handleDuplicate(), { cta: true });
         } else {
             this.createFooterButton(footer, t('templateEditorModalSaveTemplate'), () => this.handleSave(), { cta: true });
         }

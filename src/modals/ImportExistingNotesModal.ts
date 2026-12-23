@@ -193,7 +193,7 @@ export class ImportExistingNotesModal extends Modal {
     private describeSourceCount(): string {
         if (!this.sourceFolder) return t('importExistingNotesModalChooseASourceFolderTo');
         const withFrontmatter = this.sourceNotes.filter(file => this.frontmatterOf(file) !== null).length;
-        return `Found ${this.sourceNotes.length} markdown note(s), ${withFrontmatter} with frontmatter.`;
+        return t('importNotesFound', this.sourceNotes.length, withFrontmatter);
     }
 
     private scanSource(): TFile[] {

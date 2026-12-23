@@ -338,8 +338,8 @@ export class InkEditor {
 		this.stopPropagationOf(right);
 		const side = makeEl(doc, 'div', 'ink-side');
 		const tabs = makeEl(doc, 'div', 'ink-side-tabs', { role: 'tablist', 'aria-label': t('inkEditorMapInkPanels') });
-		const propertiesTab = this.tabButton('properties', 'Properties', 'sliders-horizontal');
-		const layersTab = this.tabButton('layers', 'Layers', 'layers');
+		const propertiesTab = this.tabButton('properties', t('inkTabProperties'), 'sliders-horizontal');
+		const layersTab = this.tabButton('layers', t('inkTabLayers'), 'layers');
 		const collapse = makeEl(doc, 'button', 'ink-side-collapse', { type: 'button' });
 		const collapseIcon = makeEl(doc, 'span', 'ink-icon');
 		collapse.appendChild(collapseIcon);

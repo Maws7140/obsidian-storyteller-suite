@@ -14,10 +14,10 @@ import { ResponsiveModal } from './ResponsiveModal';
 import { t, tPlural } from '../i18n/strings';
 
 const KIND_LABEL: Record<LorelogSyncItem['kind'], string> = {
-	character: 'Person',
-	location: 'Location',
-	group: 'Faction',
-	event: 'Event',
+	get character() { return t('lorelogPerson'); },
+	get location() { return t('entityLabelLocation'); },
+	get group() { return t('lorelogFaction'); },
+	get event() { return t('entityLabelEvent'); },
 };
 
 export class LorelogSyncModal extends ResponsiveModal {

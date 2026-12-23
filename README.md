@@ -232,16 +232,17 @@ the frontmatter keys, and the bulk variable importer.
 
 ## Translations
 
-The interface follows the language you pick in Obsidian's settings. Storyteller
+Choose the interface language in Storyteller Suite's own settings, on the Stories
+tab. It is separate from Obsidian's language and starts in English. Storyteller
 Suite ships these interface languages:
 
 | Code | Language | Interface strings |
 | --- | --- | --- |
-| `de` | German (Deutsch) | 652 / 5232 (12%) |
-| `en` | English | 5232 / 5232 (100%) |
-| `es` | Spanish (Español) | 605 / 5232 (12%) |
-| `fr` | French (Français) | 608 / 5232 (12%) |
-| `zh` | Chinese (中文) | 5232 / 5232 (100%) |
+| `de` | German (Deutsch) | 652 / 5538 (12%) |
+| `en` | English | 5538 / 5538 (100%) |
+| `es` | Spanish (Español) | 605 / 5538 (11%) |
+| `fr` | French (Français) | 608 / 5538 (11%) |
+| `zh` | Chinese (中文) | 5538 / 5538 (100%) |
 
 An incomplete language falls back to English for the strings it does not have
 yet, so a partly translated interface is safe to use. Run `npm run i18n:report`

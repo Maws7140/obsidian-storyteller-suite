@@ -204,7 +204,7 @@ export class SceneGraphView extends ItemView {
                             id: `${srcId}->fail-${fId}`,
                             source: srcId,
                             target: fId,
-                            label: 'Fail',
+                            label: t('sceneGraphFail'),
                             hasCondition: true,
                         }
                     });

@@ -61,6 +61,11 @@ export function setLocale(lang: string) {
   }
 }
 
+/** The interface language in use. */
+export function getLocale(): Lang {
+  return current;
+}
+
 /**
  * Get list of available languages (languages that have translation files)
  */

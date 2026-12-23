@@ -29,12 +29,12 @@ import { t } from '../i18n/strings';
 export const VIEW_TYPE_LORE_DASHBOARD = 'storyteller-lore-dashboard';
 
 const TENSION_LABEL: Record<TensionGroup, string> = {
-	latent: 'Latent',
-	open: 'Open',
-	seasonal: 'Seasonal',
-	cyclic: 'Cyclic',
-	resolved: 'Resolved',
-	unstated: 'No state',
+	get latent() { return t('tensionLatent'); },
+	get open() { return t('tensionOpen'); },
+	get seasonal() { return t('tensionSeasonal'); },
+	get cyclic() { return t('tensionCyclic'); },
+	get resolved() { return t('tensionResolved'); },
+	get unstated() { return t('tensionNoState'); },
 };
 
 const ELEMENT_KIND: Record<string, LoreEntityRef['kind'] | undefined> = {
@@ -149,11 +149,11 @@ export class LoreDashboardView extends ItemView {
 			cell.createDiv({ text: String(value), cls: 'storyteller-lore-stat-value' });
 			cell.createDiv({ text: label, cls: 'storyteller-lore-stat-label' });
 		};
-		stat('Cycles', c.cycles);
-		stat('Builds', c.builds);
-		stat('Facts', c.facts);
-		stat('Provisional', c.provisional);
-		stat('Retracted', c.retracted);
+		stat(t('loreCycles'), c.cycles);
+		stat(t('loreBuilds'), c.builds);
+		stat(t('loreFacts'), c.facts);
+		stat(t('loreProvisional'), c.provisional);
+		stat(t('loreRetracted'), c.retracted);
 		stat(t('loreDashboardViewOpenQuestions'), state.summary.openQuestions.length);
 		stat(t('loreDashboardViewOpenNeeds'), state.summary.openNeeds.length);
 	}
@@ -181,7 +181,7 @@ export class LoreDashboardView extends ItemView {
 	}
 
 	private renderTensions(root: HTMLElement, state: WorldLogState): void {
-		const body = this.section(root, 'Tensions');
+		const body = this.section(root, t('loreTensions'));
 		const groups = TENSION_GROUPS.filter((group) => state.summary.tensions[group].length > 0);
 		if (groups.length === 0) {
 			body.createEl('p', { text: t('loreDashboardViewNoTensionsYet'), cls: 'storyteller-lore-muted' });
@@ -224,7 +224,7 @@ export class LoreDashboardView extends ItemView {
 	}
 
 	private renderRetractions(root: HTMLElement, state: WorldLogState): void {
-		const body = this.section(root, 'Retractions');
+		const body = this.section(root, t('loreRetractions'));
 		if (state.summary.retractions.length === 0) {
 			body.createEl('p', { text: t('loreDashboardViewNothingRetracted'), cls: 'storyteller-lore-muted' });
 			return;
@@ -238,7 +238,7 @@ export class LoreDashboardView extends ItemView {
 	}
 
 	private renderElements(root: HTMLElement, state: WorldLogState): void {
-		const body = this.section(root, 'Elements');
+		const body = this.section(root, t('loreElements'));
 		const elements = state.summary.elements.slice(0, 40);
 		if (elements.length === 0) {
 			body.createEl('p', { text: t('loreDashboardViewNoTaggedElementsYet'), cls: 'storyteller-lore-muted' });

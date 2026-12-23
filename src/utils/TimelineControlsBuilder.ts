@@ -830,7 +830,7 @@ export class TimelineControlsBuilder {
                     syncBadge();
                     this.callbacks.onStateChange();
                 }));
-            check('Scenes', extras.getShowScenes(), () => extras.setShowScenes(!extras.getShowScenes()));
+            check(t('timelineMenuScenes'), extras.getShowScenes(), () => extras.setShowScenes(!extras.getShowScenes()));
             // Choices a campaign passed over, from Campaign mode's scene events.
             check(t('timelineControlsBuilderPathsNotTaken'), extras.getShowPathsNotTaken(), () => extras.setShowPathsNotTaken(!extras.getShowPathsNotTaken()));
             check(t('timelineControlsBuilderVaultNotes'), extras.getShowWatchedNotes(), () => extras.setShowWatchedNotes(!extras.getShowWatchedNotes()));

@@ -39,9 +39,9 @@ interface LegendEntry {
 }
 
 const SECTION_TITLES: Record<Section, string> = {
-	symbols: 'Symbols',
-	lines: 'Lines',
-	areas: 'Areas',
+	get symbols() { return t('inkLegendSymbols'); },
+	get lines() { return t('inkLegendLines'); },
+	get areas() { return t('inkLegendAreas'); },
 };
 
 const DEFAULT_STROKE = '#2b2b2b';

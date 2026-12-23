@@ -247,18 +247,18 @@ export class TimelineView extends ItemView {
 
     /** The story's look, beside the other controls for how it is drawn. */
     private buildThemeField(container: HTMLElement): void {
-        const field = this.labelledField(container, 'Theme');
+        const field = this.labelledField(container, t('timelineFieldTheme'));
         this.controlsBuilder.createThemeDropdown(field);
     }
 
     private buildGroupingField(container: HTMLElement): void {
-        const field = this.labelledField(container, 'Group');
+        const field = this.labelledField(container, t('timelineFieldGroup'));
         this.controlsBuilder.createGroupingDropdown(field);
     }
 
     /** Icons: off, icons, or icons and cover image strips. */
     private buildIconsField(container: HTMLElement): void {
-        const field = this.labelledField(container, 'Icons');
+        const field = this.labelledField(container, t('timelineFieldIcons'));
         this.controlsBuilder.createIconsDropdown(field);
     }
 
@@ -273,7 +273,7 @@ export class TimelineView extends ItemView {
         const tracks = this.plugin.getTimelineTracks();
         const visibleTracks = TimelineTrackManager.getVisibleTracks(tracks);
 
-        const field = this.labelledField(container, 'Track');
+        const field = this.labelledField(container, t('timelineFieldTrack'));
         const dropdown = new DropdownComponent(field);
         dropdown.addOption('', visibleTracks.length ? t('timelineViewAllEvents') : t('timelineViewNoTracksYet'));
         visibleTracks.forEach(track => { dropdown.addOption(track.id, track.name); });
@@ -301,7 +301,7 @@ export class TimelineView extends ItemView {
         const forks = this.plugin.getTimelineForks();
         if (!forks.length) return;
 
-        const field = this.labelledField(container, 'Branch');
+        const field = this.labelledField(container, t('timelineFieldBranch'));
         const dropdown = new DropdownComponent(field);
         dropdown.addOption('main', t('timelineViewMainTimeline'));
         dropdown.addOption('__compare__', t('timelineViewCompareBranches'));

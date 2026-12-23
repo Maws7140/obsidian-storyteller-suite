@@ -42,9 +42,9 @@ export class ConflictListModal extends Modal {
         const minorCount = this.conflicts.filter(c => c.severity === 'minor').length;
 
         const statsGrid = statsDiv.createDiv({ cls: 'storyteller-conflict-stats-grid' });
-        this.renderStat(statsGrid, criticalCount, 'Critical', 'critical');
-        this.renderStat(statsGrid, moderateCount, 'Moderate', 'moderate');
-        this.renderStat(statsGrid, minorCount, 'Minor', 'minor');
+        this.renderStat(statsGrid, criticalCount, t('conflictStatCritical'), 'critical');
+        this.renderStat(statsGrid, moderateCount, t('conflictStatModerate'), 'moderate');
+        this.renderStat(statsGrid, minorCount, t('conflictStatMinor'), 'minor');
 
         // Toolbar
         const toolbarDiv = contentEl.createDiv('storyteller-conflict-toolbar');

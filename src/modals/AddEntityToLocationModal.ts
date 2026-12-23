@@ -20,6 +20,7 @@ import type {
 import { LocationService } from '../services/LocationService';
 import { getTrackedItemOwner, isSameName, getOwners } from '../utils/ItemOwnership';
 import { t } from '../i18n/strings';
+import { relationLabel } from '../i18n/storedLabels';
 
 // Union type for all loadable entities
 type LoadableEntity = Character | Event | PlotItem | Culture | Economy | MagicSystem | Group | Scene | Reference;
@@ -73,7 +74,7 @@ export class AddEntityToLocationModal extends Modal {
 
         const relationships = this.getRelationshipsForType(this.entityType);
         relationships.forEach(rel => {
-            this.relSelect!.createEl('option', { value: rel, text: rel });
+            this.relSelect!.createEl('option', { value: rel, text: relationLabel(rel) });
         });
 
         const actionContainer = contentEl.createDiv('storyteller-add-entity-actions');
@@ -197,7 +198,7 @@ export class AddEntityToLocationModal extends Modal {
         const item = entity as PlotItem;
         const details: string[] = [];
         const owners = getOwners(item);
-        if (owners.length > 0) details.push(`Owner: ${owners.join(', ')}`);
+        if (owners.length > 0) details.push(t('entityOwner', owners.join(', ')));
         const trackedOwner = this.itemOwnerByName.get(this.normalizeName(item.name));
         if (trackedOwner && !owners.some(owner => isSameName(trackedOwner, owner))) {
             details.push(t('addEntityToLocationModalCarriedBy', trackedOwner));
@@ -235,17 +236,17 @@ export class AddEntityToLocationModal extends Modal {
 
     private getEntityTypeLabel(): string {
         const labels: Record<string, string> = {
-            character: 'Character',
-            event: 'Event',
-            item: 'Item',
-            culture: 'Culture',
-            economy: 'Economy',
+            character: t('entityLabelCharacter'),
+            event: t('entityLabelEvent'),
+            item: t('entityLabelItem'),
+            culture: t('entityLabelCulture'),
+            economy: t('entityLabelEconomy'),
             magicsystem: t('magicSystem'),
-            group: 'Group',
-            scene: 'Scene',
-            reference: 'Reference'
+            group: t('entityLabelGroup'),
+            scene: t('entityLabelScene'),
+            reference: t('entityLabelReference')
         };
-        return labels[this.normalizeEntityType(this.entityType)] || 'Entity';
+        return labels[this.normalizeEntityType(this.entityType)] || t('entityLabelEntity');
     }
 
     private getDefaultRelationship(): string {

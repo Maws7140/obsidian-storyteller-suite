@@ -36,6 +36,7 @@ import {
 import type { GraphColorContext, GraphDisplayOptions, GraphEntityFields, GraphLayoutName, GraphLegendEntry } from '../utils/GraphAppearance';
 import type { CytoscapeElement } from '../utils/GraphUtils';
 import { t } from '../i18n/strings';
+import { graphEdgeLabel } from '../i18n/storedLabels';
 
 /** Display options whose change means the elements themselves must be rebuilt. */
 const DATA_OPTIONS: Array<keyof GraphDisplayOptions> = ['showImages', 'showEnded', 'showImplied', 'showMembership', 'showIsolated'];
@@ -764,7 +765,7 @@ export class NetworkGraphRenderer {
                     'target-arrow-shape': 'triangle',
                     'curve-style': 'bezier',
                     'arrow-scale': 1.2,
-                    'label': d.showEdgeLabels ? 'data(label)' : '',
+                    'label': d.showEdgeLabels ? (edge: EdgeSingular) => graphEdgeLabel((edge.data('label') as string | undefined) ?? '') : '',
                     'font-size': '11px',
                     'text-rotation': 'autorotate',
                     'text-margin-y': -10,
@@ -836,7 +837,7 @@ export class NetworkGraphRenderer {
                 style: {
                     'width': edgeWidth + 1,
                     'z-index': 999,
-                    'label': 'data(label)',
+                    'label': (edge: EdgeSingular) => graphEdgeLabel((edge.data('label') as string | undefined) ?? ''),
                     'text-background-opacity': Math.min(1, surfaceOpacity + 0.1)
                 }
             },
@@ -1017,7 +1018,7 @@ export class NetworkGraphRenderer {
         this.setParsedHtml(this.infoPanelEl, `
             <div style="text-align: center; padding: 12px 8px; color: var(--text-muted);">
                 <div style="font-size: 18px; opacity: 0.5;">🎯</div>
-                <div style="font-size: 9px; margin-top: 4px;">Hover node</div>
+                <div style="font-size: 9px; margin-top: 4px;">${t('graphHoverNode')}</div>
             </div>
         `);
 
@@ -1037,20 +1038,20 @@ export class NetworkGraphRenderer {
         const degree = node.degree(false); // false = count each edge once (undirected)
         
         // Determine importance level
-        let importanceLevel = 'Minor';
+        let importanceLevel = t('graphImportanceMinor');
         let importanceColor = 'var(--text-muted)';
         let importanceIcon = '○';
         
         if (degree > 10) {
-            importanceLevel = 'Hub';
+            importanceLevel = t('graphImportanceHub');
             importanceColor = '#FFD700';
             importanceIcon = '★★★';
         } else if (degree > 5) {
-            importanceLevel = 'Major';
+            importanceLevel = t('graphImportanceMajor');
             importanceColor = 'var(--text-success)';
             importanceIcon = '★★';
         } else if (degree > 2) {
-            importanceLevel = 'Moderate';
+            importanceLevel = t('graphImportanceModerate');
             importanceColor = 'var(--text-accent)';
             importanceIcon = '★';
         }
@@ -1078,7 +1079,7 @@ export class NetworkGraphRenderer {
                     <div style="font-size: 9px; font-weight: 600; color: var(--text-normal); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${label}</div>
                     <div style="font-size: 8px; color: ${importanceColor}; margin-bottom: 4px;">${importanceIcon}</div>
                     <div style="font-size: 11px; font-weight: 700; color: ${importanceColor};">${degree}</div>
-                    <button style="position: absolute; top: 4px; right: 4px; background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 12px; padding: 2px; line-height: 1;" title="Expand">⤢</button>
+                    <button style="position: absolute; top: 4px; right: 4px; background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 12px; padding: 2px; line-height: 1;" title="${t('graphExpand')}">⤢</button>
                 </div>
             `;
             
@@ -1107,7 +1108,7 @@ export class NetworkGraphRenderer {
         // Header with gradient background
         content = `
             <div style="background: linear-gradient(135deg, var(--background-secondary-alt) 0%, var(--background-secondary) 100%); padding: 8px 12px; border-radius: 12px 12px 0 0; border-bottom: 2px solid var(--background-modifier-border); position: relative;">
-                <button style="position: absolute; top: 8px; right: 8px; background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 14px; padding: 2px; line-height: 1;" title="Collapse">⤡</button>
+                <button style="position: absolute; top: 8px; right: 8px; background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 14px; padding: 2px; line-height: 1;" title="${t('graphCollapse')}">⤡</button>
                 <div style="display: flex; align-items: flex-start; gap: 8px; padding-right: 24px;">
                     <span style="font-size: 20px; line-height: 1;">${icon}</span>
                     <div style="flex: 1; min-width: 0;">
@@ -1130,7 +1131,7 @@ export class NetworkGraphRenderer {
         content += `
             <div style="margin-bottom: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                    <span style="font-size: 11px; font-weight: 600; color: var(--text-normal);">Connections</span>
+                    <span style="font-size: 11px; font-weight: 600; color: var(--text-normal);">${t('graphConnections')}</span>
                     <span style="font-size: 13px; font-weight: 700; color: ${importanceColor};">${degree}</span>
                 </div>
                 <div style="height: 4px; background: var(--background-modifier-border); border-radius: 2px; overflow: hidden;">
@@ -1160,7 +1161,7 @@ export class NetworkGraphRenderer {
             // Entity type breakdown with visual cards
             content += `
                 <div style="margin-bottom: 8px;">
-                    <div style="font-size: 11px; font-weight: 600; color: var(--text-normal); margin-bottom: 6px;">Connected To</div>
+                    <div style="font-size: 11px; font-weight: 600; color: var(--text-normal); margin-bottom: 6px;">${t('graphConnectedTo')}</div>
                     <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;">
             `;
             
@@ -1197,7 +1198,7 @@ export class NetworkGraphRenderer {
             if (topRelationships.length > 0) {
                 content += `
                     <div style="margin-bottom: 8px;">
-                        <div style="font-size: 11px; font-weight: 600; color: var(--text-normal); margin-bottom: 4px;">Top Relationships</div>
+                        <div style="font-size: 11px; font-weight: 600; color: var(--text-normal); margin-bottom: 4px;">${t('graphTopRelationships')}</div>
                 `;
                 
                 topRelationships.forEach(([relType, count]) => {
@@ -1237,13 +1238,13 @@ export class NetworkGraphRenderer {
             <div style="background: var(--background-primary); padding: 6px 12px; border-radius: 0 0 12px 12px; border-top: 1px solid var(--background-modifier-border);">
                 <div style="display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 9px; color: var(--text-muted);">
                     <div style="display: flex; align-items: center; gap: 3px;">
-                        <span style="font-weight: 600; color: var(--text-accent);">Click</span>
-                        <span>to open</span>
+                        <span style="font-weight: 600; color: var(--text-accent);">${t('graphClick')}</span>
+                        <span>${t('graphToOpen')}</span>
                     </div>
                     <span style="color: var(--background-modifier-border);">•</span>
                     <div style="display: flex; align-items: center; gap: 3px;">
-                        <span style="font-weight: 600; color: var(--text-accent);">Right-click</span>
-                        <span>to pin</span>
+                        <span style="font-weight: 600; color: var(--text-accent);">${t('graphRightClick')}</span>
+                        <span>${t('graphToPin')}</span>
                     </div>
                 </div>
             </div>
@@ -1377,9 +1378,9 @@ export class NetworkGraphRenderer {
             const color = this.display.colorMode === 'type' ? GRAPH_DECEASED_COLOR : 'transparent';
             this.renderLegendSection(body, '', [{ key: 'deceased', label: t('networkGraphRendererDeceasedFadedDashed'), color, count: legend.deceased }], 'swatch');
         }
-        if (legend.shapes.length) this.renderLegendSection(body, 'Shape: entity type', legend.shapes, 'shape');
-        if (legend.relationships.length) this.renderLegendSection(body, 'Relationships', legend.relationships, 'line');
-        if (legend.lines.length) this.renderLegendSection(body, 'Lines', legend.lines, 'line');
+        if (legend.shapes.length) this.renderLegendSection(body, t('graphLegendShape'), legend.shapes, 'shape');
+        if (legend.relationships.length) this.renderLegendSection(body, t('graphLegendRelationships'), legend.relationships, 'line');
+        if (legend.lines.length) this.renderLegendSection(body, t('graphLegendLines'), legend.lines, 'line');
         if (this.display.sizeByConnections) {
             body.createDiv({ cls: 'storyteller-network-legend-note', text: t('networkGraphRendererBiggerNodesHaveMoreConnections') });
         }
@@ -1577,10 +1578,10 @@ export class NetworkGraphRenderer {
         this.setParsedHtml(emptyState, `
             <div style="text-align: center; padding: 3rem;">
                 <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;">📊</div>
-                <div style="font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem;">No entities to display</div>
-                <div style="margin-bottom: 1rem;">Create characters, locations, events, or items to see them in the network graph.</div>
+                <div style="font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem;">${t('graphNoEntities')}</div>
+                <div style="margin-bottom: 1rem;">${t('graphNoEntitiesHint')}</div>
                 <div style="font-size: 0.9rem; color: var(--text-faint);">
-                    Add relationships between entities to see connections visualized here.
+                    ${t('graphNoEntitiesLinks')}
                 </div>
             </div>
         `);
