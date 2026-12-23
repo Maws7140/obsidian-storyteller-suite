@@ -140,8 +140,14 @@ export class TimelineCalendarPanel {
     private renderHeader(cal: CalendarSystem, grid: CalendarMonthGrid, eventCount: number): void {
         const header = this.el.createDiv('storyteller-timeline-calendar-header');
         const title = header.createDiv('storyteller-timeline-calendar-title');
-        title.createSpan({ cls: 'storyteller-timeline-calendar-title-month', text: grid.monthName });
-        title.createSpan({ cls: 'storyteller-timeline-calendar-title-year', text: displayYear(cal, grid.ref.year) });
+        const year = displayYear(cal, grid.ref.year);
+        if (grid.title === `${grid.monthName} ${year}`) {
+            title.createSpan({ cls: 'storyteller-timeline-calendar-title-month', text: grid.monthName });
+            title.createSpan({ cls: 'storyteller-timeline-calendar-title-year', text: year });
+        } else {
+            // The interface language does not write the month first, so the two cannot be styled apart.
+            title.createSpan({ cls: 'storyteller-timeline-calendar-title-month', text: grid.title });
+        }
         title.createSpan({
             cls: 'storyteller-timeline-calendar-title-count',
             text: eventCount === 1 ? t('timelineCalendarPanel1Event') : t('timelineCalendarPanel0Events', eventCount)
