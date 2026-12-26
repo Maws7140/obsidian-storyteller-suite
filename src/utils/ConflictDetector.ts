@@ -146,6 +146,57 @@ function createDateCache(referenceDate?: Date) {
     return { parse, span };
 }
 
+/** The name to look for in prose: a wikilink's target without its folder, or the plain text. */
+function plainCharacterName(value: string): string {
+    const trimmed = String(value ?? '').trim();
+    const target = trimmed.match(/^\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]$/)?.[1] ?? trimmed;
+    return (target.split('/').pop() ?? target).trim();
+}
+
+/** Whether the text says the named character died, rather than only mentioning a death. */
+function textRecordsDeathOf(text: string, name: string, isFirstName: boolean): boolean {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Links in prose read as their name: "[[Mira Vale]] dies", "[[Mira Vale|Mira]] dies".
+    const plain = text
+        .replace(/\[\[(?:[^\]|]*\|)?([^\]|]+)\]\]/g, '$1')
+        .replace(/\u2019/g, "'");
+    const start = '(?:^|[^\\p{L}\\p{N}])';
+    const end = '(?![\\p{L}\\p{N}])';
+    // Rejects "death of Mira's brother", and "death of Mira Stone" when only the first name matches.
+    const victim = `${escaped}${end}(?!'s)${isFirstName ? '(?!\\s+\\p{Lu})' : ''}`;
+    // A first name is matched with its capitals, so a name that is also a word stays a name.
+    const flags = isFirstName ? 'u' : 'iu';
+    return [
+        `${start}${escaped}\\s+(?:[Hh]as\\s+|[Hh]ad\\s+)?(?:[Dd]ies|[Dd]ied)${end}`,
+        `${start}${escaped}\\s+(?:[Ii]s|[Ww]as|[Gg]ets|[Gg]ot|(?:[Hh]as|[Hh]ad)\\s+been)\\s+(?:[Kk]illed|[Mm]urdered|[Ee]xecuted|[Ss]lain)${end}`,
+        `${start}${escaped}'s?\\s+[Dd]eath${end}`,
+        `${start}[Dd]eath\\s+[Oo]f\\s+${victim}`,
+        `${start}(?:[Kk]ills|[Kk]illed|[Mm]urders|[Mm]urdered)\\s+${victim}`,
+    ].some(pattern => new RegExp(pattern, flags).test(plain));
+}
+
+/**
+ * Whether an event records this character's own death. Everyone listed on an event is only
+ * known to be there, so the title or description has to name who died. A death tag names
+ * nobody, so it counts only when the event has a single character.
+ */
+function recordsDeathOf(event: Event, character: string): boolean {
+    const name = plainCharacterName(character);
+    if (!name) return false;
+
+    const characters = event.characters ?? [];
+    if (characters.length === 1 && event.tags?.some(tag => /^#?death$/i.test(tag.trim()))) return true;
+
+    const texts = [event.name, event.description ?? ''];
+    if (texts.some(text => textRecordsDeathOf(text, name, false))) return true;
+
+    // Prose often uses the first name alone. Skip it when two characters here share it.
+    const firstName = name.split(/\s+/)[0] ?? '';
+    if (firstName === name || firstName.length < 2) return false;
+    const shared = characters.filter(other => plainCharacterName(other).split(/\s+/)[0] === firstName).length > 1;
+    return !shared && texts.some(text => textRecordsDeathOf(text, firstName, true));
+}
+
 /**
  * Conflict types
  */
@@ -366,7 +417,7 @@ export class ConflictDetector {
 
     /**
      * Detect characters appearing alive after death events
-     * Looks for events tagged with death-related keywords and checks if character appears in later events
+     * Only a character the event says died counts. Being present at someone else's death does not.
      */
     static detectDeathConflicts(events: Event[], referenceDate?: Date): DetectedConflict[] {
         const conflicts: DetectedConflict[] = [];
@@ -378,17 +429,12 @@ export class ConflictDetector {
         events.forEach(event => {
             if (!event.characters || !event.dateTime) return;
 
-            // Check if this is a death event
-            const isDeath = event.name.toLowerCase().includes('death') ||
-                          event.description?.toLowerCase().includes('dies') ||
-                          event.description?.toLowerCase().includes('died') ||
-                          event.description?.toLowerCase().includes('killed') ||
-                          event.tags?.some(tag => tag.toLowerCase().includes('death'));
+            const dead = event.characters.filter(char => recordsDeathOf(event, char));
 
-            if (isDeath) {
+            if (dead.length > 0) {
                 const parsed = parse(event.dateTime);
                 if (parsed.start) {
-                    event.characters.forEach(char => {
+                    dead.forEach(char => {
                         const existing = characterDeaths.get(char);
                         // Store earliest death for each character
                         if (!existing || parsed.start! < existing.date) {

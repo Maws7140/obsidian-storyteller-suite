@@ -4,6 +4,7 @@
 
 - Fix groups copying into the active story and reappearing after deletion on startup (#153). Group notes now drive the list for each story. Existing duplicate notes stay on disk. A note with an old story ID is shown under its folder's story only when there is no ambiguity. Settings-only records are retained in `groupRecovery` in the plugin's `data.json` for manual recovery; they are not turned back into notes automatically.
 
+- Stop timeline conflicts reporting living characters as dead (#155). A character now counts as dead only when an event's title or description says that character died, or when an event tagged `death` has a single character. Run *Detect timeline conflicts* again to clear old results.
 - Keep the dashboard search query, focus and caret when a note edit refreshes the desktop view.
 - Keep plugin settings reachable if startup fails on mobile.
 - Interpret short negative years such as `-335-01-02` as historical BCE dates, while preserving expanded ISO years written by timeline editing.
