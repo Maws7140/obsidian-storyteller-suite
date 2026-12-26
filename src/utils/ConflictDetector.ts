@@ -38,6 +38,10 @@ function conflictText(key: ConflictTextKey, ...args: (string | number)[]): Confl
     return { key, args };
 }
 
+function isConflictArg(value: unknown): value is string | number {
+    return typeof value === 'string' || typeof value === 'number';
+}
+
 /** Saved conflicts come from disk, so check the key and values before using them. */
 function readConflictText(value: unknown): ConflictText | null {
     if (!value || typeof value !== 'object') return null;
@@ -45,8 +49,8 @@ function readConflictText(value: unknown): ConflictText | null {
     const known = CONFLICT_TEXT_KEYS.find(candidate => candidate === key);
     if (!known || !Array.isArray(args)) return null;
     const values: unknown[] = args;
-    if (!values.every(arg => typeof arg === 'string' || typeof arg === 'number')) return null;
-    return { key: known, args: values as (string | number)[] };
+    if (!values.every(isConflictArg)) return null;
+    return { key: known, args: values };
 }
 
 /** The English sentence, for saved data and the exported report. */
