@@ -76,7 +76,7 @@ describe('in-app guides', () => {
             setLocale('zh');
             const zh = build('2.0.2');
             expect(zh.sections).toHaveLength(en.sections.length);
-            expect(zh.introHtml).toContain('2.0.2');
+            expect(zh.title + zh.introHtml).toContain('2.0.2');
             zh.sections.forEach((section, i) => {
                 const source = en.sections[i];
                 expect(section.title).toMatch(/[\u4e00-\u9fff]/);

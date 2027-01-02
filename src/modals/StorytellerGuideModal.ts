@@ -31,7 +31,7 @@ export class StorytellerGuideModal extends Modal {
         this.titleEl.setText(guide.title);
         renderGuideDocument(contentEl, guide, {
             collapsible: true,
-            openFirstCount: this.mode === 'whats-new' ? 2 : 1,
+            openFirstCount: 1,
             hideTitle: true,
         });
 

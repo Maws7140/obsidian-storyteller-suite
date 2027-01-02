@@ -181,10 +181,24 @@ function whatsNewEnglish(version: string): StorytellerGuideDocument {
     return {
         title: `What is new in ${version}`,
         introHtml: `
-            <p><strong>Storyteller Suite ${version}</strong> is the biggest update yet. The timeline is rebuilt from the ground up, you can design your own calendars, maps get a drawing layer, campaigns run from your story's map, and every entity modal can be shaped around the fields you actually use.</p>
-            <p>Your notes are not rewritten when you update.</p>
+            <p>Happy new year! New year, new me. This is our biggest update yet. Well, technically that was 2.0.0, but here we are lol.</p>
+            <p>This year will probably be more about tightening up what's already in the plugin: more flexibility in what your story folders look like, features getting easier to use, etc.</p>
+            <p>Erm, anyway, here's the rest of the highlights.</p>
         `,
         sections: [
+            {
+                title: 'Fixed in 2.0.2',
+                bodyHtml: `
+                    <ul>
+                        <li>Groups stay in their own story now. They were copying into whichever story you had open and coming back after you deleted them. If you ended up with duplicate notes, they're still in your vault, so delete the ones you don't want.</li>
+                        <li>Timeline conflicts should stop calling living characters dead. Run <em>Detect timeline conflicts</em> again to clear the old results.</li>
+                        <li>On desktop, the dashboard doesn't lose your search when a note changes.</li>
+                        <li>You can still get into the plugin's settings on mobile if it has trouble starting.</li>
+                        <li>Short BCE dates work, so <code>-335-01-02</code> is read as 335 BCE.</li>
+                        <li>The plugin's buttons, menus and settings are now fully translated into Chinese, German, Spanish and French. If something reads weird, let me know.</li>
+                    </ul>
+                `
+            },
             {
                 title: 'Coming from 1.8',
                 bodyHtml: `
