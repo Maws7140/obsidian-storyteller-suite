@@ -11,12 +11,13 @@ import { LORELOG_NAME, createLoreEntity, saveLoreEntityDescription } from '../lo
 import type { LoreEntityRef } from '../lore/WorldLog';
 import type { LorelogSyncItem, LorelogSyncPlan } from '../lore/lorelog';
 import { ResponsiveModal } from './ResponsiveModal';
+import { t, tPlural } from '../i18n/strings';
 
 const KIND_LABEL: Record<LorelogSyncItem['kind'], string> = {
-	character: 'Person',
-	location: 'Location',
-	group: 'Faction',
-	event: 'Event',
+	get character() { return t('lorelogPerson'); },
+	get location() { return t('entityLabelLocation'); },
+	get group() { return t('lorelogFaction'); },
+	get event() { return t('entityLabelEvent'); },
 };
 
 export class LorelogSyncModal extends ResponsiveModal {
@@ -46,27 +47,27 @@ export class LorelogSyncModal extends ResponsiveModal {
 	private render(): void {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h2', { text: `Apply ${LORELOG_NAME} ripples to entities` });
+		contentEl.createEl('h2', { text: t('lorelogSyncModalApply0RipplesToEntities', LORELOG_NAME) });
 		const { plan } = this;
 		if (plan.updates.length === 0 && plan.creates.length === 0) {
 			contentEl.createEl('p', {
 				text: plan.alreadyRecorded > 0
-					? 'Every ripple is already recorded on its entity.'
-					: 'No ripples match an entity or a new entity type in this log.',
+					? t('lorelogSyncModalEveryRippleIsAlreadyRecorded')
+					: t('lorelogSyncModalNoRipplesMatchAnEntity'),
 			});
 			return;
 		}
 		contentEl.createEl('p', {
-			text: `Each ripple is added as a dated bullet under a ${LORELOG_NAME} changes heading. Nothing is removed.`,
+			text: t('lorelogSyncModalEachRippleIsAddedAs', LORELOG_NAME),
 			cls: 'setting-item-description',
 		});
 
 		if (plan.updates.length > 0) {
-			contentEl.createEl('h3', { text: 'Existing entities' });
+			contentEl.createEl('h3', { text: t('lorelogSyncModalExistingEntities') });
 			for (const item of plan.updates) this.renderItem(item, 'update');
 		}
 		if (plan.creates.length > 0) {
-			contentEl.createEl('h3', { text: 'New entities (not selected)' });
+			contentEl.createEl('h3', { text: t('lorelogSyncModalNewEntitiesNotSelected') });
 			for (const item of plan.creates) this.renderItem(item, 'create');
 		}
 
@@ -74,13 +75,13 @@ export class LorelogSyncModal extends ResponsiveModal {
 			.addButton((button) => {
 				this.applyButton = button;
 				button
-					.setButtonText('Apply selected')
+					.setButtonText(t('lorelogSyncModalApplySelected'))
 					.setCta()
 					.setDisabled(this.applying)
 					.onClick(() => { void this.apply(); });
 			})
 			.addButton((button) => button
-				.setButtonText('Cancel')
+				.setButtonText(t('cancel'))
 				.onClick(() => this.close()));
 	}
 
@@ -125,7 +126,9 @@ export class LorelogSyncModal extends ResponsiveModal {
 				failed++;
 			}
 		}
-		new Notice(`Updated ${written} ${written === 1 ? 'entity' : 'entities'}.${failed > 0 ? ` ${failed} failed; see the console.` : ''}`);
+		new Notice(failed > 0
+			? tPlural('lorelogUpdatedOneFailed', 'lorelogUpdatedOtherFailed', written, failed)
+			: tPlural('lorelogUpdatedOne', 'lorelogUpdatedOther', written));
 		this.onApplied();
 		this.close();
 	}

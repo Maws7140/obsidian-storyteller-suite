@@ -5,10 +5,20 @@
  * each view maintains its own preferences independently.
  */
 
+import { enumLabel } from '../i18n/enumLabels';
 import { App, TFile, Notice, setIcon } from 'obsidian';
 import StorytellerSuitePlugin from '../main';
 import { Scene, Chapter } from '../types';
 import { scenePreview } from '../utils/ScenePreview';
+import { t, tPlural } from '../i18n/strings';
+
+/** Column heading on the board. The group key itself stays in English because drops write it to the note. */
+function kanbanGroupTitle(groupBy: string, key: string): string {
+    if (groupBy === 'status') return key === '(none)' ? t('kanbanNoStatus') : enumLabel('sceneStatus', key);
+    if (key === '(unassigned)') return t('kanbanUnassigned');
+    if (key === '(no POV)') return t('kanbanNoPov');
+    return key;
+}
 
 export type KanbanGroupBy = 'status' | 'chapter' | 'pov';
 export type WritingPanelMode = 'board' | 'arc' | 'heatmap' | 'holes';
@@ -45,12 +55,12 @@ export class WritingViewRenderers {
             (sc.povCharacter || '').toLowerCase().includes(filter);
 
         const controls = container.createDiv('storyteller-kanban-controls');
-        controls.createSpan({ text: 'Group by:', cls: 'storyteller-kanban-label' });
+        controls.createSpan({ text: t('writingViewRenderersGroupBy'), cls: 'storyteller-kanban-label' });
 
         const groupByOptions: Array<{ id: KanbanGroupBy; label: string }> = [
-            { id: 'status',  label: 'Status'  },
-            { id: 'chapter', label: 'Chapter' },
-            { id: 'pov',     label: 'POV'     },
+            { id: 'status',  label: t('status')  },
+            { id: 'chapter', label: t('chapter') },
+            { id: 'pov',     label: t('writingViewRenderersPov')     },
         ];
 
         let boardEl: HTMLElement | null = null;
@@ -127,19 +137,19 @@ export class WritingViewRenderers {
             }
 
             const hdr = col.createDiv('storyteller-kanban-col-header');
-            hdr.createSpan({ text: groupName, cls: 'storyteller-kanban-col-title' });
+            hdr.createSpan({ text: kanbanGroupTitle(groupBy, groupName), cls: 'storyteller-kanban-col-title' });
             hdr.createSpan({ text: String(groupScenes.length), cls: 'storyteller-kanban-col-count' });
 
             if (groupBy === 'chapter' && chapterByName.has(groupName)) {
                 const ch = chapterByName.get(groupName)!;
                 const editBtn = hdr.createEl('button', { cls: 'storyteller-kanban-col-edit-btn' });
                 setIcon(editBtn, 'pencil');
-                editBtn.title = `Edit chapter "${groupName}"`;
+                editBtn.title = t('writingViewRenderersEditChapter0', groupName);
                 editBtn.onclick = () => {
                     void import('../modals/ChapterModal').then(({ ChapterModal }) => {
                         new ChapterModal(this.app, this.plugin, ch, async (updated: Chapter) => {
                             await this.plugin.saveChapter(updated);
-                            new Notice(`Chapter "${updated.name}" updated.`);
+                            new Notice(t('writingViewRenderersChapter0Updated', updated.name));
                         }, async (toDelete: Chapter) => {
                             if (toDelete.filePath) await this.plugin.deleteChapter(toDelete.filePath);
                         }).open();
@@ -194,7 +204,7 @@ export class WritingViewRenderers {
             })(); });
 
             if (groupScenes.length === 0) {
-                body.createDiv({ cls: 'storyteller-kanban-empty', text: 'No scenes' });
+                body.createDiv({ cls: 'storyteller-kanban-empty', text: t('writingViewRenderersNoScenes') });
             } else {
                 groupScenes.forEach(sc => this._renderKanbanCard(body, sc, groupBy));
             }
@@ -252,19 +262,19 @@ export class WritingViewRenderers {
             const barWrap = card.createDiv('storyteller-intensity-mini');
             const fill = barWrap.createDiv('storyteller-intensity-fill');
             fill.setCssStyles({ width: `${Math.round(((Number(sc.intensity) + 10) / 20) * 100)}%` });
-            fill.title = `Intensity: ${sc.intensity}`;
+            fill.title = t('sceneIntensity', sc.intensity);
         }
 
         const actions = card.createDiv('storyteller-kanban-card-actions');
 
         const editBtn = actions.createEl('button', { cls: 'storyteller-kanban-action-btn' });
         setIcon(editBtn, 'pencil');
-        editBtn.title = 'Edit scene';
+        editBtn.title = t('editScene');
         editBtn.onclick = () => {
             void import('../modals/SceneModal').then(({ SceneModal }) => {
                 new SceneModal(this.app, this.plugin, sc, async (updated) => {
                     await this.plugin.saveScene(updated);
-                    new Notice(`Scene "${updated.name}" updated.`);
+                    new Notice(t('writingViewRenderersScene0Updated', updated.name));
                 }, async (toDelete) => {
                     if (toDelete.filePath) await this.plugin.deleteScene(toDelete.filePath);
                 }).open();
@@ -273,7 +283,7 @@ export class WritingViewRenderers {
 
         const openBtn = actions.createEl('button', { cls: 'storyteller-kanban-action-btn' });
         setIcon(openBtn, 'file-text');
-        openBtn.title = 'Open note';
+        openBtn.title = t('openNote');
         openBtn.onclick = () => {
             if (sc.filePath) {
                 const f = this.app.vault.getAbstractFileByPath(sc.filePath);
@@ -289,7 +299,7 @@ export class WritingViewRenderers {
         const chapters = (await this.plugin.listChapters()).sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
 
         if (allScenes.length === 0) {
-            container.createEl('p', { text: 'No scenes yet — create some to see the arc.', cls: 'u-muted' });
+            container.createEl('p', { text: t('writingViewRenderersNoScenesYetCreateSome'), cls: 'u-muted' });
             return;
         }
 
@@ -309,7 +319,7 @@ export class WritingViewRenderers {
         const svgNS = 'http://www.w3.org/2000/svg';
 
         const wrapper = container.createDiv('storyteller-arc-wrapper');
-        wrapper.createEl('h4', { text: 'Intensity arc', cls: 'storyteller-arc-title' });
+        wrapper.createEl('h4', { text: t('writingViewRenderersIntensityArc'), cls: 'storyteller-arc-title' });
 
         const svg = activeDocument.createElementNS(svgNS, 'svg');
         svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
@@ -450,7 +460,7 @@ export class WritingViewRenderers {
             lbl.setAttribute('text-anchor', 'middle');
             lbl.setAttribute('font-size', '9');
             lbl.setAttribute('fill', 'var(--text-muted)');
-            lbl.textContent = `Ch.${ch.number ?? '?'}`;
+            lbl.textContent = t('chapterShortLabel', ch.number ?? '?');
             g.appendChild(lbl);
         });
 
@@ -470,7 +480,7 @@ export class WritingViewRenderers {
             circle.classList.add('storyteller-arc-dot');
             const tip = activeDocument.createElementNS(svgNS, 'title');
             tip.textContent = sc.name +
-                (sc.intensity !== undefined ? ` · intensity ${sc.intensity}` : '') +
+                (sc.intensity !== undefined ? t('arcTipIntensity', sc.intensity) : '') +
                 (sc.emotion ? ` · ${sc.emotion}` : '');
             circle.appendChild(tip);
             g.appendChild(circle);
@@ -510,7 +520,7 @@ export class WritingViewRenderers {
         const characters = await this.plugin.listCharacters();
 
         if (scenes.length === 0 || characters.length === 0) {
-            container.createEl('p', { text: 'Need scenes with linked characters to generate heatmap.', cls: 'u-muted' });
+            container.createEl('p', { text: t('writingViewRenderersNeedScenesWithLinkedCharacters'), cls: 'u-muted' });
             return;
         }
 
@@ -531,7 +541,7 @@ export class WritingViewRenderers {
         const activeChars = characters.map(c => c.name).filter(n => n && appearsInScenes.has(n)).slice(0, 20);
 
         if (activeChars.length === 0) {
-            container.createEl('p', { text: 'No character links found in scenes yet.', cls: 'u-muted' });
+            container.createEl('p', { text: t('writingViewRenderersNoCharacterLinksFoundIn'), cls: 'u-muted' });
             return;
         }
 
@@ -554,19 +564,19 @@ export class WritingViewRenderers {
         heat.forEach(row => row.forEach(v => { if (v > maxCount) maxCount = v; }));
 
         const wrapper = container.createDiv('storyteller-heatmap-wrapper');
-        wrapper.createEl('h4', { text: 'Character presence', cls: 'storyteller-heatmap-title' });
+        wrapper.createEl('h4', { text: t('writingViewRenderersCharacterPresence'), cls: 'storyteller-heatmap-title' });
 
         const scroll = wrapper.createDiv('storyteller-heatmap-scroll');
         const table = scroll.createEl('table', { cls: 'storyteller-heatmap-table' });
 
         const thead = table.createEl('thead');
         const hrow = thead.createEl('tr');
-        hrow.createEl('th', { text: 'Character', cls: 'storyteller-heatmap-char-header' });
+        hrow.createEl('th', { text: t('character'), cls: 'storyteller-heatmap-char-header' });
         colKeys.forEach((key, i) => {
             const ch = chapters[i];
             const th = hrow.createEl('th', { cls: 'storyteller-heatmap-chapter-header' });
             th.title = key;
-            th.textContent = ch ? `Ch.${ch.number ?? i + 1}` : key;
+            th.textContent = ch ? t('chapterShortLabel', ch.number ?? i + 1) : key;
         });
 
         const tbody = table.createEl('tbody');
@@ -581,7 +591,7 @@ export class WritingViewRenderers {
                     // Green heatmap cells
                     td.setCssStyles({ background: `rgba(74,222,128,${alpha})` });
                     td.setCssStyles({ color: Number(alpha) > 0.55 ? '#0a2a14' : 'rgba(255,255,255,0.9)' });
-                    td.title = `${charName} · ${key}: ${count} scene${count !== 1 ? 's' : ''}`;
+                    td.title = tPlural('heatmapSceneOne', 'heatmapSceneOther', count, charName, key);
                     td.textContent = String(count);
                 }
             });
@@ -605,7 +615,7 @@ export class WritingViewRenderers {
         const unassigned = scenes.filter(sc => !sc.chapterId && !sc.chapterName);
         if (unassigned.length > 0) {
             issues.push({ severity: 'warning',
-                title: `${unassigned.length} scene${unassigned.length !== 1 ? 's' : ''} not assigned to a chapter`,
+                title: tPlural('issueUnassignedOne', 'issueUnassignedOther', unassigned.length),
                 detail: unassigned.map(sc => sc.name).join(', ') });
         }
 
@@ -613,7 +623,7 @@ export class WritingViewRenderers {
             (sc.setupScenes || []).length > 0 && (sc.payoffScenes || []).length === 0);
         if (setupNoPayoff.length > 0) {
             issues.push({ severity: 'warning',
-                title: `${setupNoPayoff.length} scene${setupNoPayoff.length !== 1 ? 's' : ''} foreshadow other scenes but have no recorded payoff`,
+                title: tPlural('issueNoPayoffOne', 'issueNoPayoffOther', setupNoPayoff.length),
                 detail: setupNoPayoff.map((sc: Scene) => sc.name).join(', ') });
         }
 
@@ -621,7 +631,7 @@ export class WritingViewRenderers {
             (sc.payoffScenes || []).length > 0 && (sc.setupScenes || []).length === 0);
         if (payoffNoSetup.length > 0) {
             issues.push({ severity: 'info',
-                title: `${payoffNoSetup.length} scene${payoffNoSetup.length !== 1 ? 's' : ''} pay off other scenes without any foreshadowing`,
+                title: tPlural('issueNoSetupOne', 'issueNoSetupOther', payoffNoSetup.length),
                 detail: payoffNoSetup.map((sc: Scene) => sc.name).join(', ') });
         }
 
@@ -634,36 +644,36 @@ export class WritingViewRenderers {
         });
         if (unknownRefs.length > 0) {
             issues.push({ severity: 'warning',
-                title: `${unknownRefs.length} character reference${unknownRefs.length !== 1 ? 's' : ''} in scenes don't match any character file`,
+                title: tPlural('issueUnknownRefOne', 'issueUnknownRefOther', unknownRefs.length),
                 detail: unknownRefs.join('; ') });
         }
 
         const noLocation = scenes.filter((sc: Scene) => (sc.linkedLocations || []).length === 0);
         if (noLocation.length > 0) {
             issues.push({ severity: 'info',
-                title: `${noLocation.length} scene${noLocation.length !== 1 ? 's' : ''} have no linked location`,
+                title: tPlural('issueNoLocationOne', 'issueNoLocationOther', noLocation.length),
                 detail: noLocation.map(sc => sc.name).join(', ') });
         }
 
         const emptyContent = scenes.filter(sc => !sc.content?.trim());
         if (emptyContent.length > 0) {
             issues.push({ severity: 'info',
-                title: `${emptyContent.length} scene${emptyContent.length !== 1 ? 's' : ''} have no written content`,
+                title: tPlural('issueNoContentOne', 'issueNoContentOther', emptyContent.length),
                 detail: emptyContent.map(sc => sc.name).join(', ') });
         }
 
         const hdr = container.createDiv('storyteller-holes-header');
-        hdr.createEl('h4', { text: 'Plot hole detector', cls: 'storyteller-holes-title' });
+        hdr.createEl('h4', { text: t('writingViewRenderersPlotHoleDetector'), cls: 'storyteller-holes-title' });
 
         if (issues.length === 0) {
             hdr.remove();
             const clear = container.createDiv('storyteller-holes-clear');
             setIcon(clear.createSpan({ cls: 'storyteller-holes-clear-icon' }), 'check-circle');
-            clear.createSpan({ text: 'No issues detected — your plot looks airtight!' });
+            clear.createSpan({ text: t('writingViewRenderersNoIssuesDetectedYourPlot') });
             return;
         }
 
-        hdr.createSpan({ text: `${issues.length} issue${issues.length !== 1 ? 's' : ''} detected`, cls: 'storyteller-holes-count' });
+        hdr.createSpan({ text: tPlural('issuesDetectedOne', 'issuesDetectedOther', issues.length), cls: 'storyteller-holes-count' });
 
         const list = container.createDiv('storyteller-holes-list');
         issues.forEach(issue => {

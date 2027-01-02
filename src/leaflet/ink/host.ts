@@ -43,6 +43,8 @@ export interface InkHost {
 	load(): InkDoc;
 	/** Save the document. Rejections keep the in-memory document. */
 	save(doc: InkDoc): Promise<void>;
+	/** Run a callback after a delay. Returns a function that cancels it. */
+	schedule(callback: () => void, delayMs: number): () => void;
 	/** Optional snapping, such as the placement grid. Returns the snapped point. */
 	snapPoint?(latlng: InkPoint): InkPoint;
 	/** Defaults for new drawing. Leave out to use scale with map on and the serif font. */

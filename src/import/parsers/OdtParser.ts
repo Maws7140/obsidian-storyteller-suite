@@ -12,6 +12,7 @@ import {
     ParsedChapter,
     ParsedScene
 } from '../ImportTypes';
+import { t } from '../../i18n/strings';
 
 /**
  * Count words in text
@@ -92,14 +93,13 @@ export class OdtParser implements DocumentParser {
     async parseAsync(arrayBuffer: ArrayBuffer, fileName: string): Promise<ParsedDocument> {
         try {
             // Use JSZip to extract ODT contents
-            // @ts-ignore - JSZip may not have types
             const JSZip = (await import('jszip')).default;
             const zip = await JSZip.loadAsync(arrayBuffer);
 
             // Read content.xml
             const contentXml = await zip.file('content.xml')?.async('string');
             if (!contentXml) {
-                throw new Error('Invalid ODT: Missing content.xml');
+                throw new Error(t('odtParserInvalidOdtMissingContentXml'));
             }
 
             // Read meta.xml for title
@@ -139,7 +139,7 @@ export class OdtParser implements DocumentParser {
                     detectionMethod: 'ODT parse failed'
                 },
                 chapters: [],
-                warnings: [`Failed to parse ODT: ${error}. Make sure jszip is installed.`],
+                warnings: [t('odtParserFailedToParseOdtMake', String(error))],
                 format: this.format
             };
         }
@@ -231,7 +231,7 @@ export class OdtParser implements DocumentParser {
                     totalWords: countWords(fullText),
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'No headings found'
+                    detectionMethod: t('docxParserNoHeadingsFound')
                 },
                 chapters: [{
                     title,
@@ -240,7 +240,7 @@ export class OdtParser implements DocumentParser {
                     wordCount: countWords(fullText),
                     scenes: scenes.length > 1 ? scenes : undefined
                 }],
-                warnings: ['No heading structure found. Document imported as single chapter.'],
+                warnings: [t('docxParserNoHeadingStructureFoundDocument')],
                 format: this.format
             };
         }
@@ -308,7 +308,7 @@ export class OdtParser implements DocumentParser {
 
         if (chapters.length === 0) {
             const fullText = content.map(c => c.text).join('\n\n');
-            warnings.push('No chapters could be extracted.');
+            warnings.push(t('odtParserNoChaptersCouldBeExtracted'));
             
             return {
                 metadata: {
@@ -317,7 +317,7 @@ export class OdtParser implements DocumentParser {
                     totalWords: countWords(fullText),
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'No chapters extracted'
+                    detectionMethod: t('docxParserNoChaptersExtracted')
                 },
                 chapters: [{
                     title,
@@ -339,7 +339,7 @@ export class OdtParser implements DocumentParser {
                 totalWords,
                 chapterCount: chapters.length,
                 confidence: 85,
-                detectionMethod: `Heading level ${chapterLevel}`
+                detectionMethod: t('odtParserHeadingLevel', chapterLevel)
             },
             chapters,
             warnings,

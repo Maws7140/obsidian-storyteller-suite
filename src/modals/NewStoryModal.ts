@@ -30,7 +30,7 @@ export class NewStoryModal extends Modal {
         // Name input
         new Setting(contentEl)
             .setName(t('storyName'))
-            .setDesc('Required. Must be unique.')
+            .setDesc(t('storyNameDesc'))
             .addText(text => {
                 this.nameInput = text;
                 text.setPlaceholder(t('enterStoryNamePh'))
@@ -50,7 +50,7 @@ export class NewStoryModal extends Modal {
         // Description input
         new Setting(contentEl)
             .setName(t('description'))
-            .setDesc('Optional')
+            .setDesc(t('descriptionOptionalDesc'))
             .addTextArea(text => {
                 this.descInput = text;
                 text.setPlaceholder(t('describeStoryPh'))
@@ -61,7 +61,7 @@ export class NewStoryModal extends Modal {
             });
 
         // Error message
-        this.errorEl = contentEl.createEl('div', { cls: 'storyteller-modal-error' });
+        this.errorEl = contentEl.createDiv({ cls: 'storyteller-modal-error' });
         this.clearError();
 
         // Action buttons
@@ -88,12 +88,12 @@ export class NewStoryModal extends Modal {
 
     private async trySubmit() {
         if (!this.name) {
-            this.showError('Story name is required.');
+            this.showError(t('storyNameRequired'));
             this.nameInput.inputEl.focus();
             return;
         }
         if (this.existingNames.includes(this.name.toLowerCase())) {
-            this.showError('A story with this name already exists.');
+            this.showError(t('storyNameTaken'));
             this.nameInput.inputEl.focus();
             return;
         }
@@ -101,7 +101,7 @@ export class NewStoryModal extends Modal {
             await this.onSubmit(this.name, this.description);
             this.close();
         } catch {
-            this.showError('Failed to create story.');
+            this.showError(t('storyCreateFailed'));
         }
     }
 

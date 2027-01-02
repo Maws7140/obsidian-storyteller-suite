@@ -15,6 +15,7 @@ import type { TimelineBlockConfig } from '../utils/TimelineBlockConfig';
 import { parseEventDate, toMillis } from '../utils/DateParsing';
 import { openNewEventModal } from '../utils/OpenNewEventModal';
 import { todayTextProblem } from '../calendar/ReferenceToday';
+import { t } from '../i18n/strings';
 
 /**
  * Owns one block's renderer for as long as the note is on screen.
@@ -47,9 +48,9 @@ class TimelineBlockChild extends MarkdownRenderChild {
             : undefined;
         // Same rule as unknown settings: say so rather than quietly drawing the
         // story's theme or today and letting the writer think theirs applied.
-        if (wanted && !theme) this.showProblem(`Unknown timeline theme "${this.config.theme}". Using the story's theme.`);
+        if (wanted && !theme) this.showProblem(t('timelineBlockExtensionUnknownTimelineThemeUsingThe', this.config.theme ?? ''));
         const todayProblem = this.config.today ? todayTextProblem(this.config.today, registry.getActiveCalendar()) : null;
-        if (todayProblem) this.showProblem(`${todayProblem} Using the story's today.`);
+        if (todayProblem) this.showProblem(t('timelineUsingStoryToday', todayProblem));
         const renderer = new TimelineRenderer(this.containerEl, this.plugin, {
             themeId: theme?.id,
             groupMode: this.config.groupMode,
@@ -130,10 +131,10 @@ export function registerTimelineBlockProcessor(plugin: StorytellerSuitePlugin): 
         ctx.addChild(child);
         const newEvent = controls.createEl('button', {
             cls: 'storyteller-toolbar-btn-labelled',
-            attr: { 'aria-label': 'Create a new event', 'title': 'Create a new event' }
+            attr: { 'aria-label': t('timelineBlockExtensionCreateANewEvent'), 'title': t('timelineBlockExtensionCreateANewEvent') }
         });
         setIcon(newEvent.createSpan('storyteller-toolbar-btn-icon'), 'calendar-plus');
-        newEvent.createSpan({ cls: 'storyteller-toolbar-btn-text', text: 'New event' });
+        newEvent.createSpan({ cls: 'storyteller-toolbar-btn-text', text: t('timelineBlockExtensionNewEvent') });
         newEvent.addEventListener('click', () => child.openNewEvent());
     });
 }

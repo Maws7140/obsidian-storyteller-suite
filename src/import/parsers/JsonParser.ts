@@ -10,6 +10,7 @@ import {
     ParsedChapter,
     ParsedScene
 } from '../ImportTypes';
+import { t } from '../../i18n/strings';
 
 /**
  * Expected JSON structure for story import
@@ -102,7 +103,7 @@ export class JsonParser implements DocumentParser {
         try {
             const data: unknown = JSON.parse(content);
             if (!this.isValidStoryJson(data)) {
-                throw new Error('Invalid story JSON structure');
+                throw new Error(t('jsonParserInvalidStoryJsonStructure'));
             }
             return this.parseStoryJson(data, fileName);
         } catch (error) {
@@ -115,7 +116,7 @@ export class JsonParser implements DocumentParser {
                     detectionMethod: 'JSON parse failed'
                 },
                 chapters: [],
-                warnings: [`Failed to parse JSON: ${error}`],
+                warnings: [t('jsonParserFailedToParseJson', String(error))],
                 format: this.format
             };
         }
@@ -185,7 +186,7 @@ export class JsonParser implements DocumentParser {
         if (numbers.length > 1) {
             const hasDuplicates = new Set(numbers).size !== numbers.length;
             if (hasDuplicates) {
-                warnings.push('Duplicate chapter numbers found in JSON data.');
+                warnings.push(t('jsonParserDuplicateChapterNumbersFoundIn'));
             }
         }
 

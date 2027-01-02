@@ -1,4 +1,5 @@
 import { SceneBranch, SceneOutcomeFields, EncounterTable, EncounterTableRow, CampaignSession } from '../types';
+import { t } from '../i18n/strings';
 
 export type DiceType = 'd4' | 'd6' | 'd8' | 'd10' | 'd12' | 'd20' | 'd100';
 
@@ -75,27 +76,27 @@ export function checkBranchConditions(
     if (branch.requiresItem) {
         const items = session.partyItems ?? [];
         if (!items.some(i => i.toLowerCase() === branch.requiresItem!.toLowerCase())) {
-            unmet.push(`Missing item: ${branch.requiresItem}`);
+            unmet.push(t('diceRollerMissingItem', branch.requiresItem));
         }
     }
 
     if (branch.requiresCharacter) {
         const names = session.partyCharacterNames ?? [];
         if (!names.some(n => n.toLowerCase() === branch.requiresCharacter!.toLowerCase())) {
-            unmet.push(`${branch.requiresCharacter} not in party`);
+            unmet.push(t('diceNotInParty', branch.requiresCharacter));
         }
     }
 
     if (branch.requiresFlag) {
         const flags = session.flags ?? [];
         if (!flags.includes(branch.requiresFlag)) {
-            unmet.push(`Flag not set: ${branch.requiresFlag}`);
+            unmet.push(t('diceRollerFlagNotSet', branch.requiresFlag));
         }
     }
 
     if (branch.requiresNoFlag) {
         if ((session.flags ?? []).includes(branch.requiresNoFlag)) {
-            unmet.push(`Flag is set: ${branch.requiresNoFlag}`);
+            unmet.push(t('diceRollerFlagIsSet', branch.requiresNoFlag));
         }
     }
 
@@ -108,7 +109,7 @@ export function checkBranchConditions(
             (targetName && revealed.includes(targetName))
         );
         if (!hasEntry) {
-            unmet.push(`Lore not discovered: ${branch.requiresCompendiumEntry ?? branch.requiresCompendiumEntryId}`);
+            unmet.push(t('diceRollerLoreNotDiscovered', branch.requiresCompendiumEntry ?? branch.requiresCompendiumEntryId ?? ''));
         }
     }
 

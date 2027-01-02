@@ -159,14 +159,17 @@ const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: expe
 		map.on('click', () => { window.mapClicks += 1; });
 		map.on('movestart', () => { window.mapMoves += 1; });
 
-		window.ink = INK.createInkLayer(L, {}).addTo(map);
 		window.tool = INK.createSelectTool();
+		// SVG markup here comes only from the fixture.
+		const fixtureSvg = markup => { const template = document.createElement('template'); template.innerHTML = markup; return template.content; };
 		const host = {
+			sanitizeSvg: fixtureSvg,
 			notify() {}, confirm: async () => true, icon() {},
 			showMenu(menuItems) { window.menus.push(menuItems.map(m => m.title)); window.lastMenu = menuItems; },
 			pickLocation: async () => null, openLocation() {},
 			load: () => window.store.doc, save: async () => {}, presets: () => [], savePreset() {},
 		};
+		window.ink = INK.createInkLayer(L, { host }).addTo(map);
 		window.tool.activate({
 			L, map, store: window.store, layer: window.ink, host,
 			onEditText: id => window.edited.push(id),

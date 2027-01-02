@@ -49,7 +49,7 @@ function freshLayerId(doc: InkDoc, name: string): string {
 
 /** Returns a copy of `doc` with `layers` replaced. Items are copied so the input stays unchanged. */
 function withLayers(doc: InkDoc, layers: InkLayerDef[]): InkDoc {
-	return { version: 1, layers, items: doc.items.map(item => ({ ...item })) as InkDoc['items'] };
+	return { version: 1, layers, items: doc.items.map(item => ({ ...item })) };
 }
 
 /**

@@ -2192,8 +2192,11 @@ export interface TimelineConflict {
     /** Events involved in the conflict */
     events: string[];
 
-    /** Description of the conflict */
+    /** Description of the conflict, in English so saved data does not follow the interface language */
     description: string;
+
+    /** The description as a catalogue key and values, translated when shown. Absent on older entries. */
+    descriptionText?: { key: string; args: (string | number)[] };
 
     /** Suggested resolution */
     suggestion?: string;

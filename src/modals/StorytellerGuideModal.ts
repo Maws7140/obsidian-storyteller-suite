@@ -1,10 +1,11 @@
-import { App, ButtonComponent, Modal } from 'obsidian';
+import { App, ButtonComponent, Modal, Notice } from 'obsidian';
 import StorytellerSuitePlugin from '../main';
 import {
     getGettingStartedGuide,
     getWhatsNewGuide,
     renderGuideDocument,
 } from '../tutorial/StorytellerGuideContent';
+import { t } from '../i18n/strings';
 
 export type StorytellerGuideMode = 'getting-started' | 'whats-new';
 
@@ -30,7 +31,7 @@ export class StorytellerGuideModal extends Modal {
         this.titleEl.setText(guide.title);
         renderGuideDocument(contentEl, guide, {
             collapsible: true,
-            openFirstCount: this.mode === 'whats-new' ? 2 : 1,
+            openFirstCount: 1,
             hideTitle: true,
         });
 
@@ -38,7 +39,7 @@ export class StorytellerGuideModal extends Modal {
 
         new ButtonComponent(footerEl)
             .setIcon('layout-dashboard')
-            .setButtonText('Open dashboard')
+            .setButtonText(t('cmdOpenDashboard'))
             .setCta()
             .onClick(() => {
                 this.close();
@@ -47,25 +48,24 @@ export class StorytellerGuideModal extends Modal {
 
         new ButtonComponent(footerEl)
             .setIcon('coffee')
-            .setButtonText('Everything runs on coffee')
-            .setTooltip('Support on Ko-fi')
+            .setButtonText(t('storytellerGuideModalEverythingRunsOnCoffee'))
+            .setTooltip(t('settingsKofiTooltip'))
             .onClick(() => {
                 window.open('https://ko-fi.com/kingmaws', '_blank');
             });
 
         new ButtonComponent(footerEl)
             .setIcon('circle-help')
-            .setButtonText('Help section')
-            .setTooltip('Open plugin settings help tab')
+            .setButtonText(t('storytellerGuideModalHelpSection'))
+            .setTooltip(t('storytellerGuideModalFindMoreHelpInSettings'))
             .onClick(() => {
-                this.close();
-                this.plugin.openSettingsHelpTab();
+                new Notice(t('storytellerGuideModalOpenStorytellerSuiteInObsidian'));
             });
 
         if (this.mode === 'whats-new') {
             new ButtonComponent(footerEl)
                 .setIcon('book-open')
-                .setButtonText('Open getting started guide')
+                .setButtonText(t('settingsOpenGuide'))
                 .onClick(() => {
                     this.close();
                     this.plugin.openGettingStartedGuide();
@@ -73,7 +73,7 @@ export class StorytellerGuideModal extends Modal {
         } else {
             new ButtonComponent(footerEl)
                 .setIcon('sparkles')
-                .setButtonText('Open update highlights')
+                .setButtonText(t('settingsOpenHighlights'))
                 .onClick(() => {
                     this.close();
                     this.plugin.openWhatsNewGuide();
@@ -81,7 +81,7 @@ export class StorytellerGuideModal extends Modal {
         }
 
         new ButtonComponent(footerEl)
-            .setButtonText('Close')
+            .setButtonText(t('close'))
             .onClick(() => this.close());
     }
 

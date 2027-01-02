@@ -16,6 +16,7 @@ import {
 } from '@codemirror/view';
 import { App, TFile, editorLivePreviewField, setIcon } from 'obsidian';
 import { parseLedger, computeBalance, formatBalance, parseLedgerLine, LedgerEntry } from '../utils/LedgerParser';
+import { t } from '../i18n/strings';
 
 const LEDGER_FENCE_RE = /```ledger\s*\r?\n([\s\S]*?)```/gi;
 
@@ -133,23 +134,23 @@ export function renderLedgerWidget(
         if (entries.length > 0) {
             buildTable(root);
         } else {
-            root.createDiv({ cls: 'storyteller-ledger-empty', text: 'No transactions yet.' });
+            root.createDiv({ cls: 'storyteller-ledger-empty', text: t('ledgerEditorExtensionNoTransactionsYet') });
         }
         buildAddArea(root);
     }
 
     function buildHeader(parent: HTMLElement): void {
         const header = parent.createDiv('storyteller-ledger-header');
-        header.createSpan({ cls: 'storyteller-ledger-title', text: 'Ledger' });
+        header.createSpan({ cls: 'storyteller-ledger-title', text: t('ledgerEditorExtensionLedger') });
         const balance = computeBalance(entries);
-        header.createSpan({ cls: 'storyteller-ledger-balance', text: 'Balance: ' + formatBalance(balance) });
+        header.createSpan({ cls: 'storyteller-ledger-balance', text: t('ledgerBalance', formatBalance(balance)) });
     }
 
     function buildTable(parent: HTMLElement): void {
         const table = parent.createEl('table', { cls: 'storyteller-ledger-table' });
         const thead = table.createEl('thead');
         const headerRow = thead.createEl('tr');
-        for (const col of ['Date', 'Amount', 'Description', '']) {
+        for (const col of [t('ledgerDate'), t('ledgerAmount'), t('ledgerDescription'), '']) {
             headerRow.createEl('th', { text: col });
         }
         const tbody = table.createEl('tbody');
@@ -168,11 +169,11 @@ export function renderLedgerWidget(
 
         const actions = row.createEl('td', { cls: 'storyteller-ledger-actions' });
 
-        const editBtn = actions.createEl('button', { cls: 'storyteller-ledger-btn', attr: { 'aria-label': 'Edit' } });
+        const editBtn = actions.createEl('button', { cls: 'storyteller-ledger-btn', attr: { 'aria-label': t('edit') } });
         setIcon(editBtn, 'pencil');
         editBtn.addEventListener('click', () => showEditForm(row, entry, index));
 
-        const deleteBtn = actions.createEl('button', { cls: 'storyteller-ledger-btn', attr: { 'aria-label': 'Delete' } });
+        const deleteBtn = actions.createEl('button', { cls: 'storyteller-ledger-btn', attr: { 'aria-label': t('delete') } });
         setIcon(deleteBtn, 'trash');
         deleteBtn.addEventListener('click', () => {
             entries = entries.filter((_, i) => i !== index);
@@ -195,7 +196,7 @@ export function renderLedgerWidget(
                     : `${rawAmount} | ${description}`;
                 const parsed = parseLedgerLine(line);
                 if (!parsed) {
-                    errorEl.textContent = 'Invalid amount - use formats like +50gp, -25sp';
+                    errorEl.textContent = t('ledgerEditorExtensionInvalidAmountUseFormatsLike');
                     return false;
                 }
 
@@ -218,7 +219,7 @@ export function renderLedgerWidget(
         const btn = area.createEl('button', { cls: 'storyteller-ledger-add-btn' });
         const icon = btn.createSpan();
         setIcon(icon, 'plus');
-        btn.createSpan({ text: ' Add transaction' });
+        btn.createSpan({ text: t('ledgerEditorExtensionAddTransaction') });
         btn.addEventListener('click', () => showAddForm(area));
     }
 
@@ -236,7 +237,7 @@ export function renderLedgerWidget(
                     : `${rawAmount} | ${description}`;
                 const parsed = parseLedgerLine(line);
                 if (!parsed) {
-                    errorEl.textContent = 'Invalid amount - use formats like +50gp, -25sp';
+                    errorEl.textContent = t('ledgerEditorExtensionInvalidAmountUseFormatsLike');
                     return false;
                 }
 
@@ -267,19 +268,19 @@ export function renderLedgerWidget(
 
         const amountInput = form.createEl('input', {
             cls: 'storyteller-ledger-input',
-            attr: { type: 'text', placeholder: '+50gp' }
+            attr: { type: 'text', placeholder: t('ledgerEditorExtension50gp') }
         });
         amountInput.value = initialAmount;
 
         const descInput = form.createEl('input', {
             cls: 'storyteller-ledger-input',
-            attr: { type: 'text', placeholder: 'Description' }
+            attr: { type: 'text', placeholder: t('description') }
         });
         descInput.value = initialDesc;
 
         const actions = form.createDiv('storyteller-ledger-form-actions');
-        const saveBtn = actions.createEl('button', { cls: 'storyteller-ledger-btn is-save', text: 'Save' });
-        const cancelBtn = actions.createEl('button', { cls: 'storyteller-ledger-btn is-cancel', text: 'Cancel' });
+        const saveBtn = actions.createEl('button', { cls: 'storyteller-ledger-btn is-save', text: t('save') });
+        const cancelBtn = actions.createEl('button', { cls: 'storyteller-ledger-btn is-cancel', text: t('cancel') });
 
         const errorEl = form.createSpan({ cls: 'storyteller-ledger-error' });
 

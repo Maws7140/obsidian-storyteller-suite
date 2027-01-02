@@ -1,3 +1,4 @@
+import { t } from '../i18n/strings';
 /**
  * Collects the "event saved with conflicts" reports that arrive in a burst and
  * shows one message for the lot. Saving one event shows the same message as
@@ -47,11 +48,11 @@ export class ConflictNoticeBatcher {
         if (this.events === 0) return;
         const message = this.events === 1
             ? (this.errors > 0
-                ? `⚠️ Event saved with ${this.errors} conflict(s). Use "Detect timeline conflicts" to review.`
-                : `⚠ Event saved with ${this.warnings} warning(s)`)
+                ? t('eventSavedConflicts', this.errors)
+                : t('eventSavedWarnings', this.warnings))
             : (this.eventsWithErrors > 0
-                ? `⚠️ ${this.events} events saved with conflicts or warnings. Use "Detect timeline conflicts" to review.`
-                : `⚠ ${this.events} events saved with warnings. Use "Detect timeline conflicts" to review.`);
+                ? t('eventsSavedConflicts', this.events)
+                : t('eventsSavedWarnings', this.events));
         const duration = this.errors > 0 ? 5000 : 3000;
         this.events = this.errors = this.warnings = this.eventsWithErrors = 0;
         this.show(message, duration);

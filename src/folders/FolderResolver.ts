@@ -1,4 +1,5 @@
 import { normalizePath } from 'obsidian';
+import { t } from '../i18n/strings';
 
 export type EntityFolderType = 'character' | 'location' | 'event' | 'item' | 'reference' | 'chapter' | 'scene' | 'map' | 'culture' | 'faction' | 'economy' | 'magicSystem' | 'group' | 'compendiumEntry' | 'book' | 'campaignSession' | 'timelineEra' | 'timelineTrack' | 'timelineBranch';
 
@@ -110,7 +111,7 @@ export class FolderResolver {
   private resolveTemplatePath(template: string, context?: { bookName?: string }): string {
     const story = this.getActiveStory();
     const requiresStory = template.includes('{storyName}') || template.includes('{storySlug}') || template.includes('{storyId}');
-    if (requiresStory && !story) throw new Error('No active story selected for template resolution.');
+    if (requiresStory && !story) throw new Error(t('folderResolverNoActiveStorySelectedFor'));
     const storyName = story?.name ?? '';
     const storyId = story?.id ?? '';
     const storySlug = this.slugifyFolderName(storyName);
@@ -258,7 +259,7 @@ export class FolderResolver {
     }
 
     const story = this.getActiveStory();
-    if (!story) throw new Error('No active story selected.');
+    if (!story) throw new Error(t('sceneGraphViewNoActiveStorySelected'));
     return `StorytellerSuite/Stories/${story.name}`;
   }
 
@@ -304,7 +305,7 @@ export class FolderResolver {
     }
 
     const story = this.getActiveStory();
-    if (!story) throw new Error('No active story selected.');
+    if (!story) throw new Error(t('sceneGraphViewNoActiveStorySelected'));
     const base = `StorytellerSuite/Stories/${story.name}`;
     if (type === 'character')   return `${base}/Characters`;
     if (type === 'location')    return `${base}/Locations`;
@@ -325,7 +326,7 @@ export class FolderResolver {
     if (type === 'timelineEra')    return `${base}/Eras`;
     if (type === 'timelineTrack')  return `${base}/Tracks`;
     if (type === 'timelineBranch') return `${base}/Branches`;
-    throw new Error('Unknown entity type');
+    throw new Error(t('folderResolverUnknownEntityType'));
   }
 
   /** Non-throwing resolution: returns either a path or an error string. */
@@ -334,7 +335,7 @@ export class FolderResolver {
       const path = this.getEntityFolder(type, context);
       return { path };
     } catch (e) {
-      const msg = e instanceof Error ? e.message : 'Unknown error resolving folder';
+      const msg = e instanceof Error ? e.message : t('folderResolverUnknownErrorResolvingFolder');
       return { error: msg };
     }
   }

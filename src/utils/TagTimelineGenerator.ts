@@ -1,7 +1,14 @@
+import { scalarText } from './ScalarText';
 import { App, TFile, getAllTags, CachedMetadata } from 'obsidian';
 import { Event } from '../types';
 import { parseEventDate } from './DateParsing';
 import * as chrono from 'chrono-node';
+import { t } from '../i18n/strings';
+
+function dateText(value: unknown): string | undefined {
+    if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString();
+    return scalarText(value);
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -124,7 +131,7 @@ export class TagTimelineGenerator {
                 extractionMethod = result.method;
                 confidence = result.confidence;
                 if (!extractedDate) {
-                    warnings.push('No date found in frontmatter');
+                    warnings.push(t('tagTimelineGeneratorNoDateFoundInFrontmatter'));
                 }
                 break;
             }
@@ -135,20 +142,20 @@ export class TagTimelineGenerator {
                 extractionMethod = contentResult.method;
                 confidence = contentResult.confidence;
                 if (!extractedDate) {
-                    warnings.push('No date found in content');
+                    warnings.push(t('tagTimelineGeneratorNoDateFoundInContent'));
                 }
                 break;
             }
 
             case 'file-created':
                 extractedDate = new Date(file.stat.ctime).toISOString();
-                extractionMethod = 'File creation date';
+                extractionMethod = t('tagTimelineModalFileCreationDate');
                 confidence = 0.7; // Lower confidence for file dates
                 break;
 
             case 'file-modified':
                 extractedDate = new Date(file.stat.mtime).toISOString();
-                extractionMethod = 'File modification date';
+                extractionMethod = t('tagTimelineModalFileModificationDate');
                 confidence = 0.5; // Lowest confidence
                 break;
 
@@ -160,7 +167,7 @@ export class TagTimelineGenerator {
                 extractionMethod = autoResult.method;
                 confidence = autoResult.confidence;
                 if (!extractedDate) {
-                    warnings.push('Could not extract date using any method');
+                    warnings.push(t('tagTimelineGeneratorCouldNotExtractDateUsing'));
                 }
                 break;
             }
@@ -214,10 +221,10 @@ export class TagTimelineGenerator {
         }
 
         // Try specified field
-        const explicitDate = frontmatter[dateField];
+        const explicitDate = dateText(frontmatter[dateField]);
         if (explicitDate) {
             return {
-                date: String(explicitDate),
+                date: explicitDate,
                 method: `Frontmatter field: ${dateField}`,
                 confidence: 1.0
             };
@@ -226,10 +233,10 @@ export class TagTimelineGenerator {
         // Try common date fields
         const commonFields = ['date', 'created', 'datetime', 'time', 'when', 'eventDate'];
         for (const field of commonFields) {
-            const dateValue = frontmatter[field];
+            const dateValue = dateText(frontmatter[field]);
             if (dateValue) {
                 return {
-                    date: String(dateValue),
+                    date: dateValue,
                     method: `Frontmatter field: ${field}`,
                     confidence: 0.9
                 };
@@ -385,9 +392,9 @@ export class TagTimelineGenerator {
     private extractLocation(cache: CachedMetadata | null, content: string): string | undefined {
         // Check frontmatter
         const frontmatter = getFrontmatter(cache);
-        const frontmatterLocation = frontmatter?.location;
+        const frontmatterLocation = scalarText(frontmatter?.location);
         if (frontmatterLocation) {
-            return String(frontmatterLocation);
+            return frontmatterLocation;
         }
 
         // Look for location patterns in content
@@ -415,14 +422,14 @@ export class TagTimelineGenerator {
 
             // Check required fields
             if (!preview.event.name || preview.event.name.trim() === '') {
-                errors.push('Event name is required');
+                errors.push(t('tagTimelineGeneratorEventNameIsRequired'));
             }
 
             // Validate date if present
             if (preview.event.dateTime) {
                 const parsed = parseEventDate(preview.event.dateTime);
                 if (parsed.error) {
-                    errors.push(`Invalid date: ${parsed.error}`);
+                    errors.push(t('tagTimelineGeneratorInvalidDate', parsed.error));
                 }
             }
 

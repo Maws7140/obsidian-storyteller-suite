@@ -123,11 +123,11 @@ export class NetworkGraphView extends ItemView {
         // Colour by: the graph's version of the timeline's grouping dropdown
         this.colorSelect = this.toolbarEl.createEl('select', {
             cls: 'dropdown storyteller-graph-color-select',
-            attr: { 'aria-label': 'Colour nodes by', title: 'Colour nodes by' }
+            attr: { 'aria-label': t('networkGraphViewColourNodesBy'), title: t('networkGraphViewColourNodesBy') }
         });
         const currentColor = this.display().colorMode;
         GRAPH_COLOR_MODES.forEach(mode => {
-            const option = this.colorSelect!.createEl('option', { value: mode.value, text: `Colour: ${mode.label}` });
+            const option = this.colorSelect!.createEl('option', { value: mode.value, text: t('networkGraphViewColour0', mode.label) });
             if (mode.value === currentColor) option.selected = true;
         });
         this.colorSelect.addEventListener('change', () => {
@@ -239,10 +239,10 @@ export class NetworkGraphView extends ItemView {
             { type: 'location', icon: 'map-pin', label: t('locations') },
             { type: 'event', icon: 'calendar', label: t('events') },
             { type: 'item', icon: 'package', label: t('items') },
-            { type: 'culture', icon: 'landmark', label: t('cultures') || 'Cultures' },
-            { type: 'economy', icon: 'coins', label: t('economies') || 'Economies' },
-            { type: 'magicsystem', icon: 'sparkles', label: t('magicSystems') || 'Magic' },
-            { type: 'group', icon: 'users', label: t('groups') || 'Groups' }
+            { type: 'culture', icon: 'landmark', label: t('cultures') || t('cultures') },
+            { type: 'economy', icon: 'coins', label: t('economies') || t('economies') },
+            { type: 'magicsystem', icon: 'sparkles', label: t('magicSystems') || t('mapViewMagic') },
+            { type: 'group', icon: 'users', label: t('groups') || t('groups') }
         ];
 
         entityTypes.forEach(({ type, icon, label }) => {
@@ -290,9 +290,9 @@ export class NetworkGraphView extends ItemView {
 
         // Header with collapse toggle
         const header = this.advancedFiltersEl.createDiv('storyteller-advanced-filters-header');
-        const chevron = header.createEl('span', { cls: 'collapse-icon' });
+        const chevron = header.createSpan({ cls: 'collapse-icon' });
         setIcon(chevron, 'chevron-right');
-        header.createEl('span', { text: t('filters') });
+        header.createSpan({ text: t('filters') });
 
         // Content section (initially hidden)
         this.advancedFiltersContent = this.advancedFiltersEl.createDiv('storyteller-advanced-filters-content');
@@ -316,7 +316,7 @@ export class NetworkGraphView extends ItemView {
             type: 'date',
             attr: { 'aria-label': t('timelineStart') }
         });
-        dateRow.createEl('span', { text: '—', cls: 'date-separator' });
+        dateRow.createSpan({ text: '—', cls: 'date-separator' });
         this.endDateInput = dateRow.createEl('input', { 
             type: 'date',
             attr: { 'aria-label': t('timelineEnd') }
@@ -375,7 +375,7 @@ export class NetworkGraphView extends ItemView {
             console.error('[Storyteller] Network graph init error:', err);
             loader.remove();
             this.graphContainer.createEl('p', {
-                text: 'Error loading network graph. See console for details.',
+                text: t('networkGraphLoadFailed'),
                 cls: 'storyteller-empty-state'
             });
         }
@@ -388,7 +388,7 @@ export class NetworkGraphView extends ItemView {
         if (!this.footerEl) return;
         this.footerEl.empty();
         
-        this.footerStatusEl = this.footerEl.createEl('span', {
+        this.footerStatusEl = this.footerEl.createSpan({
             cls: 'storyteller-graph-status',
             attr: { 'aria-live': 'polite' }
         });
@@ -509,7 +509,7 @@ export class NetworkGraphView extends ItemView {
         });
         const icon = btn.createSpan('storyteller-toolbar-btn-icon');
         setIcon(icon, 'sliders-horizontal');
-        btn.createSpan({ cls: 'storyteller-toolbar-btn-text', text: 'Show' });
+        btn.createSpan({ cls: 'storyteller-toolbar-btn-text', text: t('campaignShow') });
         const badge = btn.createSpan({ cls: 'storyteller-toolbar-badge' });
         const caret = btn.createSpan('storyteller-toolbar-caret');
         setIcon(caret, 'chevron-down');
@@ -518,9 +518,9 @@ export class NetworkGraphView extends ItemView {
             const on = activeGraphLayers(this.display());
             badge.setText(String(on.length));
             badge.toggleClass('is-empty', on.length === 0);
-            const summary = on.length ? on.join(', ') : 'no extra layers';
-            btn.setAttribute('aria-label', `Show: ${summary}`);
-            btn.setAttribute('title', `Showing ${summary}`);
+            const summary = on.length ? on.join(', ') : t('noExtraLayers');
+            btn.setAttribute('aria-label', t('timelineControlsBuilderShow0', summary));
+            btn.setAttribute('title', t('timelineControlsBuilderShowing0', summary));
         };
         this.syncShowBadge = syncBadge;
         syncBadge();
@@ -538,18 +538,18 @@ export class NetworkGraphView extends ItemView {
                 menu.addItem(item => item.setTitle(title).setChecked(display[key] === true)
                     .onClick(() => set({ [key]: !display[key] })));
             };
-            check('Images', 'showImages');
-            check('Relationship labels', 'showEdgeLabels');
-            check('Ended relationships', 'showEnded');
-            check('Implied relationships', 'showImplied');
-            check('Group membership lines', 'showMembership');
-            check('Unconnected entities', 'showIsolated');
+            check(t('graphMenuImages'), 'showImages');
+            check(t('graphAppearanceRelationshipLabels'), 'showEdgeLabels');
+            check(t('graphAppearanceEndedRelationships'), 'showEnded');
+            check(t('graphAppearanceImpliedRelationships'), 'showImplied');
+            check(t('networkGraphViewGroupMembershipLines'), 'showMembership');
+            check(t('graphAppearanceUnconnectedEntities'), 'showIsolated');
             menu.addSeparator();
-            check('Size by connections', 'sizeByConnections');
-            check('Legend', 'legendVisible');
+            check(t('networkGraphViewSizeByConnections'), 'sizeByConnections');
+            check(t('graphMenuLegend'), 'legendVisible');
             menu.addSeparator();
             GRAPH_SPACINGS.forEach(spacing => {
-                menu.addItem(item => item.setTitle(`${spacing.label} spacing`)
+                menu.addItem(item => item.setTitle(t('networkGraphView0Spacing', spacing.label))
                     .setChecked(display.spacing === spacing.value)
                     .onClick(() => set({ spacing: spacing.value })));
             });

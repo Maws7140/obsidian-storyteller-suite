@@ -1,6 +1,99 @@
 import { DateTime } from 'luxon';
 import type { Character, Event, Location, TimelineConflict, ConflictEntity } from '../types';
 import { parseTimelineDate, type ParsedEventDate } from './DateParsing';
+import { t, tEnglish } from '../i18n/strings';
+
+/**
+ * Catalogue keys a conflict may carry. Saved conflicts store one of these with its
+ * values, so only keys in this list are ever looked up from saved data.
+ */
+const CONFLICT_TEXT_KEYS = [
+    'conflictDetectorClaimedPresence',
+    'conflictDetectorPresence',
+    'conflictDetectorPresenceDetail',
+    'conflictDetectorTwoLocations',
+    'conflictDetectorTwoLocationsDetail',
+    'conflictDetectorAfterDeath',
+    'conflictDetectorAfterDeathDetailOne',
+    'conflictDetectorAfterDeathDetailOther',
+    'conflictDetectorEventMissingDependencies',
+    'conflictDetectorMissingDependencies',
+    'conflictDetectorBeforeDependency',
+    'conflictDetectorBeforeDependencyDetail',
+    'conflictDetectorCircularDependencyDetectedInvolving',
+    'conflictDetectorCircularDependencyChain',
+    'conflictDetectorMultipleMilestonesAtTheSame',
+    'conflictDetectorMilestonesDetail',
+] as const;
+
+export type ConflictTextKey = typeof CONFLICT_TEXT_KEYS[number];
+
+/** A conflict sentence as a catalogue key and its values, translated only when shown. */
+export interface ConflictText {
+    key: ConflictTextKey;
+    args: (string | number)[];
+}
+
+function conflictText(key: ConflictTextKey, ...args: (string | number)[]): ConflictText {
+    return { key, args };
+}
+
+function isConflictArg(value: unknown): value is string | number {
+    return typeof value === 'string' || typeof value === 'number';
+}
+
+/** Saved conflicts come from disk, so check the key and values before using them. */
+function readConflictText(value: unknown): ConflictText | null {
+    if (!value || typeof value !== 'object') return null;
+    const { key, args } = value as { key?: unknown; args?: unknown };
+    const known = CONFLICT_TEXT_KEYS.find(candidate => candidate === key);
+    if (!known || !Array.isArray(args)) return null;
+    const values: unknown[] = args;
+    if (!values.every(isConflictArg)) return null;
+    return { key: known, args: values };
+}
+
+/** The English sentence, for saved data and the exported report. */
+export function conflictTextEnglish(text: ConflictText): string {
+    return tEnglish(text.key, ...text.args);
+}
+
+/** The sentence in the interface language. */
+export function conflictTextDisplay(text: ConflictText): string {
+    return t(text.key, ...text.args);
+}
+
+/** A detected conflict's headline in the interface language. */
+export function conflictMessageDisplay(conflict: DetectedConflict): string {
+    return conflict.messageText ? conflictTextDisplay(conflict.messageText) : conflict.message;
+}
+
+/** A detected conflict's detail line in the interface language, if it has one. */
+export function conflictDetailDisplay(conflict: DetectedConflict): string | undefined {
+    const text = conflict.details.descriptionText;
+    return text ? conflictTextDisplay(text) : conflict.details.description;
+}
+
+/**
+ * A saved conflict's description in the interface language. Entries saved before
+ * descriptionText existed, or with an unknown key, show their stored English text.
+ */
+export function storedConflictDescription(conflict: TimelineConflict): string {
+    const text = readConflictText(conflict.descriptionText);
+    return text ? conflictTextDisplay(text) : conflict.description;
+}
+
+/** English message plus its catalogue form, for one conflict headline. */
+function message(key: ConflictTextKey, ...args: (string | number)[]): { message: string; messageText: ConflictText } {
+    const text = conflictText(key, ...args);
+    return { message: conflictTextEnglish(text), messageText: text };
+}
+
+/** English detail plus its catalogue form, for one conflict detail line. */
+function detail(key: ConflictTextKey, ...args: (string | number)[]): { description: string; descriptionText: ConflictText } {
+    const text = conflictText(key, ...args);
+    return { description: conflictTextEnglish(text), descriptionText: text };
+}
 
 /**
  * Half-open [start, end) range of an event at its precision, as used for overlap checks.
@@ -57,6 +150,57 @@ function createDateCache(referenceDate?: Date) {
     return { parse, span };
 }
 
+/** The name to look for in prose: a wikilink's target without its folder, or the plain text. */
+function plainCharacterName(value: string): string {
+    const trimmed = String(value ?? '').trim();
+    const target = trimmed.match(/^\[\[([^\]|#]+)(?:[|#][^\]]*)?\]\]$/)?.[1] ?? trimmed;
+    return (target.split('/').pop() ?? target).trim();
+}
+
+/** Whether the text says the named character died, rather than only mentioning a death. */
+function textRecordsDeathOf(text: string, name: string, isFirstName: boolean): boolean {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Links in prose read as their name: "[[Mira Vale]] dies", "[[Mira Vale|Mira]] dies".
+    const plain = text
+        .replace(/\[\[(?:[^\]|]*\|)?([^\]|]+)\]\]/g, '$1')
+        .replace(/\u2019/g, "'");
+    const start = '(?:^|[^\\p{L}\\p{N}])';
+    const end = '(?![\\p{L}\\p{N}])';
+    // Rejects "death of Mira's brother", and "death of Mira Stone" when only the first name matches.
+    const victim = `${escaped}${end}(?!'s)${isFirstName ? '(?!\\s+\\p{Lu})' : ''}`;
+    // A first name is matched with its capitals, so a name that is also a word stays a name.
+    const flags = isFirstName ? 'u' : 'iu';
+    return [
+        `${start}${escaped}\\s+(?:[Hh]as\\s+|[Hh]ad\\s+)?(?:[Dd]ies|[Dd]ied)${end}`,
+        `${start}${escaped}\\s+(?:[Ii]s|[Ww]as|[Gg]ets|[Gg]ot|(?:[Hh]as|[Hh]ad)\\s+been)\\s+(?:[Kk]illed|[Mm]urdered|[Ee]xecuted|[Ss]lain)${end}`,
+        `${start}${escaped}'s?\\s+[Dd]eath${end}`,
+        `${start}[Dd]eath\\s+[Oo]f\\s+${victim}`,
+        `${start}(?:[Kk]ills|[Kk]illed|[Mm]urders|[Mm]urdered)\\s+${victim}`,
+    ].some(pattern => new RegExp(pattern, flags).test(plain));
+}
+
+/**
+ * Whether an event records this character's own death. Everyone listed on an event is only
+ * known to be there, so the title or description has to name who died. A death tag names
+ * nobody, so it counts only when the event has a single character.
+ */
+function recordsDeathOf(event: Event, character: string): boolean {
+    const name = plainCharacterName(character);
+    if (!name) return false;
+
+    const characters = event.characters ?? [];
+    if (characters.length === 1 && event.tags?.some(tag => /^#?death$/i.test(tag.trim()))) return true;
+
+    const texts = [event.name, event.description ?? ''];
+    if (texts.some(text => textRecordsDeathOf(text, name, false))) return true;
+
+    // Prose often uses the first name alone. Skip it when two characters here share it.
+    const firstName = name.split(/\s+/)[0] ?? '';
+    if (firstName === name || firstName.length < 2) return false;
+    const shared = characters.filter(other => plainCharacterName(other).split(/\s+/)[0] === firstName).length > 1;
+    return !shared && texts.some(text => textRecordsDeathOf(text, firstName, true));
+}
+
 /**
  * Conflict types
  */
@@ -66,7 +210,10 @@ export interface DetectedConflict {
     id: string;
     type: ConflictType;
     severity: 'error' | 'warning' | 'info';
+    /** English headline. Saved and exported as is, so it never depends on the interface language. */
     message: string;
+    /** The headline as a catalogue key, for display. */
+    messageText?: ConflictText;
     events: Event[];
     character?: string;
     details: {
@@ -75,7 +222,10 @@ export interface DetectedConflict {
             end: DateTime;
         };
         locations?: string[];
+        /** English detail line, used in the exported report. */
         description?: string;
+        /** The detail line as a catalogue key, for display. */
+        descriptionText?: ConflictText;
     };
 }
 
@@ -174,14 +324,12 @@ export class ConflictDetector {
                         id: `conflict-presence-${character.id || clean(character.name)}-${eventId}`,
                         type: 'location',
                         severity: claimed ? 'warning' : 'error',
-                        message: claimed
-                            ? `${character.name}'s claimed event conflicts with their recorded presence`
-                            : `${character.name}'s event conflicts with their recorded presence`,
+                        ...message(claimed ? 'conflictDetectorClaimedPresence' : 'conflictDetectorPresence', character.name),
                         events: [event],
                         character: character.name,
                         details: {
                             locations: [stay.location, event.location!],
-                            description: `${character.name} is recorded at ${stay.location}, but "${event.name}" places them at ${event.location}.`,
+                            ...detail('conflictDetectorPresenceDetail', character.name, stay.location, event.name, event.location!),
                         },
                     });
                 }
@@ -254,13 +402,13 @@ export class ConflictDetector {
                             id: `conflict-${character}-${id1}-${id2}`,
                             type: 'location',
                             severity: overlap.approximate ? 'warning' : 'error',
-                            message: `${character} is in two different locations at the same time`,
+                            ...message('conflictDetectorTwoLocations', character),
                             events: [event1, event2],
                             character,
                             details: {
                                 timeOverlap: overlap.overlap,
                                 locations: [event1.location!, event2.location!],
-                                description: `${character} cannot be at two different locations simultaneously. Events: "${event1.name}" and "${event2.name}"`
+                                ...detail('conflictDetectorTwoLocationsDetail', character, event1.name, event2.name)
                             }
                         });
                     }
@@ -273,7 +421,7 @@ export class ConflictDetector {
 
     /**
      * Detect characters appearing alive after death events
-     * Looks for events tagged with death-related keywords and checks if character appears in later events
+     * Only a character the event says died counts. Being present at someone else's death does not.
      */
     static detectDeathConflicts(events: Event[], referenceDate?: Date): DetectedConflict[] {
         const conflicts: DetectedConflict[] = [];
@@ -285,17 +433,12 @@ export class ConflictDetector {
         events.forEach(event => {
             if (!event.characters || !event.dateTime) return;
 
-            // Check if this is a death event
-            const isDeath = event.name.toLowerCase().includes('death') ||
-                          event.description?.toLowerCase().includes('dies') ||
-                          event.description?.toLowerCase().includes('died') ||
-                          event.description?.toLowerCase().includes('killed') ||
-                          event.tags?.some(tag => tag.toLowerCase().includes('death'));
+            const dead = event.characters.filter(char => recordsDeathOf(event, char));
 
-            if (isDeath) {
+            if (dead.length > 0) {
                 const parsed = parse(event.dateTime);
                 if (parsed.start) {
-                    event.characters.forEach(char => {
+                    dead.forEach(char => {
                         const existing = characterDeaths.get(char);
                         // Store earliest death for each character
                         if (!existing || parsed.start! < existing.date) {
@@ -324,11 +467,18 @@ export class ConflictDetector {
                     id: `conflict-death-${character}-${deathId}`,
                     type: 'character',
                     severity: 'error',
-                    message: `${character} appears in events after their death`,
+                    ...message('conflictDetectorAfterDeath', character),
                     events: [deathInfo.event, ...postDeathEvents],
                     character,
                     details: {
-                        description: `${character} died in "${deathInfo.event.name}" (${deathInfo.event.dateTime}) but appears in ${postDeathEvents.length} event(s) after death: ${postDeathEvents.map(e => e.name).join(', ')}`
+                        ...detail(
+                            postDeathEvents.length === 1 ? 'conflictDetectorAfterDeathDetailOne' : 'conflictDetectorAfterDeathDetailOther',
+                            postDeathEvents.length,
+                            character,
+                            deathInfo.event.name,
+                            deathInfo.event.dateTime ?? '',
+                            postDeathEvents.map(e => e.name).join(', ')
+                        )
                     }
                 });
             }
@@ -388,10 +538,10 @@ export class ConflictDetector {
                     id: `conflict-dep-missing-${event.name}`,
                     type: 'dependency',
                     severity: 'warning',
-                    message: `Event "${event.name}" has missing dependencies`,
+                    ...message('conflictDetectorEventMissingDependencies', event.name),
                     events: [event],
                     details: {
-                        description: `Missing dependencies: ${missingDeps.join(', ')}`
+                        ...detail('conflictDetectorMissingDependencies', missingDeps.join(', '))
                     }
                 });
             }
@@ -412,10 +562,10 @@ export class ConflictDetector {
                         id: `conflict-dep-temporal-${event.name}-${depEvent.id || depLabel}`,
                         type: 'dependency',
                         severity: 'error',
-                        message: `Event "${event.name}" occurs before its dependency "${depLabel}"`,
+                        ...message('conflictDetectorBeforeDependency', event.name, depLabel),
                         events: [event, depEvent],
                         details: {
-                            description: `"${event.name}" (${event.dateTime}) depends on "${depLabel}" (${depEvent.dateTime}), but occurs earlier`
+                            ...detail('conflictDetectorBeforeDependencyDetail', event.name, event.dateTime, depLabel, depEvent.dateTime)
                         }
                     });
                 }
@@ -431,10 +581,10 @@ export class ConflictDetector {
                     id: `conflict-dep-circular-${event.name}`,
                     type: 'dependency',
                     severity: 'error',
-                    message: `Circular dependency detected involving "${event.name}"`,
+                    ...message('conflictDetectorCircularDependencyDetectedInvolving', event.name),
                     events: involvedEvents,
                     details: {
-                        description: `Circular dependency chain: ${circularPath.join(' → ')}`
+                        ...detail('conflictDetectorCircularDependencyChain', circularPath.join(' → '))
                     }
                 });
             }
@@ -472,10 +622,10 @@ export class ConflictDetector {
                         id: `conflict-temporal-milestone-${id1}-${id2}`,
                         type: 'temporal',
                         severity: 'info',
-                        message: `Multiple milestones at the same time`,
+                        ...message('conflictDetectorMultipleMilestonesAtTheSame'),
                         events: [m1, m2],
                         details: {
-                            description: `Milestones "${m1.name}" and "${m2.name}" occur at the same time (${m1.dateTime})`
+                            ...detail('conflictDetectorMilestonesDetail', m1.name, m2.name, m1.dateTime ?? '')
                         }
                     });
                 }
@@ -626,6 +776,7 @@ export class ConflictDetector {
                 entities: entities,
                 events: c.events.map(e => e.id || e.name),
                 description: c.message,
+                ...(c.messageText ? { descriptionText: c.messageText } : {}),
                 dismissed: false,
                 detected: new Date().toISOString()
             };
@@ -638,13 +789,13 @@ export class ConflictDetector {
     static getSeverityDescription(severity: 'error' | 'warning' | 'info'): string {
         switch (severity) {
             case 'error':
-                return 'Error - Major timeline inconsistency that breaks narrative logic';
+                return t('conflictDetectorErrorMajorTimelineInconsistencyThat');
             case 'warning':
-                return 'Warning - Potential issue that should be reviewed';
+                return t('conflictDetectorWarningPotentialIssueThatShould');
             case 'info':
-                return 'Info - Minor inconsistency or suggestion for improvement';
+                return t('conflictDetectorInfoMinorInconsistencyOrSuggestion');
             default:
-                return 'Unknown severity level';
+                return t('conflictDetectorUnknownSeverityLevel');
         }
     }
 

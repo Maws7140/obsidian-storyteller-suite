@@ -1,6 +1,7 @@
 import { App, Modal, Setting, ButtonComponent } from 'obsidian';
 import { PlatformUtils } from '../utils/PlatformUtils';
 import { singleFlight } from '../utils/SingleFlight';
+import { setButtonDestructive } from '../utils/ButtonStyles';
 
 /**
  * Base class for mobile-responsive modals
@@ -46,7 +47,7 @@ export abstract class ResponsiveModal extends Modal {
         button.buttonEl.addClass('storyteller-modal-btn');
         button.buttonEl.setAttr('type', 'button');
         if (options?.cta) button.setCta();
-        if (options?.warning) button.setWarning();
+        if (options?.warning) setButtonDestructive(button);
         if (options?.title) button.buttonEl.setAttr('title', options.title);
         // A busy button ignores repeat clicks, so Save or Create cannot run twice.
         button.onClick(singleFlight(
@@ -290,7 +291,7 @@ export abstract class ResponsiveModal extends Modal {
         isPrimary?: boolean;
         isDestructive?: boolean;
     }>): HTMLElement {
-        const buttonBar = this.contentEl.createEl('div', { cls: 'mobile-button-bar' });
+        const buttonBar = this.contentEl.createDiv({ cls: 'mobile-button-bar' });
 
         // On mobile, stack buttons vertically or use horizontal layout for tablets
         if (PlatformUtils.isMobile() && !PlatformUtils.isTablet()) {

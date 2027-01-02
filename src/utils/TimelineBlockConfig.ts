@@ -7,6 +7,7 @@ import type { TimelineFilters } from './NativeTimelineRenderer';
 import type { TimelineGroupMode } from '../types';
 import { parseTimelineIconMode } from './TimelineIconLayout';
 import type { TimelineIconMode } from './TimelineIconLayout';
+import { t } from '../i18n/strings';
 
 /** Every knob a fenced timeline block can turn. */
 export interface TimelineBlockConfig {
@@ -88,7 +89,7 @@ export function parseTimelineBlock(source: string): TimelineBlockConfig {
         if (!trimmed || trimmed.startsWith('#')) return;
         const separator = trimmed.indexOf(':');
         if (separator < 0) {
-            config.errors.push(`Not a setting: "${trimmed}"`);
+            config.errors.push(t('timelineBlockConfigNotASetting', trimmed));
             return;
         }
         const key = trimmed.slice(0, separator).trim().toLowerCase();
@@ -97,14 +98,14 @@ export function parseTimelineBlock(source: string): TimelineBlockConfig {
             case 'group':
             case 'group-by':
                 if (GROUP_ALIASES[value.toLowerCase()]) config.groupMode = GROUP_ALIASES[value.toLowerCase()];
-                else config.errors.push(`Unknown grouping "${value}". Try one of: ${GROUP_MODES.join(', ')}`);
+                else config.errors.push(t('timelineBlockConfigUnknownGroupingTryOneOf', value, GROUP_MODES.join(', ')));
                 break;
             case 'gantt': config.ganttMode = asBoolean(value); break;
             case 'orientation': config.orientation = value.toLowerCase() === 'vertical' ? 'vertical' : 'horizontal'; break;
             case 'height': {
                 const parsed = Number.parseInt(value, 10);
                 if (Number.isFinite(parsed)) config.height = Math.min(MAX_HEIGHT, Math.max(MIN_HEIGHT, parsed));
-                else config.errors.push(`Height "${value}" is not a number`);
+                else config.errors.push(t('timelineBlockConfigHeightNotNumber', value));
                 break;
             }
             case 'eras': config.showEras = asBoolean(value); break;
@@ -114,7 +115,7 @@ export function parseTimelineBlock(source: string): TimelineBlockConfig {
             case 'icons': {
                 const mode = parseTimelineIconMode(value);
                 if (mode) config.iconMode = mode;
-                else config.errors.push(`Icons "${value}" is not one of: off, icons, images`);
+                else config.errors.push(t('timelineBlockConfigIconsInvalid', value));
                 break;
             }
             case 'milestones': config.filters.milestonesOnly = asBoolean(value); break;
@@ -128,7 +129,7 @@ export function parseTimelineBlock(source: string): TimelineBlockConfig {
             case 'today': config.today = value || undefined; break;
             case 'from': config.from = value; break;
             case 'to': config.to = value; break;
-            default: config.errors.push(`Unknown setting "${key}"`);
+            default: config.errors.push(t('timelineBlockConfigUnknownSetting', key));
         }
     });
 

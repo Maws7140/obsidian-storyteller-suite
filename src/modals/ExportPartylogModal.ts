@@ -9,6 +9,7 @@ import type { PartylogExportSession } from '../campaign/PartylogExport';
 import type { FormatStyle } from '../campaign/partylog';
 import type { CampaignSession, Character } from '../types';
 import { ResponsiveModal } from './ResponsiveModal';
+import { t } from '../i18n/strings';
 
 export const PARTYLOG_EXPORT_FOLDER = 'StorytellerSuite/Exports';
 
@@ -55,17 +56,17 @@ export class ExportPartylogModal extends ResponsiveModal {
 	private render(): void {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h2', { text: `Export campaign as ${PARTYLOG_NAME}` });
+		contentEl.createEl('h2', { text: t('cmdExportPartylog', PARTYLOG_NAME) });
 		if (this.sessions.length === 0) {
-			contentEl.createEl('p', { text: 'The active story has no campaign sessions yet.' });
+			contentEl.createEl('p', { text: t('exportPartylogModalTheActiveStoryHasNo') });
 			return;
 		}
 
 		new Setting(contentEl)
-			.setName('Scope')
-			.setDesc('Whole story writes every session in play order.')
+			.setName(t('exportPartylogModalScope'))
+			.setDesc(t('exportPartylogModalWholeStoryWritesEverySession'))
 			.addDropdown((dropdown) => {
-				dropdown.addOption(WHOLE_STORY, 'Whole story');
+				dropdown.addOption(WHOLE_STORY, t('exportPartylogModalWholeStory'));
 				for (const session of orderSessionsForExport(this.sessions)) {
 					dropdown.addOption(this.sessionKey(session), session.name);
 				}
@@ -73,16 +74,16 @@ export class ExportPartylogModal extends ResponsiveModal {
 			});
 
 		new Setting(contentEl)
-			.setName('Style')
-			.setDesc('Digital uses Markdown headings and fenced blocks. Analog uses notebook-style lines.')
+			.setName(t('exportPartylogModalStyle'))
+			.setDesc(t('exportPartylogModalDigitalUsesMarkdownHeadingsAnd'))
 			.addDropdown((dropdown) => {
-				dropdown.addOption('digital', 'Digital (Markdown)');
-				dropdown.addOption('analog', 'Analog (notebook)');
+				dropdown.addOption('digital', t('exportPartylogModalDigitalMarkdown'));
+				dropdown.addOption('analog', t('exportPartylogModalAnalogNotebook'));
 				dropdown.setValue(this.style).onChange((value) => { this.style = value === 'analog' ? 'analog' : 'digital'; });
 			});
 
 		new Setting(contentEl).addButton((button) => button
-			.setButtonText('Export')
+			.setButtonText(t('export'))
 			.setCta()
 			.onClick(() => { void this.runExport(); }));
 	}
@@ -91,7 +92,7 @@ export class ExportPartylogModal extends ResponsiveModal {
 		const ordered = orderSessionsForExport(this.sessions);
 		const chosen = this.chosenScope === WHOLE_STORY ? ordered : ordered.filter((session) => this.sessionKey(session) === this.chosenScope);
 		if (chosen.length === 0) {
-			new Notice('Choose a session to export.');
+			new Notice(t('exportPartylogModalChooseASessionToExport'));
 			return;
 		}
 		const storyName = this.plugin.getActiveStory()?.name ?? 'Campaign';
@@ -111,13 +112,13 @@ export class ExportPartylogModal extends ResponsiveModal {
 			await this.plugin.ensureFolder(PARTYLOG_EXPORT_FOLDER);
 			const path = uniqueExportPath(PARTYLOG_EXPORT_FOLDER, base, (candidate) => this.app.vault.getAbstractFileByPath(candidate) !== null);
 			await this.app.vault.create(path, result.markdown);
-			new Notice(`Partylog export written to ${path}`);
-			if (result.warnings.length > 0) new Notice(`Export finished with ${result.warnings.length} warning(s). Check the console for details.`);
+			new Notice(t('exportPartylogModalPartylogExportWrittenTo0', path));
+			if (result.warnings.length > 0) new Notice(t('exportPartylogModalExportFinishedWith0Warning', result.warnings.length));
 			for (const warning of result.warnings) console.warn(warning);
 			this.close();
 		} catch (error) {
 			console.error('Partylog export failed', error);
-			new Notice('Partylog export failed. See the console for details.');
+			new Notice(t('exportPartylogModalPartylogExportFailedSeeThe'));
 		}
 	}
 }

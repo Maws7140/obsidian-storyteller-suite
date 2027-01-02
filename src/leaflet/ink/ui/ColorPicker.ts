@@ -6,6 +6,7 @@
  * Plain DOM. Elements come from the parent's ownerDocument.
  */
 import { SWATCHES } from '../styles';
+import { t } from '../i18n';
 
 /** How many recent colours the popover shows. */
 export const RECENT_LIMIT = 8;
@@ -27,7 +28,7 @@ export interface ColorPickerOptions {
 	 * Called when the user picks a colour or moves the opacity slider. A null
 	 * argument means that value did not change.
 	 */
-	onChange(color: string | null, opacity: number | null): void;
+	onChange: (color: string | null, opacity: number | null) => void;
 }
 
 export interface ColorPickerValues {
@@ -47,14 +48,15 @@ export function normaliseHex(input: string): string | undefined {
 	return `#${digits}`;
 }
 
-/** Creates an element in `doc`, with an optional class and attributes. */
+/** Creates HTML UI in a host document, including the standalone ink surface. */
 export function makeEl<K extends keyof HTMLElementTagNameMap>(
 	doc: Document,
 	tag: K,
 	className?: string,
 	attrs?: Record<string, string>,
 ): HTMLElementTagNameMap[K] {
-	const node = doc.createElement(tag);
+	// Specify the HTML namespace even when hosted in a non-HTML document.
+	const node = doc.createElementNS('http://www.w3.org/1999/xhtml', tag) as HTMLElementTagNameMap[K];
 	if (className) node.className = className;
 	if (attrs) {
 		for (const key of Object.keys(attrs)) node.setAttribute(key, attrs[key]);
@@ -124,13 +126,13 @@ export class ColorPicker {
 
 		this.popover = makeEl(doc, 'div', 'ink-popover', {
 			role: 'dialog',
-			'aria-label': `${options.label} picker`,
+			'aria-label': t('colorPicker0Picker', options.label),
 		});
 		this.popover.hidden = true;
 
-		const swatches = makeEl(doc, 'div', 'ink-swatches', { role: 'group', 'aria-label': 'Swatches' });
+		const swatches = makeEl(doc, 'div', 'ink-swatches', { role: 'group', 'aria-label': t('colorPickerSwatches') });
 		for (const colour of SWATCHES) {
-			const btn = this.colourButton(colour, 'ink-swatch', `Use colour ${colour}`);
+			const btn = this.colourButton(colour, 'ink-swatch', t('colorPickerUseColour', colour));
 			this.swatchButtons.push(btn);
 			swatches.appendChild(btn);
 		}
@@ -138,15 +140,15 @@ export class ColorPicker {
 
 		this.recentBox = makeEl(doc, 'div', 'ink-popover-section');
 		const recentTitle = makeEl(doc, 'div', 'ink-popover-title');
-		recentTitle.textContent = 'Recent';
-		this.recentRow = makeEl(doc, 'div', 'ink-swatches ink-recent', { role: 'group', 'aria-label': 'Recent colours' });
+		recentTitle.textContent = t('colorPickerRecent');
+		this.recentRow = makeEl(doc, 'div', 'ink-swatches ink-recent', { role: 'group', 'aria-label': t('colorPickerRecentColours') });
 		this.recentBox.appendChild(recentTitle);
 		this.recentBox.appendChild(this.recentRow);
 		this.popover.appendChild(this.recentBox);
 
 		if (this.allowNone) {
-			const none = makeEl(doc, 'button', 'ink-none-btn', { type: 'button', 'aria-label': 'No colour' });
-			none.textContent = 'No colour';
+			const none = makeEl(doc, 'button', 'ink-none-btn', { type: 'button', 'aria-label': t('colorPickerNoColour') });
+			none.textContent = t('colorPickerNoColour');
 			none.addEventListener('click', () => this.commit('none'));
 			this.popover.appendChild(none);
 		}
@@ -154,33 +156,33 @@ export class ColorPicker {
 		const hexRow = makeEl(doc, 'div', 'ink-popover-section');
 		this.hex = makeEl(doc, 'input', 'ink-hex', {
 			type: 'text',
-			'aria-label': 'Hex colour',
+			'aria-label': t('colorPickerHexColour'),
 			maxlength: '7',
 			spellcheck: 'false',
 			autocomplete: 'off',
 			placeholder: '#3b82c4',
 		});
 		this.hexHint = makeEl(doc, 'div', 'ink-hint', { role: 'status' });
-		this.hexHint.textContent = 'Use a hex colour such as #3b82c4.';
+		this.hexHint.textContent = t('colorPickerUseAHexColourSuch');
 		this.hexHint.hidden = true;
 		hexRow.appendChild(this.hex);
 		hexRow.appendChild(this.hexHint);
 		this.popover.appendChild(hexRow);
 
-		this.native = makeEl(doc, 'input', 'ink-native', { type: 'color', 'aria-label': 'Pick any colour' });
+		this.native = makeEl(doc, 'input', 'ink-native', { type: 'color', 'aria-label': t('colorPickerPickAnyColour') });
 		const nativeRow = makeEl(doc, 'div', 'ink-popover-section');
 		nativeRow.appendChild(this.native);
 		this.popover.appendChild(nativeRow);
 
 		this.opacityRow = makeEl(doc, 'div', 'ink-popover-section ink-opacity-row');
 		const opacityTitle = makeEl(doc, 'span', 'ink-label');
-		opacityTitle.textContent = 'Opacity';
+		opacityTitle.textContent = t('colorPickerOpacity');
 		this.range = makeEl(doc, 'input', 'ink-range', {
 			type: 'range',
 			min: '0',
 			max: '100',
 			step: '1',
-			'aria-label': `${options.label} opacity`,
+			'aria-label': t('colorPicker0Opacity', options.label),
 		});
 		this.rangeOut = makeEl(doc, 'span', 'ink-range-value');
 		this.opacityRow.appendChild(opacityTitle);
@@ -291,7 +293,7 @@ export class ColorPicker {
 	private applyValues(): void {
 		const colour = this.color;
 		const solid = colour !== null && colour !== 'none' ? normaliseHex(colour) : undefined;
-		const display = colour === null ? 'Mixed' : colour === 'none' ? 'No colour' : (solid ?? colour);
+		const display = colour === null ? t('inkColourMixed') : colour === 'none' ? t('inkColourNone') : (solid ?? colour);
 		this.trigger.setAttribute('aria-label', `${this.label}: ${display}`);
 		this.chip.className = colour === null
 			? 'ink-chip ink-chip-mixed'
@@ -303,7 +305,7 @@ export class ColorPicker {
 
 		const pct = this.opacity === null ? null : Math.round(this.opacity * 100);
 		this.range.value = String(pct ?? 100);
-		this.rangeOut.textContent = pct === null ? 'Mixed' : `${pct}%`;
+		this.rangeOut.textContent = pct === null ? t('inkInspectorMixed') : `${pct}%`;
 
 		this.renderRecent();
 		for (const btn of [...this.swatchButtons, ...this.recentButtons]) {
@@ -325,7 +327,7 @@ export class ColorPicker {
 		this.recentRow.replaceChildren();
 		this.recentButtons = [];
 		for (const colour of list) {
-			const btn = this.colourButton(colour, 'ink-swatch', `Use recent colour ${colour}`);
+			const btn = this.colourButton(colour, 'ink-swatch', t('colorPickerUseRecentColour', colour));
 			this.recentButtons.push(btn);
 			this.recentRow.appendChild(btn);
 		}

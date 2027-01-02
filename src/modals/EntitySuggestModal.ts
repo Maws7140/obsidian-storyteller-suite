@@ -1,6 +1,8 @@
+import type { Character, Location, Event, PlotItem } from '../types';
 import { App, FuzzySuggestModal, FuzzyMatch, Notice, prepareFuzzySearch } from 'obsidian';
 import StorytellerSuitePlugin from '../main';
 import { scheduleSuggestRefresh } from './utils/SuggestModalRefresh';
+import { t } from '../i18n/strings';
 
 export interface EntitySuggestion {
     kind: 'character' | 'location' | 'event' | 'item' | 'group';
@@ -9,11 +11,11 @@ export interface EntitySuggestion {
 }
 
 const KIND_LABELS: Record<EntitySuggestion['kind'], string> = {
-    character: 'Character',
-    location: 'Location',
-    event: 'Event',
-    item: 'Item',
-    group: 'Group',
+    get character() { return t('entityLabelCharacter'); },
+    get location() { return t('entityLabelLocation'); },
+    get event() { return t('entityLabelEvent'); },
+    get item() { return t('entityLabelItem'); },
+    get group() { return t('entityLabelGroup'); },
 };
 
 /**
@@ -32,17 +34,17 @@ export class EntitySuggestModal extends FuzzySuggestModal<EntitySuggestion> {
         this.plugin = plugin;
         this.onChoose = onChoose;
         this.excludeName = excludeName;
-        this.setPlaceholder('Select an entity to link…');
+        this.setPlaceholder(t('entitySuggestModalSelectAnEntityToLink'));
     }
 
     async onOpen() {
         void super.onOpen();
         try {
             const [characters, locations, events, items] = await Promise.all([
-                this.plugin.listCharacters().catch(() => []),
-                this.plugin.listLocations().catch(() => []),
-                this.plugin.listEvents().catch(() => []),
-                this.plugin.listPlotItems().catch(() => []),
+                this.plugin.listCharacters().catch((): Character[] => []),
+                this.plugin.listLocations().catch((): Location[] => []),
+                this.plugin.listEvents().catch((): Event[] => []),
+                this.plugin.listPlotItems().catch((): PlotItem[] => []),
             ]);
             this.entities = [
                 ...characters.map(e => ({ kind: 'character' as const, id: e.id, name: e.name })),
@@ -55,7 +57,7 @@ export class EntitySuggestModal extends FuzzySuggestModal<EntitySuggestion> {
             this.entities = [];
         }
         if (this.entities.length === 0) {
-            new Notice('No entities to link yet — create characters, locations, events, or items first.');
+            new Notice(t('entitySuggestModalNoEntitiesToLinkYet'));
         }
         scheduleSuggestRefresh(this);
     }

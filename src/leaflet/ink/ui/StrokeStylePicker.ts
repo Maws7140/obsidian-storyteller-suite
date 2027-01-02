@@ -7,17 +7,18 @@
  */
 import type { DashStyle } from '../model';
 import { makeEl } from './ColorPicker';
+import { t } from '../i18n';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export const DASH_STYLES: readonly { id: DashStyle; name: string }[] = [
-	{ id: 'solid', name: 'Solid' },
-	{ id: 'dashed', name: 'Dashed' },
-	{ id: 'dotted', name: 'Dotted' },
-	{ id: 'double', name: 'Double line' },
-	{ id: 'wavy', name: 'Wavy' },
-	{ id: 'ticked', name: 'Ticked' },
-	{ id: 'railway', name: 'Railway' },
+	{ id: 'solid', get name() { return t('strokeStylePickerSolid'); } },
+	{ id: 'dashed', get name() { return t('strokeStylePickerDashed'); } },
+	{ id: 'dotted', get name() { return t('strokeStylePickerDotted'); } },
+	{ id: 'double', get name() { return t('strokeStylePickerDoubleLine'); } },
+	{ id: 'wavy', get name() { return t('strokeStylePickerWavy'); } },
+	{ id: 'ticked', get name() { return t('strokeStylePickerTicked'); } },
+	{ id: 'railway', get name() { return t('strokeStylePickerRailway'); } },
 ];
 
 /** Width slider range, in the units of InkStyle.strokeWidth. */
@@ -32,8 +33,8 @@ export interface StrokeStylePickerOptions {
 	label?: string;
 	/** Shows the width slider under the dropdown. Defaults to true. */
 	showWidth?: boolean;
-	onDashChange(dash: DashStyle): void;
-	onWidthChange?(width: number): void;
+	onDashChange: (dash: DashStyle) => void;
+	onWidthChange?: (width: number) => void;
 }
 
 type ShapeAttrs = Record<string, string>;
@@ -78,7 +79,7 @@ export function dashPreview(doc: Document, dash: DashStyle): Element {
 }
 
 function dashName(dash: DashStyle): string {
-	return DASH_STYLES.find(d => d.id === dash)?.name ?? 'Solid';
+	return DASH_STYLES.find(d => d.id === dash)?.name ?? t('inkSolid');
 }
 
 export class StrokeStylePicker {
@@ -106,7 +107,7 @@ export class StrokeStylePicker {
 	constructor(parent: HTMLElement, options: StrokeStylePickerOptions) {
 		this.doc = parent.ownerDocument;
 		const doc = this.doc;
-		this.label = options.label ?? 'Line';
+		this.label = options.label ?? t('inkStrokeLine');
 		this.onDashChange = options.onDashChange;
 		this.onWidthChange = options.onWidthChange;
 		this.dash = options.dash;
@@ -127,7 +128,7 @@ export class StrokeStylePicker {
 
 		this.list = makeEl(doc, 'div', 'ink-popover ink-listbox', {
 			role: 'listbox',
-			'aria-label': `${this.label} style`,
+			'aria-label': t('strokeStylePicker0Style', this.label),
 		});
 		this.list.hidden = true;
 		for (const style of DASH_STYLES) {
@@ -177,7 +178,7 @@ export class StrokeStylePicker {
 				min: String(WIDTH_RANGE.min),
 				max: String(WIDTH_RANGE.max),
 				step: String(WIDTH_RANGE.step),
-				'aria-label': `${this.label} width`,
+				'aria-label': t('strokeStylePicker0Width', this.label),
 			});
 			const widthOut = makeEl(doc, 'span', 'ink-range-value');
 			widthRow.appendChild(width);
@@ -200,8 +201,8 @@ export class StrokeStylePicker {
 	update(dash: DashStyle | null, width: number | null): void {
 		this.dash = dash;
 		this.triggerPreview.replaceChildren(dashPreview(this.doc, dash ?? 'solid'));
-		this.triggerName.textContent = dash === null ? 'Mixed' : dashName(dash);
-		this.trigger.setAttribute('aria-label', `${this.label} style: ${dash === null ? 'Mixed' : dashName(dash)}`);
+		this.triggerName.textContent = dash === null ? t('inkInspectorMixed') : dashName(dash);
+		this.trigger.setAttribute('aria-label', t('strokeStyleAria', this.label, dash === null ? t('strokeStyleMixed') : dashName(dash)));
 		for (const btn of this.optionButtons) {
 			const selected = btn.getAttribute('data-dash') === dash;
 			btn.setAttribute('aria-selected', String(selected));
@@ -209,7 +210,7 @@ export class StrokeStylePicker {
 		}
 		if (this.width && this.widthOut) {
 			this.width.value = String(width ?? 2);
-			this.widthOut.textContent = width === null ? 'Mixed' : String(width);
+			this.widthOut.textContent = width === null ? t('inkInspectorMixed') : String(width);
 		}
 	}
 

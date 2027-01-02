@@ -67,7 +67,7 @@ export class MapModal extends ResponsiveModal {
             customFieldEditorOptions(this.plugin, 'map', () => this.map));
         this.groupSelector = new EntityGroupSelector({
             plugin: this.plugin,
-            description: 'Organize this map with groups.',
+            description: t('mapModalOrganizeThisMapWithGroups'),
             getSelectedGroupIds: () => this.map.groups,
             setSelectedGroupIds: groupIds => {
                 this.map.groups = groupIds;
@@ -96,7 +96,7 @@ export class MapModal extends ResponsiveModal {
         super.onOpen();
 
         const { contentEl, footerEl } = this.createStructuredModalLayout();
-        contentEl.createEl('h2', { text: this.isNew ? 'Create New Map' : `Edit ${this.map.name}` });
+        contentEl.createEl('h2', { text: this.isNew ? t('mapModalCreateNewMap') : t('mapEntityRendererEdit0', this.map.name) });
 
         // Auto-apply default template for new maps (guarded to prevent infinite loops)
         if (this.isNew && !this.map.name && !this.hasAutoAppliedTemplate) {
@@ -123,7 +123,7 @@ export class MapModal extends ResponsiveModal {
                                     (variableValues, entityFileNames) => { void (async () => {
                                         try {
                                             await this.applyTemplateToMapWithVariables(defaultTemplate, variableValues);
-                                            new Notice('Default template applied');
+                                            new Notice(t('sceneDefaultTemplateApplied'));
                                             // Ensure map has a name before refresh to prevent re-triggering
                                             if (!this.map.name) {
                                                 this.map.name = 'Untitled Map';
@@ -131,7 +131,7 @@ export class MapModal extends ResponsiveModal {
                                             this.refresh();
                                         } catch {
                                             
-                                            new Notice('Error applying default template');
+                                            new Notice(t('sceneDefaultTemplateError'));
                                         }
                                         safeResolve();
                                     })(); }
@@ -152,14 +152,14 @@ export class MapModal extends ResponsiveModal {
                         // No variables, apply directly
                         try {
                             await this.applyTemplateToMap(defaultTemplate);
-                            new Notice('Default template applied');
+                            new Notice(t('sceneDefaultTemplateApplied'));
                             // Ensure map has a name to prevent re-triggering
                             if (!this.map.name) {
                                 this.map.name = 'Untitled Map';
                             }
                         } catch {
                             
-                            new Notice('Error applying default template');
+                            new Notice(t('sceneDefaultTemplateError'));
                         }
                     }
                 }
@@ -169,11 +169,11 @@ export class MapModal extends ResponsiveModal {
         // Template Selector (for new maps)
         if (this.isNew) {
             new Setting(contentEl)
-                .setName('Start from template')
-                .setDesc('Optionally start with a pre-configured map template')
+                .setName(t('sceneStartFromTemplate'))
+                .setDesc(t('mapModalOptionallyStartWithAPre'))
                 .addButton(button => button
-                    .setButtonText('Choose template')
-                    .setTooltip('Select a map template')
+                    .setButtonText(t('sceneChooseTemplate'))
+                    .setTooltip(t('mapModalSelectAMapTemplate'))
                     .onClick(() => {
                         new TemplatePickerModal(
                             this.app,
@@ -192,11 +192,11 @@ export class MapModal extends ResponsiveModal {
                                                 (variableValues, entityFileNames) => { void (async () => {
                                                     try {
                                                         await this.applyTemplateToMapWithVariables(template, variableValues);
-                                                        new Notice(`Template "${template.name}" applied`);
+                                                        new Notice(t('templateApplied', template.name));
                                                         this.refresh();
                                                     } catch {
                                                         
-                                                        new Notice('Error applying template');
+                                                        new Notice(t('sceneTemplateError'));
                                                     }
                                                     resolve();
                                                 })(); }
@@ -207,7 +207,7 @@ export class MapModal extends ResponsiveModal {
                                     // No variables, apply directly
                                     await this.applyTemplateToMap(template);
                                     this.refresh();
-                                    new Notice(`Template "${template.name}" applied`);
+                                    new Notice(t('templateApplied', template.name));
                                 }
                             })(); },
                             'map'
@@ -219,9 +219,9 @@ export class MapModal extends ResponsiveModal {
         // --- Core fields: flat at the top, always shown unless hidden in settings ---
         new Setting(contentEl)
             .setName(t('name'))
-            .setDesc('Map name')
+            .setDesc(t('mapModalMapName'))
             .addText(text => text
-                .setPlaceholder('Enter map name')
+                .setPlaceholder(t('mapModalEnterMapName'))
                 .setValue(this.map.name)
                 .onChange(value => {
                     this.map.name = value;
@@ -231,12 +231,12 @@ export class MapModal extends ResponsiveModal {
 
         // Map Type (never hideable: it decides which configuration sections exist)
         new Setting(contentEl)
-            .setName('Map type')
-            .setDesc('Image-based maps use custom images, real-world maps use tile servers')
+            .setName(t('mapModalMapType'))
+            .setDesc(t('mapModalImageBasedMapsUseCustom'))
             .addDropdown((dropdown: DropdownComponent) => {
                 dropdown
-                    .addOption('image', 'Image map')
-                    .addOption('real', 'Real-world map')
+                    .addOption('image', t('mapModalImageMap'))
+                    .addOption('real', t('mapModalRealWorldMap'))
                     .setValue(this.map.type || 'image')
                     .onChange((value: 'image' | 'real') => {
                         this.map.type = value;
@@ -247,15 +247,15 @@ export class MapModal extends ResponsiveModal {
         // Map Scale
         if (this.shows('scale')) {
             new Setting(contentEl)
-                .setName('Scale')
-                .setDesc('Map scale/hierarchy level')
+                .setName(t('mapModalScale'))
+                .setDesc(t('mapModalMapScaleHierarchyLevel'))
                 .addDropdown((dropdown: DropdownComponent) => {
                     dropdown
-                        .addOption('world', 'World')
-                        .addOption('region', 'Region')
-                        .addOption('city', 'City')
-                        .addOption('building', 'Building')
-                        .addOption('custom', 'Custom')
+                        .addOption('world', t('campaignRailWorld'))
+                        .addOption('region', t('region'))
+                        .addOption('city', t('locationModalCity'))
+                        .addOption('building', t('locationModalBuilding'))
+                        .addOption('custom', t('custom'))
                         .setValue(this.map.scale || 'custom')
                         .onChange((value) => {
                             this.map.scale = value as Map['scale'];
@@ -269,7 +269,7 @@ export class MapModal extends ResponsiveModal {
                 .setClass('storyteller-modal-setting-vertical')
                 .addTextArea(text => {
                     text
-                        .setPlaceholder('Map description')
+                        .setPlaceholder(t('mapModalMapDescription'))
                         .setValue(this.map.description || '')
                         .onChange(value => {
                             this.map.description = value || undefined;
@@ -282,14 +282,14 @@ export class MapModal extends ResponsiveModal {
         // Profile Image
         if (this.shows('profileImage')) {
             const profileImageSetting = new Setting(contentEl)
-                .setName('Thumbnail image')
+                .setName(t('mapModalThumbnailImage'))
                 .setDesc('')
                 .then(setting => {
                     setting.descEl.addClass('storyteller-modal-setting-vertical');
                 });
 
             const profileImageDesc = profileImageSetting.descEl.createEl('small', {
-                text: `Current: ${this.map.profileImagePath || 'None'}`
+                text: t('currentValue', this.map.profileImagePath || t('none'))
             });
 
             // Add image selection buttons (Gallery, Upload, Vault, Clear)
@@ -311,8 +311,8 @@ export class MapModal extends ResponsiveModal {
         this.customFieldsEditor.setFields(this.map.customFields);
         const definedSection = this.hasDefinedFields()
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Your fields',
-                description: 'Typed fields defined for maps in settings',
+                title: t('bookModalYourFields'),
+                description: t('mapModalTypedFieldsDefinedForMaps'),
                 icon: 'list-checks',
                 open: true,
             })
@@ -322,8 +322,8 @@ export class MapModal extends ResponsiveModal {
         // --- Image map settings (image maps only) ---
         const imageMapSection = this.shows('imageMapSettings') && this.map.type === 'image'
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Image map settings',
-                description: 'Background image and the map size in pixels',
+                title: t('mapModalImageMapSettings'),
+                description: t('mapModalBackgroundImageAndTheMap'),
                 icon: 'image',
                 open: Boolean(this.map.backgroundImagePath || this.map.image || this.map.width != null || this.map.height != null),
             })
@@ -331,14 +331,14 @@ export class MapModal extends ResponsiveModal {
 
         if (imageMapSection) {
             const backgroundImageSetting = new Setting(imageMapSection)
-                .setName('Background image')
+                .setName(t('mapModalBackgroundImage'))
                 .setDesc('')
                 .then(setting => {
                     setting.descEl.addClass('storyteller-modal-setting-vertical');
                 });
 
             const imagePathDesc = backgroundImageSetting.descEl.createEl('small', {
-                text: `Current: ${this.map.backgroundImagePath || this.map.image || 'None'}`
+                text: t('currentValue', this.map.backgroundImagePath || this.map.image || t('none'))
             });
 
             // Add image selection buttons (Gallery, Upload, Vault, Clear)
@@ -358,8 +358,8 @@ export class MapModal extends ResponsiveModal {
             );
 
             new Setting(imageMapSection)
-                .setName('Width')
-                .setDesc('Map width in pixels or percentage')
+                .setName(t('mapModalWidth'))
+                .setDesc(t('mapModalMapWidthInPixelsOr'))
                 .addText(text => text
                     .setValue(this.map.width?.toString() || '')
                     .onChange(value => {
@@ -368,8 +368,8 @@ export class MapModal extends ResponsiveModal {
                     }));
 
             new Setting(imageMapSection)
-                .setName('Height')
-                .setDesc('Map height in pixels or percentage')
+                .setName(t('height'))
+                .setDesc(t('mapModalMapHeightInPixelsOr'))
                 .addText(text => text
                     .setValue(this.map.height?.toString() || '')
                     .onChange(value => {
@@ -381,8 +381,8 @@ export class MapModal extends ResponsiveModal {
         // --- Real-world settings (real-world maps only) ---
         const realWorldSection = this.shows('realWorldSettings') && this.map.type === 'real'
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Real-world settings',
-                description: 'Coordinates, zoom, tiles and display for a real-world map',
+                title: t('mapModalRealWorldSettings'),
+                description: t('mapModalCoordinatesZoomTilesAndDisplay'),
                 icon: 'globe',
                 open: Boolean(this.map.lat != null || this.map.long != null || this.map.tileServer || this.map.darkMode),
             })
@@ -390,8 +390,8 @@ export class MapModal extends ResponsiveModal {
 
         if (realWorldSection) {
             new Setting(realWorldSection)
-                .setName('Latitude')
-                .setDesc('Initial latitude (center point)')
+                .setName(t('mapModalLatitude'))
+                .setDesc(t('mapModalInitialLatitudeCenterPoint'))
                 .addText(text => text
                     .setValue(this.map.lat?.toString() || '')
                     .onChange(value => {
@@ -400,8 +400,8 @@ export class MapModal extends ResponsiveModal {
                     }));
 
             new Setting(realWorldSection)
-                .setName('Longitude')
-                .setDesc('Initial longitude (center point)')
+                .setName(t('mapModalLongitude'))
+                .setDesc(t('mapModalInitialLongitudeCenterPoint'))
                 .addText(text => text
                     .setValue(this.map.long?.toString() || '')
                     .onChange(value => {
@@ -410,8 +410,8 @@ export class MapModal extends ResponsiveModal {
                     }));
 
             new Setting(realWorldSection)
-                .setName('Default zoom')
-                .setDesc('Initial zoom level')
+                .setName(t('mapModalDefaultZoom'))
+                .setDesc(t('mapModalInitialZoomLevel'))
                 .addText(text => text
                     .setValue(this.map.defaultZoom?.toString() || '13')
                     .onChange(value => {
@@ -420,8 +420,8 @@ export class MapModal extends ResponsiveModal {
                     }));
 
             new Setting(realWorldSection)
-                .setName('Tile server')
-                .setDesc('Custom tile server URL (optional)')
+                .setName(t('mapModalTileServer'))
+                .setDesc(t('mapModalCustomTileServerUrlOptional'))
                 .addText(text => text
                     .setValue(this.map.tileServer || '')
                     .onChange(value => {
@@ -429,8 +429,8 @@ export class MapModal extends ResponsiveModal {
                     }));
 
             new Setting(realWorldSection)
-                .setName('Dark mode')
-                .setDesc('Use dark mode tiles')
+                .setName(t('mapModalDarkMode'))
+                .setDesc(t('mapModalUseDarkModeTiles'))
                 .addToggle(toggle => toggle
                     .setValue(this.map.darkMode || false)
                     .onChange(value => {
@@ -441,8 +441,8 @@ export class MapModal extends ResponsiveModal {
         // --- Zoom limits ---
         const zoomSection = this.shows('zoomLimits')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Zoom limits',
-                description: 'Closest and furthest zoom levels the map allows',
+                title: t('mapModalZoomLimits'),
+                description: t('mapModalClosestAndFurthestZoomLevels'),
                 icon: 'zoom-in',
                 open: Boolean(this.map.minZoom != null || this.map.maxZoom != null),
             })
@@ -450,8 +450,8 @@ export class MapModal extends ResponsiveModal {
 
         if (zoomSection) {
             new Setting(zoomSection)
-                .setName('Min zoom')
-                .setDesc('Minimum zoom level')
+                .setName(t('mapModalMinZoom'))
+                .setDesc(t('mapModalMinimumZoomLevel'))
                 .addText(text => text
                     .setValue(this.map.minZoom?.toString() || '')
                     .onChange(value => {
@@ -460,8 +460,8 @@ export class MapModal extends ResponsiveModal {
                     }));
 
             new Setting(zoomSection)
-                .setName('Max zoom')
-                .setDesc('Maximum zoom level')
+                .setName(t('mapModalMaxZoom'))
+                .setDesc(t('mapModalMaximumZoomLevel'))
                 .addText(text => text
                     .setValue(this.map.maxZoom?.toString() || '')
                     .onChange(value => {
@@ -473,8 +473,8 @@ export class MapModal extends ResponsiveModal {
         // --- Hierarchy: the location this map depicts ---
         const hierarchySection = this.shows('correspondingLocationId')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Hierarchy',
-                description: 'The location this map depicts, which places it in the location tree',
+                title: t('mapModalHierarchy'),
+                description: t('mapModalTheLocationThisMapDepicts'),
                 icon: 'layers',
                 open: Boolean(this.map.correspondingLocationId),
             })
@@ -484,7 +484,7 @@ export class MapModal extends ResponsiveModal {
             const locationService = new (await import('../services/LocationService')).LocationService(this.plugin);
 
             // Get current location name for display
-            let currentLocationName = 'None';
+            let currentLocationName = t('none');
             if (this.map.correspondingLocationId) {
                 const currentLocation = await locationService.getLocation(this.map.correspondingLocationId);
                 if (currentLocation) {
@@ -493,23 +493,23 @@ export class MapModal extends ResponsiveModal {
             }
 
             const locationSetting = new Setting(hierarchySection)
-                .setName('Location')
-                .setDesc(`Every map has a corresponding location. This location represents the area shown on the map. Current: ${currentLocationName}`)
+                .setName(t('location'))
+                .setDesc(t('mapModalEveryMapHasACorresponding', currentLocationName))
                 .addButton(button => {
                     button
-                        .setButtonText('Select location')
+                        .setButtonText(t('eventModalSelectLocation'))
                         .setIcon('map-pin')
                         .onClick(() => {
                             new LocationSuggestModal(this.app, this.plugin, (selectedLocation) => { void (async () => {
                                 if (selectedLocation) {
                                     this.map.correspondingLocationId = selectedLocation.id || selectedLocation.name;
-                                    locationSetting.setDesc(`Every map has a corresponding location. This location represents the area shown on the map. Current: ${selectedLocation.name}`);
-                                    new Notice(`Selected "${selectedLocation.name}" as corresponding location`);
+                                    locationSetting.setDesc(t('mapModalEveryMapHasACorresponding', selectedLocation.name));
+                                    new Notice(t('mapModalSelected0AsCorrespondingLocation', selectedLocation.name));
                                 } else {
                                     // Clear selection if null (Shift+Enter)
                                     this.map.correspondingLocationId = undefined;
-                                    locationSetting.setDesc(`Every map has a corresponding location. This location represents the area shown on the map. Current: None`);
-                                    new Notice('Corresponding location cleared');
+                                    locationSetting.setDesc(t('mapModalEveryMapHasACorresponding2'));
+                                    new Notice(t('mapModalCorrespondingLocationCleared'));
                                 }
                             })(); }).open();
                         });
@@ -519,8 +519,8 @@ export class MapModal extends ResponsiveModal {
         // --- Groups ---
         const groupsSection = this.shows('groups')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Groups',
-                description: 'Groups this map is organised under',
+                title: t('groups'),
+                description: t('mapModalGroupsThisMapIsOrganised'),
                 icon: 'layout-grid',
                 open: Boolean(this.map.groups?.length),
             })
@@ -534,8 +534,8 @@ export class MapModal extends ResponsiveModal {
         // --- Free-form custom fields ---
         if (this.shows('customFields')) {
             const customFieldsSection = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Additional properties specific to this project',
+                title: t('customFields'),
+                description: t('bookModalAdditionalPropertiesSpecificToThis'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys(this.map.customFields || {}).length),
             });
@@ -558,7 +558,7 @@ export class MapModal extends ResponsiveModal {
         this.createFooterButton(footerEl, this.isNew ? t('create') : t('save'), async () => {
             try {
                 if (!this.map.name.trim()) {
-                    new Notice('Map name is required');
+                    new Notice(t('mapModalMapNameIsRequired'));
                     return;
                 }
 
@@ -582,8 +582,8 @@ export class MapModal extends ResponsiveModal {
                 this.close();
             } catch (error) {
                 
-                const message = error instanceof Error ? error.message : 'Unknown error';
-                new Notice(`Error saving map: ${message}`);
+                const message = error instanceof Error ? error.message : t('unknownError');
+                new Notice(t('mapModalErrorSavingMap0', message));
             }
         }, { cta: true });
     })(); }
@@ -678,13 +678,13 @@ export class MapModal extends ResponsiveModal {
             if (!validation.valid) {
                 
                 // Show warnings to user but don't block save
-                new Notice(`Warning: ${validation.errors[0]} (map will still be saved)`, 5000);
+                new Notice(t('mapModalWarning0MapWillStill', validation.errors[0]), 5000);
             }
 
         } catch {
             
             // Don't block save on auto-link errors
-            new Notice('Note: Could not auto-link all hierarchies. Map will still be saved.', 4000);
+            new Notice(t('mapModalNoteCouldNotAutoLink'), 4000);
         }
     }
 
@@ -701,7 +701,7 @@ export class MapModal extends ResponsiveModal {
 
     private async applyTemplateToMap(template: Template): Promise<void> {
         if (!template.entities.maps || template.entities.maps.length === 0) {
-            new Notice('This template does not contain any maps');
+            new Notice(t('mapModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -711,7 +711,7 @@ export class MapModal extends ResponsiveModal {
 
     private async applyTemplateToMapWithVariables(template: Template, variableValues: Record<string, TemplateVariableValue>): Promise<void> {
         if (!template.entities.maps || template.entities.maps.length === 0) {
-            new Notice('This template does not contain any maps');
+            new Notice(t('mapModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -820,20 +820,20 @@ export class MapModal extends ResponsiveModal {
    private async confirmDelete(): Promise<boolean> {
         return new Promise((resolve) => {
             const modal = new Modal(this.app);
-            modal.setTitle('Confirm delete');
+            modal.setTitle(t('mapModalConfirmDelete'));
             modal.contentEl.createEl('p', {
-                text: `Are you sure you want to delete "${this.map.name}"? This action cannot be undone.`
+                text: t('eraListModalAreYouSureYouWant', this.map.name)
             });
             modal.contentEl.createEl('br');
             const buttons = new Setting(modal.contentEl);
             buttons.addButton(button => button
-                .setButtonText('Cancel')
+                .setButtonText(t('cancel'))
                 .onClick(() => {
                     modal.close();
                     resolve(false);
                 }));
             buttons.addButton(button => button
-                .setButtonText('Delete')
+                .setButtonText(t('delete'))
                 .setCta()
                 .setClass('mod-warning')
                 .onClick(() => {

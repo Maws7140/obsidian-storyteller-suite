@@ -11,7 +11,7 @@ export const mapsController: DashboardTabController = {
         };
         context.renderHeaderControls(
             container,
-            'Maps',
+            t('maps'),
             async (filter: string) => {
                 context.setCurrentFilter(filter);
                 await renderMapsList(container, context);
@@ -34,7 +34,7 @@ export const mapsController: DashboardTabController = {
                 setting.addButton(button => {
                     button
                         .setIcon('panel-right-open')
-                        .setTooltip('Open maps panel')
+                        .setTooltip(t('openMapsPanel'))
                         .onClick(() => {
                             void openMapsPanel();
                         });
@@ -42,7 +42,7 @@ export const mapsController: DashboardTabController = {
             },
             (menu) => {
                 menu.addItem(item => {
-                    item.setTitle('Open maps panel');
+                    item.setTitle(t('openMapsPanel'));
                     item.setIcon('panel-right-open');
                     item.onClick(() => {
                         void openMapsPanel();
@@ -68,7 +68,7 @@ async function renderMapsList(container: HTMLElement, context: DashboardControll
 
     const listContainer = container.createDiv('storyteller-list-container');
     if (maps.length === 0) {
-        listContainer.createEl('p', { text: 'No maps found.' + (filter ? ' Try a different search.' : '') });
+        listContainer.createEl('p', { text: filter ? t('noMapsFoundFiltered') : t('noMapsFoundDot') });
         return;
     }
 
@@ -88,8 +88,8 @@ async function renderMapsList(container: HTMLElement, context: DashboardControll
         infoEl.createEl('strong', { text: map.name });
 
         const meta = infoEl.createDiv('storyteller-list-item-extra');
-        if (map.type) meta.createSpan({ text: `Type: ${map.type}` });
-        if (map.markers && map.markers.length > 0) meta.createSpan({ text: ` • Markers: ${map.markers.length}` });
+        if (map.type) meta.createSpan({ text: t('mapTypeLabel', map.type) });
+        if (map.markers && map.markers.length > 0) meta.createSpan({ text: t('mapMarkersLabel', map.markers.length) });
         if (map.description) {
             const preview = map.description.length > 120 ? map.description.substring(0, 120) + '...' : map.description;
             infoEl.createEl('p', { text: preview });
@@ -112,7 +112,7 @@ async function renderMapsList(container: HTMLElement, context: DashboardControll
         context.addDeleteButton(actionsEl, async () => {
             if (map.filePath) {
                 await context.mutationRunner.runDelete({
-                    confirmMessage: `Delete map "${map.name}"?`,
+                    confirmMessage: t('deleteMapConfirm', map.name),
                     action: async () => {
                         await context.plugin.deleteMap(map.filePath!);
                     },
@@ -132,8 +132,8 @@ function addOpenMapViewButton(container: HTMLElement, context: DashboardControll
 
     const button = container.createEl('button', { cls: 'clickable-icon' });
     button.type = 'button';
-    button.setAttribute('aria-label', 'Open in map view');
-    button.title = 'Open in map view';
+    button.setAttribute('aria-label', t('openInMapView'));
+    button.title = t('openInMapView');
     setIcon(button, 'map');
     button.addEventListener('click', () => {
         void context.plugin.activateMapView(mapId);

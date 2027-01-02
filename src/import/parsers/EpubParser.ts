@@ -13,6 +13,7 @@ import {
     ParsedChapter,
     ParsedScene
 } from '../ImportTypes';
+import { t } from '../../i18n/strings';
 
 /**
  * Count words in text
@@ -93,14 +94,13 @@ export class EpubParser implements DocumentParser {
     async parseAsync(arrayBuffer: ArrayBuffer, fileName: string): Promise<ParsedDocument> {
         try {
             // Use JSZip to extract EPUB contents
-            // @ts-ignore - JSZip may not have types
             const JSZip = (await import('jszip')).default;
             const zip = await JSZip.loadAsync(arrayBuffer);
 
             // Read container.xml to find the content.opf location
             const containerXml = await zip.file('META-INF/container.xml')?.async('string');
             if (!containerXml) {
-                throw new Error('Invalid EPUB: Missing container.xml');
+                throw new Error(t('epubParserInvalidEpubMissingContainerXml'));
             }
 
             // Parse container to find OPF path
@@ -109,13 +109,13 @@ export class EpubParser implements DocumentParser {
             const opfPath = rootfileEl?.getAttribute('full-path');
             
             if (!opfPath) {
-                throw new Error('Invalid EPUB: Cannot find OPF file path');
+                throw new Error(t('epubParserInvalidEpubCannotFindOpf'));
             }
 
             // Read the OPF file
             const opfContent = await zip.file(opfPath)?.async('string');
             if (!opfContent) {
-                throw new Error('Invalid EPUB: Cannot read OPF file');
+                throw new Error(t('epubParserInvalidEpubCannotReadOpf'));
             }
 
             const opfDoc = new DOMParser().parseFromString(opfContent, 'text/xml');
@@ -205,7 +205,7 @@ export class EpubParser implements DocumentParser {
                     detectionMethod: 'EPUB spine order'
                 },
                 chapters,
-                warnings: chapters.length === 0 ? ['No chapters could be extracted from EPUB.'] : [],
+                warnings: chapters.length === 0 ? [t('epubParserNoChaptersCouldBeExtracted')] : [],
                 format: this.format
             };
 
@@ -220,7 +220,7 @@ export class EpubParser implements DocumentParser {
                     detectionMethod: 'EPUB parse failed'
                 },
                 chapters: [],
-                warnings: [`Failed to parse EPUB: ${error}. Make sure jszip is installed.`],
+                warnings: [t('epubParserFailedToParseEpubMake', String(error))],
                 format: this.format
             };
         }

@@ -32,6 +32,7 @@ import {
 	parsePartylogLog,
 } from './partylog';
 import type { EntityState, Interlude, NamedState, ParsedLog, ParsedScene, PartylogEntry, PartylogState, ProgressState, SessionHeader } from './partylog';
+import { t } from '../i18n/strings';
 
 export interface ImportExistingData {
 	storyId: string;
@@ -404,7 +405,7 @@ export function buildImportPlan(text: string, existing: ImportExistingData, opti
 					kind: 'character',
 					action: 'update',
 					name: match.name,
-					detail: `Add to status: ${merged.added.join(', ')}`,
+					detail: t('partylogImportAddToStatus', merged.added.join(', ')),
 					selected: true,
 					payload: { kind: 'character', character: { ...match, status: merged.value } },
 				});
@@ -415,7 +416,7 @@ export function buildImportPlan(text: string, existing: ImportExistingData, opti
 					kind: 'character',
 					action: 'update',
 					name: match.name,
-					detail: 'Matches existing character. Gauges go to the session party state.',
+					detail: t('partylogImportMatchesExistingCharacterGaugesGo'),
 					selected: false,
 					payload: { kind: 'character', character: match },
 				});
@@ -437,7 +438,7 @@ export function buildImportPlan(text: string, existing: ImportExistingData, opti
 			kind: 'character',
 			action: 'create',
 			name,
-			detail: isPc ? `New party member${character.status ? `: ${character.status}` : ''}` : `New character${character.status ? `: ${character.status}` : ''}`,
+			detail: isPc ? t('partylogImportNewPartyMember', character.status ? `: ${character.status}` : '') : t('partylogImportNewCharacter', character.status ? `: ${character.status}` : ''),
 			selected: true,
 			payload: { kind: 'character', character },
 		});
@@ -465,7 +466,7 @@ export function buildImportPlan(text: string, existing: ImportExistingData, opti
 					kind: 'location',
 					action: 'update',
 					name: match.name,
-					detail: `Add to status: ${merged.added.join(', ')}`,
+					detail: t('partylogImportAddToStatus', merged.added.join(', ')),
 					selected: true,
 					payload: { kind: 'location', location: { ...match, status: merged.value } },
 				});
@@ -479,7 +480,7 @@ export function buildImportPlan(text: string, existing: ImportExistingData, opti
 			kind: 'location',
 			action: 'create',
 			name,
-			detail: `New location${location.status ? `: ${location.status}` : ''}`,
+			detail: t('partylogImportNewLocation', location.status ? `: ${location.status}` : ''),
 			selected: true,
 			payload: { kind: 'location', location },
 		});
@@ -499,7 +500,7 @@ export function buildImportPlan(text: string, existing: ImportExistingData, opti
 					kind: 'group',
 					action: 'update',
 					name: match.name,
-					detail: `Set status to ${faction.standing}`,
+					detail: t('partylogImportSetStatusTo', faction.standing),
 					selected: true,
 					payload: { kind: 'group', name: match.name, status: faction.standing, group: { ...match, status: faction.standing } },
 				});
@@ -511,7 +512,7 @@ export function buildImportPlan(text: string, existing: ImportExistingData, opti
 			kind: 'group',
 			action: 'create',
 			name: faction.name,
-			detail: `New faction${faction.standing ? `: ${faction.standing}` : ''}`,
+			detail: t('partylogImportNewFaction', faction.standing ? `: ${faction.standing}` : ''),
 			selected: true,
 			payload: { kind: 'group', name: faction.name, status: faction.standing },
 		});
@@ -533,7 +534,7 @@ export function buildImportPlan(text: string, existing: ImportExistingData, opti
 			kind: 'item',
 			action: 'create',
 			name,
-			detail: 'New item from loot or inventory',
+			detail: t('partylogImportNewItemFromLootOr'),
 			selected: true,
 			payload: { kind: 'item', item: { id: createId('item'), name, isPlotCritical: false } },
 		});
@@ -553,14 +554,14 @@ export function buildImportPlan(text: string, existing: ImportExistingData, opti
 			kind: 'session',
 			action: 'create',
 			name,
-			detail: `${record.scenes.length} scene(s), ${lineCount} body line(s), ${plannedSession.partyMembers.length} party member(s) with HP`
+			detail: t('partylogImportSessionDetail', record.scenes.length, lineCount, plannedSession.partyMembers.length)
 				+ (alreadyImported ? '. Already imported: a session with this log is in the story' : ''),
 			selected: !alreadyImported,
 			payload: { kind: 'session', planned: plannedSession },
 		});
 	});
 
-	if (records.length === 0) warnings.push('No session or scene content was found. Only the items above, if any, would be created.');
+	if (records.length === 0) warnings.push(t('partylogImportNoSessionOrSceneContent'));
 
 	return {
 		title: parsed.campaign?.title,

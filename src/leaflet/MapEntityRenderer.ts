@@ -21,6 +21,7 @@ import { tokenHtml, tokenAnchor, tokenIconSize, tokenSizePx } from './ink/tokens
 import type { TokenSize } from './ink/tokens';
 import { DENSITY_CLASS, densityCssVars, fanOffset, planTokenLayout, tokenPriority } from './ink/tokenLayout';
 import type { TokenAttachedInput, TokenLocationInput } from './ink/tokenLayout';
+import { t } from '../i18n/strings';
 
 /** An entity or portal token fanned out around its location. Positions are re-planned on each zoom. */
 interface AttachedToken {
@@ -55,20 +56,8 @@ interface MapViewWithLoadMap {
     loadMap(mapId: string): Promise<void>;
 }
 
-interface MapViewWithRefreshEntities {
-    refreshEntities(): Promise<void>;
-}
-
 interface MapViewWithRefresh {
     refresh(): Promise<void>;
-}
-
-interface MapViewWithRendererParams {
-    leafletRenderer?: {
-        params?: {
-            mapId?: string;
-        };
-    };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -79,20 +68,8 @@ function hasLoadMap(view: unknown): view is MapViewWithLoadMap {
     return isRecord(view) && typeof view.loadMap === 'function';
 }
 
-function hasRefreshEntities(view: unknown): view is MapViewWithRefreshEntities {
-    return isRecord(view) && typeof view.refreshEntities === 'function';
-}
-
 function hasRefresh(view: unknown): view is MapViewWithRefresh {
     return isRecord(view) && typeof view.refresh === 'function';
-}
-
-function getMapViewMapId(view: unknown): string | undefined {
-    if (!isRecord(view)) {
-        return undefined;
-    }
-    const viewWithRenderer = view as MapViewWithRendererParams;
-    return viewWithRenderer.leafletRenderer?.params?.mapId;
 }
 
 function normalizeMapEntityType(entityType: string): string {
@@ -285,7 +262,7 @@ export class MapEntityRenderer {
     ): L.Marker {
         const marker = L.marker(coordinates, {
             icon: this.getPortalMarkerIcon(),
-            title: `Portal to ${childMap.name}`,
+            title: t('mapEntityRendererPortalTo0', childMap.name),
             zIndexOffset: 850 // Keep portals visible without sitting directly on the location pin
         });
 
@@ -305,7 +282,7 @@ export class MapEntityRenderer {
                 if (hasLoadMap(mapView?.view)) {
                     const mapId = childMap.id || childMap.name;
                     await mapView.view.loadMap(mapId);
-                    new Notice(`Navigated to ${childMap.name}`);
+                    new Notice(t('mapEntityRendererNavigatedTo0', childMap.name));
                 }
             }
         })(); });
@@ -316,7 +293,7 @@ export class MapEntityRenderer {
 
             menu.addItem((item) =>
                 item
-                    .setTitle(`Open ${childMap.name}`)
+                    .setTitle(t('openX', childMap.name))
                     .setIcon('map')
                     .onClick(async () => {
                         const mapView = this.plugin.app.workspace.getLeavesOfType('storyteller-map-view')[0];
@@ -329,7 +306,7 @@ export class MapEntityRenderer {
 
             menu.addItem((item) =>
                 item
-                    .setTitle('View location')
+                    .setTitle(t('mapEntityRendererViewLocation'))
                     .setIcon('map-pin')
                     .onClick(() => {
                         if (location.filePath) {
@@ -342,7 +319,7 @@ export class MapEntityRenderer {
 
             menu.addItem((item) =>
                 item
-                    .setTitle('Edit map')
+                    .setTitle(t('mapEntityRendererEditMap'))
                     .setIcon('edit')
                     .onClick(async () => {
                         const { openMapModal } = await import('../utils/MapModalHelper');
@@ -393,22 +370,22 @@ export class MapEntityRenderer {
         const portalIcon = header.createSpan('popup-icon');
         setIcon(portalIcon, 'map');
         header.createEl('h3', { text: childMap.name, cls: 'popup-title' });
-        header.createSpan({ text: 'Child Map', cls: 'popup-badge' });
+        header.createSpan({ text: t('mapEntityRendererChildMap'), cls: 'popup-badge' });
 
         const content = container.createDiv('popup-content');
-        content.createEl('p', { text: childMap.description || 'No description', cls: 'popup-description' });
+        content.createEl('p', { text: childMap.description || t('mapEntityRendererNoDescription'), cls: 'popup-description' });
         const scaleInfo = content.createDiv('popup-info');
-        scaleInfo.createSpan({ text: 'Scale:', cls: 'info-label' });
-        scaleInfo.createSpan({ text: childMap.scale || 'custom', cls: 'info-value' });
+        scaleInfo.createSpan({ text: t('mapEntityRendererScale'), cls: 'info-label' });
+        scaleInfo.createSpan({ text: childMap.scale || t('mapEntityRendererCustom'), cls: 'info-value' });
         const typeInfo = content.createDiv('popup-info');
-        typeInfo.createSpan({ text: 'Type:', cls: 'info-label' });
-        typeInfo.createSpan({ text: childMap.type || 'image', cls: 'info-value' });
+        typeInfo.createSpan({ text: t('mapEntityRendererType'), cls: 'info-label' });
+        typeInfo.createSpan({ text: childMap.type || t('mapEntityRendererImage'), cls: 'info-value' });
 
         const actions = container.createDiv('popup-actions');
         if (!this.options.readOnly) {
             const button = actions.createEl('button', { cls: 'popup-btn popup-btn-primary' });
             setIcon(button, 'arrow-down');
-            button.appendText(' Zoom to Map');
+            button.appendText(` ${t('mapEntityRendererZoomToMap')}`);
 
             // Add click handler to button
             button.addEventListener('click', () => { void (async () => {
@@ -416,7 +393,7 @@ export class MapEntityRenderer {
                     if (hasLoadMap(mapView?.view)) {
                         const mapId = childMap.id || childMap.name;
                         await mapView.view.loadMap(mapId);
-                        new Notice(`Navigated to ${childMap.name}`);
+                        new Notice(t('mapEntityRendererNavigatedTo0', childMap.name));
                     }
                 })(); });
         }
@@ -732,10 +709,10 @@ export class MapEntityRenderer {
 
         const mapRecord = (await this.plugin.listMaps()).find(m => (m.id || m.name) === this.mapId);
         const area = mapRecord?.placementGrid?.areas.find(a => a.locationId === location.id);
-        const tooltip = document.createElement('div');
+        const tooltip = this.map.getContainer().win.createDiv();
         tooltip.createEl('strong', { text: area?.label || location.name });
         if (location.locationType || location.type) tooltip.createDiv({ text: location.locationType || location.type });
-        if (area?.cells.length) tooltip.createDiv({ text: `${area.cells.length} area cells` });
+        if (area?.cells.length) tooltip.createDiv({ text: t('mapEntityRenderer0AreaCells', area.cells.length) });
         marker.bindTooltip(tooltip, { direction: 'top', className: 'storyteller-map-tooltip' });
 
         if (this.options.onLocationSelect) {
@@ -746,7 +723,7 @@ export class MapEntityRenderer {
             // Build popup with location info and entities
             const popupContent = await this.buildLocationPopup(location);
             if (!this.options.readOnly && (mapRecord?.placementGrid || mapRecord?.image || mapRecord?.backgroundImagePath)) {
-                const editArea = popupContent.createEl('button', { text: 'Edit location area', cls: 'st-edit-location-area' });
+                const editArea = popupContent.createEl('button', { text: t('mapEntityRendererEditLocationArea'), cls: 'st-edit-location-area' });
                 editArea.onclick = () => { this.map.closePopup(); this.map.fire('storyteller:edit-area', { locationId: location.id || location.name }); };
             }
             marker.bindPopup(popupContent, {
@@ -1101,12 +1078,12 @@ export class MapEntityRenderer {
         const header = container.createDiv({ cls: 'popup-header' });
         header.createSpan({ cls: 'popup-path', text: pathText });
         header.createEl('h3', { cls: 'popup-title', text: location.name });
-        header.createSpan({ cls: 'popup-type', text: location.type || location.locationType || 'location' });
+        header.createSpan({ cls: 'popup-type', text: location.type || location.locationType || t('mapEntityRendererLocation') });
 
         // Child locations (if any)
         if (location.childLocationIds && location.childLocationIds.length > 0) {
             const childSection = container.createDiv('popup-section');
-            childSection.createEl('h4', { text: 'Contains' });
+            childSection.createEl('h4', { text: t('mapEntityRendererContains') });
             const childList = childSection.createEl('ul', { cls: 'popup-entity-list' });
 
             for (const childId of location.childLocationIds.slice(0, 5)) {
@@ -1126,7 +1103,7 @@ export class MapEntityRenderer {
 
             if (location.childLocationIds.length > 5) {
                 childList.createEl('li', {
-                    text: `... and ${location.childLocationIds.length - 5} more`,
+                    text: t('mapEntityRendererAnd0More', location.childLocationIds.length - 5),
                     cls: 'popup-more'
                 });
             }
@@ -1135,7 +1112,7 @@ export class MapEntityRenderer {
         // Entities at this location
         if (effectiveRefs.length > 0) {
             const entitySection = container.createDiv('popup-section');
-            entitySection.createEl('h4', { text: 'Here' });
+            entitySection.createEl('h4', { text: t('mapEntityRendererHere') });
             const entityList = entitySection.createEl('ul', { cls: 'popup-entity-list' });
 
             // Group by type
@@ -1188,7 +1165,7 @@ export class MapEntityRenderer {
 
         // Action buttons
         const actions = container.createDiv('popup-actions');
-        const openButton = actions.createEl('button', { cls: 'popup-btn', text: 'Open note' });
+        const openButton = actions.createEl('button', { cls: 'popup-btn', text: t('openNote') });
 
         // Button handlers
         openButton.addEventListener('click', () => {
@@ -1198,8 +1175,8 @@ export class MapEntityRenderer {
         });
 
         if (!this.options.readOnly) {
-            const addEntityButton = actions.createEl('button', { cls: 'popup-btn', text: 'Add entity' });
-            const editButton = actions.createEl('button', { cls: 'popup-btn', text: 'Edit location' });
+            const addEntityButton = actions.createEl('button', { cls: 'popup-btn', text: t('mapEntityRendererAddEntity') });
+            const editButton = actions.createEl('button', { cls: 'popup-btn', text: t('mapEntityRendererEditLocation') });
 
             addEntityButton.addEventListener('click', (event) => {
                 this.showAddEntityTypeMenu(location, event.currentTarget as HTMLElement);
@@ -1266,13 +1243,13 @@ export class MapEntityRenderer {
 
         const nameContainer = header.createDiv('popup-name-container');
         nameContainer.createEl('h3', { text: character.name, cls: 'popup-title' });
-        nameContainer.createEl('span', { text: 'Character', cls: 'popup-type' });
+        nameContainer.createSpan({ text: t('character'), cls: 'popup-type' });
 
         // Location info
         if (location) {
             const locationSection = container.createDiv('popup-section');
             const field = locationSection.createDiv({ cls: 'popup-field' });
-            field.createSpan({ cls: 'popup-field-label', text: 'Location:' });
+            field.createSpan({ cls: 'popup-field-label', text: t('mapEntityRendererLocation2') });
             field.createSpan({ cls: 'popup-field-value', text: location.name });
         }
 
@@ -1287,21 +1264,21 @@ export class MapEntityRenderer {
 
             if (character.status) {
                 const field = detailsSection.createDiv({ cls: 'popup-field' });
-                field.createSpan({ cls: 'popup-field-label', text: 'Status:' });
+                field.createSpan({ cls: 'popup-field-label', text: t('mapEntityRendererStatus') });
                 field.createSpan({ cls: 'popup-field-value', text: character.status });
             }
 
             if (character.traits && character.traits.length > 0) {
                 const traitsDiv = detailsSection.createDiv('popup-traits');
-                traitsDiv.createEl('span', { text: 'Traits: ', cls: 'popup-field-label' });
+                traitsDiv.createSpan({ text: t('mapEntityRendererTraits'), cls: 'popup-field-label' });
                 const traitsText = character.traits.slice(0, 3).join(', ');
-                traitsDiv.createEl('span', { text: traitsText, cls: 'popup-field-value' });
+                traitsDiv.createSpan({ text: traitsText, cls: 'popup-field-value' });
             }
         }
 
         // Action buttons
         const actions = container.createDiv('popup-actions');
-        const openButton = actions.createEl('button', { cls: 'popup-btn popup-btn-primary', text: 'Open character' });
+        const openButton = actions.createEl('button', { cls: 'popup-btn popup-btn-primary', text: t('mapEntityRendererOpenCharacter') });
 
         openButton.addEventListener('click', () => {
             if (character.filePath) {
@@ -1325,17 +1302,17 @@ export class MapEntityRenderer {
 
         const header = container.createDiv({ cls: 'popup-header' });
         header.createEl('h3', { cls: 'popup-title', text: event.name });
-        header.createSpan({ cls: 'popup-type', text: 'Event' });
+        header.createSpan({ cls: 'popup-type', text: t('event') });
 
         const section = container.createDiv({ cls: 'popup-section' });
         if (location) {
             const paragraph = section.createEl('p');
-            paragraph.appendText('At: ');
+            paragraph.appendText(t('mapPopupAt'));
             paragraph.createEl('strong', { text: location.name });
         }
         if (event.dateTime) {
             const paragraph = section.createEl('p');
-            paragraph.appendText('Date: ');
+            paragraph.appendText(t('mapPopupDate'));
             paragraph.createEl('strong', { text: event.dateTime });
         }
         if (event.description) {
@@ -1343,7 +1320,7 @@ export class MapEntityRenderer {
         }
 
         const actions = container.createDiv('popup-actions');
-        const openButton = actions.createEl('button', { cls: 'popup-btn', text: 'Open event' });
+        const openButton = actions.createEl('button', { cls: 'popup-btn', text: t('mapEntityRendererOpenEvent') });
 
         openButton.addEventListener('click', () => {
             if (event.filePath) {
@@ -1372,17 +1349,17 @@ export class MapEntityRenderer {
         const section = container.createDiv({ cls: 'popup-section' });
         if (location) {
             const paragraph = section.createEl('p');
-            paragraph.appendText('At: ');
+            paragraph.appendText(t('mapPopupAt'));
             paragraph.createEl('strong', { text: location.name });
         }
         if (entityRef.relationship) {
             const paragraph = section.createEl('p');
-            paragraph.appendText('Relationship: ');
+            paragraph.appendText(t('mapPopupRelationship'));
             paragraph.createEl('em', { text: entityRef.relationship });
         }
 
         const actions = container.createDiv('popup-actions');
-        const openButton = actions.createEl('button', { cls: 'popup-btn', text: 'Open note' });
+        const openButton = actions.createEl('button', { cls: 'popup-btn', text: t('openNote') });
 
         openButton.addEventListener('click', () => {
             if (entity.filePath) {
@@ -1503,19 +1480,19 @@ export class MapEntityRenderer {
      */
     private showLocationContextMenu(e: L.LeafletMouseEvent, location: Location): void {
         const menu = new Menu();
-        if (this.map.getContainer().classList.contains('st-grid-enabled')) menu.addItem(item => item.setTitle('Edit location area').setIcon('grid').onClick(() => {
+        if (this.map.getContainer().classList.contains('st-grid-enabled')) menu.addItem(item => item.setTitle(t('mapEntityRendererEditLocationArea')).setIcon('grid').onClick(() => {
             this.map.fire('storyteller:edit-area', { locationId: location.id || location.name });
         }));
 
-        menu.addItem(item => item.setTitle('Remove from this map').setIcon('trash').onClick(async () => {
-            if (!await confirmWithModal(this.plugin.app, { title: 'Remove location from map?', body: 'Remove its pin and grid territory from this map only. Keep the location note.' })) return;
+        menu.addItem(item => item.setTitle(t('mapEntityRendererRemoveFromThisMap')).setIcon('trash').onClick(async () => {
+            if (!await confirmWithModal(this.plugin.app, { title: t('mapEntityRendererRemoveLocationFromMap'), body: t('mapEntityRendererRemoveItsPinAndGrid') })) return;
             try { await this.locationService.removeMapBinding(location.id || location.name, this.mapId); }
-            catch (error) { new Notice(`Removal failed: ${String(error)}`); }
+            catch (error) { new Notice(t('gridControllerRemovalFailed0', String(error))); }
         }));
 
 
         menu.addItem(item => {
-            item.setTitle('Open location note')
+            item.setTitle(t('campaignOpenLocationNote'))
                 .setIcon('file-text')
                 .onClick(() => {
                     if (location.filePath) {
@@ -1531,7 +1508,7 @@ export class MapEntityRenderer {
         menu.addSeparator();
 
         menu.addItem(item => {
-            item.setTitle('Create child location')
+            item.setTitle(t('mapEntityRendererCreateChildLocation'))
                 .setIcon('map-pin')
                 .onClick(() => {
                     void this.showCreateChildLocationModal(location);
@@ -1539,7 +1516,7 @@ export class MapEntityRenderer {
         });
 
         menu.addItem(item => {
-            item.setTitle('Zoom to child map')
+            item.setTitle(t('mapEntityRendererZoomToChildMap'))
                 .setIcon('zoom-in')
                 .onClick(() => {
                     void this.zoomToChildMap(location, e.originalEvent);
@@ -1549,7 +1526,7 @@ export class MapEntityRenderer {
         menu.addSeparator();
 
         menu.addItem(item => {
-            item.setTitle('Edit marker position')
+            item.setTitle(t('mapEntityRendererEditMarkerPosition'))
                 .setIcon('move')
                 .onClick(() => {
                     this.startMoveLocationMarker(location);
@@ -1561,15 +1538,15 @@ export class MapEntityRenderer {
 
     private addLocationAddEntityMenuItems(menu: Menu, location: Location): void {
         const entityOptions: Array<{ title: string; icon: string; type: string }> = [
-            { title: 'Add Character Here', icon: 'user', type: 'character' },
-            { title: 'Add Event Here', icon: 'calendar', type: 'event' },
-            { title: 'Add Item Here', icon: 'box', type: 'item' },
-            { title: 'Add Culture Here', icon: 'theater', type: 'culture' },
-            { title: 'Add Economy Here', icon: 'dollar-sign', type: 'economy' },
-            { title: 'Add Magic System Here', icon: 'sparkles', type: 'magicsystem' },
-            { title: 'Add Group Here', icon: 'users', type: 'group' },
-            { title: 'Add Scene Here', icon: 'clapperboard', type: 'scene' },
-            { title: 'Add Reference Here', icon: 'book-open', type: 'reference' },
+            { title: t('mapEntityRendererAddCharacterHere'), icon: 'user', type: 'character' },
+            { title: t('mapEntityRendererAddEventHere'), icon: 'calendar', type: 'event' },
+            { title: t('mapEntityRendererAddItemHere'), icon: 'box', type: 'item' },
+            { title: t('mapEntityRendererAddCultureHere'), icon: 'theater', type: 'culture' },
+            { title: t('mapEntityRendererAddEconomyHere'), icon: 'dollar-sign', type: 'economy' },
+            { title: t('mapEntityRendererAddMagicSystemHere'), icon: 'sparkles', type: 'magicsystem' },
+            { title: t('mapEntityRendererAddGroupHere'), icon: 'users', type: 'group' },
+            { title: t('mapEntityRendererAddSceneHere'), icon: 'clapperboard', type: 'scene' },
+            { title: t('mapEntityRendererAddReferenceHere'), icon: 'book-open', type: 'reference' },
         ];
 
         for (const option of entityOptions) {
@@ -1599,13 +1576,13 @@ export class MapEntityRenderer {
      */
     private startMoveLocationMarker(location: Location): void {
         if (this.isMovingMarker) {
-            new Notice('Finish moving the current marker first.');
+            new Notice(t('mapEntityRendererFinishMovingTheCurrentMarker'));
             return;
         }
 
         const mapId = this.mapId;
         if (!mapId) {
-            new Notice('Map ID not available for this marker.');
+            new Notice(t('mapEntityRendererMapIdNotAvailableFor'));
             return;
         }
 
@@ -1613,7 +1590,7 @@ export class MapEntityRenderer {
         const originalCoords = binding?.coordinates;
 
         this.isMovingMarker = true;
-        new Notice('Click on the map to set the new marker position (esc to cancel).');
+        new Notice(t('mapEntityRendererClickOnTheMapTo'));
 
         let instruction: HTMLElement | null = null;
         const endMove = () => {
@@ -1625,7 +1602,7 @@ export class MapEntityRenderer {
         const cancelMove = () => {
             endMove();
             this.isMovingMarker = false;
-            new Notice('Marker move cancelled');
+            new Notice(t('mapEntityRendererMarkerMoveCancelled'));
         };
 
         const onKeyDown = (evt: KeyboardEvent) => {
@@ -1656,10 +1633,10 @@ export class MapEntityRenderer {
                 await this.renderLocationsForMap(mapId);
                 await this.renderEntitiesForMap(mapId);
 
-                new Notice('Marker position updated.');
+                new Notice(t('mapEntityRendererMarkerPositionUpdated'));
             } catch {
                 
-                new Notice('Error updating marker position. See console for details.');
+                new Notice(t('mapEntityRendererErrorUpdatingMarkerPositionSee'));
 
                 // Best-effort revert marker position if we changed it
                 if (originalCoords) {
@@ -1678,8 +1655,8 @@ export class MapEntityRenderer {
         this.map.on('click', onClick);
         activeDocument.addEventListener('keydown', onKeyDown);
         instruction = createPlacementOverlay(this.map.getContainer(), {
-            text: 'Click on the map to set the new marker position',
-            hint: 'Press ESC to cancel',
+            text: t('mapEntityRendererClickOnTheMapTo2'),
+            hint: t('mapViewPressEscToCancel'),
             onCancel: cancelMove,
         });
     }
@@ -1694,16 +1671,10 @@ export class MapEntityRenderer {
         location: Location | null
     ): void {
         const menu = new Menu();
-        const entityId = entity.id || entity.name;
-        const locationId = location?.id || location?.name;
         const entityTypeName = entityRef.entityType.charAt(0).toUpperCase() + entityRef.entityType.slice(1);
 
-        // All entity types are now supported for removal uniformly
-        const supportedTypes = ['character', 'event', 'item', 'culture', 'economy', 'magicsystem', 'group', 'scene', 'reference'];
-        const isSupportedType = supportedTypes.includes(entityRef.entityType);
-
         menu.addItem(item => {
-            item.setTitle(`Open ${entityTypeName} Note`)
+            item.setTitle(t('mapEntityRendererOpen0Note', entityTypeName))
                 .setIcon('file-text')
                 .onClick(() => {
                     if (entity.filePath) {
@@ -1714,7 +1685,7 @@ export class MapEntityRenderer {
 
         if (location) {
             menu.addItem(item => {
-                item.setTitle('View location')
+                item.setTitle(t('mapEntityRendererViewLocation'))
                     .setIcon('map-pin')
                     .onClick(() => {
                         if (location.filePath) {
@@ -1727,7 +1698,7 @@ export class MapEntityRenderer {
         menu.addSeparator();
 
         menu.addItem(item => {
-            item.setTitle(`Edit ${entityTypeName}`)
+            item.setTitle(t('mapEntityRendererEdit0', entityTypeName))
                 .setIcon('edit')
                 .onClick(async () => {
                     // Open the appropriate modal based on entity type
@@ -1736,7 +1707,7 @@ export class MapEntityRenderer {
                             const { CharacterModal } = await import('../modals/CharacterModal');
                             new CharacterModal(this.plugin.app, this.plugin, entity, async (updated) => {
                                 await this.plugin.saveCharacter(updated);
-                                new Notice(`${updated.name} updated`);
+                                new Notice(t('mapEntityRenderer0Updated', updated.name));
                             }).open();
                             break;
                         }
@@ -1744,7 +1715,7 @@ export class MapEntityRenderer {
                             const { EventModal } = await import('../modals/EventModal');
                             new EventModal(this.plugin.app, this.plugin, entity, async (updated) => {
                                 await this.plugin.saveEvent(updated);
-                                new Notice(`${updated.name} updated`);
+                                new Notice(t('mapEntityRenderer0Updated', updated.name));
                             }).open();
                             break;
                         }
@@ -1752,7 +1723,7 @@ export class MapEntityRenderer {
                             const { PlotItemModal } = await import('../modals/PlotItemModal');
                             new PlotItemModal(this.plugin.app, this.plugin, entity as PlotItem, async (updated) => {
                                 await this.plugin.savePlotItem(updated);
-                                new Notice(`${updated.name} updated`);
+                                new Notice(t('mapEntityRenderer0Updated', updated.name));
                             }).open();
                             break;
                         }
@@ -1762,10 +1733,10 @@ export class MapEntityRenderer {
 
         menu.addSeparator();
 
-        menu.addItem(item => item.setTitle('Remove from this map').setIcon('trash').onClick(async () => {
-            if (!await confirmWithModal(this.plugin.app, { title: 'Remove map node?', body: 'Remove this representation from this map only. The entity note and story relationships are preserved.' })) return;
+        menu.addItem(item => item.setTitle(t('mapEntityRendererRemoveFromThisMap')).setIcon('trash').onClick(async () => {
+            if (!await confirmWithModal(this.plugin.app, { title: t('mapEntityRendererRemoveMapNode'), body: t('mapEntityRendererRemoveThisRepresentationFromThis') })) return;
             try { await detachFromMaps(this.plugin, normalizeMapEntityType(entityRef.entityType), entityRef.entityId, entity.name, this.mapId); }
-            catch (error) { new Notice(`Removal failed: ${String(error)}`); }
+            catch (error) { new Notice(t('gridControllerRemovalFailed0', String(error))); }
         }));
 
         menu.showAtMouseEvent(e.originalEvent);
@@ -1795,12 +1766,12 @@ export class MapEntityRenderer {
                         entityType: normalizeMapEntityType(entityType) as EntityRef['entityType'],
                         relationship,
                     });
-                    new Notice(`${entityType.charAt(0).toUpperCase() + entityType.slice(1)} added to ${location.name}`);
+                    new Notice(t('mapEntityRenderer0AddedTo1', entityType.charAt(0).toUpperCase() + entityType.slice(1), location.name));
                     await this.refreshOpenMapView();
                 } catch (error) {
                     
                     const message = error instanceof Error ? error.message : String(error);
-                    new Notice(`Failed to add ${entityType}: ${message}`);
+                    new Notice(t('mapEntityRendererFailedToAdd01', entityType, message));
                 }
             })(); }
         );
@@ -1811,7 +1782,7 @@ export class MapEntityRenderer {
         const { LocationModal } = await import('../modals/LocationModal');
         new LocationModal(this.plugin.app, this.plugin, location, async (updatedData: Location) => {
             await this.plugin.saveLocation(updatedData);
-            new Notice(`Location "${updatedData.name}" updated.`);
+            new Notice(t('mapEntityRendererLocation0Updated', updatedData.name));
             await this.refreshOpenMapView();
         }).open();
     }
@@ -1826,7 +1797,7 @@ export class MapEntityRenderer {
             } else {
                 await this.plugin.saveLocation(childLocation);
             }
-            new Notice(`Location "${childLocation.name}" created.`);
+            new Notice(t('locationCreated', childLocation.name));
             await this.refreshOpenMapView();
         });
         Object.assign(modal.location, buildChildLocationDefaults(parent));

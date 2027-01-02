@@ -4,6 +4,7 @@ import { runInNewContext } from 'node:vm';
 import ts from 'typescript';
 import { describe, expect, it, vi } from 'vitest';
 import type { StorytellerSuiteSettingTab } from '../../src/StorytellerSuiteSettingTab';
+import * as strings from '../../src/i18n/strings';
 
 const sourcePath = resolve(__dirname, '../../src/StorytellerSuiteSettingTab.ts');
 const { outputText } = ts.transpileModule(readFileSync(sourcePath, 'utf8'), {
@@ -28,7 +29,7 @@ function loadMobileSettingsTab(hasPageApi: boolean) {
 
     runInNewContext(outputText, {
         exports: tabModule.exports,
-        require: (id: string) => id === 'obsidian' ? obsidian : {},
+        require: (id: string) => id === 'obsidian' ? obsidian : id.endsWith('i18n/strings') ? strings : {},
     }, { filename: sourcePath });
 
     const SettingsTab = tabModule.exports.StorytellerSuiteSettingTab;

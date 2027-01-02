@@ -1,4 +1,5 @@
  
+import { enumLabel } from '../i18n/enumLabels';
 import { App, Setting, Notice, parseYaml, setIcon } from 'obsidian';
 import {
     CampaignEffectTarget,
@@ -14,7 +15,7 @@ import {
 import StorytellerSuitePlugin from '../main';
 import { addImageSelectionButtons } from '../utils/ImageSelectionHelper';
 import { parseSectionsFromMarkdown } from '../yaml/EntitySections';
-import { t } from '../i18n/strings';
+import { t, tPlural } from '../i18n/strings';
 import { CharacterSuggestModal } from './CharacterSuggestModal';
 import { LocationSuggestModal } from './LocationSuggestModal';
 import { EventSuggestModal } from './EventSuggestModal';
@@ -138,11 +139,11 @@ export class PlotItemModal extends ResponsiveModal {
                                     (variableValues, entityFileNames) => { void (async () => {
                                         try {
                                             await this.applyTemplateToItemWithVariables(defaultTemplate, variableValues);
-                                            new Notice('Default template applied');
+                                            new Notice(t('sceneDefaultTemplateApplied'));
                                             this.refresh();
                                         } catch {
                                             
-                                            new Notice('Error applying default template');
+                                            new Notice(t('sceneDefaultTemplateError'));
                                         }
                                         resolve();
                                     })(); },
@@ -154,10 +155,10 @@ export class PlotItemModal extends ResponsiveModal {
                         // No variables, apply directly
                         try {
                             await this.applyTemplateToItem(defaultTemplate);
-                            new Notice('Default template applied');
+                            new Notice(t('sceneDefaultTemplateApplied'));
                         } catch {
                             
-                            new Notice('Error applying default template');
+                            new Notice(t('sceneDefaultTemplateError'));
                         }
                     }
                 }
@@ -167,11 +168,11 @@ export class PlotItemModal extends ResponsiveModal {
         // --- Template Selector (for new items) ---
         if (this.isNew) {
             new Setting(contentEl)
-                .setName('Start from template')
-                .setDesc('Optionally start with a pre-configured item template')
+                .setName(t('sceneStartFromTemplate'))
+                .setDesc(t('plotItemModalOptionallyStartWithAPre'))
                 .addButton(button => button
-                    .setButtonText('Choose template')
-                    .setTooltip('Select an item template')
+                    .setButtonText(t('sceneChooseTemplate'))
+                    .setTooltip(t('plotItemModalSelectAnItemTemplate'))
                     .onClick(() => {
                         new TemplatePickerModal(
                             this.app,
@@ -190,11 +191,11 @@ export class PlotItemModal extends ResponsiveModal {
                                                 (variableValues, entityFileNames) => { void (async () => {
                                                     try {
                                                         await this.applyTemplateToItemWithVariables(template, variableValues);
-                                                        new Notice(`Template "${template.name}" applied`);
+                                                        new Notice(t('templateApplied', template.name));
                                                         this.refresh();
                                                     } catch {
                                                         
-                                                        new Notice('Error applying template');
+                                                        new Notice(t('sceneTemplateError'));
                                                     }
                                                     resolve();
                                                 })(); },
@@ -206,7 +207,7 @@ export class PlotItemModal extends ResponsiveModal {
                                     // No variables, apply directly
                                     await this.applyTemplateToItem(template);
                                     this.refresh();
-                                    new Notice(`Template "${template.name}" applied`);
+                                    new Notice(t('templateApplied', template.name));
                                 }
                             })(); },
                             'item'
@@ -276,8 +277,8 @@ export class PlotItemModal extends ResponsiveModal {
 
         const historyBody = shows('history')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'History',
-                description: 'Where this item came from and what happened to it',
+                title: t('history'),
+                description: t('plotItemModalWhereThisItemCameFrom'),
                 icon: 'book-open',
                 open: Boolean(this.item.history),
             })
@@ -295,8 +296,8 @@ export class PlotItemModal extends ResponsiveModal {
         const ownVisible = ['owners', 'creator', 'quantity', 'pastOwners', 'location', 'whereToFind'].some(k => shows(k));
         const ownBody = ownVisible
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Ownership and location',
-                description: 'Who holds this item, how many copies exist, and where it is',
+                title: t('plotItemModalOwnershipAndLocation'),
+                description: t('plotItemModalWhoHoldsThisItemHow'),
                 icon: 'hand-coins',
                 open: Boolean(
                     this.item.owners?.length || this.item.creator || this.item.quantity !== undefined
@@ -308,8 +309,7 @@ export class PlotItemModal extends ResponsiveModal {
         if (ownBody && shows('owners') && this.item.owners.length > 0 && this.item.currentLocation) {
             ownBody.createEl('p', {
                 cls: 'storyteller-modal-hint storyteller-item-owner-location-warning',
-                text: `This item has ${this.item.owners.length === 1 ? 'an owner' : 'owners'} ` +
-                    `(${this.item.owners.join(', ')}) and a location (${this.item.currentLocation}).`,
+                text: tPlural('itemOwnerLocationHintOne', 'itemOwnerLocationHintOther', this.item.owners.length, this.item.owners.join(', '), this.item.currentLocation),
             });
         }
 
@@ -317,7 +317,7 @@ export class PlotItemModal extends ResponsiveModal {
         if (ownBody && shows('owners')) {
         ownBody.createEl('p', {
             cls: 'storyteller-modal-hint',
-            text: 'An item that exists in more than one copy can be held by several characters at once.'
+            text: t('plotItemModalAnItemThatExistsIn')
         });
         const ownersContainer = ownBody.createDiv('storyteller-current-owners-container');
         const renderOwners = () => {
@@ -343,13 +343,12 @@ export class PlotItemModal extends ResponsiveModal {
                         new CharacterSuggestModal(this.app, this.plugin, (char) => {
                             if (!Array.isArray(this.item.owners)) this.item.owners = [];
                             if (this.item.owners.includes(char.name)) {
-                                new Notice(`${char.name} already owns this item.`);
+                                new Notice(t('plotItemModal0AlreadyOwnsThisItem', char.name));
                                 return;
                             }
                             if (this.item.currentLocation && this.item.owners.length === 0) {
                                 new Notice(
-                                    `${this.item.name || 'This item'} is currently at ${this.item.currentLocation}. ` +
-                                    `Assigning an owner may conflict with location tracking.`,
+                                    t('itemAtLocationAssignOwner', this.item.name || t('thisItem'), this.item.currentLocation),
                                     7000
                                 );
                             }
@@ -450,8 +449,7 @@ export class PlotItemModal extends ResponsiveModal {
                         const owners = this.item.owners ?? [];
                         if (owners.length > 0 && loc) {
                             new Notice(
-                                `${this.item.name || 'This item'} is currently owned by ${owners.join(', ')}. ` +
-                                `Assigning a location may conflict with ownership tracking.`,
+                                t('itemOwnedAssignLocation', this.item.name || t('thisItem'), owners.join(', ')),
                                 7000
                             );
                         }
@@ -466,7 +464,7 @@ export class PlotItemModal extends ResponsiveModal {
             .setName(t('whereToFind'))
             .setClass('storyteller-modal-setting-vertical')
             .addTextArea(text => {
-                text.setPlaceholder('Where copies of this item can be found, bought, or made')
+                text.setPlaceholder(t('plotItemModalWhereCopiesOfThisItem'))
                     .setValue(this.item.whereToFind || '')
                     .onChange(value => this.item.whereToFind = value || undefined);
                 text.inputEl.rows = 4;
@@ -475,8 +473,8 @@ export class PlotItemModal extends ResponsiveModal {
         const storyVisible = shows('associatedEvents') || shows('associatedCharacters');
         const storyBody = storyVisible
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Story links',
-                description: 'Events and characters tied to this item beyond its owners',
+                title: t('plotItemModalStoryLinks'),
+                description: t('plotItemModalEventsAndCharactersTiedTo'),
                 icon: 'link',
                 open: Boolean(this.item.associatedEvents?.length || this.item.linkedCharacters?.length),
             })
@@ -520,7 +518,7 @@ export class PlotItemModal extends ResponsiveModal {
         if (storyBody && shows('associatedCharacters')) {
         storyBody.createEl('p', {
             cls: 'storyteller-modal-hint',
-            text: 'Characters with a claim or connection to this item beyond the primary bearer.'
+            text: t('plotItemModalCharactersWithAClaimOr')
         });
         if (!Array.isArray(this.item.linkedCharacters)) this.item.linkedCharacters = [];
         const charChips = storyBody.createDiv('storyteller-linked-chips');
@@ -529,7 +527,7 @@ export class PlotItemModal extends ResponsiveModal {
             for (const name of (this.item.linkedCharacters ?? [])) {
                 const chip = charChips.createSpan({ cls: 'storyteller-linked-chip' });
                 chip.createSpan({ text: name });
-                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                 setIcon(rm, 'x');
                 rm.addEventListener('click', () => {
                     this.item.linkedCharacters = this.item.linkedCharacters!.filter(n => n !== name);
@@ -540,9 +538,9 @@ export class PlotItemModal extends ResponsiveModal {
         renderCharChips();
         const allCharsForItem = await this.plugin.listCharacters();
         new Setting(storyBody)
-            .setName('Add associated character')
+            .setName(t('plotItemModalAddAssociatedCharacter'))
             .addDropdown(dd => {
-                dd.addOption('', '— select character —');
+                dd.addOption('', t('compendiumEntryModalSelectCharacter'));
                 allCharsForItem.forEach(c => { dd.addOption(c.name, c.name); });
                 dd.onChange(val => {
                     if (val && !(this.item.linkedCharacters ?? []).includes(val)) {
@@ -557,8 +555,8 @@ export class PlotItemModal extends ResponsiveModal {
         }
 
         const magicBody = createCollapsibleModalSection(contentEl, {
-            title: 'Magic and value',
-            description: 'Magic systems, magical properties, and what the item is worth',
+            title: t('plotItemModalMagicAndValue'),
+            description: t('plotItemModalMagicSystemsMagicalPropertiesAnd'),
             icon: 'sparkles',
             open: Boolean(
                 this.item.magicSystems?.length || this.item.magicProperties || this.item.economicValue
@@ -566,7 +564,7 @@ export class PlotItemModal extends ResponsiveModal {
             ),
         });
         // --- Magic Systems ---
-        magicBody.createEl('h4', { text: 'Magic systems' });
+        magicBody.createEl('h4', { text: t('compendiumEntryModalMagicSystems') });
         if (!Array.isArray(this.item.magicSystems)) this.item.magicSystems = [];
         const magicChips = magicBody.createDiv('storyteller-linked-chips');
         const renderMagicChips = () => {
@@ -574,7 +572,7 @@ export class PlotItemModal extends ResponsiveModal {
             for (const name of (this.item.magicSystems ?? [])) {
                 const chip = magicChips.createSpan({ cls: 'storyteller-linked-chip' });
                 chip.createSpan({ text: name });
-                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                 setIcon(rm, 'x');
                 rm.addEventListener('click', () => {
                     this.item.magicSystems = this.item.magicSystems!.filter(n => n !== name);
@@ -585,9 +583,9 @@ export class PlotItemModal extends ResponsiveModal {
         renderMagicChips();
         const allMagicSystems = await this.plugin.listMagicSystems();
         new Setting(magicBody)
-            .setName('Add magic system')
+            .setName(t('compendiumEntryModalAddMagicSystem'))
             .addDropdown(dd => {
-                dd.addOption('', '— select magic system —');
+                dd.addOption('', t('compendiumEntryModalSelectMagicSystem'));
                 allMagicSystems.forEach(m => { dd.addOption(m.name, m.name); });
                 dd.onChange(val => {
                     if (val && !(this.item.magicSystems ?? []).includes(val)) {
@@ -601,8 +599,8 @@ export class PlotItemModal extends ResponsiveModal {
 
         // --- Magic Properties ---
         new Setting(magicBody)
-            .setName('Magic properties')
-            .setDesc('Magical effects, abilities, and lore of this item')
+            .setName(t('plotItemModalMagicProperties'))
+            .setDesc(t('plotItemModalMagicalEffectsAbilitiesAndLore'))
             .setClass('storyteller-modal-setting-vertical')
             .addTextArea(text => {
                 text.setValue(this.item.magicProperties || '')
@@ -613,12 +611,12 @@ export class PlotItemModal extends ResponsiveModal {
 
         // --- Economic Value ---
         new Setting(magicBody)
-            .setName('Value')
-            .setDesc('Monetary or trade value (e.g. "500gp", "priceless", "worthless")')
+            .setName(t('plotItemModalValue'))
+            .setDesc(t('plotItemModalMonetaryOrTradeValueE'))
             .addText(text => {
                 text.setValue(this.item.economicValue || '')
                     .onChange(value => { this.item.economicValue = value || undefined; });
-                text.inputEl.placeholder = '500Gp';
+                text.inputEl.placeholder = t('plotItemModal500gp');
             });
         if (!Array.isArray(this.item.linkedEconomies)) this.item.linkedEconomies = [];
         const econChips = magicBody.createDiv('storyteller-linked-chips');
@@ -627,7 +625,7 @@ export class PlotItemModal extends ResponsiveModal {
             for (const name of (this.item.linkedEconomies ?? [])) {
                 const chip = econChips.createSpan({ cls: 'storyteller-linked-chip' });
                 chip.createSpan({ text: name });
-                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                 setIcon(rm, 'x');
                 rm.addEventListener('click', () => {
                     this.item.linkedEconomies = this.item.linkedEconomies!.filter(n => n !== name);
@@ -638,9 +636,9 @@ export class PlotItemModal extends ResponsiveModal {
         renderEconChips();
         const allEconomies = await this.plugin.listEconomies();
         new Setting(magicBody)
-            .setName('Traded in economy')
+            .setName(t('plotItemModalTradedInEconomy'))
             .addDropdown(dd => {
-                dd.addOption('', '— select economy —');
+                dd.addOption('', t('characterModalSelectEconomy'));
                 allEconomies.forEach(e => { dd.addOption(e.name, e.name); });
                 dd.onChange(val => {
                     if (val && !(this.item.linkedEconomies ?? []).includes(val)) {
@@ -653,15 +651,15 @@ export class PlotItemModal extends ResponsiveModal {
             });
 
         const worldBody = createCollapsibleModalSection(contentEl, {
-            title: 'World-building',
-            description: 'Cultural meaning and the groups this item belongs to',
+            title: t('characterModalWorldBuilding'),
+            description: t('plotItemModalCulturalMeaningAndTheGroups'),
             icon: 'globe',
             open: Boolean(this.item.culturalSignificance || this.item.linkedCultures?.length || this.item.groups?.length),
         });
         // --- Cultural Significance ---
         new Setting(worldBody)
-            .setName('Significance')
-            .setDesc('Cultural importance, symbolism, and meaning')
+            .setName(t('plotItemModalSignificance'))
+            .setDesc(t('plotItemModalCulturalImportanceSymbolismAndMeaning'))
             .setClass('storyteller-modal-setting-vertical')
             .addTextArea(text => {
                 text.setValue(this.item.culturalSignificance || '')
@@ -676,7 +674,7 @@ export class PlotItemModal extends ResponsiveModal {
             for (const name of (this.item.linkedCultures ?? [])) {
                 const chip = cultChips.createSpan({ cls: 'storyteller-linked-chip' });
                 chip.createSpan({ text: name });
-                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                 setIcon(rm, 'x');
                 rm.addEventListener('click', () => {
                     this.item.linkedCultures = this.item.linkedCultures!.filter(n => n !== name);
@@ -687,9 +685,9 @@ export class PlotItemModal extends ResponsiveModal {
         renderCultChips();
         const allCultures = await this.plugin.listCultures();
         new Setting(worldBody)
-            .setName('Significant to culture')
+            .setName(t('plotItemModalSignificantToCulture'))
             .addDropdown(dd => {
-                dd.addOption('', '— select culture —');
+                dd.addOption('', t('characterModalSelectCulture'));
                 allCultures.forEach(c => { dd.addOption(c.name, c.name); });
                 dd.onChange(val => {
                     if (val && !(this.item.linkedCultures ?? []).includes(val)) {
@@ -718,8 +716,8 @@ export class PlotItemModal extends ResponsiveModal {
             (this.item.campaignItemEffects?.length ?? 0) > 0
         );
         const campaignSection = createCollapsibleModalSection(contentEl, {
-            title: 'Campaign use',
-            description: 'What happens when this item is used in a session',
+            title: t('plotItemModalCampaignUse'),
+            description: t('plotItemModalWhatHappensWhenThisItem'),
             icon: 'swords',
             open: isCampaignExpanded,
         });
@@ -727,49 +725,49 @@ export class PlotItemModal extends ResponsiveModal {
         const campaignToggle = campaignHdr.createEl('button', { cls: 'storyteller-campaign-use-toggle' });
         const campaignBody = campaignSection.createDiv('storyteller-campaign-use-body');
         if (!isCampaignExpanded) campaignBody.hide();
-        campaignToggle.textContent = isCampaignExpanded ? 'Hide' : 'Show';
+        campaignToggle.textContent = isCampaignExpanded ? t('eraListModalHide') : t('campaignShow');
         campaignToggle.addEventListener('click', () => {
-            if (campaignBody.isShown()) { campaignBody.hide(); campaignToggle.textContent = 'Show'; }
-            else { campaignBody.show(); campaignToggle.textContent = 'Hide'; }
+            if (campaignBody.isShown()) { campaignBody.hide(); campaignToggle.textContent = t('campaignShow'); }
+            else { campaignBody.show(); campaignToggle.textContent = t('eraListModalHide'); }
         });
 
         campaignSection.createEl('p', {
             cls: 'storyteller-modal-hint',
-            text: 'Define what happens when this item is used during a campaign session.',
+            text: t('plotItemModalDefineWhatHappensWhenThis'),
         });
 
         new Setting(campaignBody)
-            .setName('Item type')
-            .setDesc('D&d item category')
+            .setName(t('plotItemModalItemType'))
+            .setDesc(t('plotItemModalDDItemCategory'))
             .addDropdown(dd => {
-                dd.addOption('', '- none -');
+                dd.addOption('', t('campaignNoneOption'));
                 for (const t of ['weapon', 'armor', 'consumable', 'tool', 'key', 'treasure', 'other']) {
-                    dd.addOption(t, t.charAt(0).toUpperCase() + t.slice(1));
+                    dd.addOption(t, enumLabel('itemType', t));
                 }
                 dd.setValue(this.item.itemType ?? '');
                 dd.onChange(v => { this.item.itemType = (v || undefined) as PlotItem['itemType']; });
             });
 
         new Setting(campaignBody)
-            .setName('Rarity')
-            .setDesc('D&d rarity tier')
+            .setName(t('rarity'))
+            .setDesc(t('plotItemModalDDRarityTier'))
             .addDropdown(dd => {
-                dd.addOption('', '- none -');
+                dd.addOption('', t('campaignNoneOption'));
                 for (const r of ['common', 'uncommon', 'rare', 'very rare', 'legendary', 'artifact']) {
-                    dd.addOption(r, r.charAt(0).toUpperCase() + r.slice(1));
+                    dd.addOption(r, enumLabel('rarity', r));
                 }
                 dd.setValue(this.item.itemRarity ?? '');
                 dd.onChange(v => { this.item.itemRarity = (v || undefined) as PlotItem['itemRarity']; });
             });
 
         new Setting(campaignBody)
-            .setName('Consumed on use')
-            .setDesc('Remove from party inventory when used')
+            .setName(t('plotItemModalConsumedOnUse'))
+            .setDesc(t('plotItemModalRemoveFromPartyInventoryWhen'))
             .addToggle(t => t.setValue(this.item.consumedOnUse ?? false).onChange(v => { this.item.consumedOnUse = v; }));
 
         new Setting(campaignBody)
-            .setName('Use effect')
-            .setDesc('Dm description shown when this item is used')
+            .setName(t('plotItemModalUseEffect'))
+            .setDesc(t('plotItemModalDmDescriptionShownWhenThis'))
             .addTextArea(ta => {
                 ta.setValue(this.item.campaignEffect ?? '')
                     .onChange(v => { this.item.campaignEffect = v || undefined; });
@@ -778,8 +776,8 @@ export class PlotItemModal extends ResponsiveModal {
             });
 
         new Setting(campaignBody)
-            .setName('Sets flag on use')
-            .setDesc('Session flag to set when item is used (e.g. "bribed-barkeep")')
+            .setName(t('plotItemModalSetsFlagOnUse'))
+            .setDesc(t('plotItemModalSessionFlagToSetWhen'))
             .addText(t => {
                 t.setPlaceholder('Flag-name')
                     .setValue(this.item.grantsFlag ?? '')
@@ -803,10 +801,10 @@ export class PlotItemModal extends ResponsiveModal {
 
         const sceneWrap = campaignBody.createDiv();
         new Setting(sceneWrap)
-            .setName('Navigates to scene')
-            .setDesc('Open this scene when item is used (e.g. A key that unlocks a room)')
+            .setName(t('plotItemModalNavigatesToScene'))
+            .setDesc(t('plotItemModalOpenThisSceneWhenItem'))
             .addDropdown(dd => {
-                dd.addOption('', '- none -');
+                dd.addOption('', t('campaignNoneOption'));
                 for (const s of allScenesForItem) {
                     dd.addOption(s.name, s.name);
                 }
@@ -816,10 +814,10 @@ export class PlotItemModal extends ResponsiveModal {
 
         const locWrap = campaignBody.createDiv();
         new Setting(locWrap)
-            .setName('Can only be used at')
-            .setDesc('Location name where this item can be used (empty = usable anywhere)')
+            .setName(t('plotItemModalCanOnlyBeUsedAt'))
+            .setDesc(t('plotItemModalLocationNameWhereThisItem'))
             .addDropdown(dd => {
-                dd.addOption('', '- anywhere -');
+                dd.addOption('', t('plotItemModalAnywhere'));
                 for (const l of allLocsForItem) {
                     dd.addOption(l.name, l.name);
                 }
@@ -828,18 +826,18 @@ export class PlotItemModal extends ResponsiveModal {
             });
 
         new Setting(campaignBody)
-            .setName('Requires flag to use')
-            .setDesc('Session flag that must be set before this item can be used')
+            .setName(t('plotItemModalRequiresFlagToUse'))
+            .setDesc(t('plotItemModalSessionFlagThatMustBe'))
             .addText(t => {
                 t.setPlaceholder('Flag-name')
                     .setValue(this.item.useRequiresFlag ?? '')
                     .onChange(v => { this.item.useRequiresFlag = v.trim() || undefined; });
             });
 
-        campaignBody.createEl('h4', { text: 'Advanced effects' });
+        campaignBody.createEl('h4', { text: t('plotItemModalAdvancedEffects') });
         campaignBody.createEl('p', {
             cls: 'storyteller-modal-hint',
-            text: 'Chain item effects into party state, faction standing, compendium reveals, scene jumps, and inventory changes.',
+            text: t('plotItemModalChainItemEffectsIntoParty'),
         });
         this.renderCampaignItemEffectsEditor(campaignBody, {
             scenes: allScenesForItem,
@@ -856,8 +854,8 @@ export class PlotItemModal extends ResponsiveModal {
         // existing custom fields.
         if (shows('customFields')) {
             const customFieldsBody = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Additional properties specific to this project',
+                title: t('customFields'),
+                description: t('bookModalAdditionalPropertiesSpecificToThis'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys(this.item.customFields || {}).length),
             });
@@ -868,9 +866,9 @@ export class PlotItemModal extends ResponsiveModal {
         if (!this.isNew && this.onDelete) {
             this.createFooterButton(footerEl, t('deleteItem'), async () => {
                 if (await confirmWithModal(this.app, {
-                    title: t('confirm') || 'Confirm',
+                    title: t('confirm'),
                     body: t('confirmDeleteItem', this.item.name),
-                    confirmText: t('delete') || 'Delete',
+                    confirmText: t('delete'),
                 })) {
                     await this.onDelete!(this.item);
                     this.close();
@@ -902,8 +900,8 @@ export class PlotItemModal extends ResponsiveModal {
      */
     private renderDefinedFieldsSection(contentEl: HTMLElement): void {
         const body = createCollapsibleModalSection(contentEl, {
-            title: 'Your fields',
-            description: 'Typed fields you defined in settings for items',
+            title: t('bookModalYourFields'),
+            description: t('plotItemModalTypedFieldsYouDefinedIn'),
             icon: 'list-checks',
             open: true,
         });
@@ -954,7 +952,7 @@ export class PlotItemModal extends ResponsiveModal {
         const effects = this.ensureCampaignItemEffects();
         const list = container.createDiv('storyteller-campaign-effect-list');
         const footer = container.createDiv('storyteller-campaign-effect-footer');
-        const addBtn = footer.createEl('button', { cls: 'mod-cta', text: 'Add effect' });
+        const addBtn = footer.createEl('button', { cls: 'mod-cta', text: t('plotItemModalAddEffect') });
         addBtn.addEventListener('click', () => {
             effects.push({ id: this.createCampaignEffectId(), type: 'setFlag', flag: '' });
             render();
@@ -965,7 +963,7 @@ export class PlotItemModal extends ResponsiveModal {
             if (effects.length === 0) {
                 list.createDiv({
                     cls: 'storyteller-modal-hint storyteller-campaign-effect-empty',
-                    text: 'No advanced effects yet. These stack with the simple campaign fields above.',
+                    text: t('plotItemModalNoAdvancedEffectsYetThese'),
                 });
                 return;
             }
@@ -995,10 +993,10 @@ export class PlotItemModal extends ResponsiveModal {
     ): void {
         const row = container.createDiv('storyteller-campaign-effect-row');
         const header = row.createDiv('storyteller-campaign-effect-header');
-        header.createSpan({ cls: 'storyteller-campaign-effect-title', text: `Effect ${index + 1}` });
+        header.createSpan({ cls: 'storyteller-campaign-effect-title', text: t('plotItemModalEffect0', index + 1) });
 
         const headerActions = header.createDiv('storyteller-campaign-effect-header-actions');
-        const upBtn = headerActions.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Move effect up' } });
+        const upBtn = headerActions.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('plotItemModalMoveEffectUp') } });
         setIcon(upBtn, 'arrow-up');
         upBtn.disabled = index === 0;
         upBtn.addEventListener('click', () => {
@@ -1007,7 +1005,7 @@ export class PlotItemModal extends ResponsiveModal {
             rerender();
         });
 
-        const downBtn = headerActions.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': 'Move effect down' } });
+        const downBtn = headerActions.createEl('button', { cls: 'clickable-icon', attr: { 'aria-label': t('plotItemModalMoveEffectDown') } });
         setIcon(downBtn, 'arrow-down');
         downBtn.disabled = index >= (effects.length - 1);
         downBtn.addEventListener('click', () => {
@@ -1016,7 +1014,7 @@ export class PlotItemModal extends ResponsiveModal {
             rerender();
         });
 
-        const deleteBtn = headerActions.createEl('button', { cls: 'clickable-icon mod-warning', attr: { 'aria-label': 'Delete effect' } });
+        const deleteBtn = headerActions.createEl('button', { cls: 'clickable-icon mod-warning', attr: { 'aria-label': t('plotItemModalDeleteEffect') } });
         setIcon(deleteBtn, 'trash');
         deleteBtn.addEventListener('click', () => {
             effects.splice(index, 1);
@@ -1024,18 +1022,18 @@ export class PlotItemModal extends ResponsiveModal {
         });
 
         new Setting(row)
-            .setName('Effect type')
+            .setName(t('plotItemModalEffectType'))
             .addDropdown(dd => {
                 const effectTypes: Array<{ value: CampaignItemEffectType; label: string }> = [
-                    { value: 'setFlag', label: 'Set flag' },
-                    { value: 'clearFlag', label: 'Clear flag' },
-                    { value: 'addItem', label: 'Add item' },
-                    { value: 'removeItem', label: 'Remove item' },
-                    { value: 'navigateScene', label: 'Navigate to scene' },
-                    { value: 'changeHp', label: 'Change HP' },
-                    { value: 'applyCondition', label: 'Apply condition' },
-                    { value: 'revealCompendium', label: 'Reveal compendium' },
-                    { value: 'changeGroupStanding', label: 'Change group standing' }
+                    { value: 'setFlag', label: t('plotItemModalSetFlag') },
+                    { value: 'clearFlag', label: t('plotItemModalClearFlag') },
+                    { value: 'addItem', label: t('compendiumEntryModalAddItem') },
+                    { value: 'removeItem', label: t('plotItemModalRemoveItem') },
+                    { value: 'navigateScene', label: t('plotItemModalNavigateToScene') },
+                    { value: 'changeHp', label: t('plotItemModalChangeHp') },
+                    { value: 'applyCondition', label: t('plotItemModalApplyCondition') },
+                    { value: 'revealCompendium', label: t('plotItemModalRevealCompendium') },
+                    { value: 'changeGroupStanding', label: t('branchChangeStanding') }
                 ];
                 effectTypes.forEach(item => { dd.addOption(item.value, item.label); });
                 dd.setValue(effect.type);
@@ -1050,10 +1048,10 @@ export class PlotItemModal extends ResponsiveModal {
             case 'setFlag':
             case 'clearFlag':
                 new Setting(row)
-                    .setName('Flag')
-                    .setDesc('Session flag name')
+                    .setName(t('branchFlagPh'))
+                    .setDesc(t('plotItemModalSessionFlagName'))
                     .addText(text => {
-                        text.setPlaceholder('Flag-name')
+                        text.setPlaceholder(t('plotItemModalFlagName'))
                             .setValue(effect.flag ?? '')
                             .onChange(value => {
                                 effect.flag = value.trim() || undefined;
@@ -1063,10 +1061,10 @@ export class PlotItemModal extends ResponsiveModal {
             case 'addItem':
             case 'removeItem':
                 new Setting(row)
-                    .setName('Item')
-                    .setDesc('Inventory item to add or remove')
+                    .setName(t('item'))
+                    .setDesc(t('plotItemModalInventoryItemToAddOr'))
                     .addDropdown(dd => {
-                        dd.addOption('', '— select item —');
+                        dd.addOption('', t('compendiumEntryModalSelectItem'));
                         options.items.forEach(item => { dd.addOption(item.id || item.name, item.name); });
                         dd.setValue(effect.itemId ?? effect.itemName ?? '');
                         dd.onChange(value => {
@@ -1078,10 +1076,10 @@ export class PlotItemModal extends ResponsiveModal {
                 break;
             case 'navigateScene':
                 new Setting(row)
-                    .setName('Scene')
-                    .setDesc('Scene to open when this effect runs')
+                    .setName(t('scene'))
+                    .setDesc(t('plotItemModalSceneToOpenWhenThis'))
                     .addDropdown(dd => {
-                        dd.addOption('', '— select scene —');
+                        dd.addOption('', t('campaignSelectSceneOption'));
                         options.scenes.forEach(scene => { dd.addOption(scene.id || scene.name, scene.name); });
                         dd.setValue(effect.sceneId ?? effect.sceneName ?? '');
                         dd.onChange(value => {
@@ -1093,14 +1091,14 @@ export class PlotItemModal extends ResponsiveModal {
                 break;
             case 'changeHp':
                 new Setting(row)
-                    .setName('Target')
-                    .setDesc('Who this hp change applies to')
+                    .setName(t('plotItemModalTarget'))
+                    .setDesc(t('plotItemModalWhoThisHpChangeApplies'))
                     .addDropdown(dd => {
                         const targets: Array<{ value: CampaignEffectTarget; label: string }> = [
-                            { value: 'activeActor', label: 'Active actor' },
-                            { value: 'itemOwner', label: 'Item owner' },
-                            { value: 'allParty', label: 'All party members' },
-                            { value: 'specificCharacter', label: 'Specific character' }
+                            { value: 'activeActor', label: t('plotItemModalActiveActor') },
+                            { value: 'itemOwner', label: t('plotItemModalItemOwner') },
+                            { value: 'allParty', label: t('plotItemModalAllPartyMembers') },
+                            { value: 'specificCharacter', label: t('plotItemModalSpecificCharacter') }
                         ];
                         targets.forEach(target => { dd.addOption(target.value, target.label); });
                         dd.setValue(effect.target ?? 'activeActor');
@@ -1110,9 +1108,9 @@ export class PlotItemModal extends ResponsiveModal {
                         });
                     })
                     .addDropdown(dd => {
-                        dd.addOption('heal', 'Heal');
-                        dd.addOption('damage', 'Damage');
-                        dd.addOption('set', 'Set hp');
+                        dd.addOption('heal', t('plotItemModalHeal'));
+                        dd.addOption('damage', t('plotItemModalDamage'));
+                        dd.addOption('set', t('campaignSetHpButton'));
                         dd.setValue(effect.hpMode ?? 'heal');
                         dd.onChange(value => {
                             effect.hpMode = value as CampaignItemEffect['hpMode'];
@@ -1129,9 +1127,9 @@ export class PlotItemModal extends ResponsiveModal {
                     });
                 if (effect.target === 'specificCharacter') {
                     new Setting(row)
-                        .setName('Character')
+                        .setName(t('character'))
                         .addDropdown(dd => {
-                            dd.addOption('', '— select character —');
+                            dd.addOption('', t('compendiumEntryModalSelectCharacter'));
                             options.characters.forEach(character => { dd.addOption(character.id || character.name, character.name); });
                             dd.setValue(effect.characterId ?? effect.characterName ?? '');
                             dd.onChange(value => {
@@ -1144,14 +1142,14 @@ export class PlotItemModal extends ResponsiveModal {
                 break;
             case 'applyCondition':
                 new Setting(row)
-                    .setName('Target')
-                    .setDesc('Who this condition change applies to')
+                    .setName(t('plotItemModalTarget'))
+                    .setDesc(t('plotItemModalWhoThisConditionChangeApplies'))
                     .addDropdown(dd => {
                         const targets: Array<{ value: CampaignEffectTarget; label: string }> = [
-                            { value: 'activeActor', label: 'Active actor' },
-                            { value: 'itemOwner', label: 'Item owner' },
-                            { value: 'allParty', label: 'All party members' },
-                            { value: 'specificCharacter', label: 'Specific character' }
+                            { value: 'activeActor', label: t('plotItemModalActiveActor') },
+                            { value: 'itemOwner', label: t('plotItemModalItemOwner') },
+                            { value: 'allParty', label: t('plotItemModalAllPartyMembers') },
+                            { value: 'specificCharacter', label: t('plotItemModalSpecificCharacter') }
                         ];
                         targets.forEach(target => { dd.addOption(target.value, target.label); });
                         dd.setValue(effect.target ?? 'activeActor');
@@ -1161,15 +1159,15 @@ export class PlotItemModal extends ResponsiveModal {
                         });
                     })
                     .addDropdown(dd => {
-                        dd.addOption('add', 'Add');
-                        dd.addOption('remove', 'Remove');
+                        dd.addOption('add', t('add'));
+                        dd.addOption('remove', t('campaignRemove'));
                         dd.setValue(effect.conditionMode ?? 'add');
                         dd.onChange(value => {
                             effect.conditionMode = value as CampaignItemEffect['conditionMode'];
                         });
                     })
                     .addText(text => {
-                        text.setPlaceholder('Condition')
+                        text.setPlaceholder(t('campaignCondition'))
                             .setValue(effect.condition ?? '')
                             .onChange(value => {
                                 effect.condition = value.trim() || undefined;
@@ -1177,9 +1175,9 @@ export class PlotItemModal extends ResponsiveModal {
                     });
                 if (effect.target === 'specificCharacter') {
                     new Setting(row)
-                        .setName('Character')
+                        .setName(t('character'))
                         .addDropdown(dd => {
-                            dd.addOption('', '— select character —');
+                            dd.addOption('', t('compendiumEntryModalSelectCharacter'));
                             options.characters.forEach(character => { dd.addOption(character.id || character.name, character.name); });
                             dd.setValue(effect.characterId ?? effect.characterName ?? '');
                             dd.onChange(value => {
@@ -1192,10 +1190,10 @@ export class PlotItemModal extends ResponsiveModal {
                 break;
             case 'revealCompendium':
                 new Setting(row)
-                    .setName('Entry')
-                    .setDesc('Compendium entry to reveal in campaign lore')
+                    .setName(t('entry'))
+                    .setDesc(t('plotItemModalCompendiumEntryToRevealIn'))
                     .addDropdown(dd => {
-                        dd.addOption('', '— select entry —');
+                        dd.addOption('', t('plotItemModalSelectEntry'));
                         options.compendiumEntries.forEach(entry => { dd.addOption(entry.id || entry.name, entry.name); });
                         dd.setValue(effect.compendiumEntryId ?? effect.compendiumEntryName ?? '');
                         dd.onChange(value => {
@@ -1207,10 +1205,10 @@ export class PlotItemModal extends ResponsiveModal {
                 break;
             case 'changeGroupStanding':
                 new Setting(row)
-                    .setName('Group')
-                    .setDesc('Faction or group affected by this item')
+                    .setName(t('group'))
+                    .setDesc(t('plotItemModalFactionOrGroupAffectedBy'))
                     .addDropdown(dd => {
-                        dd.addOption('', '— select group —');
+                        dd.addOption('', t('plotItemModalSelectGroup'));
                         options.groups.forEach(group => { dd.addOption(group.id || group.name, group.name); });
                         dd.setValue(effect.groupId ?? effect.groupName ?? '');
                         dd.onChange(value => {
@@ -1220,11 +1218,11 @@ export class PlotItemModal extends ResponsiveModal {
                         });
                     });
                 new Setting(row)
-                    .setName('Standing change')
-                    .setDesc('Adjust relative to the current value or set an exact value')
+                    .setName(t('plotItemModalStandingChange'))
+                    .setDesc(t('plotItemModalAdjustRelativeToTheCurrent'))
                     .addDropdown(dd => {
-                        dd.addOption('adjust', 'Adjust');
-                        dd.addOption('set', 'Set exact value');
+                        dd.addOption('adjust', t('plotItemModalAdjust'));
+                        dd.addOption('set', t('plotItemModalSetExactValue'));
                         dd.setValue(effect.standingMode ?? 'adjust');
                         dd.onChange(value => {
                             effect.standingMode = value as CampaignItemEffect['standingMode'];
@@ -1254,7 +1252,7 @@ export class PlotItemModal extends ResponsiveModal {
 
     private async applyTemplateToItem(template: Template): Promise<void> {
         if (!template.entities.items || template.entities.items.length === 0) {
-            new Notice('This template does not contain any items');
+            new Notice(t('plotItemModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -1264,7 +1262,7 @@ export class PlotItemModal extends ResponsiveModal {
 
     private async applyTemplateToItemWithVariables(template: Template, variableValues: Record<string, TemplateVariableValue>): Promise<void> {
         if (!template.entities.items || template.entities.items.length === 0) {
-            new Notice('This template does not contain any items');
+            new Notice(t('plotItemModalThisTemplateDoesNotContain'));
             return;
         }
 

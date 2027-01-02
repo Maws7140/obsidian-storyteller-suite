@@ -1,9 +1,11 @@
+import { enumLabel } from '../i18n/enumLabels';
 import { App, Modal, Notice } from 'obsidian';
 import { TimelineEra } from '../types';
 import StorytellerSuitePlugin from '../main';
 import { EraModal } from './EraModal';
 import { EraManager } from '../utils/EraManager';
 import { ResponsiveModal } from './ResponsiveModal';
+import { t, tPlural } from '../i18n/strings';
 
 export class EraListModal extends ResponsiveModal {
     plugin: StorytellerSuitePlugin;
@@ -21,17 +23,17 @@ export class EraListModal extends ResponsiveModal {
         super.onOpen();
         const { contentEl, footerEl } = this.createStructuredModalLayout();
 
-        contentEl.createEl('h2', { text: 'Timeline eras & periods' });
+        contentEl.createEl('h2', { text: t('eraListModalTimelineErasPeriods') });
 
         contentEl.createEl('p', {
-            text: 'Organize your timeline into acts, arcs, or historical periods. Eras display as colored backgrounds on the timeline.',
+            text: t('eraListModalOrganizeYourTimelineIntoActs'),
             cls: 'storyteller-modal-description'
         });
 
         // Create New Era Button
         const headerContainer = contentEl.createDiv('storyteller-list-header');
         headerContainer.createEl('button', {
-            text: '+ create new era',
+            text: t('eraListModalCreateNewEra'),
             cls: 'mod-cta'
         }, btn => {
             btn.addEventListener('click', () => {
@@ -40,14 +42,14 @@ export class EraListModal extends ResponsiveModal {
         });
 
         headerContainer.createEl('button', {
-            text: 'Detect from event gaps'
+            text: t('eraListModalDetectFromEventGaps')
         }, btn => {
             btn.addEventListener('click', () => { void this.detectErasFromEventGaps(); });
         });
 
         // Era count
-        headerContainer.createEl('span', {
-            text: `${this.eras.length} era${this.eras.length !== 1 ? 's' : ''}`,
+        headerContainer.createSpan({
+            text: tPlural('eraCountOne', 'eraCountOther', this.eras.length),
             cls: 'storyteller-list-count'
         });
 
@@ -57,7 +59,7 @@ export class EraListModal extends ResponsiveModal {
 
         // Close button
         footerEl.createDiv({ cls: 'storyteller-modal-button-spacer', attr: { 'aria-hidden': 'true' } });
-        this.createFooterButton(footerEl, 'Close', () => {
+        this.createFooterButton(footerEl, t('uiClose'), () => {
             this.close();
         });
     }
@@ -67,7 +69,7 @@ export class EraListModal extends ResponsiveModal {
 
         if (this.eras.length === 0) {
             this.listContainer.createEl('p', {
-                text: 'No eras created yet. Create one manually, or let Storyteller suggest editable eras from large gaps between events.',
+                text: t('eraListModalNoErasCreatedYetCreate'),
                 cls: 'storyteller-empty-state'
             });
             return;
@@ -94,29 +96,29 @@ export class EraListModal extends ResponsiveModal {
             headerRow.createEl('h3', { text: era.name });
 
             if (era.abbreviation) {
-                headerRow.createEl('span', {
+                headerRow.createSpan({
                     text: era.abbreviation,
                     cls: 'storyteller-era-type-badge'
                 });
             }
 
             if (era.visible === false) {
-                headerRow.createEl('span', {
-                    text: '(Hidden)',
+                headerRow.createSpan({
+                    text: t('eraListModalHidden'),
                     cls: 'storyteller-era-hidden-badge'
                 });
             }
 
             if (era.type && era.type !== 'custom') {
-                headerRow.createEl('span', {
-                    text: era.type.charAt(0).toUpperCase() + era.type.slice(1),
+                headerRow.createSpan({
+                    text: enumLabel('eraType', era.type),
                     cls: 'storyteller-era-type-badge'
                 });
             }
 
             // Date range
             eraContent.createDiv('storyteller-era-dates', div => {
-                div.createEl('strong', { text: 'Period: ' });
+                div.createEl('strong', { text: t('eraListModalPeriod') });
                 div.createSpan({ text: `${era.startDate} → ${era.endDate}` });
             });
 
@@ -124,12 +126,12 @@ export class EraListModal extends ResponsiveModal {
             const validation = EraManager.validateEra(era);
             if (validation.valid) {
                 eraContent.createDiv('storyteller-era-duration', div => {
-                    div.createEl('strong', { text: 'Duration: ' });
+                    div.createEl('strong', { text: t('eraListModalDuration') });
                     div.createSpan({ text: EraManager.getEraDuration(era) });
                 });
             } else {
                 eraContent.createDiv('storyteller-era-error', div => {
-                    div.createEl('strong', { text: '⚠️ invalid: ' });
+                    div.createEl('strong', { text: t('eraListModalInvalid') });
                     div.createSpan({ text: validation.errors.join(', ') });
                 });
             }
@@ -152,7 +154,7 @@ export class EraListModal extends ResponsiveModal {
 
             void events.then(eventsInEra => {
                 eraContent.createDiv('storyteller-era-events', div => {
-                    div.createEl('strong', { text: 'Events: ' });
+                    div.createEl('strong', { text: t('conflictListModalEvents') });
                     div.createSpan({ text: eventsInEra.length.toString() });
                 });
             });
@@ -161,7 +163,7 @@ export class EraListModal extends ResponsiveModal {
             const actionRow = eraContent.createDiv('storyteller-era-actions');
 
             actionRow.createEl('button', {
-                text: 'Edit',
+                text: t('edit'),
                 cls: 'storyteller-era-action-btn'
             }, btn => {
                 btn.addEventListener('click', () => {
@@ -170,7 +172,7 @@ export class EraListModal extends ResponsiveModal {
             });
 
             actionRow.createEl('button', {
-                text: era.visible === false ? 'Show' : 'Hide',
+                text: era.visible === false ? t('campaignShow') : t('eraListModalHide'),
                 cls: 'storyteller-era-action-btn'
             }, btn => {
                 btn.addEventListener('click', () => { void (async () => {
@@ -181,7 +183,7 @@ export class EraListModal extends ResponsiveModal {
             });
 
             actionRow.createEl('button', {
-                text: 'Delete',
+                text: t('delete'),
                 cls: 'storyteller-era-action-btn mod-warning'
             }, btn => {
                 btn.addEventListener('click', () => { void (async () => {
@@ -198,20 +200,20 @@ export class EraListModal extends ResponsiveModal {
 
     private async detectErasFromEventGaps(): Promise<void> {
         if (this.eras.length) {
-            new Notice('Automatic era detection will not overwrite existing eras. Delete them first to rebuild eras from event gaps.');
+            new Notice(t('eraListModalAutomaticEraDetectionWillNot'));
             return;
         }
 
         const suggestions = EraManager.inferErasFromEventGaps(await this.plugin.listEvents());
         if (!suggestions.length) {
-            new Notice('No clear era boundaries found. Add at least four dated events with a noticeably larger gap between groups.');
+            new Notice(t('eraListModalNoClearEraBoundariesFound'));
             return;
         }
 
         for (const era of suggestions) await this.plugin.createTimelineEra(era);
         this.eras = this.plugin.getTimelineEras();
         this.renderEraList();
-        new Notice(`Suggested ${suggestions.length} editable eras from event gaps.`);
+        new Notice(t('eraListModalSuggested0EditableErasFrom', suggestions.length));
     }
 
     private openEraModal(era: TimelineEra | null) {
@@ -243,20 +245,20 @@ export class EraListModal extends ResponsiveModal {
     private async confirmDelete(eraName: string): Promise<boolean> {
         return new Promise<boolean>(resolve => {
             const confirmModal = new Modal(this.app);
-            confirmModal.contentEl.createEl('h3', { text: 'Delete era?' });
+            confirmModal.contentEl.createEl('h3', { text: t('eraListModalDeleteEra') });
             confirmModal.contentEl.createEl('p', {
-                text: `Are you sure you want to delete "${eraName}"? This action cannot be undone.`
+                text: t('eraListModalAreYouSureYouWant', eraName)
             });
 
             const btnContainer = confirmModal.contentEl.createDiv('modal-button-container');
-            btnContainer.createEl('button', { text: 'Cancel' }, cancelBtn => {
+            btnContainer.createEl('button', { text: t('cancel') }, cancelBtn => {
                 cancelBtn.addEventListener('click', () => {
                     resolve(false);
                     confirmModal.close();
                 });
             });
             btnContainer.createEl('button', {
-                text: 'Delete',
+                text: t('delete'),
                 cls: 'mod-warning'
             }, deleteBtn => {
                 deleteBtn.addEventListener('click', () => {

@@ -6,7 +6,7 @@ Storyteller Suite is an Obsidian plugin for planning stories, worldbuilding, run
 
 ### Timeline
 
-- Native timeline engine with Chronology (horizontal or vertical), Gantt, and Calendar views
+- Native timeline engine with grouped Chronology lanes, horizontal or vertical Timeline cards, Gantt, and Calendar views
 - Custom calendars per story, with their own months, leap rules, epochs, and holidays
 - Timeline themes with a live editor, background images, and `--sts-timeline-*` CSS variables
 - Event icons, cover images, and a Minimal icon-node mode
@@ -105,7 +105,16 @@ Storyteller Suite is an Obsidian plugin for planning stories, worldbuilding, run
 
 ## Network use
 
-The in-app update highlights load screenshots from GitHub and `i.ibb.co`. Nothing from your vault is sent. Without a connection the screenshots are left out.
+Story notes and local image maps are stored in your vault and can be used offline. These features connect to external services:
+
+- **Update highlights** load screenshots from `raw.githubusercontent.com` and `i.ibb.co`. Without a connection, the screenshots are left out.
+- **Real-world maps** request tiles from OpenStreetMap, CARTO for dark tiles, or the tile server you configure. Tile requests reveal the area and zoom being viewed to the provider. When Storyteller looks up a place name for a point on a real-world map, it sends that point's latitude and longitude to OpenStreetMap's Nominatim service.
+- **Web images** are loaded from the URLs you supply, such as an image used as a timeline background or an icon. Previewing an image contacts its host. If you save a local copy, the image is downloaded into your vault.
+- **External links** open their destination when clicked, including YouTube for the tutorial, GitHub for the project and issue tracker, and Ko-fi for donations.
+
+### Files outside the vault
+
+Import and image upload can read a local file you choose in the file picker, even when the file is outside your vault. Storyteller uses it to create the notes or attachments you import.
 
 ## Feature Breakdown
 
@@ -164,11 +173,11 @@ Everything is stored as markdown files with YAML frontmatter and built to stay u
 
 ## Getting Started
 
-1. Download the latest release.
-2. Extract the plugin into your Obsidian plugins folder.
-3. Enable Storyteller Suite in Community Plugins.
-4. Open the dashboard from the ribbon or command palette.
-5. Check the built-in tutorial in plugin settings if you want a guided walkthrough.
+1. In Obsidian 1.7.2 or newer, go to **Settings → Community plugins → Browse** and install **Storyteller Suite**.
+2. Enable the plugin and open the dashboard from the ribbon or with **Open dashboard** in the command palette.
+3. Run **Open getting started guide** for a walkthrough or **Show update highlights** to see the 2.0 features.
+
+For a manual installation, download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/Maws7140/obsidian-storyteller-suite/releases/latest) into your vault’s `.obsidian/plugins/storyteller-suite/` folder, then restart Obsidian and enable the plugin. If you are coming from 1.8, see the [upgrade notes](CHANGELOG.md#upgrading-from-18) first.
 
 ## Data Structure
 
@@ -189,6 +198,8 @@ By default in multi-story mode, files are stored under:
 - `StorytellerSuite/Stories/[StoryName]/Economies/`
 - `StorytellerSuite/Stories/[StoryName]/MagicSystems/`
 - `StorytellerSuite/Stories/[StoryName]/Sessions/`
+
+Groups are loaded from notes in their own story's Groups folder. Two stories can have groups with the same name when those notes are in separate folders. On startup, Storyteller Suite does not rewrite or delete duplicate group notes or recreate deleted ones. If a note with an old story ID is missing from the dashboard, check its folder and `storyteller-story-id` before editing it. Back up both copies before resolving conflicting notes manually.
 
 Images are stored in a user-defined upload folder. The default is `StorytellerSuite/GalleryUploads`.
 
@@ -221,15 +232,38 @@ the frontmatter keys, and the bulk variable importer.
 
 ## Translations
 
-Storyteller Suite currently ships with:
+Choose the interface language in Storyteller Suite's own settings, on the Stories
+tab. It is separate from Obsidian's language and starts in English. Storyteller
+Suite ships these interface languages:
 
-- English
-- Chinese
+| Code | Language | Interface strings |
+| --- | --- | --- |
+| `de` | German (Deutsch) | 5688 / 5688 (100%) |
+| `en` | English | 5688 / 5688 (100%) |
+| `es` | Spanish (Español) | 5688 / 5688 (100%) |
+| `fr` | French (Français) | 5688 / 5688 (100%) |
+| `zh` | Chinese (中文) | 5688 / 5688 (100%) |
 
-See `TRANSLATION_GUIDE.md` if you want to contribute another language.
+An incomplete language falls back to English for the strings it does not have
+yet, so a partly translated interface is safe to use. Run `npm run i18n:report`
+for every language, or `node scripts/i18n-report.mjs <code>` for the missing keys
+of one language, and see `TRANSLATION_GUIDE.md` to contribute.
+
+Coverage counts translated keys. A few older screens still build their labels in
+TypeScript, so English text can remain even at 100% coverage; moving those
+strings into the JSON files is separate code work.
+
+Only interface text is translated. Frontmatter property names, folder
+placeholder names, relationship identifiers and the fixed note headings stay in
+English on disk, because Bases, Dataview, templates and earlier notes all rely on
+those exact values. See the translation guide for the reasoning.
 
 ## Support
 
 If the plugin is useful to you, support is available here:
 
 - Ko-fi: https://ko-fi.com/kingmaws
+
+## License and credits
+
+Storyteller Suite is licensed under the [MIT License](LICENSE). It supports the Partylog and Lorelog formats by Roberto Bisceglie (Loreseed Workshop). Their specifications and the adapted examples in this repository are credited in the source and are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).

@@ -1,5 +1,7 @@
+import { enumLabel } from '../i18n/enumLabels';
 import { App, Modal, setIcon } from 'obsidian';
 import type { CustomCompileStepDef, CompileStepKind } from '../types';
+import { t } from '../i18n/strings';
 
 const STEP_API_DOCS: Record<CompileStepKind, string> = {
     scene: `// Scene step: called once per scene before joining.
@@ -55,42 +57,42 @@ export class CustomCompileStepModal extends Modal {
         this.modalEl.addClass('storyteller-custom-step-modal-host', 'storyteller-modal-scroll');
         contentEl.addClass('storyteller-custom-step-modal');
 
-        contentEl.createEl('h2', { text: this.def.id?.startsWith('step-') && !this.def.name ? 'New Custom Compile Step' : 'Edit Compile Step' });
+        contentEl.createEl('h2', { text: this.def.id?.startsWith('step-') && !this.def.name ? t('customCompileStepModalNewCustomCompileStep') : t('customCompileStepModalEditCompileStep') });
 
         // Name
         const nameRow = contentEl.createDiv('storyteller-step-form-row');
-        nameRow.createEl('label', { text: 'Name', cls: 'storyteller-step-label' });
-        const nameInput = nameRow.createEl('input', { type: 'text', cls: 'storyteller-step-input', placeholder: 'My custom step' });
+        nameRow.createEl('label', { text: t('name'), cls: 'storyteller-step-label' });
+        const nameInput = nameRow.createEl('input', { type: 'text', cls: 'storyteller-step-input', placeholder: t('customCompileStepModalMyCustomStep') });
         nameInput.value = this.def.name ?? '';
 
         // Description
         const descRow = contentEl.createDiv('storyteller-step-form-row');
-        descRow.createEl('label', { text: 'Description', cls: 'storyteller-step-label' });
-        const descInput = descRow.createEl('input', { type: 'text', cls: 'storyteller-step-input', placeholder: 'What does this step do?' });
+        descRow.createEl('label', { text: t('description'), cls: 'storyteller-step-label' });
+        const descInput = descRow.createEl('input', { type: 'text', cls: 'storyteller-step-input', placeholder: t('customCompileStepModalWhatDoesThisStepDo') });
         descInput.value = this.def.description ?? '';
 
         // Context (stage)
         const ctxRow = contentEl.createDiv('storyteller-step-form-row');
-        ctxRow.createEl('label', { text: 'Pipeline stage', cls: 'storyteller-step-label' });
+        ctxRow.createEl('label', { text: t('customCompileStepModalPipelineStage'), cls: 'storyteller-step-label' });
         const ctxSelect = ctxRow.createEl('select', { cls: 'storyteller-step-select' });
         (['scene', 'join', 'manuscript'] as CompileStepKind[]).forEach(k => {
-            const opt = ctxSelect.createEl('option', { value: k, text: k.charAt(0).toUpperCase() + k.slice(1) });
+            const opt = ctxSelect.createEl('option', { value: k, text: enumLabel('compileStepKind', k) });
             if (k === (this.def.context ?? 'scene')) opt.selected = true;
         });
 
         // Code editor
         const codeRow = contentEl.createDiv('storyteller-step-form-row storyteller-step-code-row');
         const codeLabelRow = codeRow.createDiv('storyteller-step-code-label-row');
-        codeLabelRow.createEl('label', { text: 'JavaScript', cls: 'storyteller-step-label' });
+        codeLabelRow.createEl('label', { text: t('customCompileStepModalJavascript'), cls: 'storyteller-step-label' });
         const docsBtn = codeLabelRow.createEl('button', { cls: 'storyteller-step-docs-btn' });
         const docsIcon = docsBtn.createSpan();
         setIcon(docsIcon, 'info');
-        docsBtn.createSpan({ text: ' Show example' });
+        docsBtn.createSpan({ text: t('customCompileStepModalShowExample') });
 
         const codeArea = codeRow.createEl('textarea', { cls: 'storyteller-step-code-area' });
         codeArea.rows = 12;
         codeArea.spellcheck = false;
-        codeArea.placeholder = '// click "show example" to load a template for the selected stage.';
+        codeArea.placeholder = t('customCompileStepModalClickShowExampleToLoad');
         codeArea.value = this.def.code ?? '';
 
         // Update example when stage changes
@@ -111,15 +113,15 @@ export class CustomCompileStepModal extends Modal {
         const warn = contentEl.createDiv('storyteller-step-warning');
         const warnIcon = warn.createSpan();
         setIcon(warnIcon, 'alert-triangle');
-        warn.createSpan({ text: ' Custom steps run arbitrary JavaScript. Only add steps you trust.' });
+        warn.createSpan({ text: t('customCompileStepModalCustomStepsRunArbitraryJavascript') });
 
         // Buttons
         const btnRow = contentEl.createDiv('storyteller-step-btn-row');
 
-        const cancelBtn = btnRow.createEl('button', { text: 'Cancel' });
+        const cancelBtn = btnRow.createEl('button', { text: t('cancel') });
         cancelBtn.addEventListener('click', () => this.close());
 
-        const saveBtn = btnRow.createEl('button', { text: 'Save step', cls: 'mod-cta' });
+        const saveBtn = btnRow.createEl('button', { text: t('customCompileStepModalSaveStep'), cls: 'mod-cta' });
         saveBtn.addEventListener('click', () => {
             const name = nameInput.value.trim();
             if (!name) {

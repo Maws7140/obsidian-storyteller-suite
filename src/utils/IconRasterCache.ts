@@ -113,7 +113,7 @@ function inkSvg(body: string): string {
 }
 
 function context2d(canvas: HTMLCanvasElement | OffscreenCanvas): CanvasRenderingContext2D | null {
-    return (canvas as HTMLCanvasElement).getContext('2d') as CanvasRenderingContext2D | null;
+    return (canvas as HTMLCanvasElement).getContext('2d');
 }
 
 /** Cover-crop a photo into the square canvas (object-fit: cover). */
@@ -364,10 +364,10 @@ export class IconRasterCache {
         entry.failedAt = Date.now();
     }
 
-        private notify(): void {
+    private notify(): void {
         if (this.notifyQueued) return;
         this.notifyQueued = true;
-        Promise.resolve().then(() => {
+        queueMicrotask(() => {
             this.notifyQueued = false;
             try {
                 this.host.onLoaded();

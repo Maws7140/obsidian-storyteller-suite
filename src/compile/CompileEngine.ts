@@ -18,6 +18,8 @@ import type {
     Scene
 } from '../types';
 import { builtInSteps } from './steps';
+import { t } from '../i18n/strings';
+import { LEGACY_PRESET_NAMES } from './presetText';
 
 /**
  * Status callback for compile progress updates
@@ -82,14 +84,14 @@ export class CompileEngine {
                 id,
                 name: def.name,
                 description: jsEnabled
-                    ? (def.description || 'Custom compile step')
-                    : `${def.description || 'Custom compile step'} (disabled: enable custom JavaScript compile steps in settings).`,
+                    ? (def.description || t('compileEngineCustomCompileStep'))
+                    : t('compileEngineStepDisabled', def.description || t('compileEngineCustomCompileStep')),
                 availableKinds: [def.context],
                 options: [],
                 compile: jsEnabled
                     ? async (input, context) => {
                         try {
-                            const AsyncFunction = Object.getPrototypeOf(async function () { /* */ }).constructor as new (...args: string[]) => (
+                            const AsyncFunction = (Object.getPrototypeOf(async () => undefined) as { constructor: unknown }).constructor as new (...args: string[]) => (
                                 input: SceneCompileInput[] | ManuscriptCompileInput,
                                 context: CompileContext
                             ) => Promise<SceneCompileInput[] | ManuscriptCompileInput | undefined>;
@@ -99,13 +101,13 @@ export class CompileEngine {
                             return out === undefined ? input : out;
                         } catch (err) {
                             const message = err instanceof Error ? err.message : String(err);
-                            new Notice(`Custom compile step "${def.name}" failed: ${message}`);
+                            new Notice(t('compileEngineStepFailed', def.name, message));
                             console.error(`[Storyteller] Custom compile step "${def.name}" failed`, err);
                             return input;
                         }
                     }
                     : async (input) => {
-                        new Notice(`Custom compile step "${def.name}" was skipped because custom JavaScript execution is disabled in settings.`);
+                        new Notice(t('compileEngineStepSkipped', def.name));
                         return input;
                     }
             };
@@ -142,18 +144,18 @@ export class CompileEngine {
         this.loadCustomSteps();
 
         try {
-            statusCallback?.({ kind: 'started', message: 'Starting compilation...' });
+            statusCallback?.({ kind: 'started', message: t('compileEngineStartingCompilation') });
 
             // Get the story
             const story = this.plugin.getActiveStory();
             if (!story) {
-                throw new Error('No active story selected');
+                throw new Error(t('noActiveStorySelected'));
             }
 
             // Load all scenes in order
             const scenes = await this.loadScenesInOrder(draft);
             if (scenes.length === 0) {
-                throw new Error('No scenes found in draft');
+                throw new Error(t('compileEngineNoScenesFoundInDraft'));
             }
 
             // Build initial scene inputs
@@ -181,7 +183,7 @@ export class CompileEngine {
                     stepIndex: i,
                     totalSteps: enabledSteps.length,
                     stepName: stepDef.name,
-                    message: `Running: ${stepDef.name}`
+                    message: t('compileEngineRunning0', stepDef.name)
                 });
 
                 // Build context for this step
@@ -223,7 +225,7 @@ export class CompileEngine {
 
             statusCallback?.({
                 kind: 'completed',
-                message: `Compilation complete: ${wordCount} words`
+                message: t('compileEngineCompilationComplete0Words', wordCount)
             });
 
             return result;
@@ -418,8 +420,8 @@ export class CompileEngine {
     public createReaderDraftWorkflow(): CompileWorkflow {
         return {
             id: 'reader-draft-workflow',
-            name: 'Reader Draft',
-            description: 'Clean story text for beta readers (no tool headers or notes)',
+            get name() { return t('compileWorkflowReaderDraftName'); },
+            get description() { return t('compileWorkflowReaderDraftDescription'); },
             steps: [
                 {
                     id: 'step-1',
@@ -510,8 +512,8 @@ export class CompileEngine {
     public createEditorDraftWorkflow(): CompileWorkflow {
         return {
             id: 'editor-draft-workflow',
-            name: 'Editor Draft',
-            description: 'Structured draft with chapters/scenes for editing in Word/Docs',
+            get name() { return t('compileWorkflowEditorDraftName'); },
+            get description() { return t('compileWorkflowEditorDraftDescription'); },
             steps: [
                 {
                     id: 'step-1',
@@ -612,8 +614,8 @@ export class CompileEngine {
     public createBeatOutlineWorkflow(): CompileWorkflow {
         return {
             id: 'beat-outline-workflow',
-            name: 'Beat Outline',
-            description: 'Beat sheet / outline for plotting and revision',
+            get name() { return t('compileWorkflowBeatOutlineName'); },
+            get description() { return t('compileWorkflowBeatOutlineDescription'); },
             steps: [
                 {
                     id: 'step-1',
@@ -694,8 +696,8 @@ export class CompileEngine {
     public createSynopsisWorkflow(): CompileWorkflow {
         return {
             id: 'synopsis-workflow',
-            name: 'Synopsis',
-            description: 'Condensed summary for query packages',
+            get name() { return t('compileWorkflowSynopsisName'); },
+            get description() { return t('compileWorkflowSynopsisDescription'); },
             steps: [
                 {
                     id: 'step-1',
@@ -792,8 +794,8 @@ export class CompileEngine {
     public createPrinterFriendlyWorkflow(): CompileWorkflow {
         return {
             id: 'printer-friendly-workflow',
-            name: 'Printer Friendly',
-            description: 'Formatted for printing or PDF export',
+            get name() { return t('compileWorkflowPrinterFriendlyName'); },
+            get description() { return t('compileWorkflowPrinterFriendlyDescription'); },
             steps: [
                 {
                     id: 'step-1',
@@ -908,8 +910,8 @@ export class CompileEngine {
     public createFullExportWorkflow(): CompileWorkflow {
         return {
             id: 'full-export-workflow',
-            name: 'Full Export',
-            description: 'Everything, including framework headers and metadata',
+            get name() { return t('compileWorkflowFullExportName'); },
+            get description() { return t('compileWorkflowFullExportDescription'); },
             steps: [
                 {
                     id: 'step-1',
@@ -1036,8 +1038,8 @@ export class CompileEngine {
     public createChapterOnlyWorkflow(): CompileWorkflow {
         return {
             id: 'chapter-only-workflow',
-            name: 'Chapter Only',
-            description: 'Exports with chapter headers only - no scene titles. Format: Chapter Number, Chapter Name, Content',
+            get name() { return t('compileWorkflowChapterOnlyName'); },
+            get description() { return t('compileWorkflowChapterOnlyDescription'); },
             steps: [
                 {
                     id: 'step-1',
@@ -1099,8 +1101,8 @@ export class CompileEngine {
     public createNovelSubmissionWorkflow(): CompileWorkflow {
         return {
             id: 'novel-submission-workflow',
-            name: 'Novel (Book Format)',
-            description: 'Clean book format: extracts only Content sections, organized by chapter. Removes Beats, Beat Sheet, and notes.',
+            get name() { return t('compileWorkflowNovelSubmissionName'); },
+            get description() { return t('compileWorkflowNovelSubmissionDescription'); },
             steps: [
                 {
                     id: 'step-1',
@@ -1178,8 +1180,8 @@ export class CompileEngine {
     public createBeatSheetWorkflow(): CompileWorkflow {
         return {
             id: 'beat-sheet-workflow',
-            name: 'Beat Sheet / Outline',
-            description: 'Compiles Beat Sheet and Beats sections from all scenes, organized by chapter. Perfect for reviewing story structure.',
+            get name() { return t('compileWorkflowBeatSheetName'); },
+            get description() { return t('compileWorkflowBeatSheetDescription'); },
             steps: [
                 {
                     id: 'step-1',
@@ -1249,8 +1251,8 @@ export class CompileEngine {
     public createCleanProseWorkflow(): CompileWorkflow {
         return {
             id: 'clean-prose-workflow',
-            name: 'Clean Prose',
-            description: 'Minimal formatting - chapter headers and clean prose text only',
+            get name() { return t('compileWorkflowCleanProseName'); },
+            get description() { return t('compileWorkflowCleanProseDescription'); },
             steps: [
                 {
                     id: 'step-1',
@@ -1322,8 +1324,8 @@ export class CompileEngine {
     public createPlainTextWorkflow(): CompileWorkflow {
         return {
             id: 'plain-text-workflow',
-            name: 'Plain Text',
-            description: 'Exports as plain text with no markdown formatting',
+            get name() { return t('compileWorkflowPlainTextName'); },
+            get description() { return t('compileWorkflowPlainTextDescription'); },
             steps: [
                 {
                     id: 'step-1',
@@ -1393,8 +1395,8 @@ export class CompileEngine {
     public createHtmlExportWorkflow(): CompileWorkflow {
         return {
             id: 'html-export-workflow',
-            name: 'HTML Export',
-            description: 'Exports as a styled HTML activeDocument for web viewing or conversion',
+            get name() { return t('compileWorkflowHtmlExportName'); },
+            get description() { return t('compileWorkflowHtmlExportDescription'); },
             steps: [
                 {
                     id: 'step-1',
@@ -1462,7 +1464,9 @@ export class CompileEngine {
      */
     public getWorkflowById(workflowId: string): CompileWorkflow | undefined {
         const workflows = this.getAllWorkflows();
-        return workflows.find(w => w.id === workflowId || w.name === workflowId);
+        // Older settings stored the English preset name, which is no longer what a preset shows.
+        return workflows.find(w => w.id === workflowId || w.name === workflowId)
+            ?? workflows.find(w => LEGACY_PRESET_NAMES[w.id] === workflowId);
     }
 
     /**

@@ -6,6 +6,7 @@
 import type StorytellerSuitePlugin from '../main';
 import type { Location } from '../types';
 import { LocationService } from '../services/LocationService';
+import { t } from '../i18n/strings';
 
 export class LocationPicker {
     private plugin: StorytellerSuitePlugin;
@@ -40,7 +41,7 @@ export class LocationPicker {
         if (this.currentLocationId) {
             try {
                 const path = await this.locationService.getLocationPath(this.currentLocationId);
-                selectionDisplay.createSpan({ cls: 'selection-label', text: 'Current:' });
+                selectionDisplay.createSpan({ cls: 'selection-label', text: t('locationPickerCurrent') });
                 selectionDisplay.createSpan({ cls: 'selection-path', text: path.map(l => l.name).join(' > ') });
                 const clearButton = selectionDisplay.createEl('button', { cls: 'clear-btn', text: 'X' });
                 clearButton.addEventListener('click', () => {
@@ -50,15 +51,15 @@ export class LocationPicker {
                 });
             } catch {
                 
-                selectionDisplay.createSpan({ cls: 'selection-empty', text: 'Invalid location' });
+                selectionDisplay.createSpan({ cls: 'selection-empty', text: t('locationPickerInvalidLocation') });
             }
         } else {
-            selectionDisplay.createSpan({ cls: 'selection-empty', text: 'No location set' });
+            selectionDisplay.createSpan({ cls: 'selection-empty', text: t('locationPickerNoLocationSet') });
         }
         
         // Dropdown trigger
         const dropdownTrigger = this.container.createDiv('dropdown-trigger');
-        dropdownTrigger.createSpan({ text: 'Select Location' });
+        dropdownTrigger.createSpan({ text: t('selectLocation') });
         dropdownTrigger.createSpan({ cls: 'dropdown-arrow', text: 'v' });
         
         // Dropdown content (hidden by default)
@@ -67,7 +68,7 @@ export class LocationPicker {
         // Search
         const searchInput = dropdownContent.createEl('input', {
             type: 'text',
-            placeholder: 'Search locations...',
+            placeholder: t('locationPickerSearchLocations'),
             cls: 'location-search'
         });
         

@@ -1,3 +1,4 @@
+import { scalarText } from '../utils/ScalarText';
 /**
  * Note to Template Converter
  * Converts markdown notes into template objects
@@ -250,10 +251,10 @@ export class NoteToTemplateConverter {
         const metadata: NoteTemplateMetadata = {};
 
         if (frontmatter.templateName !== undefined) {
-            metadata.templateName = String(frontmatter.templateName);
+            metadata.templateName = scalarText(frontmatter.templateName);
         }
         if (frontmatter.templateDescription !== undefined) {
-            metadata.templateDescription = String(frontmatter.templateDescription);
+            metadata.templateDescription = scalarText(frontmatter.templateDescription);
         }
         const genre = asTemplateGenre(frontmatter.templateGenre);
         if (genre) {
@@ -267,7 +268,7 @@ export class NoteToTemplateConverter {
             if (Array.isArray(frontmatter.templateTags)) {
                 metadata.templateTags = frontmatter.templateTags.map(t => String(t));
             } else {
-                metadata.templateTags = [String(frontmatter.templateTags)];
+                metadata.templateTags = [scalarText(frontmatter.templateTags)].filter((tag): tag is string => tag !== undefined);
             }
         }
         if (frontmatter.templateVariables) {
@@ -275,8 +276,8 @@ export class NoteToTemplateConverter {
                 metadata.templateVariables = frontmatter.templateVariables
                     .filter(isRecord)
                     .map(variable => ({
-                        name: String(variable.name ?? ''),
-                        label: String(variable.label ?? variable.name ?? ''),
+                        name: scalarText(variable.name) ?? '',
+                        label: scalarText(variable.label ?? variable.name) ?? '',
                         type: typeof variable.type === 'string' ? variable.type as TemplateVariable['type'] : 'text',
                         defaultValue: typeof variable.defaultValue === 'string' ||
                             typeof variable.defaultValue === 'number' ||
@@ -335,20 +336,20 @@ export class NoteToTemplateConverter {
         // Check frontmatter first
         if (frontmatter) {
             // Check templateEntityType (new field we add when saving)
-            if (frontmatter.templateEntityType) {
-                const type = String(frontmatter.templateEntityType);
+            if (typeof frontmatter.templateEntityType === 'string') {
+                const type = frontmatter.templateEntityType;
                 const match = this.findMatchingEntityType(type);
                 if (match) return match;
             }
             // Check type field
-            if (frontmatter.type) {
-                const type = String(frontmatter.type);
+            if (typeof frontmatter.type === 'string') {
+                const type = frontmatter.type;
                 const match = this.findMatchingEntityType(type);
                 if (match) return match;
             }
             // Check entityType field
-            if (frontmatter.entityType) {
-                const type = String(frontmatter.entityType);
+            if (typeof frontmatter.entityType === 'string') {
+                const type = frontmatter.entityType;
                 const match = this.findMatchingEntityType(type);
                 if (match) return match;
             }

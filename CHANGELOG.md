@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.2
+
+- Fix groups copying into the active story and reappearing after deletion on startup (#153). Group notes now drive the list for each story. Existing duplicate notes stay on disk. A note with an old story ID is shown under its folder's story only when there is no ambiguity. Settings-only records are retained in `groupRecovery` in the plugin's `data.json` for manual recovery; they are not turned back into notes automatically.
+
+- Stop timeline conflicts reporting living characters as dead (#155). A character now counts as dead only when an event's title or description says that character died, or when an event tagged `death` has a single character. Run *Detect timeline conflicts* again to clear old results.
+- Keep the dashboard search query, focus and caret when a note edit refreshes the desktop view.
+- Keep plugin settings reachable if startup fails on mobile.
+- Interpret short negative years such as `-335-01-02` as historical BCE dates, while preserving expanded ISO years written by timeline editing.
+- Clean up Obsidian review findings without raising the minimum Obsidian version (1.7.2). CI and release builds now require zero Obsidian lint errors and warnings.
+- Complete the Chinese interface translation (#154). The dashboard, campaign view, scene and branch editors, settings, templates, dialogs, commands, notices and in-app guides now read from the translation files. Property names, session logs and other text saved into your notes stay in English, so existing notes, Bases and Dataview queries keep working.
+- Complete the German, Spanish and French interface translations. The in-app guides are still in English for these three languages.
+- Restore folder placeholder hints such as `{storyName}` and `{bookName}` that some translations had dropped.
+- Remove about 400 unused translation entries, and add translation checks and `npm run i18n:report` for contributors.
+- Line up the dashboard's filter row and lists with its header and tabs.
+
 ## 2.0.1
 
 - Fix Obsidian community review errors by sanitizing Map Ink SVG rendering and removing forbidden lint suppressions.
@@ -12,12 +27,12 @@ Storyteller Suite 2.0 rebuilds the timeline from scratch, lets you run campaigns
 
 ### Upgrading from 1.8
 - Your notes are not rewritten on upgrade. Event, character, location and map notes keep their current frontmatter.
-- Eras, tracks and branches used to live in the plugin settings. The first time you open the timeline, a dialog offers to move them into notes in your story folders and asks which story should adopt any that predate story folders. *Undo timeline notes migration* reverses it.
+- Eras, tracks and branches used to live in the plugin settings. In a one-story vault, the move into notes can happen at startup. In a multiple-story vault, the dialog asks which story should receive entries that don’t already have one. *Undo timeline notes migration* restores settings-based storage without deleting the new notes.
 - The timeline no longer uses vis-timeline. Plain mouse wheel now scrolls the timeline and Shift + wheel zooms (it was the other way round); trackpad pinch also zooms.
-- Maps drawn with the Maplog marks from the betas open in Map Ink automatically. The old keys are read, not deleted.
+- Maps with Maplog marks from the betas open in Map Ink automatically. The old properties stay until you save an Ink edit, which writes the drawing as `mapInk` and removes the old properties.
 
 ### Timeline
-- **New timeline engine.** The timeline is drawn on a canvas of its own, with Chronology (horizontal and vertical), Gantt and Calendar views, calendar-aware axes from centuries down to minutes, drag editing, empty date slots, snapping that follows your calendar, and a full-canvas image export.
+- **New timeline engine.** The timeline is drawn on a canvas of its own, with grouped Chronology, horizontal and vertical Timeline cards, Gantt and Calendar views, calendar-aware axes from centuries down to minutes, drag editing, empty date slots, snapping that follows your calendar, and a full-canvas image export.
 - **Custom calendars.** Each story can have its own dating system with any month lengths, leap rules, epochs, cycles and holidays, built in a calendar designer. Gregorian, 13 Moons and Japanese kō calendars are bundled. Calendars travel as `.storycal.json` files or share codes.
 - **Calendar view.** A full-pane month calendar next to Chronology and Gantt, with a weekday start setting and image export.
 - **Icons and covers.** Pick an icon for any event or scene, show cover images on every view, and switch on *Minimal* to draw events as icon nodes.

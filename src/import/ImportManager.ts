@@ -26,6 +26,7 @@ import { OdtParser } from './parsers/OdtParser';
 import { FountainParser } from './parsers/FountainParser';
 import { PdfParser } from './parsers/PdfParser';
 import { Chapter, Scene, Character, Location } from '../types';
+import { t } from '../i18n/strings';
 
 /**
  * Import Manager class
@@ -99,13 +100,13 @@ export class ImportManager {
         const format = this.detectFormat(content, fileName);
 
         if (format === 'unknown') {
-            new Notice('Unknown file format. Please use .txt or .md files.');
+            new Notice(t('importManagerUnknownFileFormatPleaseUse'));
             return null;
         }
 
         const parser = this.parsers.find(p => p.format === format);
         if (!parser) {
-            new Notice('No parser available for this format.');
+            new Notice(t('importManagerNoParserAvailableForThis'));
             return null;
         }
 
@@ -114,7 +115,7 @@ export class ImportManager {
             return parsed;
         } catch (error) {
             
-            new Notice(`Error parsing document: ${error}`);
+            new Notice(t('importManagerErrorParsingDocument0', String(error)));
             return null;
         }
     }
@@ -129,25 +130,25 @@ export class ImportManager {
         // Check story name or ID
         if (config.createNewStory) {
             if (!config.targetStoryName || config.targetStoryName.trim().length === 0) {
-                errors.push('Story name is required when creating a new story.');
+                errors.push(t('importManagerStoryNameIsRequiredWhen'));
             }
         } else {
             if (!config.targetStoryId) {
-                errors.push('Story ID is required when adding to existing story.');
+                errors.push(t('importManagerStoryIdIsRequiredWhen'));
             }
         }
 
         // Check chapters
         const enabledChapters = config.chapters.filter(c => c.enabled);
         if (enabledChapters.length === 0) {
-            errors.push('At least one chapter must be enabled for import.');
+            errors.push(t('importManagerAtLeastOneChapterMust'));
         }
 
         // Check for duplicate chapter names
         const chapterNames = enabledChapters.map(c => c.targetName);
         const duplicates = chapterNames.filter((name, index) => chapterNames.indexOf(name) !== index);
         if (duplicates.length > 0) {
-            warnings.push(`Duplicate chapter names found: ${duplicates.join(', ')}`);
+            warnings.push(t('importManagerDuplicateChapterNamesFound', duplicates.join(', ')));
         }
 
         // Check for duplicate chapter numbers
@@ -156,7 +157,7 @@ export class ImportManager {
             .filter((n): n is number => n !== undefined);
         const duplicateNumbers = chapterNumbers.filter((num, index) => chapterNumbers.indexOf(num) !== index);
         if (duplicateNumbers.length > 0) {
-            warnings.push(`Duplicate chapter numbers found: ${duplicateNumbers.join(', ')}`);
+            warnings.push(t('importManagerDuplicateChapterNumbersFound', duplicateNumbers.join(', ')));
         }
 
         return {
@@ -196,7 +197,7 @@ export class ImportManager {
         try {
             // Report initial progress
             onProgress?.({
-                currentStep: 'Preparing import...',
+                currentStep: t('importManagerPreparingImport'),
                 currentItem: '',
                 processed: 0,
                 total: config.chapters.filter(c => c.enabled).length,
@@ -207,7 +208,7 @@ export class ImportManager {
             let storyId: string | undefined;
             if (config.createNewStory) {
                 onProgress?.({
-                    currentStep: 'Creating story...',
+                    currentStep: t('importManagerCreatingStory'),
                     currentItem: config.targetStoryName || '',
                     processed: 0,
                     total: config.chapters.filter(c => c.enabled).length,
@@ -219,7 +220,7 @@ export class ImportManager {
             }
 
             if (!storyId) {
-                throw new Error('Failed to get or create story.');
+                throw new Error(t('importManagerFailedToGetOrCreate'));
             }
 
             // Create entities if entity extraction is enabled
@@ -230,7 +231,7 @@ export class ImportManager {
             
             if (config.entityExtractionEnabled && config.entityMappings.length > 0) {
                 onProgress?.({
-                    currentStep: 'Creating entities...',
+                    currentStep: t('importManagerCreatingEntities'),
                     currentItem: '',
                     processed: 0,
                     total: config.chapters.filter(c => c.enabled).length,
@@ -242,13 +243,20 @@ export class ImportManager {
             // Import chapters with progress
             const result = await this.importChapters(storyId, config, onProgress, createdEntities);
 
-            const scenesMsg = result.stats.totalScenes > 0 
-                ? `, ${result.stats.totalScenes} scenes` 
-                : '';
-            const entitiesMsg = (createdEntities.characters.length + createdEntities.locations.length) > 0
-                ? `, ${createdEntities.characters.length} characters, ${createdEntities.locations.length} locations`
-                : '';
-            new Notice(`Import complete: ${result.stats.totalChapters} chapters${scenesMsg}${entitiesMsg} created`);
+            const chapterCount = result.stats.totalChapters;
+            const sceneCount = result.stats.totalScenes;
+            const characterCount = createdEntities.characters.length;
+            const locationCount = createdEntities.locations.length;
+            const hasScenes = sceneCount > 0;
+            const hasEntities = characterCount + locationCount > 0;
+            // One full message per case, so each language keeps its own word order.
+            new Notice(hasScenes && hasEntities
+                ? t('importManagerImportCompleteChaptersScenesEntities', chapterCount, sceneCount, characterCount, locationCount)
+                : hasScenes
+                    ? t('importManagerImportCompleteChaptersScenes', chapterCount, sceneCount)
+                    : hasEntities
+                        ? t('importManagerImportCompleteChaptersEntities', chapterCount, characterCount, locationCount)
+                        : t('importManagerImportCompleteChapters', chapterCount));
 
             return result;
 
@@ -256,7 +264,7 @@ export class ImportManager {
             
             return {
                 success: false,
-                error: `Import failed: ${error}`,
+                error: t('settingsImportFailed', String(error)),
                 chaptersCreated: [],
                 scenesCreated: [],
                 stats: {
@@ -466,7 +474,7 @@ export class ImportManager {
 
                 // Report progress
                 onProgress?.({
-                    currentStep: 'Creating chapter...',
+                    currentStep: t('importManagerCreatingChapter'),
                     currentItem: chapterConfig.targetName,
                     processed,
                     total: totalToProcess,
@@ -560,7 +568,7 @@ export class ImportManager {
                                 const parsedScene = parsedScenes[sceneIdx];
                                 
                                 onProgress?.({
-                                    currentStep: 'Creating scene...',
+                                    currentStep: t('importManagerCreatingScene'),
                                     currentItem: `${finalName} - ${parsedScene.title || `Scene ${sceneIdx + 1}`}`,
                                     processed,
                                     total: totalToProcess,
@@ -637,13 +645,13 @@ export class ImportManager {
                                     scenesCreated.push(scene);
                                     existingSceneNames.add(finalSceneName);
                                 } catch (sceneError) {
-                                    warnings.push(`Failed to create scene "${finalSceneName}": ${sceneError}`);
+                                    warnings.push(t('importManagerFailedToCreateScene', finalSceneName, String(sceneError)));
                                 }
                             }
                         } else {
                             // No scene breaks detected, create single scene for chapter
                             onProgress?.({
-                                currentStep: 'Creating scene...',
+                                currentStep: t('importManagerCreatingScene'),
                                 currentItem: `${finalName} - Content`,
                                 processed,
                                 total: totalToProcess,
@@ -712,14 +720,14 @@ export class ImportManager {
                                 scenesCreated.push(scene);
                                 existingSceneNames.add(finalSceneName);
                             } catch (sceneError) {
-                                warnings.push(`Failed to create scene for chapter "${finalName}": ${sceneError}`);
+                                warnings.push(t('importManagerFailedToCreateSceneFor', finalName, String(sceneError)));
                             }
                         }
                     }
 
                     processed++;
                 } catch (error) {
-                    warnings.push(`Failed to create chapter "${finalName}": ${error}`);
+                    warnings.push(t('importManagerFailedToCreateChapter', finalName, String(error)));
                     skippedChapters.push(finalName);
                     chaptersSkipped++;
                     processed++;
@@ -728,7 +736,7 @@ export class ImportManager {
 
             // Final progress report
             onProgress?.({
-                currentStep: 'Import complete!',
+                currentStep: t('importManagerImportComplete'),
                 currentItem: '',
                 processed: totalToProcess,
                 total: totalToProcess,

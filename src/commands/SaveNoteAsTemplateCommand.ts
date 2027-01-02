@@ -8,6 +8,7 @@ import type StorytellerSuitePlugin from '../main';
 import { SaveNoteAsTemplateModal, SaveNoteAsTemplateResult } from '../modals/SaveNoteAsTemplateModal';
 import { NoteToTemplateConverter } from '../templates/NoteToTemplateConverter';
 import { TemplateEntityType } from '../templates/TemplateTypes';
+import { t } from '../i18n/strings';
 
 export class SaveNoteAsTemplateCommand {
     /**
@@ -18,7 +19,7 @@ export class SaveNoteAsTemplateCommand {
         if (!file) {
             const activeFile = plugin.app.workspace.getActiveFile();
             if (!activeFile) {
-                new Notice('Please open a note to save as template');
+                new Notice(t('saveNoteAsTemplateCommandPleaseOpenANoteTo'));
                 return;
             }
             file = activeFile;
@@ -26,7 +27,7 @@ export class SaveNoteAsTemplateCommand {
 
         // Check if file is a markdown file
         if (file.extension !== 'md') {
-            new Notice('Only Markdown files can be saved as templates');
+            new Notice(t('saveNoteAsTemplateCommandOnlyMarkdownFilesCanBe'));
             return;
         }
 
@@ -56,7 +57,7 @@ export class SaveNoteAsTemplateCommand {
                 try {
                     // Check if template note manager exists
                     if (!plugin.templateNoteManager) {
-                        new Notice('Template note manager not initialized');
+                        new Notice(t('saveNoteAsTemplateCommandTemplateNoteManagerNotInitialized'));
                         return;
                     }
 
@@ -73,11 +74,11 @@ export class SaveNoteAsTemplateCommand {
                         }
                     );
 
-                    new Notice(`Template "${template.name}" saved successfully!`);
+                    new Notice(t('saveNoteAsTemplateCommandTemplate0SavedSuccessfully', template.name));
                 } catch (error) {
                     
                     const message = error instanceof Error ? error.message : String(error);
-                    new Notice(`Failed to save template: ${message}`);
+                    new Notice(t('saveNoteAsTemplateCommandFailedToSaveTemplate0', message));
                 }
             })(); }
         ).open();

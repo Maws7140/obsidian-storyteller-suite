@@ -41,6 +41,7 @@ function specifiers(src: string): string[] {
 }
 
 const FILES = listTs(INK_DIR);
+const TRANSLATION_DOOR = path.join(INK_DIR, 'i18n.ts');
 
 describe('Map Ink core is standalone', () => {
   it('finds the core files', () => {
@@ -53,6 +54,8 @@ describe('Map Ink core is standalone', () => {
   it('imports nothing from obsidian or from outside src/leaflet/ink/', () => {
     const problems: string[] = [];
     for (const file of FILES) {
+      // i18n.ts is the single, deliberate door to the plugin's translations.
+      if (file === TRANSLATION_DOOR) continue;
       const src = stripComments(fs.readFileSync(file, 'utf8'));
       for (const spec of specifiers(src)) {
         if (spec === 'obsidian') {
@@ -70,6 +73,11 @@ describe('Map Ink core is standalone', () => {
       }
     }
     expect(problems).toEqual([]);
+  });
+
+  it('reaches the translations only through i18n.ts', () => {
+    const door = stripComments(fs.readFileSync(TRANSLATION_DOOR, 'utf8'));
+    expect(specifiers(door)).toEqual(['../../i18n/strings', '../../i18n/strings']);
   });
 
   it('uses no Obsidian DOM helpers or global DOM access', () => {

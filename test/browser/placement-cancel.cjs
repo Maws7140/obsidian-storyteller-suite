@@ -10,7 +10,7 @@ await p.setContent('<div id="wrap" class="storyteller-map-container" style="widt
 await p.addStyleTag({content:fs.readFileSync(path+'node_modules/leaflet/dist/leaflet.css','utf8')+fs.readFileSync(path+'styles.css','utf8')});
 await p.addScriptTag({content:fs.readFileSync(path+'node_modules/leaflet/dist/leaflet.js','utf8')});
 await p.addScriptTag({content:bundle.outputFiles[0].text});
-await p.evaluate(()=>{window.map=L.map('map',{crs:L.CRS.Simple}).setView([300,450],0);L.rectangle([[0,0],[600,900]],{color:'#888'}).addTo(map);
+await p.evaluate(()=>{window.createEl=tag=>document.createElement(tag);window.createDiv=()=>window.createEl('div');Object.defineProperty(document,'win',{value:window});window.map=L.map('map',{crs:L.CRS.Simple}).setView([300,450],0);L.rectangle([[0,0],[600,900]],{color:'#888'}).addTo(map);
 window.mapClicks=0;window.cancels=0;map.on('click',()=>mapClicks++);
 // Overlay inside the Leaflet container, as the move-marker instruction is.
 window.overlay=PO.createPlacementOverlay(map.getContainer(),{text:'Click on the map to set the new marker position',hint:'Press ESC to cancel',onCancel:()=>{cancels++;overlay.remove();}});});

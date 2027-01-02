@@ -1,3 +1,4 @@
+import { scalarText } from '../utils/ScalarText';
 /**
  * Template Entity Detail Modal
  * Simplified editor for individual entities within templates
@@ -11,6 +12,7 @@ import type { TemplateEntity, TemplateEntityType } from '../templates/TemplateTy
 import { entityToYaml, entityToMarkdown, getEntityNotePreview } from '../utils/TemplatePreviewRenderer';
 import { parseYaml } from 'obsidian';
 import { getTemplateEntityLabel } from '../templates/TemplateEntityRegistry';
+import { t } from '../i18n/strings';
 
 type EditableTemplateEntity = TemplateEntity<Record<string, unknown>> & {
     name?: string;
@@ -104,9 +106,9 @@ export class TemplateEntityDetailModal extends ResponsiveModal {
         const entityLabel = this.getEntityTypeLabel(this.entityType);
         const entityName = this.entity.name || 'Unnamed';
 
-        header.createEl('h2', { text: `Edit ${entityLabel}: ${entityName}` });
+        header.createEl('h2', { text: t('templateEntityDetailModalEdit01', entityLabel, entityName) });
         header.createEl('p', {
-            text: `Edit the YAML frontmatter and markdown content for this ${entityLabel.toLowerCase()}. Changes are previewed on the right.`,
+            text: t('templateEntityDetailModalEditTheYamlFrontmatterAnd', entityLabel.toLowerCase()),
             cls: 'entity-detail-subtitle'
         });
     }
@@ -114,9 +116,9 @@ export class TemplateEntityDetailModal extends ResponsiveModal {
     private renderEditorPane(container: HTMLElement): void {
         // YAML Editor Section
         const yamlSection = container.createDiv('entity-detail-yaml-section');
-        yamlSection.createEl('h3', { text: 'YAML frontmatter' });
+        yamlSection.createEl('h3', { text: t('templateEntityDetailModalYamlFrontmatter') });
         yamlSection.createEl('p', {
-            text: 'Edit the YAML frontmatter fields. Use {{variableName}} for template variables.',
+            text: t('templateEntityDetailModalEditTheYamlFrontmatterFields'),
             cls: 'setting-item-description'
         });
 
@@ -149,9 +151,9 @@ export class TemplateEntityDetailModal extends ResponsiveModal {
         markdownSection.setCssStyles({ flex: '1' });
         markdownSection.setCssStyles({ display: 'flex' });
         markdownSection.setCssStyles({ flexDirection: 'column' });
-        markdownSection.createEl('h3', { text: 'Markdown content' });
+        markdownSection.createEl('h3', { text: t('templateEntityDetailModalMarkdownContent') });
         markdownSection.createEl('p', {
-            text: 'Edit the Markdown body content with sections (e.g., ## description, ## backstory).',
+            text: t('templateEntityDetailModalEditTheMarkdownBodyContent'),
             cls: 'setting-item-description'
         });
 
@@ -181,9 +183,9 @@ export class TemplateEntityDetailModal extends ResponsiveModal {
     }
 
     private renderPreviewPane(container: HTMLElement): void {
-        container.createEl('h3', { text: 'Preview' });
+        container.createEl('h3', { text: t('previewBtn') });
         container.createEl('p', {
-            text: 'This is how the note will appear when the template is applied.',
+            text: t('templateEntityDetailModalThisIsHowTheNote'),
             cls: 'setting-item-description'
         });
 
@@ -233,10 +235,10 @@ export class TemplateEntityDetailModal extends ResponsiveModal {
         footer.setCssStyles({ justifyContent: 'flex-end' });
         footer.setCssStyles({ gap: '10px' });
 
-        const cancelBtn = footer.createEl('button', { text: 'Cancel' });
+        const cancelBtn = footer.createEl('button', { text: t('cancel') });
         cancelBtn.addEventListener('click', () => this.close());
 
-        const saveBtn = footer.createEl('button', { text: 'Save changes', cls: 'mod-cta' });
+        const saveBtn = footer.createEl('button', { text: t('saveChanges'), cls: 'mod-cta' });
         saveBtn.addEventListener('click', () => this.handleSave());
     }
 
@@ -247,7 +249,7 @@ export class TemplateEntityDetailModal extends ResponsiveModal {
                 parseYaml(this.entity.yamlContent);
             } catch (error) {
                 const message = error instanceof Error ? error.message : String(error);
-                new Notice(`Invalid YAML: ${message}`);
+                new Notice(t('templateEntityDetailModalInvalidYaml0', message));
                 return;
             }
         }
@@ -257,7 +259,7 @@ export class TemplateEntityDetailModal extends ResponsiveModal {
             try {
                 const parsed = parseYaml(this.entity.yamlContent) as unknown;
                 if (isRecord(parsed) && 'name' in parsed) {
-                    this.entity.name = String(parsed.name || 'Unnamed');
+                    this.entity.name = scalarText(parsed.name) || 'Unnamed';
                 }
             } catch {
                 // Ignore parsing errors for name extraction
@@ -266,14 +268,14 @@ export class TemplateEntityDetailModal extends ResponsiveModal {
 
         // Ensure name is set
         if (!this.entity.name || this.entity.name.trim() === '') {
-            new Notice('Please ensure the YAML contains a "name" field or set a name for this entity');
+            new Notice(t('templateEntityDetailModalPleaseEnsureTheYamlContains'));
             return;
         }
 
         // Call onSave callback
         this.onSave(this.entity);
 
-        new Notice('Entity updated successfully!');
+        new Notice(t('templateEntityDetailModalEntityUpdatedSuccessfully'));
         this.close();
     }
 

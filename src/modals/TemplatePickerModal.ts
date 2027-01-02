@@ -6,6 +6,7 @@
 import { App, SuggestModal } from 'obsidian';
 import type StorytellerSuitePlugin from '../main';
 import { Template, TemplateEntityType } from '../templates/TemplateTypes';
+import { t } from '../i18n/strings';
 
 export class TemplatePickerModal extends SuggestModal<Template> {
     private plugin: StorytellerSuitePlugin;
@@ -25,8 +26,8 @@ export class TemplatePickerModal extends SuggestModal<Template> {
 
         this.setPlaceholder(
             entityType
-                ? `Search ${entityType} templates...`
-                : 'Search templates...'
+                ? t('templatePickerModalSearch0Templates', entityType)
+                : t('templatePickerModalSearchTemplates')
         );
     }
 
@@ -83,8 +84,8 @@ export class TemplatePickerModal extends SuggestModal<Template> {
         titleEl.createSpan({ text: template.name });
 
         if (template.isBuiltIn) {
-            titleEl.createEl('span', {
-                text: 'Built-in',
+            titleEl.createSpan({
+                text: t('builtIn'),
                 cls: 'template-badge template-badge-builtin'
             });
         }
@@ -97,7 +98,7 @@ export class TemplatePickerModal extends SuggestModal<Template> {
         // Show usage count if available
         if (template.usageCount && template.usageCount > 0) {
             el.createDiv({
-                text: `Used ${template.usageCount} times`,
+                text: t('templatePickerModalUsed0Times', template.usageCount),
                 cls: 'template-suggestion-meta'
             });
         }
@@ -105,15 +106,15 @@ export class TemplatePickerModal extends SuggestModal<Template> {
         // Show entity types
         if (template.entityTypes && template.entityTypes.length > 0) {
             const metaEl = el.createDiv({ cls: 'template-suggestion-meta' });
-            metaEl.createSpan({ text: 'Contains: ' });
+            metaEl.createSpan({ text: t('contains') });
             template.entityTypes.slice(0, 3).forEach(type => {
-                metaEl.createEl('span', {
+                metaEl.createSpan({
                     text: type,
                     cls: 'template-entity-type-badge-small'
                 });
             });
             if (template.entityTypes.length > 3) {
-                metaEl.createSpan({ text: ` +${template.entityTypes.length - 3} more` });
+                metaEl.createSpan({ text: t('templatePickerModal0More', template.entityTypes.length - 3) });
             }
         }
 
@@ -121,7 +122,7 @@ export class TemplatePickerModal extends SuggestModal<Template> {
         if (template.tags && template.tags.length > 0) {
             const tagsEl = el.createDiv({ cls: 'template-suggestion-tags' });
             template.tags.slice(0, 3).forEach(tag => {
-                tagsEl.createEl('span', { text: tag, cls: 'template-tag-small' });
+                tagsEl.createSpan({ text: tag, cls: 'template-tag-small' });
             });
         }
     }

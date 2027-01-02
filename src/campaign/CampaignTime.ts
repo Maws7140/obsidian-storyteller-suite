@@ -10,6 +10,7 @@
 import type { CalendarDate, CalendarSystem } from '../calendar/types';
 import { fromAbsolute, monthLength, monthsInYear, toAbsolute } from '../calendar/CalendarEngine';
 import { formatInCalendar, parseInCalendar } from '../calendar/CalendarDateText';
+import { t } from '../i18n/strings';
 
 export interface CampaignDuration {
     years: number;
@@ -77,9 +78,9 @@ export function calendarKeepsTime(cal: CalendarSystem): boolean {
 export function durationProblem(text: string | undefined, cal: CalendarSystem): string | null {
     if (!text?.trim()) return null;
     const duration = parseCampaignDuration(text);
-    if (!duration) return 'Use amounts like 2 hours, 3 days, 1 week or 1 month.';
+    if (!duration) return t('campaignDurationFormatHint');
     if (duration.minutes % (24 * 60) !== 0 && !calendarKeepsTime(cal)) {
-        return 'This calendar has no time of day, so use days, weeks, months or years.';
+        return t('campaignDurationNoTimeOfDay');
     }
     return null;
 }

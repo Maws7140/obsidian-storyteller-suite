@@ -1,3 +1,4 @@
+import { scalarText } from '../utils/ScalarText';
 /**
  * Template Applicator
  * Handles applying templates to stories with complete relationship mapping
@@ -36,6 +37,7 @@ import {
 } from '../types';
 import { VariableSubstitution } from './VariableSubstitution';
 import { parseSectionsFromMarkdown } from '../yaml/EntitySections';
+import { t } from '../i18n/strings';
 
 type TemplateFieldOverrides = Map<string, Partial<Record<string, unknown>>>;
 
@@ -122,7 +124,7 @@ export class TemplateApplicator {
             // Phase 1: Create all groups first (they need IDs for other entities)
             if (filteredEntities.groups && filteredEntities.groups.length > 0) {
                 
-                result.created.groups = await this.createGroups(
+                result.created.groups = this.createGroups(
                     filteredEntities.groups,
                     options.storyId,
                     options.fieldOverrides
@@ -269,11 +271,11 @@ export class TemplateApplicator {
             // Track template usage
             await this.plugin.templateManager.incrementUsageCount(template.id);
 
-            new Notice(`Template "${template.name}" applied successfully!`);
+            new Notice(t('templateApplicatorTemplate0AppliedSuccessfully', template.name));
         } catch (error) {
             result.success = false;
-            result.error = error instanceof Error ? error.message : 'Unknown error occurred';
-            new Notice(`Failed to apply template: ${result.error}`, 5000);
+            result.error = error instanceof Error ? error.message : t('templateApplicatorUnknownErrorOccurred');
+            new Notice(t('templateApplyFailedReason', result.error), 5000);
         }
 
         return result;
@@ -418,11 +420,11 @@ export class TemplateApplicator {
     /**
      * Create groups (must be done first as they have IDs in settings)
      */
-    private async createGroups(
+    private createGroups(
         templateGroups: TemplateEntity<Group>[],
         storyId: string,
         overrides?: TemplateFieldOverrides
-    ): Promise<Group[]> {
+    ): Group[] {
         const groups: Group[] = [];
 
         for (const templateGroup of templateGroups) {
@@ -433,12 +435,15 @@ export class TemplateApplicator {
             const { finalName } = this.resolveEntityNames(fields, override);
 
             // Reuse a group with the same name in this story instead of adding a duplicate
-            const existingGroup = finalName
+            const alreadyMapped = groups.find(g => g.name === finalName);
+            const storedGroup = finalName
                 ? this.plugin.settings.groups.find(g => g.storyId === storyId && g.name === finalName)
                 : undefined;
+            const existingGroup = alreadyMapped ?? (storedGroup ? { ...storedGroup } : undefined);
             if (existingGroup) {
                 this.idMap.set(templateId, existingGroup.id);
                 this.groupIdMap.set(templateId, existingGroup.id);
+                this.templateIdToNameMap.set(templateId, existingGroup.name);
                 this.nameToIdMap.set(existingGroup.name, existingGroup.id);
                 groups.push(existingGroup);
                 continue;
@@ -458,16 +463,13 @@ export class TemplateApplicator {
             // Store mapping
             this.idMap.set(templateId, group.id);
             this.groupIdMap.set(templateId, group.id);
+            this.templateIdToNameMap.set(templateId, group.name);
             this.nameToIdMap.set(group.name, group.id);
-
-            // Add to plugin settings (groups are stored in settings)
-            this.plugin.settings.groups.push(group);
 
             groups.push(group);
         }
 
-        await this.plugin.saveSettings();
-        return groups;
+        return [...new Set(groups)];
     }
 
     /**
@@ -524,7 +526,7 @@ export class TemplateApplicator {
         } else if (isRecord(sectionContent)) {
             // Old format: use sectionContent
             sections = Object.fromEntries(
-                Object.entries(sectionContent).map(([key, value]) => [key, String(value ?? '')])
+                Object.entries(sectionContent).map(([key, value]) => [key, scalarText(value) ?? ''])
             );
             
             // Map section content to individual properties
@@ -571,7 +573,7 @@ export class TemplateApplicator {
         }
         const existing = await this.plugin.parseFile<T>(existingFile, { name: '' } as unknown as Partial<T>, entityType);
         if (!existing) {
-            throw new Error(`The note "${filePath}" already exists but could not be read. Fix or rename it, then apply the template again.`);
+            throw new Error(t('templateApplicatorTheNoteAlreadyExistsBut', filePath));
         }
         return existing;
     }
@@ -625,7 +627,7 @@ export class TemplateApplicator {
                 const existing = await this.findExistingEntityNote(entityType, finalName);
                 if (existing) {
                     throw new Error(
-                        `Cannot use the name "${finalName}" for a ${label}: a note with that name already exists. Choose a different file name.`
+                        t('templateApplicatorCannotUseTheNameFor', finalName, label)
                     );
                 }
             }
@@ -1221,7 +1223,7 @@ export class TemplateApplicator {
         selection?: TemplateEntitySelection
     ): boolean {
         if (!selection) return false;
-        const kept = selection[getTemplateEntityPluralKey(entityType) as keyof TemplateEntitySelection];
+        const kept = selection[getTemplateEntityPluralKey(entityType)];
         return Array.isArray(kept) && !kept.includes(templateId);
     }
 
@@ -1310,15 +1312,20 @@ export class TemplateApplicator {
 
         // Map item relationships
         for (const item of created.items) {
-            // Prebuilt templates still declare a single currentOwner; fold it in
-            // so a template applied today lands on the plural field.
+            // Prebuilt templates still declare a single owner under the old
+            // scalar key; fold it in so a template applied today lands on the
+            // plural field. Typed locally rather than through the deprecated
+            // PlotItem field, which the Obsidian review preflight will not let
+            // us suppress.
+            const legacyItem = item as { currentOwner?: unknown };
+            const legacyOwner = typeof legacyItem.currentOwner === 'string' ? legacyItem.currentOwner : '';
             const templateOwners = Array.isArray(item.owners)
                 ? item.owners
-                : (item.currentOwner ? [item.currentOwner] : []);
+                : (legacyOwner ? [legacyOwner] : []);
             if (templateOwners.length > 0) {
                 item.owners = this.mapStringArray(templateOwners);
             }
-            delete item.currentOwner;
+            delete legacyItem.currentOwner;
             if (item.creator) {
                 item.creator = this.resolveToName(item.creator) || item.creator;
             }
@@ -1599,7 +1606,11 @@ export class TemplateApplicator {
             savePromises.push(this.plugin.saveSession(session));
         }
 
-        // Groups were already saved in createGroups()
+        // Persist group notes after their members and relationships have been mapped.
+        // Multiple template entries can resolve to the same group in this batch.
+        for (const group of new Set(created.groups)) {
+            savePromises.push(this.plugin.saveGroupFull(group));
+        }
 
         // Wait for all saves
         await Promise.all(savePromises);

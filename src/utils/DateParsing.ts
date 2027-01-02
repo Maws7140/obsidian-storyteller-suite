@@ -55,30 +55,26 @@ export function frontmatterDateText<T>(value: T): T | string {
   return typeof value === 'number' && Number.isFinite(value) ? String(value) : value;
 }
 
-function coerceDateInput(input: unknown): string | undefined {
-  if (input == null) return undefined;
+function coerceDateScalar(input: unknown): string | undefined {
   if (typeof input === 'string') return input.trim();
-  if (input instanceof Date) return input.toISOString();
+  if (input instanceof Date) return Number.isNaN(input.getTime()) ? undefined : input.toISOString();
   if (typeof input === 'number' || typeof input === 'bigint') return String(input);
-  if (Array.isArray(input)) {
-    const joined = input
-      .map((part) => (part == null ? '' : String(part).trim()))
-      .filter(Boolean)
-      .join(' to ');
-    return joined || undefined;
-  }
-  if (typeof input === 'object') {
+  return undefined;
+}
+
+function coerceDateInput(input: unknown): string | undefined {
+  const scalar = coerceDateScalar(input);
+  if (scalar !== undefined) return scalar;
+  if (Array.isArray(input)) return input.map(coerceDateScalar).filter(Boolean).join(' to ') || undefined;
+  if (input !== null && typeof input === 'object') {
     const maybe = input as Record<string, unknown>;
-    // Common range-like shapes in YAML/JSON frontmatter
     if (typeof maybe.dateTime === 'string') return maybe.dateTime.trim();
-    const start = maybe.start != null ? String(maybe.start).trim() : '';
-    const end = maybe.end != null ? String(maybe.end).trim() : '';
+    const start = coerceDateScalar(maybe.start);
+    const end = coerceDateScalar(maybe.end);
     if (start && end) return `${start} to ${end}`;
-    if (start) return start;
-    if (end) return end;
+    return start || end;
   }
-  const text = String(input).trim();
-  return text && text !== '[object Object]' ? text : undefined;
+  return undefined;
 }
 
 function getLuxonZone(timezone: ParseOptions['timezone']): string | FixedOffsetZone | undefined {
@@ -150,18 +146,27 @@ function splitRange(text: string): [string, string] | null {
   const approximate = APPROX_RE.test(text);
   const zone = getLuxonZone(opts.timezone);
 
-  // 0a) Negative ISO years ("-3000-01-01", "-0044-03-15"). Luxon's ISO parser
-  // rejects a leading minus, and chrono silently drops it, which is how a year
-  // of -3000 used to land at 3000 AD. Build the date from parts so the sign
-  // survives. Years are astronomical (matching formatCalendarYear), so -43 is
-  // 44 BCE, and the same BCE flags as the "44 BC" form are set.
+  // 0a) Era dates and signed years ("335-01-02 BCE", "-3000-01-01",
+  // "-0044-03-15"). Luxon's ISO parser rejects a leading minus and chrono
+  // silently drops it, which is how a year of -3000 used to land at 3000 AD,
+  // so build the date from parts and keep the sign.
+  //
+  // A signed year of up to four digits is read as that *historical* BCE year:
+  // a writer who types `-335-01-02` means 2 January 335 BCE, the same as
+  // "335 BCE". Strict ISO 8601 numbers years astronomically (-335 is 336 BCE),
+  // and mixing the two conventions is what put these dates one year out
+  // (issue #150). Five- and six-digit signed years ("-000335-01-02", which is
+  // what the timeline writes when an event is dragged before year 1) are
+  // machine-written, so they keep their strict astronomical meaning.
+  //
   // Match a full era date before BCE_RE can mistake its day for the year.
   const fullBce = text.match(FULL_BCE_RE);
   const dateParts = fullBce ?? text.match(NEG_ISO_RE);
   if (dateParts) {
     const inputYear = Number(dateParts[1]);
     if (fullBce && inputYear === 0) return { error: 'invalid BCE year' };
-    const year = fullBce ? 1 - inputYear : -inputYear;
+    const handWrittenBce = inputYear > 0 && (fullBce != null || dateParts[1].length <= 4);
+    const year = handWrittenBce ? 1 - inputYear : -inputYear;
     const month = Number(dateParts[2] ?? 1);
     const day = Number(dateParts[3] ?? 1);
     if (fullBce?.[4] != null && fullBce[7] != null) return { error: 'invalid BCE date' };
@@ -179,7 +184,7 @@ function splitRange(text: string): [string, string] | null {
     if (fullBce) return { error: 'invalid BCE date' };
   }
 
-  // 0b) CE date detection
+  // 0c) CE date detection
   const ceMatch = text.match(CE_RE);
 
   if (ceMatch) {

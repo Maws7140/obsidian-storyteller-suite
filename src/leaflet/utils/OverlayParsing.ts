@@ -1,4 +1,5 @@
-/**
+
+import { t } from '../../i18n/strings';/**
  * Pure parsing helpers for GeoJSON and GPX overlay layers.
  *
  * No Leaflet or Obsidian imports here so this module can be unit tested.
@@ -116,7 +117,7 @@ function readPoint(el: XmlElementLike, withText: boolean): GpxPoint | null {
  */
 export function parseGpxRoot(root: XmlElementLike): GpxData {
     if (root.localName !== 'gpx') {
-        throw new Error(`Not a GPX document (root element is "${root.localName}")`);
+        throw new Error(t('overlayParsingNotAGpxDocumentRoot', root.localName));
     }
 
     const tracks: GpxLine[] = childrenNamed(root, 'trk').map(trk => {
@@ -188,7 +189,7 @@ function isValidFeature(value: unknown): boolean {
  */
 export function validateGeoJson(value: unknown): GeoJsonRoot {
     if (!isRecord(value) || typeof value.type !== 'string') {
-        throw new Error('Not a GeoJSON object (missing "type")');
+        throw new Error(t('overlayParsingNotAGeojsonObjectMissing'));
     }
 
     let valid: boolean;
@@ -199,10 +200,10 @@ export function validateGeoJson(value: unknown): GeoJsonRoot {
     } else if ((GEOMETRY_TYPES as readonly string[]).includes(value.type)) {
         valid = isValidGeometry(value);
     } else {
-        throw new Error(`Unsupported GeoJSON type "${value.type}"`);
+        throw new Error(t('overlayParsingUnsupportedGeojsonType', value.type));
     }
 
-    if (!valid) throw new Error(`Malformed GeoJSON ${value.type} (invalid geometry or coordinates)`);
+    if (!valid) throw new Error(t('overlayParsingMalformedGeojsonInvalidGeometryOr', value.type));
     return value as GeoJsonRoot;
 }
 
@@ -212,7 +213,7 @@ export function parseGeoJsonText(text: string): GeoJsonRoot {
     try {
         parsed = JSON.parse(text);
     } catch (error) {
-        throw new Error(`Invalid JSON: ${error instanceof Error ? error.message : String(error)}`);
+        throw new Error(t('overlayParsingInvalidJson', error instanceof Error ? error.message : String(error)));
     }
     return validateGeoJson(parsed);
 }

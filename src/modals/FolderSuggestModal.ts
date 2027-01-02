@@ -52,7 +52,7 @@ export class FolderSuggestModal extends SuggestModal<string> {
   }
 
   renderSuggestion(value: string, el: HTMLElement) {
-    el.createEl('div', { text: value });
+    el.createDiv({ text: value });
   }
 
   onChooseSuggestion(item: string) {

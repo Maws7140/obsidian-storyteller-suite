@@ -105,7 +105,7 @@ export class MagicSystemListModal extends Modal {
 
         // Handle empty results
         if (filteredMagicSystems.length === 0) {
-            container.createEl('p', { text: t('noMagicSystemsFound') + (filter ? t('matchingFilter') : '') });
+            container.createEl('p', { text: filter ? t('noMagicSystemsFoundMatchingFilter') : t('noMagicSystemsFound') });
             return;
         }
 
@@ -119,9 +119,9 @@ export class MagicSystemListModal extends Modal {
 
             // Show additional info
             const metaInfo: string[] = [];
-            if (magicSystem.systemType) metaInfo.push(`Type: ${magicSystem.systemType}`);
-            if (magicSystem.rarity) metaInfo.push(`Rarity: ${magicSystem.rarity}`);
-            if (magicSystem.powerLevel) metaInfo.push(`Power: ${magicSystem.powerLevel}`);
+            if (magicSystem.systemType) metaInfo.push(t('magicListType', magicSystem.systemType));
+            if (magicSystem.rarity) metaInfo.push(t('magicListRarity', magicSystem.rarity));
+            if (magicSystem.powerLevel) metaInfo.push(t('magicListPower', magicSystem.powerLevel));
             if (metaInfo.length > 0) {
                 infoEl.createEl('p', { text: metaInfo.join(' | '), cls: 'storyteller-list-meta' });
             }
@@ -156,9 +156,9 @@ export class MagicSystemListModal extends Modal {
                 .setClass('mod-warning') // Visual warning styling
                 .onClick(async () => {
                     if (await confirmWithModal(this.app, {
-                        title: t('confirm') || 'Confirm',
+                        title: t('confirm'),
                         body: t('confirmDeleteMagicSystem', magicSystem.name),
-                        confirmText: t('delete') || 'Delete',
+                        confirmText: t('delete'),
                     })) {
                         if (magicSystem.filePath) {
                             await this.plugin.deleteMagicSystem(magicSystem.filePath);

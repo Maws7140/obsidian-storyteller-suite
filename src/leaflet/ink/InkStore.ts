@@ -19,6 +19,7 @@ import type { InkHost } from './host';
 import type { InkStoreLike, InkToolId } from './storeTypes';
 import * as layerOps from './layerOps';
 import type { InkLayerStoreLike } from './layerOps';
+import { t } from './i18n';
 
 /** Quiet time after the last change of a coalesced edit before the save runs. */
 export const SAVE_DELAY_MS = 300;
@@ -97,7 +98,7 @@ export class InkStore implements InkStoreLike, InkLayerStoreLike {
 	/** Bumped whenever coalescing ends, so an equal key in a later run starts a new undo step. */
 	private runId = 0;
 	private dirty = false;
-	private timer: ReturnType<typeof setTimeout> | undefined;
+	private cancelSaveTimer: (() => void) | undefined;
 	private chain: Promise<void> = Promise.resolve();
 
 	constructor(private readonly host: InkHost, initial?: InkDoc) {
@@ -430,8 +431,8 @@ export class InkStore implements InkStoreLike, InkLayerStoreLike {
 	private scheduleSave(debounced: boolean): void {
 		if (debounced) {
 			this.clearTimer();
-			this.timer = setTimeout(() => {
-				this.timer = undefined;
+			this.cancelSaveTimer = this.host.schedule(() => {
+				this.cancelSaveTimer = undefined;
 				void this.persist();
 			}, SAVE_DELAY_MS);
 			return;
@@ -440,10 +441,8 @@ export class InkStore implements InkStoreLike, InkLayerStoreLike {
 	}
 
 	private clearTimer(): void {
-		if (this.timer !== undefined) {
-			clearTimeout(this.timer);
-			this.timer = undefined;
-		}
+		this.cancelSaveTimer?.();
+		this.cancelSaveTimer = undefined;
 	}
 
 	/** Queue a save of whatever the document is when the save runs. Saves never overlap. */
@@ -463,7 +462,7 @@ export class InkStore implements InkStoreLike, InkLayerStoreLike {
 		} catch (err) {
 			// The drawing stays in memory. Only the next change saves again, so a
 			// failing save is not retried on every flush.
-			this.host.notify(`Map Ink could not save: ${messageOf(err)}`);
+			this.host.notify(t('inkStoreMapInkCouldNotSave', messageOf(err)));
 		}
 	}
 

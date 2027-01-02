@@ -1,3 +1,4 @@
+import { enumLabel } from '../i18n/enumLabels';
 import { restoreMapMembership } from '../services/MapMembershipService';
 import { GridController } from '../leaflet/grid/GridController';
 // Map View - Full workspace view for interactive map visualization
@@ -7,7 +8,7 @@ import { ItemView, WorkspaceLeaf, setIcon, Menu, DropdownComponent, Notice, TFil
 import * as L from 'leaflet';
 import StorytellerSuitePlugin from '../main';
 import { Location, StoryMap, MapBinding } from '../types';
-import { t } from '../i18n/strings';
+import { t, tPlural } from '../i18n/strings';
 import { LeafletRenderer } from '../leaflet/renderer';
 import { buildMapExportFileName, uniqueExportPath } from '../leaflet/utils/MapImageExport';
 import { mapToBlockParams } from '../leaflet/utils/MapBlockParams';
@@ -147,7 +148,7 @@ export class MapView extends ItemView {
     }
 
     getDisplayText(): string {
-        return this.currentMap ? this.currentMap.name : 'Map';
+        return this.currentMap ? this.currentMap.name : t('mapViewFallbackTitle');
     }
 
     getIcon(): string {
@@ -158,7 +159,7 @@ export class MapView extends ItemView {
         let mapRefreshTimer: number | null = null;
         const queueMapRefresh = () => {
             if (mapRefreshTimer !== null) window.clearTimeout(mapRefreshTimer);
-            mapRefreshTimer = window.setTimeout(() => { void this.refreshMapMembership().catch(error => new Notice(`Map refresh failed: ${String(error)}`)); }, 200);
+            mapRefreshTimer = window.setTimeout(() => { void this.refreshMapMembership().catch(error => new Notice(t('mapViewMapRefreshFailed0', String(error)))); }, 200);
         };
         this.registerEvent(this.app.metadataCache.on('changed', queueMapRefresh));
         this.registerEvent(this.app.vault.on('delete', queueMapRefresh));
@@ -223,8 +224,8 @@ export class MapView extends ItemView {
                 const backBtn = this.toolbarEl.createEl('button', {
                     cls: 'clickable-icon storyteller-toolbar-btn storyteller-back-btn',
                     attr: {
-                        'aria-label': `Back to ${parentMapInfo.name}`,
-                        'title': `Back to ${parentMapInfo.name}`
+                        'aria-label': t('mapViewBackTo0', parentMapInfo.name),
+                        'title': t('mapViewBackTo0', parentMapInfo.name)
                     }
                 });
                 setIcon(backBtn, 'arrow-left');
@@ -236,7 +237,7 @@ export class MapView extends ItemView {
                     const parentId = parentMapInfo.id || parentMapInfo.name;
                     await this.loadMap(parentId);
                     // Briefly highlight the current map marker on parent map (future enhancement)
-                    new Notice(`Navigated to ${parentMapInfo.name}`);
+                    new Notice(t('mapEntityRendererNavigatedTo0', parentMapInfo.name));
                 };
 
                 // Add separator
@@ -249,8 +250,8 @@ export class MapView extends ItemView {
             const editNoteBtn = this.toolbarEl.createEl('button', {
                 cls: 'clickable-icon storyteller-toolbar-btn',
                 attr: {
-                    'aria-label': 'Edit map note',
-                    'title': 'Edit map note'
+                    'aria-label': t('mapViewEditMapNote'),
+                    'title': t('mapViewEditMapNote')
                 }
             });
             setIcon(editNoteBtn, 'file-edit');
@@ -273,8 +274,8 @@ export class MapView extends ItemView {
             const drawBtn = this.toolbarEl.createEl('button', {
                 cls: 'clickable-icon storyteller-toolbar-btn',
                 attr: {
-                    'aria-label': 'Draw on map',
-                    'title': 'Draw on map',
+                    'aria-label': t('mapViewDrawOnMap'),
+                    'title': t('mapViewDrawOnMap'),
                     'aria-pressed': 'false'
                 }
             });
@@ -299,8 +300,8 @@ export class MapView extends ItemView {
         const moreBtn = this.toolbarEl.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
             attr: {
-                'aria-label': 'More options',
-                'title': 'More options'
+                'aria-label': t('mapViewMoreOptions'),
+                'title': t('mapViewMoreOptions')
             }
         });
         setIcon(moreBtn, 'more-vertical');
@@ -319,7 +320,7 @@ export class MapView extends ItemView {
 
         // Create label
         this.mapSelectorEl.createEl('label', {
-            text: 'Select map: ',
+            text: t('mapViewSelectMap'),
             cls: 'storyteller-map-selector-label'
         });
 
@@ -329,10 +330,10 @@ export class MapView extends ItemView {
         this.mapDropdown = new DropdownComponent(dropdownContainer);
 
         if (maps.length === 0) {
-            this.mapDropdown.addOption('', 'No maps available');
+            this.mapDropdown.addOption('', t('mapViewNoMapsAvailable'));
             this.mapDropdown.setDisabled(true);
         } else {
-            this.mapDropdown.addOption('', 'Select a map...');
+            this.mapDropdown.addOption('', t('mapViewSelectAMap'));
             maps.forEach(map => {
                 const mapId = map.id || map.name;
                 this.mapDropdown!.addOption(mapId, map.name);
@@ -395,7 +396,7 @@ export class MapView extends ItemView {
                 ? this.breadcrumbEl!.createSpan({ cls: 'breadcrumb-item breadcrumb-item-current' })
                 : this.breadcrumbEl!.createEl('button', {
                     cls: 'breadcrumb-item breadcrumb-item-clickable',
-                    attr: { type: 'button', title: `Open ${mapInfo.name}` }
+                    attr: { type: 'button', title: t('openX', mapInfo.name) }
                 });
             if (isCurrent) crumb.setAttribute('aria-current', 'page');
 
@@ -444,126 +445,126 @@ export class MapView extends ItemView {
 
         // Label
         const label = this.entityBarEl.createDiv('entity-bar-label');
-        label.textContent = 'Add to map:';
+        label.textContent = t('mapViewAddToMap');
 
         // Add Location button
         const addLocationBtn = this.entityBarEl.createEl('button', {
             cls: 'entity-bar-btn',
             attr: {
-                'aria-label': 'Add location',
-                'title': 'Add a location to this map'
+                'aria-label': t('compendiumEntryModalAddLocation'),
+                'title': t('mapViewAddALocationToThis')
             }
         });
         setIcon(addLocationBtn, 'map-pin');
-        addLocationBtn.createSpan({ text: 'Location' });
+        addLocationBtn.createSpan({ text: t('location') });
         addLocationBtn.onclick = () => this.showAddLocationModal();
 
         // Add Character button
         const addCharacterBtn = this.entityBarEl.createEl('button', {
             cls: 'entity-bar-btn',
             attr: {
-                'aria-label': 'Add character',
-                'title': 'Add a character to this map'
+                'aria-label': t('addCharacter'),
+                'title': t('mapViewAddACharacterToThis')
             }
         });
         setIcon(addCharacterBtn, 'user');
-        addCharacterBtn.createSpan({ text: 'Character' });
+        addCharacterBtn.createSpan({ text: t('character') });
         addCharacterBtn.onclick = () => this.showAddCharacterModal();
 
         // Add Event button
         const addEventBtn = this.entityBarEl.createEl('button', {
             cls: 'entity-bar-btn',
             attr: {
-                'aria-label': 'Add event',
-                'title': 'Add an event to this map'
+                'aria-label': t('compendiumEntryModalAddEvent'),
+                'title': t('mapViewAddAnEventToThis')
             }
         });
         setIcon(addEventBtn, 'calendar');
-        addEventBtn.createSpan({ text: 'Event' });
+        addEventBtn.createSpan({ text: t('event') });
         addEventBtn.onclick = () => this.showAddEventModal();
 
         // Add Item button
         const addItemBtn = this.entityBarEl.createEl('button', {
             cls: 'entity-bar-btn',
             attr: {
-                'aria-label': 'Add item',
-                'title': 'Add an item to this map'
+                'aria-label': t('compendiumEntryModalAddItem'),
+                'title': t('mapViewAddAnItemToThis')
             }
         });
         setIcon(addItemBtn, 'box');
-        addItemBtn.createSpan({ text: 'Item' });
+        addItemBtn.createSpan({ text: t('item') });
         addItemBtn.onclick = () => this.showAddItemModal();
 
         // Add Culture button
         const addCultureBtn = this.entityBarEl.createEl('button', {
             cls: 'entity-bar-btn',
             attr: {
-                'aria-label': 'Add culture',
-                'title': 'Add a culture to this map'
+                'aria-label': t('characterModalAddCulture'),
+                'title': t('mapViewAddACultureToThis')
             }
         });
         setIcon(addCultureBtn, 'theater');
-        addCultureBtn.createSpan({ text: 'Culture' });
+        addCultureBtn.createSpan({ text: t('culture') });
         addCultureBtn.onclick = () => this.showAddEntityModal('culture');
 
         // Add Economy button
         const addEconomyBtn = this.entityBarEl.createEl('button', {
             cls: 'entity-bar-btn',
             attr: {
-                'aria-label': 'Add economy',
-                'title': 'Add an economy to this map'
+                'aria-label': t('characterModalAddEconomy'),
+                'title': t('mapViewAddAnEconomyToThis')
             }
         });
         setIcon(addEconomyBtn, 'dollar-sign');
-        addEconomyBtn.createSpan({ text: 'Economy' });
+        addEconomyBtn.createSpan({ text: t('economy') });
         addEconomyBtn.onclick = () => this.showAddEntityModal('economy');
 
         // Add Magic System button
         const addMagicSystemBtn = this.entityBarEl.createEl('button', {
             cls: 'entity-bar-btn',
             attr: {
-                'aria-label': 'Add magic system',
-                'title': 'Add a magic system to this map'
+                'aria-label': t('compendiumEntryModalAddMagicSystem'),
+                'title': t('mapViewAddAMagicSystemTo')
             }
         });
         setIcon(addMagicSystemBtn, 'sparkles');
-        addMagicSystemBtn.createSpan({ text: 'Magic' });
+        addMagicSystemBtn.createSpan({ text: t('mapViewMagic') });
         addMagicSystemBtn.onclick = () => this.showAddEntityModal('magicsystem');
 
         // Add Group button
         const addGroupBtn = this.entityBarEl.createEl('button', {
             cls: 'entity-bar-btn',
             attr: {
-                'aria-label': 'Add group',
-                'title': 'Add a group to this map'
+                'aria-label': t('mapViewAddGroup'),
+                'title': t('mapViewAddAGroupToThis')
             }
         });
         setIcon(addGroupBtn, 'users');
-        addGroupBtn.createSpan({ text: 'Group' });
+        addGroupBtn.createSpan({ text: t('group') });
         addGroupBtn.onclick = () => this.showAddEntityModal('group');
 
         // Add Scene button
         const addSceneBtn = this.entityBarEl.createEl('button', {
             cls: 'entity-bar-btn',
             attr: {
-                'aria-label': 'Add scene',
-                'title': 'Add a scene to this map'
+                'aria-label': t('addScene'),
+                'title': t('mapViewAddASceneToThis')
             }
         });
         setIcon(addSceneBtn, 'clapperboard');
-        addSceneBtn.createSpan({ text: 'Scene' });
+        addSceneBtn.createSpan({ text: t('scene') });
         addSceneBtn.onclick = () => this.showAddEntityModal('scene');
 
         // Add Reference button
         const addReferenceBtn = this.entityBarEl.createEl('button', {
             cls: 'entity-bar-btn',
             attr: {
-                'aria-label': 'Add reference',
-                'title': 'Add a reference to this map'
+                'aria-label': t('mapViewAddReference'),
+                'title': t('mapViewAddAReferenceToThis')
             }
         });
         setIcon(addReferenceBtn, 'book-open');
-        addReferenceBtn.createSpan({ text: 'Reference' });
+        addReferenceBtn.createSpan({ text: t('reference') });
         addReferenceBtn.onclick = () => this.showAddEntityModal('reference');
 
         // Location Level dropdown (only for real-world maps)
@@ -583,22 +584,22 @@ export class MapView extends ItemView {
             
             const levelLabel = levelContainer.createEl('label', {
                 cls: 'entity-bar-level-label',
-                attr: { title: 'Control the granularity of auto-created locations' }
+                attr: { title: t('mapViewControlTheGranularityOfAuto') }
             });
             setIcon(levelLabel, 'layers');
-            levelLabel.createSpan({ text: ' Level:' });
+            levelLabel.createSpan({ text: t('mapViewLevel') });
 
             const dropdownContainer = levelContainer.createDiv('entity-bar-level-dropdown');
             this.locationLevelDropdown = new DropdownComponent(dropdownContainer);
             
             // Add options
-            this.locationLevelDropdown.addOption('auto', '🔍 Auto (by zoom)');
-            this.locationLevelDropdown.addOption('building', '🏛️ building');
-            this.locationLevelDropdown.addOption('neighborhood', '🏘️ neighborhood');
-            this.locationLevelDropdown.addOption('city', '🏙️ city');
-            this.locationLevelDropdown.addOption('region', '🗺️ region/state');
-            this.locationLevelDropdown.addOption('country', '🏳️ country');
-            this.locationLevelDropdown.addOption('continent', '🌍 Continent');
+            this.locationLevelDropdown.addOption('auto', t('mapViewAutoByZoom'));
+            this.locationLevelDropdown.addOption('building', t('mapViewBuilding'));
+            this.locationLevelDropdown.addOption('neighborhood', t('mapViewNeighborhood'));
+            this.locationLevelDropdown.addOption('city', t('mapViewCity'));
+            this.locationLevelDropdown.addOption('region', t('mapViewRegionState'));
+            this.locationLevelDropdown.addOption('country', t('mapViewCountry'));
+            this.locationLevelDropdown.addOption('continent', t('mapViewContinent'));
 
             this.locationLevelDropdown.setValue(this.locationLevelMode);
             this.locationLevelDropdown.onChange((value) => {
@@ -624,8 +625,8 @@ export class MapView extends ItemView {
         const editMapBtn = quickActions.createEl('button', {
             cls: 'entity-bar-btn entity-bar-btn-small',
             attr: {
-                'aria-label': 'Edit map',
-                'title': 'Edit map settings'
+                'aria-label': t('mapEntityRendererEditMap'),
+                'title': t('mapViewEditMapSettings')
             }
         });
         setIcon(editMapBtn, 'edit');
@@ -635,8 +636,8 @@ export class MapView extends ItemView {
         const refreshBtn = quickActions.createEl('button', {
             cls: 'entity-bar-btn entity-bar-btn-small',
             attr: {
-                'aria-label': 'Refresh entities',
-                'title': 'Refresh entities on map'
+                'aria-label': t('mapViewRefreshEntities'),
+                'title': t('mapViewRefreshEntitiesOnMap')
             }
         });
         setIcon(refreshBtn, 'refresh-cw');
@@ -661,13 +662,13 @@ export class MapView extends ItemView {
      */
     private getLevelDisplayLabel(level: LocationLevel, includeEmoji = true): string {
         const labels: Record<LocationLevel, { emoji: string; text: string }> = {
-            'auto': { emoji: '🔍', text: 'Auto' },
-            'building': { emoji: '🏛️', text: 'Building' },
-            'neighborhood': { emoji: '🏘️', text: 'Neighborhood' },
-            'city': { emoji: '🏙️', text: 'City' },
-            'region': { emoji: '🗺️', text: 'Region' },
-            'country': { emoji: '🏳️', text: 'Country' },
-            'continent': { emoji: '🌍', text: 'Continent' }
+            'auto': { emoji: '🔍', text: t('mapViewAuto') },
+            'building': { emoji: '🏛️', text: t('locationModalBuilding') },
+            'neighborhood': { emoji: '🏘️', text: t('mapViewNeighborhood2') },
+            'city': { emoji: '🏙️', text: t('locationModalCity') },
+            'region': { emoji: '🗺️', text: t('region') },
+            'country': { emoji: '🏳️', text: t('mapViewCountry2') },
+            'continent': { emoji: '🌍', text: t('locationModalContinent') }
         };
         const l = labels[level];
         return includeEmoji ? `${l.emoji} ${l.text}` : l.text;
@@ -695,7 +696,7 @@ export class MapView extends ItemView {
             if (selectEl) {
                 const autoOption = selectEl.querySelector('option[value="auto"]');
                 if (autoOption) {
-                    autoOption.textContent = `🔍 Auto → ${effectiveLabel} (z${Math.round(currentZoom)})`;
+                    autoOption.textContent = t('mapViewAuto0Z1', effectiveLabel, Math.round(currentZoom));
                 }
             }
         }
@@ -708,7 +709,7 @@ export class MapView extends ItemView {
     private async toggleInk(): Promise<void> {
         const editor = this.inkEditor;
         if (!editor) {
-            new Notice('The map is still loading. Try again in a moment.');
+            new Notice(t('mapViewTheMapIsStillLoading'));
             return;
         }
         if (editor.isOpen()) {
@@ -777,7 +778,7 @@ export class MapView extends ItemView {
      */
     private saveInk(doc: InkDoc, filePath: string | undefined = this.currentMap?.filePath): Promise<void> {
         const file = filePath ? this.app.vault.getAbstractFileByPath(filePath) : null;
-        if (!filePath || !(file instanceof TFile)) return Promise.reject(new Error('Save the map note before drawing on the map.'));
+        if (!filePath || !(file instanceof TFile)) return Promise.reject(new Error(t('mapViewSaveTheMapNoteBefore')));
         // Round-trip through the frontmatter shape, so the in-memory state equals what the note will hold.
         const clean = inkDocOf({ mapInk: inkFrontmatter(normalizeInk(doc)) });
         const map = this.currentMap;
@@ -852,8 +853,8 @@ export class MapView extends ItemView {
         if (this.mapContainer) {
             const entityTypeText = entityType.charAt(0).toUpperCase() + entityType.slice(1);
             this.placementOverlay = createPlacementOverlay(this.mapContainer, {
-                text: `Click map to place ${entityTypeText}`,
-                hint: 'Press ESC to cancel',
+                text: t('mapViewClickMapToPlace0', entityTypeText),
+                hint: t('mapViewPressEscToCancel'),
                 decorate: instruction => {
                     const placementIcon = instruction.createDiv('placement-icon');
                     setIcon(placementIcon, 'map-pin');
@@ -861,7 +862,7 @@ export class MapView extends ItemView {
                 // Touch users have no Esc key, so the bar carries its own Cancel button.
                 onCancel: () => {
                     this.disablePlacementMode();
-                    new Notice('Placement cancelled');
+                    new Notice(t('mapViewPlacementCancelled'));
                 },
             });
         }
@@ -874,7 +875,7 @@ export class MapView extends ItemView {
         // Get the Leaflet map instance
         const leafletMap = this.leafletRenderer?.getMap();
         if (!leafletMap) {
-            new Notice('Map not initialized. Please wait.');
+            new Notice(t('mapViewMapNotInitializedPleaseWait'));
             this.disablePlacementMode();
             return;
         }
@@ -897,7 +898,7 @@ export class MapView extends ItemView {
         this.escapeHandler = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
                 this.disablePlacementMode();
-                new Notice('Placement cancelled');
+                new Notice(t('mapViewPlacementCancelled'));
             }
         };
         activeDocument.addEventListener('keydown', this.escapeHandler);
@@ -991,7 +992,7 @@ export class MapView extends ItemView {
             const locationService = new LocationService(this.plugin);
 
             // Enable placement mode - user clicks map to place
-            this.enablePlacementMode('location', (coordinates) => { void (async () => {
+            await this.enablePlacementMode('location', (coordinates) => { void (async () => {
                 try {
                     await locationService.addMapBinding(
                         selectedLocation.id || selectedLocation.name,
@@ -999,15 +1000,15 @@ export class MapView extends ItemView {
                         coordinates
                     );
 
-                    new Notice(`Added ${selectedLocation.name} to map at [${coordinates[0].toFixed(2)}, ${coordinates[1].toFixed(2)}]`);
+                    new Notice(t('mapViewAdded0ToMapAt', selectedLocation.name, coordinates[0].toFixed(2), coordinates[1].toFixed(2)));
                     await this.refresh();
                 } catch {
                     
-                    new Notice('Error adding location to map');
+                    new Notice(t('mapViewErrorAddingLocationToMap'));
                 }
             })(); });
 
-            new Notice(`Click map to place ${selectedLocation.name}`);
+            new Notice(t('mapViewClickMapToPlace0', selectedLocation.name));
         })(); }).open();
     }
 
@@ -1041,14 +1042,14 @@ export class MapView extends ItemView {
                 if (characterLocation) {
                     const binding = characterLocation.mapBindings?.find((b: MapBinding) => b.mapId === mapId);
                     if (binding) {
-                        new Notice(`Character "${selectedCharacter.name}" is already on the map at their current location`);
+                        new Notice(t('mapViewCharacter0IsAlreadyOn', selectedCharacter.name));
                         return;
                     }
                 }
             }
 
             // Enable placement mode - user clicks map to place
-            this.enablePlacementMode('character', (coordinates) => { void (async () => {
+            await this.enablePlacementMode('character', (coordinates) => { void (async () => {
                 try {
                     if (characterLocation) {
                         // Character has existing location - place it at coordinates
@@ -1065,7 +1066,7 @@ export class MapView extends ItemView {
                                 relationship: 'located here'
                             }
                         );
-                        new Notice(`Added ${selectedCharacter.name} to map at [${coordinates[0].toFixed(2)}, ${coordinates[1].toFixed(2)}]`);
+                        new Notice(t('mapViewAdded0ToMapAt', selectedCharacter.name, coordinates[0].toFixed(2), coordinates[1].toFixed(2)));
                     } else {
                         // Character has no location - find or create one at clicked coordinates
                         
@@ -1111,7 +1112,7 @@ export class MapView extends ItemView {
                                         selected = true;
                                         resolve(res);
                                     });
-                                    const originalClose = modal.onClose.bind(modal) as () => void;
+                                    const originalClose = modal.onClose.bind(modal);
                                     modal.onClose = () => {
                                         originalClose();
                                         if (!selected) resolve(null);
@@ -1186,9 +1187,9 @@ export class MapView extends ItemView {
                         );
 
                         if (isNewLocation) {
-                            new Notice(`Created location "${targetLocation.name}" for ${selectedCharacter.name}`);
+                            new Notice(t('mapViewCreatedLocation0For1', targetLocation.name, selectedCharacter.name));
                         } else {
-                            new Notice(`Character placed at existing location "${targetLocation.name}"`);
+                            new Notice(t('mapViewCharacterPlacedAtExistingLocation', targetLocation.name));
                         }
                     }
 
@@ -1201,11 +1202,11 @@ export class MapView extends ItemView {
                     }
                 } catch {
                     
-                    new Notice('Error adding character to map');
+                    new Notice(t('mapViewErrorAddingCharacterToMap'));
                 }
             })(); });
 
-            new Notice(`Click map to place ${selectedCharacter.name}`);
+            new Notice(t('mapViewClickMapToPlace0', selectedCharacter.name));
         })(); }).open();
     }
 
@@ -1231,14 +1232,14 @@ export class MapView extends ItemView {
                 if (eventLocation) {
                     const binding = eventLocation.mapBindings?.find((b: MapBinding) => b.mapId === mapId);
                     if (binding) {
-                        new Notice(`Event "${selectedEvent.name}" is already on the map at its location`);
+                        new Notice(t('mapViewEvent0IsAlreadyOn', selectedEvent.name));
                         return;
                     }
                 }
             }
 
             // Enable placement mode - user clicks map to place
-            this.enablePlacementMode('event', (coordinates) => { void (async () => {
+            await this.enablePlacementMode('event', (coordinates) => { void (async () => {
                 try {
                     // If event has a location, bind that location to the map at these coordinates
                     if (eventLocation) {
@@ -1255,7 +1256,7 @@ export class MapView extends ItemView {
                                 relationship: 'occurred here'
                             }
                         );
-                        new Notice(`Added ${selectedEvent.name} to map at [${coordinates[0].toFixed(2)}, ${coordinates[1].toFixed(2)}]`);
+                        new Notice(t('mapViewAdded0ToMapAt', selectedEvent.name, coordinates[0].toFixed(2), coordinates[1].toFixed(2)));
                     } else {
                         // Event has no location - find or create one at clicked coordinates
                         
@@ -1301,7 +1302,7 @@ export class MapView extends ItemView {
                                         selected = true;
                                         resolve(res);
                                     });
-                                    const originalClose = modal.onClose.bind(modal) as () => void;
+                                    const originalClose = modal.onClose.bind(modal);
                                     modal.onClose = () => {
                                         originalClose();
                                         if (!selected) resolve(null);
@@ -1376,9 +1377,9 @@ export class MapView extends ItemView {
                         );
 
                         if (isNewLocation) {
-                            new Notice(`Created location "${targetLocation.name}" for ${selectedEvent.name}`);
+                            new Notice(t('mapViewCreatedLocation0For1', targetLocation.name, selectedEvent.name));
                         } else {
-                            new Notice(`Event placed at existing location "${targetLocation.name}"`);
+                            new Notice(t('mapViewEventPlacedAtExistingLocation', targetLocation.name));
                         }
                     }
 
@@ -1391,11 +1392,11 @@ export class MapView extends ItemView {
                     }
                 } catch {
                     
-                    new Notice('Error adding event to map');
+                    new Notice(t('mapViewErrorAddingEventToMap'));
                 }
             })(); });
 
-            new Notice(`Click map to place ${selectedEvent.name}`);
+            new Notice(t('mapViewClickMapToPlace0', selectedEvent.name));
         })(); }).open();
     }
 
@@ -1421,14 +1422,14 @@ export class MapView extends ItemView {
                 if (itemLocation) {
                     const binding = itemLocation.mapBindings?.find((b: MapBinding) => b.mapId === mapId);
                     if (binding) {
-                        new Notice(`Item "${selectedItem.name}" is already on the map at its current location`);
+                        new Notice(t('mapViewItem0IsAlreadyOn', selectedItem.name));
                         return;
                     }
                 }
             }
 
             // Enable placement mode - user clicks map to place
-            this.enablePlacementMode('item', (coordinates) => { void (async () => {
+            await this.enablePlacementMode('item', (coordinates) => { void (async () => {
                 try {
                     // If item has a location, bind that location to the map at these coordinates
                     if (itemLocation) {
@@ -1445,7 +1446,7 @@ export class MapView extends ItemView {
                                 relationship: 'located here'
                             }
                         );
-                        new Notice(`Added ${selectedItem.name} to map at [${coordinates[0].toFixed(2)}, ${coordinates[1].toFixed(2)}]`);
+                        new Notice(t('mapViewAdded0ToMapAt', selectedItem.name, coordinates[0].toFixed(2), coordinates[1].toFixed(2)));
                     } else {
                         // Item has no location - find or create one at clicked coordinates
                         
@@ -1491,7 +1492,7 @@ export class MapView extends ItemView {
                                         selected = true;
                                         resolve(res);
                                     });
-                                    const originalClose = modal.onClose.bind(modal) as () => void;
+                                    const originalClose = modal.onClose.bind(modal);
                                     modal.onClose = () => {
                                         originalClose();
                                         if (!selected) resolve(null);
@@ -1566,9 +1567,9 @@ export class MapView extends ItemView {
                         );
 
                         if (isNewLocation) {
-                            new Notice(`Created location "${targetLocation.name}" for ${selectedItem.name}`);
+                            new Notice(t('mapViewCreatedLocation0For1', targetLocation.name, selectedItem.name));
                         } else {
-                            new Notice(`Item placed at existing location "${targetLocation.name}"`);
+                            new Notice(t('mapViewItemPlacedAtExistingLocation', targetLocation.name));
                         }
                     }
 
@@ -1581,11 +1582,11 @@ export class MapView extends ItemView {
                     }
                 } catch {
                     
-                    new Notice('Error adding item to map');
+                    new Notice(t('mapViewErrorAddingItemToMap'));
                 }
             })(); });
 
-            new Notice(`Click map to place ${selectedItem.name}`);
+            new Notice(t('mapViewClickMapToPlace0', selectedItem.name));
         })(); }).open();
     }
 
@@ -1602,36 +1603,37 @@ export class MapView extends ItemView {
         // Get all entities of the specified type
         let entities: NamedEntity[] = [];
         let entityTypeName = '';
+        let entityLabel = '';
 
         switch (entityType) {
             case 'culture':
                 entities = await this.plugin.listCultures();
-                entityTypeName = 'Culture';
+                entityTypeName = 'Culture'; entityLabel = t('storytellerSuiteSettingTabCulture');
                 break;
             case 'economy':
                 entities = await this.plugin.listEconomies();
-                entityTypeName = 'Economy';
+                entityTypeName = 'Economy'; entityLabel = t('storytellerSuiteSettingTabEconomy');
                 break;
             case 'magicsystem':
                 entities = await this.plugin.listMagicSystems();
-                entityTypeName = 'Magic System';
+                entityTypeName = 'Magic System'; entityLabel = t('templateEntityRegistryMagicSystem');
                 break;
             case 'group':
                 entities = this.plugin.getGroups();
-                entityTypeName = 'Group';
+                entityTypeName = 'Group'; entityLabel = t('storytellerSuiteSettingTabGroup');
                 break;
             case 'scene':
                 entities = await this.plugin.listScenes();
-                entityTypeName = 'Scene';
+                entityTypeName = 'Scene'; entityLabel = t('campaignRailScene');
                 break;
             case 'reference':
                 entities = await this.plugin.listReferences();
-                entityTypeName = 'Reference';
+                entityTypeName = 'Reference'; entityLabel = t('storytellerSuiteSettingTabReference');
                 break;
         }
 
         if (entities.length === 0) {
-            new Notice(`No ${entityTypeName.toLowerCase()}s found. Create one first.`);
+            new Notice(t('mapViewNo0SFoundCreate', entityLabel.toLowerCase()));
             return;
         }
 
@@ -1650,7 +1652,7 @@ export class MapView extends ItemView {
             }
 
             getItemText(entity: NamedEntity): string {
-                return entity.name || entity.id || 'Unnamed';
+                return entity.name || entity.id || t('uiUnnamed');
             }
 
             onChooseItem(entity: NamedEntity, evt: MouseEvent | KeyboardEvent): void {
@@ -1663,7 +1665,7 @@ export class MapView extends ItemView {
             if (!selectedEntity) return;
 
             // Enable placement mode - user clicks map to place
-            this.enablePlacementMode(entityType, (coordinates) => { void (async () => {
+            await this.enablePlacementMode(entityType, (coordinates) => { void (async () => {
                 try {
                     // Find or create location at coordinates
                     let targetLocation: Location | null = null;
@@ -1708,7 +1710,7 @@ export class MapView extends ItemView {
                                     selected = true;
                                     resolve(res);
                                 });
-                                const originalClose = modal.onClose.bind(modal) as () => void;
+                                const originalClose = modal.onClose.bind(modal);
                                 modal.onClose = () => {
                                     originalClose();
                                     if (!selected) resolve(null);
@@ -1802,9 +1804,9 @@ export class MapView extends ItemView {
                     this.gridController?.refreshEntities();
 
                     if (isNewLocation) {
-                        new Notice(`${entityTypeName} "${selectedEntity.name}" added to new location on map`);
+                        new Notice(t('mapView01AddedToNew', entityTypeName, selectedEntity.name));
                     } else {
-                        new Notice(`${entityTypeName} "${selectedEntity.name}" added to ${targetLocation.name}`);
+                        new Notice(t('mapView01AddedTo2', entityTypeName, selectedEntity.name, targetLocation.name));
                     }
 
                     // Refresh entities on the map
@@ -1815,11 +1817,11 @@ export class MapView extends ItemView {
                     }
                 } catch {
                     
-                    new Notice(`Error adding ${entityTypeName.toLowerCase()} to map`);
+                    new Notice(t('mapViewErrorAdding0ToMap', entityTypeName.toLowerCase()));
                 }
             })(); });
 
-            new Notice(`Click map to place ${selectedEntity.name}`);
+            new Notice(t('mapViewClickMapToPlace0', selectedEntity.name));
         })(); }).open();
     }
 
@@ -1891,7 +1893,7 @@ export class MapView extends ItemView {
         if (!this.footerStatusEl) return;
 
         if (!this.currentMap) {
-            this.footerStatusEl.setText('No map selected');
+            this.footerStatusEl.setText(t('mapViewNoMapSelected'));
             return;
         }
 
@@ -1903,33 +1905,33 @@ export class MapView extends ItemView {
             this.currentMap.tileServer?.includes('openstreetmap') ||
             this.currentMap.tileServer?.includes('tile');
         
-        const type = isRealWorldMap ? 'Real-world' : 'Image-based';
+        const type = isRealWorldMap ? t('mapFooterRealWorld') : t('mapFooterImageBased');
         parts.push(type);
 
         // For real-world maps, show zoom level and effective location level
         if (isRealWorldMap) {
             const currentZoom = this.leafletRenderer?.getMap()?.getZoom() || this.currentZoom;
-            parts.push(`Zoom: ${Math.round(currentZoom)}`);
+            parts.push(t('mapFooterZoom', Math.round(currentZoom)));
             
             if (this.locationLevelMode === 'auto') {
                 const effectiveLevel = this.getEffectiveLevelForZoom(currentZoom);
                 const levelLabel = this.getLevelDisplayLabel(effectiveLevel, false);
-                parts.push(`Level: ${levelLabel}`);
+                parts.push(t('mapFooterLevel', levelLabel));
             } else {
                 const levelLabel = this.getLevelDisplayLabel(this.locationLevelMode, false);
-                parts.push(`Level: ${levelLabel}`);
+                parts.push(t('mapFooterLevel', levelLabel));
             }
         }
 
         // Scale
         if (this.currentMap.scale) {
-            const scaleText = this.currentMap.scale.charAt(0).toUpperCase() + this.currentMap.scale.slice(1);
+            const scaleText = enumLabel('mapScale', this.currentMap.scale);
             parts.push(scaleText);
         }
 
         // Marker count
         const markerCount = this.currentMap.markers?.length || 0;
-        parts.push(`${markerCount} marker${markerCount !== 1 ? 's' : ''}`);
+        parts.push(tPlural('mapMarkerCountOne', 'mapMarkerCountOther', markerCount));
 
         this.footerStatusEl.setText(parts.join(' • '));
     }
@@ -1995,7 +1997,7 @@ export class MapView extends ItemView {
             const map = maps.find(m => m.id === mapIdOrName || m.name === mapIdOrName);
 
             if (!map) {
-                new Notice(`Map not found: ${mapIdOrName}`);
+                new Notice(t('mapViewMapNotFound0', mapIdOrName));
                 return;
             }
 
@@ -2024,7 +2026,7 @@ export class MapView extends ItemView {
 
         } catch {
             if (!this.mapLoadToken.isCurrent(token)) return;
-            new Notice('Error loading map. See console for details.');
+            new Notice(t('mapViewErrorLoadingMapSeeConsole'));
         }
     }
 
@@ -2147,7 +2149,7 @@ export class MapView extends ItemView {
                     // Painting the grid disarms the drawing editor, so its clicks cannot reach the map tools.
                     this.gridController.onEditStart = () => this.closeInk();
                 }
-                catch (error) { new Notice(`Grid unavailable: ${error instanceof Error ? error.message : String(error)}`); }
+                catch (error) { new Notice(t('mapGridUnavailable', error instanceof Error ? error.message : String(error))); }
                 initializedMap.on('storyteller:area-saved', () => { void this.leafletRenderer?.refreshEntities(); });
             }
 
@@ -2252,8 +2254,8 @@ export class MapView extends ItemView {
         } catch {
             if (token !== this.mapRenderToken) return;
             leafletContainer.empty();
-            leafletContainer.createEl('div', {
-                text: 'Error rendering map. Check console for details.',
+            leafletContainer.createDiv({
+                text: t('mapViewErrorRenderingMapCheckConsole'),
                 cls: 'storyteller-map-error'
             });
         }
@@ -2265,13 +2267,13 @@ export class MapView extends ItemView {
      */
     private async exportMapAsImage(): Promise<void> {
         if (!this.currentMap || !this.leafletRenderer) {
-            new Notice('Open a map before exporting');
+            new Notice(t('mapViewOpenAMapBeforeExporting'));
             return;
         }
         try {
             const blob = await this.leafletRenderer.renderViewAsPng();
             if (!blob) {
-                new Notice('Map export is only supported for image maps');
+                new Notice(t('mapViewMapExportIsOnlySupported'));
                 return;
             }
             const folder = 'StorytellerSuite/Exports';
@@ -2282,9 +2284,9 @@ export class MapView extends ItemView {
                 candidate => this.app.vault.getAbstractFileByPath(candidate) !== null
             );
             await this.app.vault.createBinary(path, await blob.arrayBuffer());
-            new Notice(`Map exported to ${path}`);
+            new Notice(t('mapViewMapExportedTo0', path));
         } catch (error) {
-            new Notice(`Map export failed: ${error instanceof Error ? error.message : String(error)}`);
+            new Notice(t('mapExportFailedNotice', error instanceof Error ? error.message : String(error)));
         }
     }
 
@@ -2296,7 +2298,7 @@ export class MapView extends ItemView {
 
         menu.addItem((item) => {
             item
-                .setTitle('Edit map')
+                .setTitle(t('mapEntityRendererEditMap'))
                 .setIcon('edit')
                 .onClick(() => {
                     if (this.currentMap) {
@@ -2307,7 +2309,7 @@ export class MapView extends ItemView {
 
         menu.addItem((item) => {
             item
-                .setTitle('Export as image')
+                .setTitle(t('mapViewExportAsImage'))
                 .setIcon('image')
                 .onClick(() => { void this.exportMapAsImage(); });
         });
@@ -2316,7 +2318,7 @@ export class MapView extends ItemView {
 
         menu.addItem((item) => {
             item
-                .setTitle('Open map note')
+                .setTitle(t('campaignOpenMapNote'))
                 .setIcon('file-text')
                 .onClick(async () => {
                     if (this.currentMap?.filePath) {

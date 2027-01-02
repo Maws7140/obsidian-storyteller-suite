@@ -1,6 +1,7 @@
 import { App, FuzzySuggestModal, Notice, FuzzyMatch, prepareFuzzySearch } from 'obsidian';
 import { Chapter } from '../types';
 import StorytellerSuitePlugin from '../main';
+import { t } from '../i18n/strings';
 
 interface InputRefreshableSuggestModal {
     onInputChanged?: () => void;
@@ -15,7 +16,7 @@ export class ChapterSuggestModal extends FuzzySuggestModal<Chapter | 'new'> {
         super(app);
         this.plugin = plugin;
         this.onChoose = onChoose;
-        this.setPlaceholder('Select a chapter to edit, or type to filter…');
+        this.setPlaceholder(t('chapterSuggestModalSelectAChapterToEdit'));
     }
 
     async onOpen() {
@@ -24,7 +25,7 @@ export class ChapterSuggestModal extends FuzzySuggestModal<Chapter | 'new'> {
             this.chapters = (await this.plugin.listChapters())
                 .sort((a, b) => (a.number ?? 999) - (b.number ?? 999));
         } catch {
-            new Notice('Error loading chapters');
+            new Notice(t('chapterSuggestModalErrorLoadingChapters'));
             this.chapters = [];
         }
         window.setTimeout(() => {
@@ -55,8 +56,8 @@ export class ChapterSuggestModal extends FuzzySuggestModal<Chapter | 'new'> {
 
     getItems(): (Chapter | 'new')[] { return ['new' as const, ...this.chapters]; }
     getItemText(item: Chapter | 'new'): string {
-        if (item === 'new') return '+ New chapter';
-        return `${item.number != null ? `${item.number}. ` : ''}${item.name || 'Unnamed chapter'}`;
+        if (item === 'new') return t('chapterNew');
+        return `${item.number != null ? `${item.number}. ` : ''}${item.name || t('chapterSuggestModalUnnamedChapter')}`;
     }
     onChooseItem(item: Chapter | 'new'): void { this.onChoose(item); }
 }

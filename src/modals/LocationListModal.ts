@@ -69,7 +69,7 @@ export class LocationListModal extends Modal {
         );
 
         if (filtered.length === 0) {
-            container.createEl('p', { text: t('noLocationsFound') + (filter ? t('matchingFilter') : '') });
+            container.createEl('p', { text: filter ? t('noLocationsFoundMatchingFilter') : t('noLocationsFound') });
             return;
         }
 
@@ -142,7 +142,7 @@ export class LocationListModal extends Modal {
         // Add parent indicator if applicable
         if (location.parentLocationId) {
             nameEl.createSpan({ 
-                text: ` (within ${location.parentLocationId})`, 
+                text: t('locationListModalWithin0', location.parentLocationId), 
                 cls: 'storyteller-parent-indicator' 
             });
         }
@@ -171,9 +171,9 @@ export class LocationListModal extends Modal {
             .setClass('mod-warning') // Add warning class for visual cue
             .onClick(async () => {
                 if (await confirmWithModal(this.app, {
-                    title: t('confirm') || 'Confirm',
+                    title: t('confirm'),
                     body: t('confirmDeleteLocation', location.name),
-                    confirmText: t('delete') || 'Delete',
+                    confirmText: t('delete'),
                 })) {
                     if (location.filePath) {
                         await this.plugin.deleteLocation(location.filePath);

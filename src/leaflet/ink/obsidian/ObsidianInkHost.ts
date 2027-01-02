@@ -13,6 +13,7 @@ import { confirmWithModal } from '../../../modals/ui/ConfirmModal';
 import type { InkDrawDefaults, InkHost, InkMenuItem } from '../host';
 import type { InkDoc, InkPoint } from '../model';
 import type { InkPreset } from '../styles';
+import { t } from '../../../i18n/strings';
 
 export interface ObsidianInkHostOptions {
 	plugin: StorytellerSuitePlugin;
@@ -47,7 +48,7 @@ export class ObsidianInkHost implements InkHost {
 	}
 
 	confirm(msg: string): Promise<boolean> {
-		return confirmWithModal(this.app, { title: 'Map Ink', body: msg, confirmText: 'Continue' });
+		return confirmWithModal(this.app, { title: t('obsidianInkHostMapInk'), body: msg, confirmText: t('obsidianInkHostContinue') });
 	}
 
 	showMenu(items: InkMenuItem[], event: MouseEvent): void {
@@ -85,9 +86,9 @@ export class ObsidianInkHost implements InkHost {
 			});
 			// Closing the picker without a choice cancels it.
 			const view = modal as unknown as { onClose: () => void };
-			const original = view.onClose.bind(modal) as () => void;
+			const original = view.onClose;
 			view.onClose = () => {
-				original();
+				original.call(modal);
 				finish(null);
 			};
 			modal.open();
@@ -98,6 +99,11 @@ export class ObsidianInkHost implements InkHost {
 		void findLocation(this.opts.plugin, id).then(location => {
 			if (location) openLocationNote(this.app, location);
 		});
+	}
+
+	schedule(callback: () => void, delayMs: number): () => void {
+		const timer = window.setTimeout(callback, delayMs);
+		return () => window.clearTimeout(timer);
 	}
 
 	load(): InkDoc {
@@ -132,6 +138,6 @@ export class ObsidianInkHost implements InkHost {
 		const index = list.findIndex(existing => existing.id === preset.id);
 		if (index >= 0) list[index] = preset;
 		else list.push(preset);
-		this.opts.plugin.saveSettings().catch(() => new Notice('Could not save the preset.'));
+		this.opts.plugin.saveSettings().catch(() => new Notice(t('obsidianInkHostCouldNotSaveThePreset')));
 	}
 }

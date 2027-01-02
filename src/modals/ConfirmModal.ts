@@ -1,4 +1,5 @@
 import { App, Modal, Setting } from 'obsidian';
+import { t } from '../i18n/strings';
 
 export class ConfirmModal extends Modal {
     private message: string;
@@ -14,13 +15,13 @@ export class ConfirmModal extends Modal {
         const { contentEl } = this;
         contentEl.empty();
         
-        contentEl.createEl('h2', { text: 'Confirm action' });
+        contentEl.createEl('h2', { text: t('confirmModalConfirmAction') });
         contentEl.createEl('p', { text: this.message });
 
         new Setting(contentEl)
             .addButton((btn) =>
                 btn
-                    .setButtonText('Confirm')
+                    .setButtonText(t('confirm'))
                     .setCta()
                     .onClick(() => {
                         this.onResolve(true);
@@ -29,7 +30,7 @@ export class ConfirmModal extends Modal {
             )
             .addButton((btn) =>
                 btn
-                    .setButtonText('Cancel')
+                    .setButtonText(t('cancel'))
                     .onClick(() => {
                         this.onResolve(false);
                         this.close();
@@ -50,7 +51,7 @@ export class ConfirmModal extends Modal {
                 resolve(result);
             });
             
-            const originalOnClose = modal.onClose.bind(modal) as () => void;
+            const originalOnClose = modal.onClose.bind(modal);
             modal.onClose = () => {
                 if (!resolved) {
                     resolve(false);

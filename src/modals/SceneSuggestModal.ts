@@ -1,6 +1,7 @@
 import { App, FuzzySuggestModal, Notice, prepareFuzzySearch, FuzzyMatch } from 'obsidian';
 import { Scene } from '../types';
 import StorytellerSuitePlugin from '../main';
+import { t } from '../i18n/strings';
 
 interface InputRefreshableSuggestModal {
     onInputChanged?: () => void;
@@ -15,7 +16,7 @@ export class SceneSuggestModal extends FuzzySuggestModal<Scene> {
         super(app);
         this.plugin = plugin;
         this.onChoose = onChoose;
-        this.setPlaceholder('Search scenes…');
+        this.setPlaceholder(t('sceneSuggestModalSearchScenes'));
     }
 
     async onOpen() {
@@ -23,7 +24,7 @@ export class SceneSuggestModal extends FuzzySuggestModal<Scene> {
         try {
             this.scenes = await this.plugin.listScenes();
         } catch {
-            new Notice('Error loading scenes');
+            new Notice(t('sceneSuggestModalErrorLoadingScenes'));
             this.scenes = [];
         }
         window.setTimeout(() => {
@@ -49,6 +50,6 @@ export class SceneSuggestModal extends FuzzySuggestModal<Scene> {
     }
 
     getItems(): Scene[] { return this.scenes; }
-    getItemText(item: Scene): string { return item.name || 'Unnamed scene'; }
+    getItemText(item: Scene): string { return item.name || t('sceneSuggestModalUnnamedScene'); }
     onChooseItem(item: Scene): void { this.onChoose(item); }
 }

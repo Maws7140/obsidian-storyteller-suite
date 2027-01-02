@@ -12,18 +12,19 @@ import type { LoreEntityRef } from '../lore/WorldLog';
 import { emptyLorelogCycle, parseLorelogLine } from '../lore/lorelog';
 import type { LorelogCycle, LorelogSyncKind } from '../lore/lorelog';
 import { ResponsiveModal } from './ResponsiveModal';
+import { t } from '../i18n/strings';
 
 /** Ripple element types offered in the picker, with the entity kind each one autocompletes from. */
 export const RIPPLE_TYPES: Array<{ type: string; label: string; entityKind?: LorelogSyncKind }> = [
-	{ type: 'F', label: 'Faction (F)', entityKind: 'group' },
-	{ type: 'N', label: 'Person (N)', entityKind: 'character' },
-	{ type: 'L', label: 'Location (L)', entityKind: 'location' },
-	{ type: 'Rule', label: 'Rule' },
-	{ type: 'Tension', label: 'Tension' },
-	{ type: 'Hist', label: 'History (Hist)', entityKind: 'event' },
-	{ type: 'Term', label: 'Term' },
-	{ type: 'Q', label: 'Question (Q)' },
-	{ type: 'Need', label: 'Need' },
+	{ type: 'F', get label() { return t('lorelogCycleModalFactionF'); }, entityKind: 'group' },
+	{ type: 'N', get label() { return t('lorelogCycleModalPersonN'); }, entityKind: 'character' },
+	{ type: 'L', get label() { return t('lorelogCycleModalLocationL'); }, entityKind: 'location' },
+	{ type: 'Rule', get label() { return t('lorelogCycleModalRule'); } },
+	{ type: 'Tension', get label() { return t('lorelogCycleModalTension'); } },
+	{ type: 'Hist', get label() { return t('lorelogCycleModalHistoryHist'); }, entityKind: 'event' },
+	{ type: 'Term', get label() { return t('lorelogCycleModalTerm'); } },
+	{ type: 'Q', get label() { return t('lorelogCycleModalQuestionQ'); } },
+	{ type: 'Need', get label() { return t('lorelogCycleModalNeed2'); } },
 ];
 
 /** A ripple tag from a type, a name, and optional fields such as `+wardens` or `open`. */
@@ -148,94 +149,94 @@ export class LorelogCycleModal extends ResponsiveModal {
 	private render(): void {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h2', { text: `${LORELOG_NAME}: add cycle` });
+		contentEl.createEl('h2', { text: t('cmdLorelogAddCycle', LORELOG_NAME) });
 		contentEl.createEl('p', {
-			text: 'Writes one cycle to the end of the current build session in the world log.',
+			text: t('lorelogCycleModalWritesOneCycleToThe'),
 			cls: 'setting-item-description',
 		});
 
 		new Setting(contentEl)
-			.setName('Trigger')
-			.setDesc('A question comes from curiosity. A need comes from a story unit.')
+			.setName(t('branchTrigger'))
+			.setDesc(t('lorelogCycleModalAQuestionComesFromCuriosity'))
 			.addDropdown((dropdown) => {
-				dropdown.addOption('question', '? Question');
-				dropdown.addOption('need', '! Need');
+				dropdown.addOption('question', t('lorelogCycleModalQuestion'));
+				dropdown.addOption('need', t('lorelogCycleModalNeed'));
 				dropdown.setValue(this.form.triggerKind).onChange((value) => {
 					this.form.triggerKind = value === 'need' ? 'need' : 'question';
 				});
 			});
 
 		new Setting(contentEl)
-			.setName('Story unit')
-			.setDesc('For a need only. Examples: chapter 3, scene 14.')
-			.addText((text) => text.setPlaceholder('Ch3').setValue(this.form.unit).onChange((v) => { this.form.unit = v; }));
+			.setName(t('lorelogCycleModalStoryUnit'))
+			.setDesc(t('lorelogCycleModalForANeedOnlyExamples'))
+			.addText((text) => text.setPlaceholder(t('lorelogCycleModalCh3')).setValue(this.form.unit).onChange((v) => { this.form.unit = v; }));
 
 		new Setting(contentEl)
-			.setName('Question or need')
+			.setName(t('lorelogCycleModalQuestionOrNeed'))
 			.addText((text) => text
-				.setPlaceholder('Who guards the gates?')
+				.setPlaceholder(t('lorelogCycleModalWhoGuardsTheGates'))
 				.setValue(this.form.triggerText)
 				.onChange((v) => { this.form.triggerText = v; }));
 
 		new Setting(contentEl)
-			.setName('Section')
-			.setDesc('Part of your setting notes this touches, e.g. Politics.')
+			.setName(t('lorelogCycleModalSection'))
+			.setDesc(t('lorelogCycleModalPartOfYourSettingNotes'))
 			.addText((text) => text.setValue(this.form.section).onChange((v) => { this.form.section = v; }));
 
 		new Setting(contentEl)
-			.setName('Cycle title')
+			.setName(t('lorelogCycleModalCycleTitle'))
 			.addText((text) => text.setValue(this.form.title).onChange((v) => { this.form.title = v; }));
 
 		new Setting(contentEl)
-			.setName('Method')
-			.setDesc('How the answer was reached. Examples: decide, or a random table roll.')
+			.setName(t('lorelogCycleModalMethod'))
+			.setDesc(t('lorelogCycleModalHowTheAnswerWasReached'))
 			.addText((text) => text.setValue(this.form.method).onChange((v) => { this.form.method = v; }));
 
 		new Setting(contentEl)
-			.setName('Facts')
-			.setDesc('One fact per line.')
+			.setName(t('lorelogCycleModalFacts'))
+			.setDesc(t('lorelogCycleModalOneFactPerLine'))
 			.addTextArea((area) => {
 				area.inputEl.rows = 3;
 				area.setValue(this.form.factLines.join('\n')).onChange((v) => { this.form.factLines = lines(v); });
 			});
 
 		new Setting(contentEl)
-			.setName('Provisional')
-			.setDesc('Mark the facts as working assumptions (=?).')
+			.setName(t('lorelogCycleModalProvisional'))
+			.setDesc(t('lorelogCycleModalMarkTheFactsAsWorking'))
 			.addToggle((toggle) => toggle.setValue(this.form.provisional).onChange((v) => { this.form.provisional = v; }));
 
 		new Setting(contentEl)
-			.setName('Frictions')
-			.setDesc('The tension each fact creates, one per line.')
+			.setName(t('lorelogCycleModalFrictions'))
+			.setDesc(t('lorelogCycleModalTheTensionEachFactCreates'))
 			.addTextArea((area) => {
 				area.inputEl.rows = 2;
 				area.setValue(this.form.frictionLines.join('\n')).onChange((v) => { this.form.frictionLines = lines(v); });
 			});
 
-		contentEl.createEl('h3', { text: 'Ripples' });
-		contentEl.createEl('p', { text: 'Tags that the facts change. Names suggest entities from this story.', cls: 'setting-item-description' });
+		contentEl.createEl('h3', { text: t('lorelogCycleModalRipples') });
+		contentEl.createEl('p', { text: t('lorelogCycleModalTagsThatTheFactsChange'), cls: 'setting-item-description' });
 		this.datalistEl = contentEl.createEl('datalist');
 		this.datalistEl.id = 'storyteller-lore-entity-names';
 		this.rippleList = contentEl.createDiv({ cls: 'storyteller-lore-ripples' });
 		this.renderRippleRows();
 		new Setting(contentEl).addButton((button) => button
-			.setButtonText('Add ripple')
+			.setButtonText(t('lorelogCycleModalAddRipple'))
 			.onClick(() => {
 				this.form.ripples.push({ type: 'F', name: '', fields: '' });
 				this.renderRippleRows();
 			}));
 
 		new Setting(contentEl)
-			.setName('Other ripples')
-			.setDesc('One per line. Start a line with the section sign and a name to point at a section, or write a tag.')
+			.setName(t('lorelogCycleModalOtherRipples'))
+			.setDesc(t('lorelogCycleModalOnePerLineStartA'))
 			.addTextArea((area) => {
 				area.inputEl.rows = 2;
 				area.setValue(this.form.freeRippleLines.join('\n')).onChange((v) => { this.form.freeRippleLines = lines(v); });
 			});
 
 		new Setting(contentEl)
-			.setName('Follow-up questions')
-			.setDesc('New questions the ripples raise, one per line. Start a line with an exclamation mark for a need.')
+			.setName(t('lorelogCycleModalFollowUpQuestions'))
+			.setDesc(t('lorelogCycleModalNewQuestionsTheRipplesRaise'))
 			.addTextArea((area) => {
 				area.inputEl.rows = 3;
 				area.setValue(this.form.followUpLines.join('\n')).onChange((v) => { this.form.followUpLines = lines(v); });
@@ -244,7 +245,7 @@ export class LorelogCycleModal extends ResponsiveModal {
 		new Setting(contentEl).addButton((button) => {
 			this.addButton = button;
 			button
-				.setButtonText('Add cycle')
+				.setButtonText(t('calendarManagerModalAddCycle'))
 				.setCta()
 				.setDisabled(this.saving)
 				.onClick(() => { void this.save(); });
@@ -274,14 +275,14 @@ export class LorelogCycleModal extends ResponsiveModal {
 				row.type = select.value;
 				this.renderRippleRows();
 			});
-			const name = rowEl.createEl('input', { type: 'text', placeholder: 'Name' });
+			const name = rowEl.createEl('input', { type: 'text', placeholder: t('name') });
 			name.value = row.name;
 			name.setAttribute('list', 'storyteller-lore-entity-names');
 			name.addEventListener('input', () => { row.name = name.value; });
-			const fields = rowEl.createEl('input', { type: 'text', placeholder: '+tag or open' });
+			const fields = rowEl.createEl('input', { type: 'text', placeholder: t('lorelogCycleModalTagOrOpen') });
 			fields.value = row.fields;
 			fields.addEventListener('input', () => { row.fields = fields.value; });
-			const remove = rowEl.createEl('button', { text: 'Remove' });
+			const remove = rowEl.createEl('button', { text: t('campaignRemove') });
 			remove.addEventListener('click', () => {
 				this.form.ripples.splice(index, 1);
 				this.renderRippleRows();
@@ -297,17 +298,17 @@ export class LorelogCycleModal extends ResponsiveModal {
 		const form = this.form;
 		if (this.saving) return;
 		if (!cycleFromForm(form, 'C0')) {
-			new Notice('Add a question, a fact, a friction or a ripple first.');
+			new Notice(t('lorelogCycleModalAddAQuestionAFact'));
 			return;
 		}
 		this.saving = true;
 		this.addButton?.setDisabled(true);
 		try {
 			const id = await appendCycleToWorldLog(this.plugin, (cycleId) => cycleFromForm(form, cycleId) ?? emptyLorelogCycle({ id: cycleId }));
-			new Notice(`Added ${id} to the world log.`);
+			new Notice(t('lorelogCycleModalAdded0ToTheWorld', id));
 			this.close();
 		} catch {
-			new Notice(`Could not write to the ${LORELOG_NAME} world log.`);
+			new Notice(t('lorelogCycleModalCouldNotWriteToThe', LORELOG_NAME));
 			this.saving = false;
 			this.addButton?.setDisabled(false);
 		}

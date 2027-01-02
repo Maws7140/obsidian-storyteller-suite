@@ -16,7 +16,7 @@ export const eventsController: DashboardTabController = {
                     action: async () => {
                         await context.plugin.saveEvent(eventData);
                     },
-                    successNotice: `Event "${eventData.name}" created.`,
+                    successNotice: t('created', t('event'), eventData.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'event-created',
                 });
@@ -49,7 +49,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
 
     const listContainer = container.createDiv('storyteller-list-container storyteller-events-list-container');
     if (events.length === 0) {
-        listContainer.createEl('p', { text: t('noEventsFound') + (filter ? t('matchingFilter') : '') });
+        listContainer.createEl('p', { text: filter ? t('noEventsFoundMatchingFilter') : t('noEventsFound') });
         return;
     }
 
@@ -62,7 +62,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
                 imgEl.src = context.getImageSrc(event.profileImagePath);
                 imgEl.alt = event.name;
             } catch {
-                pfpContainer.createSpan({ text: '?', title: 'Error loading image' });
+                pfpContainer.createSpan({ text: '?', title: t('errorLoadingImage') });
             }
         } else {
             pfpContainer.createDiv({ cls: 'storyteller-pfp-placeholder', text: event.name.substring(0, 1).toUpperCase() });
@@ -70,7 +70,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
 
         const infoEl = itemEl.createDiv('storyteller-list-item-info');
         infoEl.createEl('strong', { text: event.name });
-        if (event.dateTime) infoEl.createEl('span', { text: ` (${event.dateTime})`, cls: 'storyteller-timeline-date' });
+        if (event.dateTime) infoEl.createSpan({ text: t('inParens', event.dateTime), cls: 'storyteller-timeline-date' });
         if (event.description) infoEl.createEl('p', { text: event.description.substring(0, 100) + (event.description.length > 100 ? '...' : '') });
 
         if (event.images && Array.isArray(event.images) && event.images.length > 0) {
@@ -79,7 +79,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
                 try {
                     const thumb = imagesRow.createEl('img', { cls: 'storyteller-event-image-thumb' });
                     thumb.src = context.getImageSrc(imagePath);
-                    thumb.alt = `${event.name} image`;
+                    thumb.alt = t('eventImageAlt', event.name);
                     thumb.loading = 'lazy';
                     thumb.setCssStyles({ maxWidth: '48px' });
                     thumb.setCssStyles({ maxHeight: '48px' });
@@ -89,13 +89,13 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
                         new ImageDetailModal(context.app, context.plugin, { id: imagePath, filePath: imagePath }, false, () => Promise.resolve()).open();
                     });
                 } catch {
-                    imagesRow.createSpan({ text: '?', title: 'Error loading image' });
+                    imagesRow.createSpan({ text: '?', title: t('errorLoadingImage') });
                 }
             });
         }
 
         const extraInfoEl = infoEl.createDiv('storyteller-list-item-extra');
-        if (event.isMilestone) extraInfoEl.createSpan({ cls: 'storyteller-meta-badge storyteller-event-milestone-badge', text: 'Milestone' });
+        if (event.isMilestone) extraInfoEl.createSpan({ cls: 'storyteller-meta-badge storyteller-event-milestone-badge', text: t('milestone') });
         if (event.status) {
             const statusSlug = event.status.toLowerCase().replace(/\s+/g, '-');
             extraInfoEl.createSpan({ cls: `storyteller-meta-badge storyteller-event-status-badge storyteller-event-status-${statusSlug}`, text: event.status });
@@ -112,7 +112,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
                     action: async () => {
                         await context.plugin.saveEvent(updatedData);
                     },
-                    successNotice: `Event "${updatedData.name}" updated.`,
+                    successNotice: t('updated', t('event'), updatedData.name),
                     refreshMode: 'immediate',
                     refreshDetail: 'event-updated',
                 });
@@ -121,7 +121,7 @@ async function renderEventsList(container: HTMLElement, context: DashboardContro
         context.addDeleteButton(actionsEl, async () => {
             if (event.filePath) {
                 await context.mutationRunner.runDelete({
-                    confirmMessage: `Are you sure you want to delete "${event.name}"?`,
+                    confirmMessage: t('deleteConfirm', event.name),
                     action: async () => {
                         await context.plugin.deleteEvent(event.filePath!);
                     },

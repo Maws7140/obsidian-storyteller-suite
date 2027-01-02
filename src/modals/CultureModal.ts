@@ -105,11 +105,11 @@ export class CultureModal extends ResponsiveModal {
                                     (variableValues, entityFileNames) => { void (async () => {
                                         try {
                                             await this.applyTemplateToCultureWithVariables(defaultTemplate, variableValues);
-                                            new Notice('Default template applied');
+                                            new Notice(t('sceneDefaultTemplateApplied'));
                                             this.refresh();
                                         } catch {
                                             
-                                            new Notice('Error applying default template');
+                                            new Notice(t('sceneDefaultTemplateError'));
                                         }
                                         resolve();
                                     })(); }
@@ -120,10 +120,10 @@ export class CultureModal extends ResponsiveModal {
                         // No variables, apply directly
                         try {
                             await this.applyTemplateToCulture(defaultTemplate);
-                            new Notice('Default template applied');
+                            new Notice(t('sceneDefaultTemplateApplied'));
                         } catch {
                             
-                            new Notice('Error applying default template');
+                            new Notice(t('sceneDefaultTemplateError'));
                         }
                     }
                 }
@@ -168,7 +168,7 @@ export class CultureModal extends ResponsiveModal {
                                                         this.refresh();
                                                     } catch {
                                                         
-                                                        new Notice('Error applying template');
+                                                        new Notice(t('sceneTemplateError'));
                                                     }
                                                     resolve();
                                                 })(); }
@@ -263,8 +263,8 @@ export class CultureModal extends ResponsiveModal {
         const definedFieldCount = sanitizeCustomFieldDefinitions('culture', this.plugin.getCustomFieldDefinitions('culture')).length;
         const yourFields = definedFieldCount > 0
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Your fields',
-                description: 'Fields you defined for cultures in settings',
+                title: t('bookModalYourFields'),
+                description: t('cultureModalFieldsYouDefinedForCultures'),
                 icon: 'list-checks',
                 open: true,
             })
@@ -275,8 +275,8 @@ export class CultureModal extends ResponsiveModal {
 
         const society = (this.shows('governmentType') || this.shows('socialStructure') || this.shows('values') || this.shows('population') || this.shows('techLevel'))
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Society',
-                description: 'Government, social structure, values, population, and technology',
+                title: t('cultureModalSociety'),
+                description: t('cultureModalGovernmentSocialStructureValuesPopulatio'),
                 icon: 'landmark',
                 open: Boolean((this.culture.governmentType && this.culture.governmentType !== 'monarchy') || this.culture.socialStructure || this.culture.values || this.culture.population || (this.culture.techLevel && this.culture.techLevel !== 'medieval')),
             })
@@ -369,8 +369,8 @@ export class CultureModal extends ResponsiveModal {
 
         const belief = (this.shows('languages') || this.shows('religion') || this.shows('namingConventions') || this.shows('customs'))
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Belief and language',
-                description: 'Languages, religion, naming, and customs',
+                title: t('cultureModalBeliefAndLanguage'),
+                description: t('cultureModalLanguagesReligionNamingAndCustoms'),
                 icon: 'book-open',
                 open: Boolean(this.culture.languages?.length || this.culture.religion || this.culture.namingConventions || this.culture.customs),
             })
@@ -437,8 +437,8 @@ export class CultureModal extends ResponsiveModal {
 
         const history = this.shows('history')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'History',
-                description: 'How this culture came to be',
+                title: t('history'),
+                description: t('cultureModalHowThisCultureCameTo'),
                 icon: 'scroll-text',
                 open: Boolean(this.culture.history),
             })
@@ -461,8 +461,8 @@ export class CultureModal extends ResponsiveModal {
 
         const connections = (this.shows('linkedCharacters') || this.shows('linkedLocations') || this.shows('linkedEconomies'))
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Connections',
-                description: 'Linked characters, locations, and economies',
+                title: t('connections'),
+                description: t('cultureModalLinkedCharactersLocationsAndEconomies'),
                 icon: 'link',
                 open: Boolean(this.culture.linkedCharacters?.length || this.culture.linkedLocations?.length || this.culture.linkedEconomies?.length),
             })
@@ -470,14 +470,14 @@ export class CultureModal extends ResponsiveModal {
         if (connections) {
             if (this.shows('linkedCharacters')) {
                 // --- Linked Characters ---
-                connections.createEl('h3', { text: 'Characters' });
+                connections.createEl('h3', { text: t('characters') });
                 const charChips = connections.createDiv('storyteller-linked-chips');
                 const renderCharChips = () => {
                     charChips.empty();
                     for (const name of (this.culture.linkedCharacters ?? [])) {
                         const chip = charChips.createSpan({ cls: 'storyteller-linked-chip' });
                         chip.createSpan({ text: name });
-                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                         setIcon(rm, 'x');
                         rm.addEventListener('click', () => {
                             this.culture.linkedCharacters = this.culture.linkedCharacters!.filter(n => n !== name);
@@ -488,9 +488,9 @@ export class CultureModal extends ResponsiveModal {
                 renderCharChips();
                 const allCharacters = await this.plugin.listCharacters();
                 new Setting(connections)
-                    .setName('Add character')
+                    .setName(t('addCharacter'))
                     .addDropdown(dd => {
-                        dd.addOption('', '— select character —');
+                        dd.addOption('', t('compendiumEntryModalSelectCharacter'));
                         allCharacters.forEach(c => { dd.addOption(c.name, c.name); });
                         dd.onChange(val => {
                             if (val && !(this.culture.linkedCharacters ?? []).includes(val)) {
@@ -505,14 +505,14 @@ export class CultureModal extends ResponsiveModal {
 
             if (this.shows('linkedLocations')) {
                 // --- Linked Locations ---
-                connections.createEl('h3', { text: 'Locations' });
+                connections.createEl('h3', { text: t('locations') });
                 const locChips = connections.createDiv('storyteller-linked-chips');
                 const renderLocChips = () => {
                     locChips.empty();
                     for (const name of (this.culture.linkedLocations ?? [])) {
                         const chip = locChips.createSpan({ cls: 'storyteller-linked-chip' });
                         chip.createSpan({ text: name });
-                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                         setIcon(rm, 'x');
                         rm.addEventListener('click', () => {
                             this.culture.linkedLocations = this.culture.linkedLocations!.filter(n => n !== name);
@@ -523,9 +523,9 @@ export class CultureModal extends ResponsiveModal {
                 renderLocChips();
                 const allLocations = await this.plugin.listLocations();
                 new Setting(connections)
-                    .setName('Add location')
+                    .setName(t('compendiumEntryModalAddLocation'))
                     .addDropdown(dd => {
-                        dd.addOption('', '— select location —');
+                        dd.addOption('', t('compendiumEntryModalSelectLocation'));
                         allLocations.forEach(l => { dd.addOption(l.name, l.name); });
                         dd.onChange(val => {
                             if (val && !(this.culture.linkedLocations ?? []).includes(val)) {
@@ -540,7 +540,7 @@ export class CultureModal extends ResponsiveModal {
 
             if (this.shows('linkedEconomies')) {
                 // --- Linked Economies ---
-                connections.createEl('h3', { text: 'Economies' });
+                connections.createEl('h3', { text: t('economies') });
                 if (!this.culture.linkedEconomies) this.culture.linkedEconomies = [];
                 const cultEconChips = connections.createDiv('storyteller-linked-chips');
                 const renderCultEconChips = () => {
@@ -548,7 +548,7 @@ export class CultureModal extends ResponsiveModal {
                     for (const name of (this.culture.linkedEconomies ?? [])) {
                         const chip = cultEconChips.createSpan({ cls: 'storyteller-linked-chip' });
                         chip.createSpan({ text: name });
-                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                         setIcon(rm, 'x');
                         rm.addEventListener('click', () => {
                             this.culture.linkedEconomies = this.culture.linkedEconomies!.filter(n => n !== name);
@@ -559,9 +559,9 @@ export class CultureModal extends ResponsiveModal {
                 renderCultEconChips();
                 const allEconomiesForCult = await this.plugin.listEconomies();
                 new Setting(connections)
-                    .setName('Add economy')
+                    .setName(t('characterModalAddEconomy'))
                     .addDropdown(dd => {
-                        dd.addOption('', '— select economy —');
+                        dd.addOption('', t('characterModalSelectEconomy'));
                         allEconomiesForCult.forEach(e => { dd.addOption(e.name, e.name); });
                         dd.onChange(val => {
                             if (val && !(this.culture.linkedEconomies ?? []).includes(val)) {
@@ -577,8 +577,8 @@ export class CultureModal extends ResponsiveModal {
 
         const finances = this.shows('balance')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Finances',
-                description: 'Collective wealth and ledger notes',
+                title: t('characterModalFinances'),
+                description: t('cultureModalCollectiveWealthAndLedgerNotes'),
                 icon: 'coins',
                 open: Boolean(this.culture.balance || this.culture.ledger?.length),
             })
@@ -587,8 +587,8 @@ export class CultureModal extends ResponsiveModal {
             if (this.shows('balance')) {
                 // --- Finances ---
                 new Setting(finances)
-                    .setName('Collective wealth')
-                    .setDesc('Economic wealth of this culture (e.g. "10000gp"). Auto-computed from ledger blocks if present.')
+                    .setName(t('cultureModalCollectiveWealth'))
+                    .setDesc(t('cultureModalEconomicWealthOfThisCulture'))
                     .addText(text => text
                         .setValue(this.culture.balance || '')
                         .onChange(val => { this.culture.balance = val.trim() || undefined; this.culture.balanceAuto = false; })
@@ -596,7 +596,7 @@ export class CultureModal extends ResponsiveModal {
                 if (this.culture.ledger && this.culture.ledger.length > 0) {
                     finances.createDiv('storyteller-ledger-preview').createEl('p', {
                         cls: 'storyteller-ledger-note',
-                        text: `${this.culture.ledger.length} transaction(s) in note`
+                        text: t('characterModal0TransactionSInNote', this.culture.ledger.length)
                     });
                 }
             }
@@ -604,8 +604,8 @@ export class CultureModal extends ResponsiveModal {
 
         if (this.shows('customFields')) {
             const customFieldsSection = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Free-form name and value pairs',
+                title: t('customFields'),
+                description: t('compendiumEntryModalFreeFormNameAndValue'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys(this.culture.customFields || {}).length),
             });
@@ -650,7 +650,7 @@ export class CultureModal extends ResponsiveModal {
 
     private async applyTemplateToCulture(template: Template): Promise<void> {
         if (!template.entities.cultures || template.entities.cultures.length === 0) {
-            new Notice('This template does not contain any cultures');
+            new Notice(t('cultureModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -660,7 +660,7 @@ export class CultureModal extends ResponsiveModal {
 
     private async applyTemplateToCultureWithVariables(template: Template, variableValues: Record<string, TemplateVariableValue>): Promise<void> {
         if (!template.entities.cultures || template.entities.cultures.length === 0) {
-            new Notice('This template does not contain any cultures');
+            new Notice(t('cultureModalThisTemplateDoesNotContain'));
             return;
         }
 

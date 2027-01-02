@@ -1,3 +1,6 @@
+import { parseGridDraft } from './GridDraft';
+import { readVaultLocalState, writeVaultLocalState } from '../../utils/VaultLocalState';
+import { removeFrontmatterEntryById } from '../../utils/FrontmatterFields';
 import { detachFromMaps } from '../../services/MapMembershipService';
 import * as L from 'leaflet';
 import { Notice, Modal, Setting, TFile } from 'obsidian';
@@ -20,6 +23,7 @@ import {
     resizeGrid,
     validateGrid,
 } from './GridModel';
+import { t } from '../../i18n/strings';
 export class GridController {
     private grid: PlacementGrid;
     private base: string;
@@ -67,17 +71,17 @@ export class GridController {
                     base: this.base,
                 });
                 if (snapshot !== this.draftSnapshot) {
-                    localStorage.setItem(this.draftKey(), snapshot);
+                    writeVaultLocalState(this.plugin.app, this.draftKey(), snapshot);
                     this.draftSnapshot = snapshot;
                 }
             } catch {
-                new Notice('Could not retain area draft locally. Keep this view open.');
+                new Notice(t('gridControllerCouldNotRetainAreaDraft'));
             }
         }
     }
     private clearDraft() {
         try {
-            localStorage.removeItem(this.draftKey());
+            writeVaultLocalState(this.plugin.app, this.draftKey(), null);
             this.draftSnapshot = '';
         } catch {
             /* unavailable local storage */
@@ -90,42 +94,40 @@ export class GridController {
         private bounds: L.LatLngBounds,
         toolbarHost: HTMLElement
     ) {
-        this.grid = JSON.parse(
-            JSON.stringify(
-                record.placementGrid ?? {
-                    version: 1,
-                    size: Math.max(record.gridSize || 32, Math.ceil(Math.sqrt((bounds.getEast() * bounds.getNorth()) / 100000))),
-                    width: bounds.getEast(),
-                    height: bounds.getNorth(),
-                    presets: { region: 3, city: 2, district: 1, building: 0, room: 0 },
-                    areas: [],
-                    agreements: [],
-                }
-            )
+        this.grid = structuredClone(
+            record.placementGrid ?? {
+                version: 1,
+                size: Math.max(record.gridSize || 32, Math.ceil(Math.sqrt((bounds.getEast() * bounds.getNorth()) / 100000))),
+                width: bounds.getEast(),
+                height: bounds.getNorth(),
+                presets: { region: 3, city: 2, district: 1, building: 0, room: 0 },
+                areas: [],
+                agreements: [],
+            }
         );
         validateGrid(this.grid);
         if (this.grid.width !== bounds.getEast() || this.grid.height !== bounds.getNorth())
-            throw Error('Map image dimensions changed. Restore the original image before editing territory.');
+            throw Error(t('gridControllerMapImageDimensionsChangedRestore'));
         this.base = JSON.stringify(record.placementGrid ?? null);
         const host = map.getContainer();
         this.canvas = host.createEl('canvas', { cls: 'st-grid-canvas' });
         this.ctx = this.canvas.getContext('2d')!;
         this.toolbar = toolbarHost.createDiv('st-grid-controls');
-        this.button(this.toolbar, 'Grid', () => this.setGridVisible(!this.show));
-        this.button(this.toolbar, 'Location area', () => this.pick()).classList.add('st-grid-mode-action');
-        this.button(this.toolbar, 'Grid settings', () => {
+        this.button(this.toolbar, t('gridToggle'), () => this.setGridVisible(!this.show));
+        this.button(this.toolbar, t('gridControllerLocationArea'), () => this.pick()).classList.add('st-grid-mode-action');
+        this.button(this.toolbar, t('gridControllerGridSettings'), () => {
             if (this.editing) {
-                new Notice('Finish or cancel the area draft first.');
+                new Notice(t('gridControllerFinishOrCancelTheArea'));
                 return;
             }
             this.settings();
         }).classList.add('st-grid-mode-action');
-        const snap = this.toolbar.createEl('label', { text: ' Snap ', cls: 'st-grid-mode-action' });
+        const snap = this.toolbar.createEl('label', { text: t('gridControllerSnap'), cls: 'st-grid-mode-action' });
         const check = snap.createEl('input', { type: 'checkbox' });
         check.checked = true;
         check.onchange = () => (this.snap = check.checked);
         this.panel = this.toolbar.createDiv('st-grid-editor');
-        this.panel.setAttribute('aria-label', 'Location area editor');
+        this.panel.setAttribute('aria-label', t('gridControllerLocationAreaEditor'));
         this.panel.hidden = true;
         this.status = this.panel.createDiv();
         L.DomEvent.disableClickPropagation(this.toolbar);
@@ -155,12 +157,17 @@ export class GridController {
         void this.loadEntities();
         this.draw();
         try {
-            const draft = localStorage.getItem(this.draftKey());
+            const stored: unknown = readVaultLocalState(this.plugin.app, this.draftKey());
+            const draft = typeof stored === 'string' ? stored : null;
             if (draft)
-                this.button(this.toolbar, 'Recover draft', async () => {
-                    const saved = JSON.parse(draft);
+                this.button(this.toolbar, t('gridControllerRecoverDraft'), async () => {
+                    const saved = parseGridDraft(draft);
+                    if (!saved) {
+                        new Notice(t('gridControllerCouldNotReadTheSaved'));
+                        return;
+                    }
                     if (saved.base !== this.base) {
-                        new Notice('Map changed since draft; cannot safely restore.');
+                        new Notice(t('gridControllerMapChangedSinceDraftCannot'));
                         return;
                     }
                     const loc = (await plugin.listLocations()).find(l => l.id === saved.locationId);
@@ -196,7 +203,7 @@ export class GridController {
         return name.replace(/[\\/:"*?<>|]+/g, '').toLowerCase();
     }
     private name(id: string) {
-        return this.locations.find(l => l.id === id)?.name ?? `Missing location (${id})`;
+        return this.locations.find(l => l.id === id)?.name ?? t('gridControllerMissingLocation', id);
     }
     private at(e: PointerEvent): [number, number] {
         const p = this.map.mouseEventToLatLng(e);
@@ -210,7 +217,7 @@ export class GridController {
     private controls() {
         this.panel.empty();
         this.status = this.panel.createDiv({ text: `${this.editing?.name} · ${this.editing?.type ?? 'custom'}` });
-        const input = this.panel.createEl('input', { type: 'text', placeholder: 'Map label (optional)' });
+        const input = this.panel.createEl('input', { type: 'text', placeholder: t('gridControllerMapLabelOptional') });
         input.value = this.label;
         input.oninput = () => {
             this.label = input.value;
@@ -220,9 +227,9 @@ export class GridController {
         for (const [value, text] of Object.entries({
             paint: 'Paint',
             erase: 'Erase',
-            outline: 'Freehand outline',
-            stamp: 'Level footprint',
-            label: 'Position label',
+            outline: t('gridControllerFreehandOutline'),
+            stamp: t('gridControllerLevelFootprint'),
+            label: t('gridControllerPositionLabel'),
             pan: 'Pan',
         }))
             modes.createEl('option', { value, text });
@@ -233,37 +240,37 @@ export class GridController {
         modes.value = this.mode;
         const radius = this.panel.createEl('input', {
             type: 'number',
-            attr: { min: '0', max: '50', 'aria-label': 'Surrounding rings' },
+            attr: { min: '0', max: '50', 'aria-label': t('gridControllerSurroundingRings') },
         });
         radius.value = String(this.radius);
         radius.onchange = () => {
             this.radius = Math.max(0, Math.min(50, Number(radius.value) || 0));
             this.updateStatus();
         };
-        this.button(this.panel, 'Use as level preset', () => {
+        this.button(this.panel, t('gridControllerUseAsLevelPreset'), () => {
             this.grid.presets[this.editing?.type ?? 'custom'] = this.radius;
-            new Notice('Preset will be saved with this area.');
+            new Notice(t('gridControllerPresetWillBeSavedWith'));
         });
-        this.button(this.panel, 'Undo', () => {
+        this.button(this.panel, t('uiUndo'), () => {
             if (this.history.length) {
                 this.future.push([...this.selected]);
-                this.selected = new Set(this.history.pop()!);
+                this.selected = new Set(this.history.pop());
                 this.draw();
             }
         });
-        this.button(this.panel, 'Redo', () => {
+        this.button(this.panel, t('uiRedo'), () => {
             if (this.future.length) {
                 this.history.push([...this.selected]);
-                this.selected = new Set(this.future.pop()!);
+                this.selected = new Set(this.future.pop());
                 this.draw();
             }
         });
-        this.button(this.panel, 'Clear area', () => {
+        this.button(this.panel, t('gridControllerClearArea'), () => {
             this.checkpoint();
             this.selected.clear();
             this.draw();
         });
-        this.button(this.panel, 'Edit location name / level', () => {
+        this.button(this.panel, t('gridControllerEditLocationNameLevel'), () => {
             if (this.editing)
                 new LocationModal(this.plugin.app, this.plugin, this.editing, async loc => {
                     if (
@@ -271,8 +278,8 @@ export class GridController {
                             l => l.id !== loc.id && this.noteName(l.name) === this.noteName(loc.name)
                         )
                     ) {
-                        new Notice('Choose a unique location note name. Map labels can repeat.');
-                        throw Error('Duplicate location note name');
+                        new Notice(t('gridControllerChooseAUniqueLocationNote'));
+                        throw Error(t('gridControllerDuplicateLocationNoteName'));
                     }
                     await this.plugin.saveLocation(loc);
                     this.locations = await this.plugin.listLocations();
@@ -282,17 +289,17 @@ export class GridController {
                     this.draw();
                 }).open();
         });
-        this.button(this.panel, 'Save', () => this.save());
-        this.button(this.panel, 'Cancel', () => this.cancel());
+        this.button(this.panel, t('uiSave'), () => this.save());
+        this.button(this.panel, t('uiCancel'), () => this.cancel());
         this.panel.createDiv({
-            text: 'Drag to paint · Space-drag or Pan to move · Esc cancels · Empty area removes territory, not the location/pin.',
+            text: t('gridControllerDragToPaintSpaceDrag'),
         });
         this.updateStatus();
     }
     private updateStatus() {
         if (this.editing)
             this.status.setText(
-                `${this.editing.name} · ${this.selected.size} cells · radius ${this.radius} (${2 * this.radius + 1} × ${2 * this.radius + 1})`
+                t('gridController01CellsRadius2', this.editing.name, this.selected.size, this.radius, 2 * this.radius + 1, 2 * this.radius + 1)
             );
     }
     private setGridVisible(visible: boolean): void {
@@ -311,9 +318,7 @@ export class GridController {
     }
     private inputState() {
         const edit = this.show && !!this.editing && !this.space && this.mode !== 'pan' && !this.busy;
-        this.canvas.style.pointerEvents = edit ? 'auto' : 'none';
-        this.canvas.style.zIndex = edit ? '650' : '450';
-        this.canvas.style.touchAction = edit ? 'none' : '';
+        this.canvas.classList.toggle('is-editing', edit);
         if (edit) this.map.dragging.disable();
         else this.map.dragging.enable();
     }
@@ -328,11 +333,11 @@ export class GridController {
     }
     private edit(loc: Location) {
         if (!this.show) {
-            new Notice('Turn Grid on to edit location areas.');
+            new Notice(t('gridControllerTurnGridOnToEdit'));
             return;
         }
         if (!loc.id) {
-            new Notice('Save the location first to assign a stable ID.');
+            new Notice(t('gridControllerSaveTheLocationFirstTo'));
             return;
         }
         this.editing = loc;
@@ -393,7 +398,7 @@ export class GridController {
         this.draw();
     };
     private cancelStroke = () => {
-        if (this.drawing && this.history.length) this.selected = new Set(this.history.pop()!);
+        if (this.drawing && this.history.length) this.selected = new Set(this.history.pop());
         this.drawing = false;
         this.points = [];
         this.draw();
@@ -433,14 +438,14 @@ export class GridController {
     }
     async canLeave() {
         if (this.busy) {
-            new Notice('Wait for the grid save to finish.');
+            new Notice(t('gridControllerWaitForTheGridSave'));
             return false;
         }
         if (!this.dirty()) return true;
         const discard = await confirmWithModal(this.plugin.app, {
-            title: 'Discard area draft?',
-            body: 'Unsaved grid selection and label edits will be discarded.',
-            confirmText: 'Discard',
+            title: t('gridControllerDiscardAreaDraft'),
+            body: t('gridControllerUnsavedGridSelectionAndLabel'),
+            confirmText: t('gridControllerDiscard'),
         });
         if (discard) {
             this.clearDraft();
@@ -461,15 +466,13 @@ export class GridController {
         if (!(await this.canLeave())) return;
         this.editing = null;
         this.clearDraft();
-        this.grid = JSON.parse(
-            JSON.stringify(
-                this.record.placementGrid ?? {
-                    ...this.grid,
-                    presets: { region: 3, city: 2, district: 1, building: 0, room: 0 },
-                    areas: [],
-                    agreements: [],
-                }
-            )
+        this.grid = structuredClone(
+            this.record.placementGrid ?? {
+                ...this.grid,
+                presets: { region: 3, city: 2, district: 1, building: 0, room: 0 },
+                areas: [],
+                agreements: [],
+            }
         );
         this.panel.hidden = true;
         this.inputState();
@@ -482,12 +485,12 @@ export class GridController {
         this.inputState();
         try {
             this.locations = await this.plugin.listLocations();
-            if (!this.locations.some(l => l.id === location.id)) throw Error('Location was deleted; cancel this draft.');
+            if (!this.locations.some(l => l.id === location.id)) throw Error(t('gridControllerLocationWasDeletedCancelThis'));
             if (
                 !this.selected.size &&
                 !(await confirmWithModal(this.plugin.app, {
-                    title: 'Remove this territory?',
-                    body: 'The location and any existing pin remain; only this map area is removed.',
+                    title: t('gridControllerRemoveThisTerritory'),
+                    body: t('gridControllerTheLocationAndAnyExisting'),
                 }))
             )
                 return;
@@ -499,9 +502,9 @@ export class GridController {
                 if (
                     choice === 'transfer' &&
                     !(await confirmWithModal(this.plugin.app, {
-                        title: 'Transfer territory?',
-                        body: `Remove ${conflict.cells.length} cells from ${this.name(conflict.id)}? This can split or empty its area.`,
-                        confirmText: 'Transfer',
+                        title: t('gridControllerTransferTerritory'),
+                        body: t('gridControllerRemove0CellsFrom1', conflict.cells.length, this.name(conflict.id)),
+                        confirmText: t('gridControllerTransfer'),
                     }))
                 )
                     return;
@@ -522,9 +525,9 @@ export class GridController {
             this.editing = null;
             this.panel.hidden = true;
             this.map.fire('storyteller:area-saved');
-            new Notice('Location area saved.');
+            new Notice(t('gridControllerLocationAreaSaved'));
         } catch (e) {
-            new Notice(`Area not saved: ${e instanceof Error ? e.message : String(e)}`);
+            new Notice(t('gridAreaNotSaved', e instanceof Error ? e.message : String(e)));
         } finally {
             this.busy = false;
             this.inputState();
@@ -536,19 +539,19 @@ export class GridController {
             const modal = new Modal(this.plugin.app);
             let result: Resolution | null = null;
             modal.onOpen = () => {
-                modal.contentEl.createEl('h3', { text: `${count} overlapping cells: ${name}` });
-                modal.contentEl.createEl('p', { text: 'Choose explicitly. Shared does not imply disputed.' });
+                modal.contentEl.createEl('h3', { text: t('gridController0OverlappingCells1', count, name) });
+                modal.contentEl.createEl('p', { text: t('gridControllerChooseExplicitlySharedDoesNot') });
                 for (const [value, label] of Object.entries({
-                    exclude: 'Exclude overlaps',
-                    shared: 'Share area',
-                    disputed: 'Mark disputed',
-                    transfer: 'Transfer to this location',
+                    exclude: t('gridControllerExcludeOverlaps'),
+                    shared: t('gridControllerShareArea'),
+                    disputed: t('gridControllerMarkDisputed'),
+                    transfer: t('gridControllerTransferToThisLocation'),
                 }))
                     this.button(modal.contentEl, label, () => {
                         result = value as Resolution;
                         modal.close();
                     });
-                this.button(modal.contentEl, 'Back to editing', () => modal.close());
+                this.button(modal.contentEl, t('gridControllerBackToEditing'), () => modal.close());
             };
             modal.onClose = () => resolve(result);
             modal.open();
@@ -558,13 +561,13 @@ export class GridController {
         validateGrid(next);
         // One map-file update commits all memberships and agreements together.
         const file = this.plugin.app.vault.getAbstractFileByPath(this.record.filePath!);
-        if (!(file instanceof TFile)) throw Error('Save the map before editing its grid.');
+        if (!(file instanceof TFile)) throw Error(t('gridControllerSaveTheMapBeforeEditing'));
         // processFrontMatter preserves unrelated note content and uses a single file operation.
-        await this.plugin.app.fileManager.processFrontMatter(file, fm => {
-            if (JSON.stringify(fm.placementGrid ?? null) !== this.base) throw Error('Grid changed elsewhere. Reopen map.');
+        await this.plugin.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+            if (JSON.stringify(fm.placementGrid ?? null) !== this.base) throw Error(t('gridControllerGridChangedElsewhereReopenMap'));
             fm.placementGrid = next;
             if (this.editing && Array.isArray(fm.removedMapEntities))
-                fm.removedMapEntities = fm.removedMapEntities.filter((key: string) => key !== `location:${this.editing!.id}`);
+                fm.removedMapEntities = fm.removedMapEntities.filter((key: unknown) => key !== `location:${this.editing!.id}`);
         });
         this.grid = next;
         this.record.placementGrid = next;
@@ -574,29 +577,29 @@ export class GridController {
         const modal = new Modal(this.plugin.app);
         let size = this.grid.size;
         modal.onOpen = () => {
-            modal.contentEl.createEl('h3', { text: 'Placement grid' });
+            modal.contentEl.createEl('h3', { text: t('gridControllerPlacementGrid') });
             modal.contentEl.createEl('p', {
-                text: 'Resolution changes resample by cell center. Preview the new areas before confirming; small areas can disappear.',
+                text: t('gridControllerResolutionChangesResampleByCell'),
             });
-            new Setting(modal.contentEl).setName('Cell size in image pixels').addText(t =>
+            new Setting(modal.contentEl).setName(t('gridControllerCellSizeInImagePixels')).addText(t =>
                 t.setValue(String(size)).onChange(v => {
                     size = Number(v);
                 })
             );
             const preview = modal.contentEl.createDiv();
             let pending: PlacementGrid | null = null;
-            this.button(modal.contentEl, 'Preview resolution', () => {
+            this.button(modal.contentEl, t('gridControllerPreviewResolution'), () => {
                 try {
                     pending = resizeGrid(this.grid, size);
                     preview.empty();
                     for (const area of pending.areas) {
                         const old = this.grid.areas.find(a => a.locationId === area.locationId)!;
                         preview.createDiv({
-                            text: `${this.name(area.locationId)}: ${old.cells.length} -> ${area.cells.length} cells${!area.cells.length ? ' - AREA WILL BE EMPTY' : ''}`,
+                            text: t(area.cells.length ? 'gridAreaCellsChange' : 'gridAreaCellsChangeEmpty', this.name(area.locationId), old.cells.length, area.cells.length),
                         });
                     }
                     preview.createDiv({
-                        text: `${Math.ceil(pending.width / size)} columns x ${Math.ceil(pending.height / size)} rows`,
+                        text: t('gridController0ColumnsX1Rows', Math.ceil(pending.width / size), Math.ceil(pending.height / size)),
                     });
                     const current = this.grid;
                     this.grid = pending;
@@ -608,15 +611,15 @@ export class GridController {
                     pending = null;
                 }
             });
-            this.button(modal.contentEl, 'Apply resolution', async () => {
+            this.button(modal.contentEl, t('gridControllerApplyResolution'), async () => {
                 if (!pending || pending.size !== size) {
-                    new Notice('Preview this resolution first.');
+                    new Notice(t('gridControllerPreviewThisResolutionFirst'));
                     return;
                 }
                 if (
                     !(await confirmWithModal(this.plugin.app, {
-                        title: 'Replace grid resolution?',
-                        body: 'Apply the preview to all location areas and shared/disputed cells? Existing pins are unchanged.',
+                        title: t('gridControllerReplaceGridResolution'),
+                        body: t('gridControllerApplyThePreviewToAll'),
                     }))
                 )
                     return;
@@ -651,11 +654,11 @@ export class GridController {
             this.panel.hidden = true;
             this.clearDraft();
             this.inputState();
-            new Notice('This location was deleted. Its area draft has been closed.');
+            new Notice(t('gridControllerThisLocationWasDeletedIts'));
         }
         if (record && !this.editing && !this.busy) {
             this.record = record;
-            if (record.placementGrid) this.grid = JSON.parse(JSON.stringify(record.placementGrid));
+            if (record.placementGrid) this.grid = structuredClone(record.placementGrid);
             this.base = JSON.stringify(record.placementGrid ?? null);
         }
         const removed = new Set(record?.removedMapEntities ?? this.record.removedMapEntities ?? []);
@@ -669,8 +672,8 @@ export class GridController {
     private async removeNode(type: string, id: string, name: string): Promise<void> {
         if (
             !(await confirmWithModal(this.plugin.app, {
-                title: 'Remove from this map?',
-                body: `Remove ${name} from this map only? The note and story relationships remain.`,
+                title: t('gridControllerRemoveFromThisMap'),
+                body: t('gridControllerRemove0FromThisMap', name),
             }))
         )
             return;
@@ -678,7 +681,7 @@ export class GridController {
             await detachFromMaps(this.plugin, type, id, name, this.record.id || this.record.name);
             this.map.closePopup();
         } catch (error) {
-            new Notice(`Removal failed: ${String(error)}`);
+            new Notice(t('gridControllerRemovalFailed0', String(error)));
         }
     }
     refreshEntities() {
@@ -723,7 +726,7 @@ export class GridController {
         if (!(await this.canLeave())) return;
         const modal = new Modal(this.plugin.app);
         modal.onOpen = () => {
-            modal.contentEl.createEl('h3', { text: 'Remove node from this map (keep note)' });
+            modal.contentEl.createEl('h3', { text: t('gridControllerRemoveNodeFromThisMap') });
             for (const location of this.locations)
                 if (
                     this.grid.areas.some(a => a.locationId === location.id) ||
@@ -740,19 +743,18 @@ export class GridController {
                     modal.close();
                 });
             for (const marker of this.record.markers ?? [])
-                this.button(modal.contentEl, `Pin: ${marker.label || marker.id}`, async () => {
+                this.button(modal.contentEl, t('gridPin', marker.label || marker.id), async () => {
                     if (
                         !(await confirmWithModal(this.plugin.app, {
-                            title: 'Remove pin?',
-                            body: 'Remove this saved pin from the map, keeping its linked notes.',
+                            title: t('gridControllerRemovePin'),
+                            body: t('gridControllerRemoveThisSavedPinFrom'),
                         }))
                     )
                         return;
                     const file = this.record.filePath ? this.plugin.app.vault.getAbstractFileByPath(this.record.filePath) : null;
                     if (file instanceof TFile)
-                        await this.plugin.app.fileManager.processFrontMatter(file, fm => {
-                            if (Array.isArray(fm.markers))
-                                fm.markers = fm.markers.filter((m: { id: string }) => m.id !== marker.id);
+                        await this.plugin.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+                            removeFrontmatterEntryById(fm, 'markers', marker.id);
                         });
                     modal.close();
                 });

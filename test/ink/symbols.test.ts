@@ -125,9 +125,10 @@ describe('symbol library: structure', () => {
         expect(source).not.toContain('\u2014');
     });
 
-    it('imports nothing, so it stays standalone', () => {
+    it('imports only the translation door, so it stays standalone', () => {
         const source = fs.readFileSync(path.resolve(process.cwd(), 'src/leaflet/ink/symbols.ts'), 'utf8');
-        expect(source).not.toMatch(/^\s*import\s/m);
+        const imports = [...source.matchAll(/^\s*import\s.*from\s+'([^']+)'/gm)].map(m => m[1]);
+        expect(imports).toEqual(['./i18n']);
         expect(source).not.toMatch(/\brequire\(/);
     });
 });

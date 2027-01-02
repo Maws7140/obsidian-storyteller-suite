@@ -100,7 +100,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
         const { contentEl, footerEl } = this.createStructuredModalLayout();
 
         contentEl.createEl('h2', {
-            text: this.isNew ? 'New Compendium Entry' : `Edit: ${this.entry.name}`
+            text: this.isNew ? t('compendiumEntryModalNewCompendiumEntry') : t('bookModalEdit0', this.entry.name)
         });
 
         // Name
@@ -114,15 +114,15 @@ export class CompendiumEntryModal extends ResponsiveModal {
         // Entry Type
         if (this.shows('entryType')) {
             new Setting(contentEl)
-                .setName('Entry type')
+                .setName(t('compendiumEntryModalEntryType'))
                 .addDropdown(dd => dd
                     .addOptions({
-                        'creature': 'Creature / Beast',
-                        'plant': 'Plant / Flora',
-                        'material': 'Material / Ore',
-                        'potion': 'Potion / Substance',
-                        'phenomenon': 'Phenomenon',
-                        'other': 'Other / Misc'
+                        'creature': t('compendiumTypeCreature'),
+                        'plant': t('compendiumTypePlant'),
+                        'material': t('compendiumTypeMaterial'),
+                        'potion': t('compendiumTypePotion'),
+                        'phenomenon': t('compendiumTypePhenomenon'),
+                        'other': t('compendiumTypeOther')
                     })
                     .setValue(this.entry.entryType || 'other')
                     .onChange(v => this.entry.entryType = v as CompendiumEntry['entryType'])
@@ -132,16 +132,16 @@ export class CompendiumEntryModal extends ResponsiveModal {
         // Profile Image
         if (this.shows('profileImage')) {
             const profileImageSetting = new Setting(contentEl)
-                .setName('Profile image')
+                .setName(t('profileImage'))
                 .setDesc('');
             const imagePathDesc = profileImageSetting.descEl.createEl('small', {
-                text: `Current: ${this.entry.profileImagePath || 'none'}`
+                text: t('currentValue', this.entry.profileImagePath || t('none'))
             });
             addImageSelectionButtons(profileImageSetting, this.app, this.plugin, {
                 currentPath: this.entry.profileImagePath,
                 onSelect: (path) => {
                     this.entry.profileImagePath = path;
-                    imagePathDesc.setText(`Current: ${path || 'none'}`);
+                    imagePathDesc.setText(t('currentValue', path || t('none')));
                 },
                 descriptionEl: imagePathDesc
             });
@@ -150,8 +150,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
         // Description
         if (this.shows('description')) {
             new Setting(contentEl)
-                .setName('Description')
-                .setDesc('Appearance and overview')
+                .setName(t('description'))
+                .setDesc(t('compendiumEntryModalAppearanceAndOverview'))
                 .setClass('storyteller-modal-setting-vertical')
                 .addTextArea(text => {
                     text.setValue(this.entry.description || '').onChange(v => this.entry.description = v);
@@ -164,8 +164,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
         const definedFieldCount = sanitizeCustomFieldDefinitions('compendiumEntry', this.plugin.getCustomFieldDefinitions('compendiumEntry')).length;
         const yourFields = definedFieldCount > 0
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Your fields',
-                description: 'Fields you defined for compendium entries in settings',
+                title: t('bookModalYourFields'),
+                description: t('compendiumEntryModalFieldsYouDefinedForCompendium'),
                 icon: 'list-checks',
                 open: true,
             })
@@ -176,8 +176,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
 
         const fieldNotes = (this.shows('behavior') || this.shows('properties') || this.shows('dimorphism') || this.shows('huntingNotes') || this.shows('rarity') || this.shows('dangerRating'))
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Field notes',
-                description: 'Behavior, properties, hunting notes, rarity, and danger',
+                title: t('compendiumEntryModalFieldNotes'),
+                description: t('compendiumEntryModalBehaviorPropertiesHuntingNotesRarity'),
                 icon: 'paw-print',
                 open: Boolean(this.entry.behavior || this.entry.properties || this.entry.dimorphism || this.entry.huntingNotes || this.entry.rarity || this.entry.dangerRating),
             })
@@ -186,8 +186,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
             // Behavior & Ecology
             if (this.shows('behavior')) {
                 new Setting(fieldNotes)
-                    .setName('Behavior & ecology')
-                    .setDesc('Habits, habitat, growth conditions')
+                    .setName(t('compendiumEntryModalBehaviorEcology'))
+                    .setDesc(t('compendiumEntryModalHabitsHabitatGrowthConditions'))
                     .setClass('storyteller-modal-setting-vertical')
                     .addTextArea(text => {
                         text.setValue(this.entry.behavior || '').onChange(v => this.entry.behavior = v);
@@ -199,8 +199,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
             // Properties
             if (this.shows('properties')) {
                 new Setting(fieldNotes)
-                    .setName('Properties')
-                    .setDesc('Physical, magical, or alchemical properties')
+                    .setName(t('compendiumEntryModalProperties'))
+                    .setDesc(t('compendiumEntryModalPhysicalMagicalOrAlchemicalProperties'))
                     .setClass('storyteller-modal-setting-vertical')
                     .addTextArea(text => {
                         text.setValue(this.entry.properties || '').onChange(v => this.entry.properties = v);
@@ -212,8 +212,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
             // Dimorphism
             if (this.shows('dimorphism')) {
                 new Setting(fieldNotes)
-                    .setName('Dimorphism')
-                    .setDesc('Male/female or subspecies differences')
+                    .setName(t('compendiumEntryModalDimorphism'))
+                    .setDesc(t('compendiumEntryModalMaleFemaleOrSubspeciesDifferences'))
                     .setClass('storyteller-modal-setting-vertical')
                     .addTextArea(text => {
                         text.setValue(this.entry.dimorphism || '').onChange(v => this.entry.dimorphism = v);
@@ -225,8 +225,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
             // Hunting Notes
             if (this.shows('huntingNotes')) {
                 new Setting(fieldNotes)
-                    .setName('Hunting notes')
-                    .setDesc('Tactics, vulnerabilities, harvest method')
+                    .setName(t('compendiumEntryModalHuntingNotes'))
+                    .setDesc(t('compendiumEntryModalTacticsVulnerabilitiesHarvestMethod'))
                     .setClass('storyteller-modal-setting-vertical')
                     .addTextArea(text => {
                         text.setValue(this.entry.huntingNotes || '').onChange(v => this.entry.huntingNotes = v);
@@ -238,15 +238,15 @@ export class CompendiumEntryModal extends ResponsiveModal {
             // Rarity
             if (this.shows('rarity')) {
                 new Setting(fieldNotes)
-                    .setName('Rarity')
+                    .setName(t('rarity'))
                     .addDropdown(dd => dd
                         .addOptions({
-                            '': '— none —',
-                            'common': 'Common',
-                            'uncommon': 'Uncommon',
-                            'rare': 'Rare',
-                            'legendary': 'Legendary',
-                            'mythical': 'Mythical'
+                            '': t('campaignNoneOption'),
+                            'common': t('enumRarityCommon'),
+                            'uncommon': t('enumRarityUncommon'),
+                            'rare': t('enumRarityRare'),
+                            'legendary': t('enumRarityLegendary'),
+                            'mythical': t('compendiumRarityMythical')
                         })
                         .setValue(this.entry.rarity || '')
                         .onChange(v => this.entry.rarity = (v || undefined) as CompendiumEntry['rarity'])
@@ -256,15 +256,15 @@ export class CompendiumEntryModal extends ResponsiveModal {
             // Danger Rating
             if (this.shows('dangerRating')) {
                 new Setting(fieldNotes)
-                    .setName('Danger rating')
+                    .setName(t('compendiumEntryModalDangerRating'))
                     .addDropdown(dd => dd
                         .addOptions({
-                            '': '— none —',
-                            'none': 'None',
-                            'low': 'Low',
-                            'medium': 'Medium',
-                            'high': 'High',
-                            'deadly': 'Deadly'
+                            '': t('campaignNoneOption'),
+                            'none': t('compendiumDangerNone'),
+                            'low': t('compendiumDangerLow'),
+                            'medium': t('compendiumDangerMedium'),
+                            'high': t('compendiumDangerHigh'),
+                            'deadly': t('compendiumDangerDeadly')
                         })
                         .setValue(this.entry.dangerRating || '')
                         .onChange(v => this.entry.dangerRating = (v || undefined) as CompendiumEntry['dangerRating'])
@@ -274,8 +274,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
 
         const history = this.shows('history')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'History',
-                description: 'World history and mythology',
+                title: t('history'),
+                description: t('compendiumEntryModalWorldHistoryAndMythology'),
                 icon: 'scroll-text',
                 open: Boolean(this.entry.history),
             })
@@ -284,8 +284,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
             // History & Lore
             if (this.shows('history')) {
                 new Setting(history)
-                    .setName('History & lore')
-                    .setDesc('World history and mythology')
+                    .setName(t('compendiumEntryModalHistoryLore'))
+                    .setDesc(t('compendiumEntryModalWorldHistoryAndMythology'))
                     .setClass('storyteller-modal-setting-vertical')
                     .addTextArea(text => {
                         text.setValue(this.entry.history || '').onChange(v => this.entry.history = v);
@@ -297,8 +297,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
 
         const connections = (this.shows('linkedLocations') || this.shows('linkedCharacters') || this.shows('linkedItems') || this.shows('linkedMagicSystems') || this.shows('linkedCultures') || this.shows('linkedEvents'))
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Connections',
-                description: 'Linked locations, characters, items, magic, cultures, and events',
+                title: t('connections'),
+                description: t('compendiumEntryModalLinkedLocationsCharactersItemsMagic'),
                 icon: 'link',
                 open: Boolean(this.entry.linkedLocations?.length || this.entry.linkedCharacters?.length || this.entry.linkedItems?.length || this.entry.linkedMagicSystems?.length || this.entry.linkedCultures?.length || this.entry.linkedEvents?.length),
             })
@@ -306,7 +306,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
         if (connections) {
             if (this.shows('linkedLocations')) {
                 // --- Locations ---
-                connections.createEl('h3', { text: 'Locations' });
+                connections.createEl('h3', { text: t('locations') });
                 if (!Array.isArray(this.entry.linkedLocations)) this.entry.linkedLocations = [];
                 const locChips = connections.createDiv('storyteller-linked-chips');
                 const renderLocChips = () => {
@@ -314,7 +314,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
                     for (const name of (this.entry.linkedLocations ?? [])) {
                         const chip = locChips.createSpan({ cls: 'storyteller-linked-chip' });
                         chip.createSpan({ text: name });
-                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                         setIcon(rm, 'x');
                         rm.addEventListener('click', () => {
                             this.entry.linkedLocations = this.entry.linkedLocations!.filter(n => n !== name);
@@ -324,8 +324,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
                 };
                 renderLocChips();
                 const allLocations = await this.plugin.listLocations();
-                new Setting(connections).setName('Add location').addDropdown(dd => {
-                    dd.addOption('', '— select location —');
+                new Setting(connections).setName(t('compendiumEntryModalAddLocation')).addDropdown(dd => {
+                    dd.addOption('', t('compendiumEntryModalSelectLocation'));
                     allLocations.forEach(l => { dd.addOption(l.name, l.name); });
                     dd.onChange(val => {
                         if (val && !(this.entry.linkedLocations ?? []).includes(val)) {
@@ -340,7 +340,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
 
             if (this.shows('linkedCharacters')) {
                 // --- Characters ---
-                connections.createEl('h3', { text: 'Characters' });
+                connections.createEl('h3', { text: t('characters') });
                 if (!Array.isArray(this.entry.linkedCharacters)) this.entry.linkedCharacters = [];
                 const charChips = connections.createDiv('storyteller-linked-chips');
                 const renderCharChips = () => {
@@ -348,7 +348,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
                     for (const name of (this.entry.linkedCharacters ?? [])) {
                         const chip = charChips.createSpan({ cls: 'storyteller-linked-chip' });
                         chip.createSpan({ text: name });
-                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                         setIcon(rm, 'x');
                         rm.addEventListener('click', () => {
                             this.entry.linkedCharacters = this.entry.linkedCharacters!.filter(n => n !== name);
@@ -358,8 +358,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
                 };
                 renderCharChips();
                 const allCharacters = await this.plugin.listCharacters();
-                new Setting(connections).setName('Add character').addDropdown(dd => {
-                    dd.addOption('', '— select character —');
+                new Setting(connections).setName(t('addCharacter')).addDropdown(dd => {
+                    dd.addOption('', t('compendiumEntryModalSelectCharacter'));
                     allCharacters.forEach(c => { dd.addOption(c.name, c.name); });
                     dd.onChange(val => {
                         if (val && !(this.entry.linkedCharacters ?? []).includes(val)) {
@@ -374,7 +374,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
 
             if (this.shows('linkedItems')) {
                 // --- Items ---
-                connections.createEl('h3', { text: 'Items' });
+                connections.createEl('h3', { text: t('items') });
                 if (!Array.isArray(this.entry.linkedItems)) this.entry.linkedItems = [];
                 const itemChips = connections.createDiv('storyteller-linked-chips');
                 const renderItemChips = () => {
@@ -382,7 +382,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
                     for (const name of (this.entry.linkedItems ?? [])) {
                         const chip = itemChips.createSpan({ cls: 'storyteller-linked-chip' });
                         chip.createSpan({ text: name });
-                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                         setIcon(rm, 'x');
                         rm.addEventListener('click', () => {
                             this.entry.linkedItems = this.entry.linkedItems!.filter(n => n !== name);
@@ -392,8 +392,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
                 };
                 renderItemChips();
                 const allItems = await this.plugin.listPlotItems();
-                new Setting(connections).setName('Add item').addDropdown(dd => {
-                    dd.addOption('', '— select item —');
+                new Setting(connections).setName(t('compendiumEntryModalAddItem')).addDropdown(dd => {
+                    dd.addOption('', t('compendiumEntryModalSelectItem'));
                     allItems.forEach(i => { dd.addOption(i.name, i.name); });
                     dd.onChange(val => {
                         if (val && !(this.entry.linkedItems ?? []).includes(val)) {
@@ -408,7 +408,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
 
             if (this.shows('linkedMagicSystems')) {
                 // --- Magic Systems ---
-                connections.createEl('h3', { text: 'Magic systems' });
+                connections.createEl('h3', { text: t('compendiumEntryModalMagicSystems') });
                 if (!Array.isArray(this.entry.linkedMagicSystems)) this.entry.linkedMagicSystems = [];
                 const magicChips = connections.createDiv('storyteller-linked-chips');
                 const renderMagicChips = () => {
@@ -416,7 +416,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
                     for (const name of (this.entry.linkedMagicSystems ?? [])) {
                         const chip = magicChips.createSpan({ cls: 'storyteller-linked-chip' });
                         chip.createSpan({ text: name });
-                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                         setIcon(rm, 'x');
                         rm.addEventListener('click', () => {
                             this.entry.linkedMagicSystems = this.entry.linkedMagicSystems!.filter(n => n !== name);
@@ -426,8 +426,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
                 };
                 renderMagicChips();
                 const allMagicSystems = await this.plugin.listMagicSystems();
-                new Setting(connections).setName('Add magic system').addDropdown(dd => {
-                    dd.addOption('', '— select magic system —');
+                new Setting(connections).setName(t('compendiumEntryModalAddMagicSystem')).addDropdown(dd => {
+                    dd.addOption('', t('compendiumEntryModalSelectMagicSystem'));
                     allMagicSystems.forEach(m => { dd.addOption(m.name, m.name); });
                     dd.onChange(val => {
                         if (val && !(this.entry.linkedMagicSystems ?? []).includes(val)) {
@@ -442,7 +442,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
 
             if (this.shows('linkedCultures')) {
                 // --- Cultures ---
-                connections.createEl('h3', { text: 'Cultures' });
+                connections.createEl('h3', { text: t('cultures') });
                 if (!Array.isArray(this.entry.linkedCultures)) this.entry.linkedCultures = [];
                 const cultChips = connections.createDiv('storyteller-linked-chips');
                 const renderCultChips = () => {
@@ -450,7 +450,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
                     for (const name of (this.entry.linkedCultures ?? [])) {
                         const chip = cultChips.createSpan({ cls: 'storyteller-linked-chip' });
                         chip.createSpan({ text: name });
-                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                         setIcon(rm, 'x');
                         rm.addEventListener('click', () => {
                             this.entry.linkedCultures = this.entry.linkedCultures!.filter(n => n !== name);
@@ -460,8 +460,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
                 };
                 renderCultChips();
                 const allCultures = await this.plugin.listCultures();
-                new Setting(connections).setName('Add culture').addDropdown(dd => {
-                    dd.addOption('', '— select culture —');
+                new Setting(connections).setName(t('characterModalAddCulture')).addDropdown(dd => {
+                    dd.addOption('', t('characterModalSelectCulture'));
                     allCultures.forEach(c => { dd.addOption(c.name, c.name); });
                     dd.onChange(val => {
                         if (val && !(this.entry.linkedCultures ?? []).includes(val)) {
@@ -476,7 +476,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
 
             if (this.shows('linkedEvents')) {
                 // --- Events ---
-                connections.createEl('h3', { text: 'Events' });
+                connections.createEl('h3', { text: t('events') });
                 if (!Array.isArray(this.entry.linkedEvents)) this.entry.linkedEvents = [];
                 const evtChips = connections.createDiv('storyteller-linked-chips');
                 const renderEvtChips = () => {
@@ -484,7 +484,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
                     for (const name of (this.entry.linkedEvents ?? [])) {
                         const chip = evtChips.createSpan({ cls: 'storyteller-linked-chip' });
                         chip.createSpan({ text: name });
-                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                        const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                         setIcon(rm, 'x');
                         rm.addEventListener('click', () => {
                             this.entry.linkedEvents = this.entry.linkedEvents!.filter(n => n !== name);
@@ -494,8 +494,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
                 };
                 renderEvtChips();
                 const allEvents = await this.plugin.listEvents();
-                new Setting(connections).setName('Add event').addDropdown(dd => {
-                    dd.addOption('', '— select event —');
+                new Setting(connections).setName(t('compendiumEntryModalAddEvent')).addDropdown(dd => {
+                    dd.addOption('', t('compendiumEntryModalSelectEvent'));
                     allEvents.forEach(e => { dd.addOption(e.name, e.name); });
                     dd.onChange(val => {
                         if (val && !(this.entry.linkedEvents ?? []).includes(val)) {
@@ -511,8 +511,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
 
         const groups = this.shows('groups')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Groups',
-                description: 'Factions and groups this entry belongs to',
+                title: t('groups'),
+                description: t('compendiumEntryModalFactionsAndGroupsThisEntry'),
                 icon: 'users',
                 open: Boolean(this.entry.groups?.length),
             })
@@ -527,8 +527,8 @@ export class CompendiumEntryModal extends ResponsiveModal {
 
         if (this.shows('customFields')) {
             const customFieldsSection = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Free-form name and value pairs',
+                title: t('customFields'),
+                description: t('compendiumEntryModalFreeFormNameAndValue'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys(this.entry.customFields || {}).length),
             });
@@ -547,7 +547,7 @@ export class CompendiumEntryModal extends ResponsiveModal {
         this.createFooterButton(footerEl, t('cancel'), () => this.close());
         this.createFooterButton(footerEl, this.isNew ? t('createCompendiumEntry') : t('saveChanges'), async () => {
             if (!this.entry.name.trim()) {
-                new Notice('Entry name is required.');
+                new Notice(t('compendiumEntryModalEntryNameIsRequired'));
                 return;
             }
             const customFields = this.customFieldsEditor.getFields();

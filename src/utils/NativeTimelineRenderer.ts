@@ -6,11 +6,12 @@ import { EventModal } from '../modals/EventModal';
 import { parseEventDate, toMillis } from './DateParsing';
 import { resolveEraEndInstant } from './EraManager';
 import type { DetectedConflict } from './ConflictDetector';
-import { ConflictDetector } from './ConflictDetector';
+import { ConflictDetector, conflictMessageDisplay } from './ConflictDetector';
 import { CalendarRegistry, onTimelineThemeChange } from '../calendar/CalendarRegistry';
 import type { TimelineTheme } from '../calendar/TimelineDocuments';
 import { GREGORIAN_CALENDAR } from '../calendar/builtins';
-import { parseToAbsoluteDay, formatAbsoluteDay, formatCalendarYear } from '../calendar/CalendarDateText';
+import { parseToAbsoluteDay, formatAbsoluteDay } from '../calendar/CalendarDateText';
+import { displayDay, displayMonthYear, displayYear } from '../calendar/CalendarDisplay';
 import { sidebarWidthFor } from './TimelineSidebarWidth';
 import { daysInYear, fromAbsolute, monthsInYear, normalYearLength, toAbsolute } from '../calendar/CalendarEngine';
 import type { CalendarSystem } from '../calendar/types';
@@ -58,6 +59,7 @@ import {
     NODE_GAP, NODE_HOVER_SCALE, NODE_MAX_TIERS, NODE_SIZE, nodeCornerRadius, nodeGlyphSize, placeIconNodes
 } from './TimelineIconLayout';
 import type { TimelineIconMode } from './TimelineIconLayout';
+import { getLocale, t } from '../i18n/strings';
 
 /** Every view the renderer can draw, for exporting one that is not on screen. */
 export type TimelineExportView = 'chronology' | 'timeline' | 'gantt' | 'calendar';
@@ -106,7 +108,7 @@ export interface TimelineRendererOptions {
 }
 
 /** Shown instead of a PNG export when the canvas holds a web image that blocks reading pixels. */
-export const TAINTED_EXPORT_NOTICE = 'This timeline uses a web image that blocks image export. Save the image to your vault from the event\'s icon picker, then try again.';
+export const taintedExportNotice = (): string => t('nativeTimelineRendererThisTimelineUsesAWeb');
 
 /** A marker disc on screen this frame, as a press target for selecting its event. */
 interface MarkerDisc {
@@ -790,14 +792,14 @@ export class NativeTimelineRenderer {
         const calendar = this.calendarRegistry.getActiveCalendar();
         const absoluteDay = time / DAY_MS + this.unixEpochAbsoluteDay();
         if (calendar.id !== GREGORIAN_CALENDAR.id) {
-            if (yearOnly) return formatCalendarYear(calendar, fromAbsolute(calendar, { absoluteDay }).year);
+            if (yearOnly) return displayYear(calendar, fromAbsolute(calendar, { absoluteDay }).year);
             return formatAbsoluteDay(absoluteDay, calendar, 'day');
         }
-        if (yearOnly) return formatCalendarYear(GREGORIAN_CALENDAR, new Date(time).getUTCFullYear());
+        if (yearOnly) return displayYear(GREGORIAN_CALENDAR, new Date(time).getUTCFullYear());
         // Intl drops the sign of a year at or before zero, so name the era
         // there or 3001 BCE reads as 3001 AD.
         const beforeCommonEra = new Date(time).getUTCFullYear() <= 0;
-        return new Date(time).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC', ...(beforeCommonEra ? { era: 'short' } : {}) });
+        return new Date(time).toLocaleDateString(getLocale() === 'en' ? undefined : getLocale(), { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC', ...(beforeCommonEra ? { era: 'short' } : {}) });
     }
 
     /**
@@ -808,7 +810,7 @@ export class NativeTimelineRenderer {
         const yearOnly = end.getTime() - start.getTime() > 20 * YEAR_MS;
         const from = this.formatDisplayDate(start.getTime(), yearOnly);
         const to = this.formatDisplayDate(end.getTime(), yearOnly);
-        return from === to ? from : `${from} to ${to}`;
+        return from === to ? from : t('dateRangeBetween', from, to);
     }
 
     /**
@@ -832,7 +834,7 @@ export class NativeTimelineRenderer {
         // A web image without CORS taints the canvas, and reading it back throws.
         // Say why instead, the way the export would have failed anyway.
         if (this.iconCache?.tainted) {
-            new Notice(TAINTED_EXPORT_NOTICE);
+            new Notice(taintedExportNotice());
             return;
         }
         const canvas = view === 'calendar'
@@ -841,21 +843,21 @@ export class NativeTimelineRenderer {
                 ? this.canvas
                 : this.withCanvasView(view, () => scope === 'full' ? this.renderFullRange() : this.renderCurrentWindow());
         if (!canvas) {
-            new Notice('There is nothing to export in that view yet.');
+            new Notice(t('nativeTimelineRendererThereIsNothingToExport'));
             return;
         }
         if (this.iconCache?.tainted) {
-            new Notice(TAINTED_EXPORT_NOTICE);
+            new Notice(taintedExportNotice());
             return;
         }
         const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
-        const link = this.container.ownerDocument.createElement('a');
+        const link = this.container.ownerDocument.win.createEl('a');
         const suffix = scope === 'full' ? '-full' : '';
         link.download = `timeline-${view}-${new Date().toISOString().slice(0, 10)}${suffix}.${format}`;
         try {
             link.href = canvas.toDataURL(mime, 0.94);
         } catch {
-            new Notice(TAINTED_EXPORT_NOTICE);
+            new Notice(taintedExportNotice());
             return;
         }
         link.click();
@@ -904,7 +906,7 @@ export class NativeTimelineRenderer {
         try {
             this.hovered = null;
             this.selected = null;
-            const surface = this.container.ownerDocument.createElement('canvas');
+            const surface = this.container.ownerDocument.win.createEl('canvas');
             surface.width = Math.round(width * EXPORT_SCALE);
             surface.height = Math.round(height * EXPORT_SCALE);
             const ctx = surface.getContext('2d');
@@ -948,7 +950,7 @@ export class NativeTimelineRenderer {
             const last = Math.max(...chips.map(chip => chip.lastDay));
             months = calendarImageMonths(calendar, first, last);
             if (monthOfDay(calendar, last).year !== months[months.length - 1].year || monthOfDay(calendar, last).month !== months[months.length - 1].month) {
-                new Notice(`Exported the first ${MAX_EXPORT_MONTHS} months. Narrow the filters to export a later stretch.`);
+                new Notice(t('nativeTimelineRendererExportedTheFirst0Months', MAX_EXPORT_MONTHS));
             }
         }
         return paintCalendarImage(this.container.ownerDocument, calendar, months, chips, {
@@ -996,7 +998,7 @@ export class NativeTimelineRenderer {
                     ? EXPORT_MIN_HEIGHT
                     : Math.max(EXPORT_MIN_HEIGHT, content + 16));
 
-            const surface = this.container.ownerDocument.createElement('canvas');
+            const surface = this.container.ownerDocument.win.createEl('canvas');
             surface.width = Math.round(width * EXPORT_SCALE);
             surface.height = Math.round(height * EXPORT_SCALE);
             const ctx = surface.getContext('2d');
@@ -1036,7 +1038,7 @@ export class NativeTimelineRenderer {
         this.root = this.container.createDiv('sts-native-timeline');
         this.root.setAttribute('tabindex', '0');
         this.root.setAttribute('role', 'application');
-        this.root.setAttribute('aria-label', 'Story timeline');
+        this.root.setAttribute('aria-label', t('nativeTimelineRendererStoryTimeline'));
         this.canvas = this.root.createEl('canvas', { cls: 'sts-native-timeline-canvas' });
         this.ctx = this.canvas.getContext('2d');
         this.calendarPanel = new TimelineCalendarPanel(this.root, this.calendarHost);
@@ -1194,7 +1196,7 @@ export class NativeTimelineRenderer {
         const forks = this.plugin.getTimelineForks();
         const byId = new Map(forks.map(fork => [fork.id, fork]));
         const main = events.filter(event => isEventOnMain(this.eventKeys(event), forks));
-        const lanes: Lane[] = [{ id: '__main__', label: 'Main timeline', color: this.color('accent'), items: [], top: 0, height: 0, branchDepth: 0 }];
+        const lanes: Lane[] = [{ id: '__main__', label: t('timelineViewMainTimeline'), color: this.color('accent'), items: [], top: 0, height: 0, branchDepth: 0 }];
         main.forEach((event, index) => lanes[0].items.push(this.makeItem(event, index, lanes[0], 0)));
         const depthOf = (fork: TimelineFork, seen = new Set<string>()): number => {
             if (!fork.parentTimelineId || seen.has(fork.id)) return 1;
@@ -1360,7 +1362,7 @@ export class NativeTimelineRenderer {
         if (this.options.narrativeOrder && event.narrativeSequence !== undefined) {
             parts.push(`[${event.narrativeSequence}]`);
         }
-        parts.push(event.name || '(Untitled event)');
+        parts.push(event.name || t('timelineUntitledEvent'));
         return parts.join(' ');
     }
 
@@ -1454,7 +1456,7 @@ export class NativeTimelineRenderer {
                 });
                 if (group && capped) {
                     const hidden = run.length - shown;
-                    group.controlLabel = group.expanded ? 'Show fewer' : `+${hidden} more on ${this.dayLabel(group.start)}`;
+                    group.controlLabel = group.expanded ? t('nativeTimelineRendererShowFewer') : t('timelineMoreOnDay', hidden, this.dayLabel(group.start));
                     const controlWidth = this.controlChipWidth(ctx, group.controlLabel);
                     spans.push({ start: group.start, end: group.start, reservation: (controlWidth + CHIP_GAP) * pxToTime });
                     owners.push({ group });
@@ -1507,12 +1509,12 @@ export class NativeTimelineRenderer {
             // id and another by name land in the same lane.
             const resolved = event.characters?.length
                 ? event.characters.map(value => this.resolveCharacterName(value))
-                : ['No character'];
+                : [t('nativeTimelineRendererNoCharacter')];
             const chars = Array.from(new Set(resolved));
             return chars.map(name => ({ id: `character:${name}`, label: name, color: this.colorFor(name) }));
         }
         if (mode === 'location') {
-            const name = event.location ? this.resolveLocationName(event.location) : 'No location';
+            const name = event.location ? this.resolveLocationName(event.location) : t('graphAppearanceNoLocation');
             return [{ id: `location:${name}`, label: name, color: this.colorFor(name) }];
         }
         // Items, cultures and magic systems are all many-per-event and all
@@ -1521,20 +1523,20 @@ export class NativeTimelineRenderer {
         if (mode === 'item' || mode === 'culture' || mode === 'magicSystem') {
             const source = mode === 'item' ? this.items : mode === 'culture' ? this.cultures : this.magicSystems;
             const links = (mode === 'item' ? event.items : mode === 'culture' ? event.cultures : event.magicSystems) || [];
-            const empty = mode === 'item' ? 'No item' : mode === 'culture' ? 'No culture' : 'No magic system';
+            const empty = mode === 'item' ? 'No item' : mode === 'culture' ? t('graphAppearanceNoCulture') : t('nativeTimelineRendererNoMagicSystem');
             const resolved = links.length ? links.map(value => this.resolveEntityName(source, value)) : [empty];
             return Array.from(new Set(resolved)).map(name => ({ id: `${mode}:${name}`, label: name, color: this.colorFor(name) }));
         }
         if (mode === 'group') {
             const id = event.groups?.[0] || '__ungrouped__';
             const group = this.plugin.getGroups().find(candidate => candidate.id === id || candidate.name === id);
-            return [{ id: `group:${id}`, label: group?.name || (id === '__ungrouped__' ? 'Ungrouped' : id), color: group?.color || this.colorFor(id), explicitColor: !!group?.color }];
+            return [{ id: `group:${id}`, label: group?.name || (id === '__ungrouped__' ? t('nativeTimelineRendererUngrouped') : id), color: group?.color || this.colorFor(id), explicitColor: !!group?.color }];
         }
         if (mode === 'track') {
             const track = this.matchTrack(event);
-            return [{ id: `track:${track?.id || '__unassigned__'}`, label: track?.name || 'Unassigned', color: track?.color || this.colorFor(track?.id || 'unassigned'), explicitColor: !!track?.color }];
+            return [{ id: `track:${track?.id || '__unassigned__'}`, label: track?.name || t('unassigned'), color: track?.color || this.colorFor(track?.id || 'unassigned'), explicitColor: !!track?.color }];
         }
-        return [{ id: '__timeline__', label: 'Timeline', color: this.color('accent') }];
+        return [{ id: '__timeline__', label: t('timeline'), color: this.color('accent') }];
     }
 
     private matchTrack(event: Event): TimelineTrack | undefined {
@@ -2012,7 +2014,7 @@ export class NativeTimelineRenderer {
                         startDay: holiday.startDay,
                         endDay,
                         label: holiday.name,
-                        group: 'Holidays',
+                        group: t('timelineHolidays'),
                         color: holiday.color || this.color('holiday'),
                         row: cycles.length,
                         kind: 'holiday',
@@ -2323,8 +2325,7 @@ export class NativeTimelineRenderer {
     private dayLabel(time: number): string {
         const calendar = this.calendarRegistry.getActiveCalendar();
         const day = fromAbsolute(calendar, { absoluteDay: Math.floor(time / DAY_MS) + this.unixEpochAbsoluteDay() });
-        const month = monthsInYear(calendar, day.year)[day.month]?.name ?? `Month ${day.month + 1}`;
-        return `${month} ${day.day}, ${this.calendarYearLabel(calendar, day.year)}`;
+        return displayDay(calendar, day);
     }
 
     /**
@@ -2569,8 +2570,7 @@ export class NativeTimelineRenderer {
         for (let count = 0; count < 10000; count++) {
             const day = toAbsolute(calendar, { year, month, day: 1 }).absoluteDay;
             const yearMonths = monthsInYear(calendar, year);
-            const monthName = yearMonths[month]?.name || `Month ${month + 1}`;
-            periods.push({ day, label: useYears ? this.calendarYearLabel(calendar, year) : `${monthName} ${this.calendarYearLabel(calendar, year)}` });
+            periods.push({ day, label: useYears ? this.calendarYearLabel(calendar, year) : displayMonthYear(calendar, year, month) });
             if (useYears) year++;
             else if (++month >= yearMonths.length) { month = 0; year++; }
             if (day > absoluteEnd) break;
@@ -2671,10 +2671,10 @@ export class NativeTimelineRenderer {
     private drawTimelineEventCard(ctx: CanvasRenderingContext2D, item: NativeItem, calendar: ReturnType<CalendarRegistry['getActiveCalendar']>): void {
         const rect = item.rect!;
         const accent = item === this.selected ? this.color('accent') : item.laneColor;
-        const title = item.event.name || '(Untitled event)';
+        const title = item.event.name || t('timelineUntitledEvent');
         const narrativeDirection = narrativeDirectionOf(item.event);
         const dateLabel = this.verticalEventDate(item.start, calendar);
-        const meta = this.lanes.length > 1 ? item.laneLabel : (item.event.status || (item.event.isMilestone ? 'Milestone' : 'Event'));
+        const meta = this.lanes.length > 1 ? item.laneLabel : (item.event.status || (item.event.isMilestone ? t('milestone') : t('event')));
         ctx.save();
         // Opaque backing in the plot colour, so a leader or connector beneath
         // the card cannot show through it. The card fill below is translucent
@@ -2753,8 +2753,7 @@ export class NativeTimelineRenderer {
     private computeEventDate(time: number, calendar: ReturnType<CalendarRegistry['getActiveCalendar']>): string {
         const absoluteDay = time / DAY_MS + this.unixEpochAbsoluteDay();
         const date = fromAbsolute(calendar, { absoluteDay });
-        const month = monthsInYear(calendar, date.year)[date.month]?.name || `Month ${date.month + 1}`;
-        const label = `${month} ${date.day}, ${this.calendarYearLabel(calendar, date.year)}`;
+        const label = displayDay(calendar, date);
         const clock = this.clockLabel(date, calendar);
         return clock ? `${label} ${clock}` : label;
     }
@@ -2767,7 +2766,7 @@ export class NativeTimelineRenderer {
     }
 
     private calendarYearLabel(calendar: ReturnType<CalendarRegistry['getActiveCalendar']>, year: number): string {
-        return formatCalendarYear(calendar, year);
+        return displayYear(calendar, year);
     }
 
     /**
@@ -3897,7 +3896,7 @@ export class NativeTimelineRenderer {
             if (!Number.isFinite(time)) return trimmed;
             const day = this.formatDisplayDate(time);
             return clock ? `${day} ${clock}` : day;
-        }).join(' to ');
+        }).reduce((from, to) => t('dateRangeBetween', from, to));
     }
 
     /** Conflicts recorded against this event, worst first. */
@@ -3944,19 +3943,19 @@ export class NativeTimelineRenderer {
                 if (url) glyph.createEl('img', { attr: { src: url, alt: '' } });
             }
         }
-        head.createDiv({ cls: 'sts-native-timeline-tooltip-title', text: event.name || '(Untitled event)' });
+        head.createDiv({ cls: 'sts-native-timeline-tooltip-title', text: event.name || t('nativeTimelineRendererUntitledEvent') });
 
         const when = event.dateTime?.trim();
-        if (when) tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: `Occurred: ${this.formatEventDateText(when)}` });
+        if (when) tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: t('nativeTimelineRendererOccurred0', this.formatEventDateText(when)) });
         const narrated = event.narrativeMarkers?.narrativeDate?.trim();
         if (narrated) {
             const sequence = event.narrativeSequence !== undefined ? ` (#${event.narrativeSequence})` : '';
-            tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: `Narrated: ${narrated}${sequence}` });
+            tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: t('nativeTimelineRendererNarrated01', narrated, sequence) });
         }
         const narrativeDirection = narrativeDirectionOf(event);
         if (narrativeDirection) {
-            const label = narrativeDirection === 'flashback' ? 'Flashback' : 'Flash-forward';
-            tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: `Narrative direction: ${label}` });
+            const label = narrativeDirection === 'flashback' ? t('campaignSceneKindFlashback') : t('timelineFlashForward');
+            tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: t('nativeTimelineRendererNarrativeDirection0', label) });
         }
         if (event.narrativeMarkers?.narrativeContext) {
             tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: event.narrativeMarkers.narrativeContext });
@@ -3969,7 +3968,7 @@ export class NativeTimelineRenderer {
         if (people.length) {
             const shown = people.slice(0, 3).join(', ');
             const more = people.length > 3 ? ` and ${people.length - 3} more` : '';
-            tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: `With: ${shown}${more}` });
+            tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: t('nativeTimelineRendererWith01', shown, more) });
         }
 
         // Grouped by location, the lane is the same place as the line above, so
@@ -3985,7 +3984,7 @@ export class NativeTimelineRenderer {
             tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: `${event.certainty}${who}` });
         }
         if (event.disputedBy?.length) {
-            tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: `disputed by ${event.disputedBy.join(', ')}` });
+            tooltip.createDiv({ cls: 'sts-native-timeline-tooltip-meta', text: t('nativeTimelineRendererDisputedBy0', event.disputedBy.join(', ')) });
         }
 
         if (event.description) {
@@ -3999,13 +3998,13 @@ export class NativeTimelineRenderer {
             conflicts.slice(0, 3).forEach(conflict => {
                 list.createDiv({
                     cls: `sts-native-timeline-tooltip-conflict is-${conflict.severity}`,
-                    text: conflict.message
+                    text: conflictMessageDisplay(conflict)
                 });
             });
             if (conflicts.length > 3) {
                 list.createDiv({
                     cls: 'sts-native-timeline-tooltip-conflict',
-                    text: `and ${conflicts.length - 3} more`
+                    text: t('nativeTimelineRendererAnd0More', conflicts.length - 3)
                 });
             }
         }
@@ -4362,7 +4361,7 @@ export class NativeTimelineRenderer {
         const fresh = await this.freshEvent(item.event);
         if (!fresh) {
             revert();
-            new Notice(`Could not move “${item.event.name}”: the event no longer exists. The event was not changed.`);
+            new Notice(t('nativeTimelineRendererCouldNotMove0The', item.event.name));
             return;
         }
         const oldDate = narrativeMode ? fresh.narrativeMarkers?.narrativeDate : fresh.dateTime;
@@ -4372,7 +4371,7 @@ export class NativeTimelineRenderer {
         const storedStart = (timelineDateForMode(fresh, narrativeMode) ?? '').split(/\s+(?:to|through|until)\s+/i)[0];
         if (!storedStart || this.parseDate(storedStart) !== from.start) {
             revert();
-            new Notice(`Could not move “${fresh.name}”: its date “${oldDate || 'none'}” does not read as the date on screen. The event was not changed.`);
+            new Notice(t('timelineMoveBlocked', fresh.name, oldDate || t('timelineNoneDate')));
             return;
         }
         const duration = from.end - from.start;
@@ -4384,7 +4383,7 @@ export class NativeTimelineRenderer {
         const readsBack = this.parseDate(startText) === item.start && (duration <= 0 || this.parseDate(endText) === item.end);
         if (!readsBack) {
             revert();
-            new Notice(`Could not move “${fresh.name}”: ${nextDate} would not read back as the same date. The event was not changed.`);
+            new Notice(t('nativeTimelineRendererCouldNotMove01', fresh.name, nextDate));
             return;
         }
         // Only the date changes; every other field comes from the current note.
@@ -4396,11 +4395,11 @@ export class NativeTimelineRenderer {
         try {
             await this.plugin.saveEvent(next);
             this.events = this.events.map(event => event === item.event ? next : event);
-            new Notice(`Moved “${next.name}” from ${oldDate || 'no date'} to ${nextDate}`);
+            new Notice(t('timelineEventMoved', next.name, oldDate || t('timelineNoDate'), nextDate));
         }
         catch (error) {
             revert();
-            new Notice(`Could not move event: ${error instanceof Error ? error.message : String(error)}`);
+            new Notice(t('timelineMoveFailed', error instanceof Error ? error.message : String(error)));
         }
         this.rebuild(false);
     }
@@ -4448,7 +4447,7 @@ export class NativeTimelineRenderer {
         // Open the store's copy, not the chip's snapshot, so the editor does not start from a
         // note that has since changed.
         const fresh = await this.freshEvent(item.event);
-        if (!fresh) { new Notice(`Could not open “${item.event.name}”: the event no longer exists.`); return; }
+        if (!fresh) { new Notice(t('nativeTimelineRendererCouldNotOpen0The', item.event.name)); return; }
         new EventModal(this.app, this.plugin, fresh, async updated => { await this.plugin.saveEvent(updated); await this.refresh(); }).open();
     }
 
@@ -4862,7 +4861,7 @@ export class NativeTimelineRenderer {
     private curve(ctx: CanvasRenderingContext2D, source: DOMRect, target: DOMRect): void { ctx.save(); ctx.setLineDash([5, 4]); this.connector(ctx, source, target); ctx.restore(); }
     private resizeCanvas(): void { if (!this.canvas || !this.root || !this.ctx) return; const ratio = Math.max(1, window.devicePixelRatio || 1); const width = Math.max(1, this.root.clientWidth); const height = Math.max(1, this.root.clientHeight); this.canvas.width = Math.round(width * ratio); this.canvas.height = Math.round(height * ratio); this.canvas.style.width = `${width}px`; this.canvas.style.height = `${height}px`; this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0); }
     private toCsv(): string { const escape = (value: string | number | undefined) => `"${String(value ?? '').replace(/"/g, '""')}"`; return ['Name,Date,Status,Location,Characters,Description', ...this.getVisibleEvents().map(event => [event.name, event.dateTime, event.status, event.location, (event.characters || []).join('; '), event.description].map(escape).join(','))].join('\n'); }
-    private async writeExport(extension: string, content: string): Promise<void> { const path = `StorytellerSuite/Exports/timeline-${new Date().toISOString().slice(0, 10)}.${extension}`; const existing = this.app.vault.getAbstractFileByPath(path); if (existing instanceof TFile) await this.app.vault.modify(existing, content); else { const folder = 'StorytellerSuite/Exports'; if (!this.app.vault.getAbstractFileByPath(folder)) await this.app.vault.createFolder(folder); await this.app.vault.create(path, content); } new Notice(`Timeline exported to ${path}`); }
+    private async writeExport(extension: string, content: string): Promise<void> { const path = `StorytellerSuite/Exports/timeline-${new Date().toISOString().slice(0, 10)}.${extension}`; const existing = this.app.vault.getAbstractFileByPath(path); if (existing instanceof TFile) await this.app.vault.modify(existing, content); else { const folder = 'StorytellerSuite/Exports'; if (!this.app.vault.getAbstractFileByPath(folder)) await this.app.vault.createFolder(folder); await this.app.vault.create(path, content); } new Notice(t('nativeTimelineRendererTimelineExportedTo0', path)); }
 }
 
 const IMAGE_TYPES: Record<string, string> = {
@@ -4912,21 +4911,22 @@ async function readImageBytes(app: App, source: string): Promise<Blob | null> {
     }
     const link = source.replace(/^!?\[\[/, '').replace(/\]\]$/, '').split('|')[0].trim();
     const file = app.vault.getAbstractFileByPath(link) || app.metadataCache.getFirstLinkpathDest(link, '');
-    if (!(file instanceof TFile)) throw new Error('No such file in the vault');
+    if (!(file instanceof TFile)) throw new Error(t('nativeTimelineRendererNoSuchFileInThe'));
     const type = IMAGE_TYPES[file.extension.toLowerCase()];
-    if (!type) throw new Error(`"${file.extension}" is not an image type the timeline can draw`);
+    if (!type) throw new Error(t('nativeTimelineRendererUnsupportedImage', file.extension));
     return new Blob([await app.vault.readBinary(file)], { type });
 }
 
 async function decodeImage(blob: Blob): Promise<TimelineImage | null> {
     const url = URL.createObjectURL(blob);
     try {
-        const image = activeDocument.createElement('img');
+        const owner = activeWindow;
+        const image = owner.createEl('img');
         image.decoding = 'async';
         image.src = url;
         await image.decode();
         // Copied onto a canvas so the blob URL can be released straight away.
-        const canvas = activeDocument.createElement('canvas');
+        const canvas = owner.createEl('canvas');
         canvas.width = image.naturalWidth || 1;
         canvas.height = image.naturalHeight || 1;
         canvas.getContext('2d')?.drawImage(image, 0, 0);

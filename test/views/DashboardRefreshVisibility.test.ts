@@ -11,7 +11,7 @@ vi.mock('obsidian', () => ({ setIcon: () => {} }));
 
 class Element {
     readonly children: Element[] = [];
-    readonly ownerDocument = { createElement: () => new Element() };
+    readonly ownerDocument = { win: { createDiv: () => new Element() } };
     parentElement: Element | null = null;
     className = '';
 
@@ -23,7 +23,7 @@ class Element {
         }
     }
     createDiv(cls?: string | { cls?: string }) {
-        const child = this.ownerDocument.createElement();
+        const child = this.ownerDocument.win.createDiv();
         child.className = (typeof cls === 'string' ? cls : cls?.cls) ?? '';
         this.append(child);
         return child;
@@ -78,11 +78,14 @@ function delayedRender() {
 describe.each([charactersController, locationsController, writingController])('$id refresh', controller => {
     it('retains mounted content until the replacement is ready', async () => {
         const { panel, previous, host, context, finish } = delayedRender();
+        const before = vi.fn(() => expect(panel.children).toContain(previous));
+        context.beforeContentReplace = before;
         const render = controller.render(host, context);
-        const visibleDuringRead = panel.children.includes(previous);
+        expect(panel.children).toContain(previous);
+        expect(before).not.toHaveBeenCalled();
         finish();
         await render;
-        expect(visibleDuringRead).toBe(true);
+        expect(before).toHaveBeenCalledOnce();
         expect(panel.children).not.toContain(previous);
         expect(panel.children.length).toBeGreaterThan(0);
     });
@@ -97,12 +100,15 @@ describe.each([charactersController, locationsController, writingController])('$
 
     it('discards a replacement superseded by navigation', async () => {
         const { panel, previous, host, context, finish, state } = delayedRender();
+        const before = vi.fn();
+        context.beforeContentReplace = before;
         const render = controller.render(host, context);
         state.current = false;
         previous.remove();
         const nextTab = panel.createDiv('next-tab-content');
         finish();
         await render;
+        expect(before).not.toHaveBeenCalled();
         expect(panel.children).toEqual([nextTab]);
         expect(nextTab.children).toEqual([]);
     });

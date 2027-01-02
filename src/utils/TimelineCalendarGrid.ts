@@ -7,6 +7,8 @@
  * Days are absolute days on the shared axis (see CalendarEngine). A span is an
  * inclusive day range, and a fractional instant belongs to the day it falls in.
  */
+import { t } from '../i18n/strings';
+import { displayMonth, displayMonthYear, displayWeekdays } from '../calendar/CalendarDisplay';
 import { fromAbsolute, monthLength, monthsInYear, toAbsolute } from '../calendar/CalendarEngine';
 import { GREGORIAN_CALENDAR } from '../calendar/builtins';
 import type { CalendarSystem } from '../calendar/types';
@@ -41,6 +43,8 @@ export interface CalendarGridDay {
 export interface CalendarMonthGrid {
   ref: CalendarMonthRef;
   monthName: string;
+  /** Month and year together, in the order the interface language writes them. */
+  title: string;
   /** Column headers, one per weekday. */
   weekdays: string[];
   columns: number;
@@ -90,7 +94,7 @@ export interface CalendarWeekLayout {
 export function weekdayNames(cal: CalendarSystem): string[] {
   const names = cal.week?.days.filter(name => name.trim().length > 0) ?? [];
   if (names.length) return names;
-  return Array.from({ length: FALLBACK_WEEK_DAYS }, (_, index) => `Day ${index + 1}`);
+  return Array.from({ length: FALLBACK_WEEK_DAYS }, (_, index) => t('calendarWeekdayNumber', index + 1));
 }
 
 export function weekLength(cal: CalendarSystem): number {
@@ -209,8 +213,9 @@ export function buildMonthGrid(cal: CalendarSystem, ref: CalendarMonthRef): Cale
   }
   return {
     ref: { year: ref.year, month: ref.month },
-    monthName: monthsInYear(cal, ref.year)[ref.month]?.name ?? `Month ${ref.month + 1}`,
-    weekdays: weekdayNames(cal),
+    monthName: displayMonth(cal, ref.year, ref.month),
+    title: displayMonthYear(cal, ref.year, ref.month),
+    weekdays: displayWeekdays(cal, weekdayNames(cal)),
     columns,
     rows: Math.ceil((leading + length) / columns),
     firstDay,

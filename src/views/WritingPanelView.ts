@@ -7,14 +7,15 @@
 import { ItemView, WorkspaceLeaf, setIcon } from 'obsidian';
 import StorytellerSuitePlugin from '../main';
 import { WritingViewRenderers, WritingPanelMode } from './WritingViewRenderers';
+import { t } from '../i18n/strings';
 
 export const VIEW_TYPE_WRITING_PANEL = 'storyteller-writing-panel-view';
 
 const MODES: Array<{ id: WritingPanelMode; icon: string; label: string }> = [
-    { id: 'board',   icon: 'columns-3',    label: 'Board'   },
-    { id: 'arc',     icon: 'activity',     label: 'Arc'     },
-    { id: 'heatmap', icon: 'grid',         label: 'Heatmap' },
-    { id: 'holes',   icon: 'shield-alert', label: 'Holes'   },
+    { id: 'board',   icon: 'columns-3',    get label() { return t('writingPanelViewBoard'); }   },
+    { id: 'arc',     icon: 'activity',     get label() { return t('writingPanelViewArc'); }     },
+    { id: 'heatmap', icon: 'grid',         get label() { return t('writingPanelViewHeatmap'); } },
+    { id: 'holes',   icon: 'shield-alert', get label() { return t('writingPanelViewHoles'); }   },
 ];
 
 function isWritingPanelState(state: unknown): state is { mode?: unknown } {
@@ -36,7 +37,7 @@ export class WritingPanelView extends ItemView {
     }
 
     getViewType(): string { return VIEW_TYPE_WRITING_PANEL; }
-    getDisplayText(): string { return `Writing — ${this._mode.charAt(0).toUpperCase() + this._mode.slice(1)}`; }
+    getDisplayText(): string { return t('writingPanelTitle', MODES.find(m => m.id === this._mode)?.label ?? this._mode); }
     getIcon(): string { return 'columns-3'; }
 
     async onOpen(): Promise<void> {
@@ -56,7 +57,7 @@ export class WritingPanelView extends ItemView {
                 const searchRow = this._bodyEl.createDiv('storyteller-panel-search-row');
                 const input = searchRow.createEl('input', {
                     type: 'text',
-                    placeholder: 'Filter scenes…',
+                    placeholder: t('writingPanelViewFilterScenes'),
                     cls: 'storyteller-panel-search-input',
                 });
                 input.value = this._filter;
@@ -94,7 +95,7 @@ export class WritingPanelView extends ItemView {
         // Refresh button
         const refreshBtn = this._switcherEl.createEl('button', {
             cls: 'storyteller-switcher-btn storyteller-switcher-refresh',
-            title: 'Refresh',
+            title: t('refresh'),
         });
         setIcon(refreshBtn.createSpan(), 'refresh-cw');
         refreshBtn.onclick = () => renderActive();

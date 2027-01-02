@@ -174,7 +174,8 @@ export function resolveIconPropertyKeys(
     iconProperty: string | undefined,
     colorProperty: string | undefined
 ): IconPropertyKeys {
-    const icon = isSafeFrontmatterKey(iconProperty?.trim()) ? iconProperty!.trim() : 'icon';
+    const iconKey = iconProperty?.trim();
+    const icon = isSafeFrontmatterKey(iconKey) ? iconKey : 'icon';
     const explicitColor = colorProperty?.trim() ?? '';
     const color = isSafeFrontmatterKey(explicitColor) ? explicitColor : iconColorKey(icon);
     return { icon, color };

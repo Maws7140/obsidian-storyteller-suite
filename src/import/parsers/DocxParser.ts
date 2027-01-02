@@ -10,13 +10,7 @@ import {
     ParsedDocument,
     ParsedChapter
 } from '../ImportTypes';
-
-interface MammothModule {
-    convertToHtml(input: { arrayBuffer: ArrayBuffer }): Promise<{
-        value: string;
-        messages: Array<{ message?: string; type?: string }>;
-    }>;
-}
+import { t } from '../../i18n/strings';
 
 /**
  * Count words in text
@@ -89,8 +83,7 @@ export class DocxParser implements DocumentParser {
     async parseAsync(arrayBuffer: ArrayBuffer, fileName: string): Promise<ParsedDocument> {
         try {
             // Dynamically import mammoth to avoid bundling issues
-            // @ts-ignore - mammoth may not have types
-            const mammoth = (await import('mammoth')) as unknown as MammothModule;
+            const mammoth = await import('mammoth');
             
             const result = await mammoth.convertToHtml({ arrayBuffer });
             const html = result.value;
@@ -106,7 +99,7 @@ export class DocxParser implements DocumentParser {
         } catch (error) {
             
             
-            // Return a activeDocument with error warning
+            // Return a document with error warning
             return {
                 metadata: {
                     title: fileName,
@@ -116,7 +109,7 @@ export class DocxParser implements DocumentParser {
                     detectionMethod: 'DOCX parse failed'
                 },
                 chapters: [],
-                warnings: [`Failed to parse DOCX file: ${error}. Make sure mammoth is installed.`],
+                warnings: [t('docxParserFailedToParseDocxFile', String(error))],
                 format: this.format
             };
         }
@@ -133,7 +126,7 @@ export class DocxParser implements DocumentParser {
                     totalWords: 0,
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'Empty activeDocument'
+                    detectionMethod: t('docxParserEmptyDocument')
                 },
                 chapters: [{
                     title: fileName.replace(/\.docx$/i, ''),
@@ -141,7 +134,7 @@ export class DocxParser implements DocumentParser {
                     content: '',
                     wordCount: 0
                 }],
-                warnings: ['Document appears to be empty or could not be parsed.'],
+                warnings: [t('docxParserDocumentAppearsToBeEmpty')],
                 format: this.format
             };
         }
@@ -154,7 +147,7 @@ export class DocxParser implements DocumentParser {
         const headings = doc.querySelectorAll('h1, h2, h3, h4, h5, h6');
         
         if (headings.length === 0) {
-            // No headings, treat entire activeDocument as one chapter
+            // No headings, treat entire document as one chapter
             const textContent = doc.body.textContent || '';
             return {
                 metadata: {
@@ -162,7 +155,7 @@ export class DocxParser implements DocumentParser {
                     totalWords: countWords(textContent),
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'No headings found'
+                    detectionMethod: t('docxParserNoHeadingsFound')
                 },
                 chapters: [{
                     title: fileName.replace(/\.docx$/i, ''),
@@ -170,7 +163,7 @@ export class DocxParser implements DocumentParser {
                     content: textContent,
                     wordCount: countWords(textContent)
                 }],
-                warnings: ['No heading structure found. Document imported as single chapter.'],
+                warnings: [t('docxParserNoHeadingStructureFoundDocument')],
                 format: this.format
             };
         }
@@ -184,7 +177,7 @@ export class DocxParser implements DocumentParser {
         const warnings: string[] = [];
 
         if (chapters.length === 0) {
-            warnings.push('No chapters could be extracted from activeDocument structure.');
+            warnings.push(t('docxParserNoChaptersCouldBeExtracted'));
             const textContent = doc.body.textContent || '';
             return {
                 metadata: {
@@ -192,7 +185,7 @@ export class DocxParser implements DocumentParser {
                     totalWords: countWords(textContent),
                     chapterCount: 1,
                     confidence: 50,
-                    detectionMethod: 'No chapters extracted'
+                    detectionMethod: t('docxParserNoChaptersExtracted')
                 },
                 chapters: [{
                     title: fileName.replace(/\.docx$/i, ''),
@@ -210,7 +203,7 @@ export class DocxParser implements DocumentParser {
         if (numbers.length > 1) {
             const sequential = numbers.every((n, i) => i === 0 || n === numbers[i - 1] + 1);
             if (!sequential) {
-                warnings.push('Chapter numbering is not sequential. Please review chapter numbers.');
+                warnings.push(t('docxParserChapterNumberingIsNotSequential'));
             }
         }
 

@@ -29,6 +29,7 @@ import {
     findExcludedReferences,
     listTemplateEntities
 } from '../templates/TemplateEntitySelection';
+import { t, tPlural } from '../i18n/strings';
 
 /** An existing vault entity offered as a link target */
 interface LinkTargetOption {
@@ -186,9 +187,9 @@ export class TemplateApplicationModal extends ResponsiveModal {
 
         container.empty();
         const items = listTemplateEntities(this.template);
-        container.createEl('h3', { text: 'Entities to create' });
+        container.createEl('h3', { text: t('templateApplicationModalEntitiesToCreate') });
         container.createEl('p', {
-            text: 'Untick any entity you do not want created. Unticked entities are skipped.',
+            text: t('templateApplicationModalUntickAnyEntityYouDo'),
             cls: 'template-application-instruction'
         });
 
@@ -212,10 +213,10 @@ export class TemplateApplicationModal extends ResponsiveModal {
                 .setName(`${getTemplateEntityLabel(entityType)} (${typeItems.length})`)
                 .setHeading()
                 .addButton(button => button
-                    .setButtonText('Select all')
+                    .setButtonText(t('importConfigModalSelectAll'))
                     .onClick(() => setAll(true)))
                 .addButton(button => button
-                    .setButtonText('Select none')
+                    .setButtonText(t('importConfigModalSelectNone'))
                     .onClick(() => setAll(false)));
 
             typeItems.forEach(item => {
@@ -240,7 +241,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
         if (references.length > 0) {
             const warning = container.createDiv('template-entity-inclusion-warning');
             warning.createEl('p', {
-                text: 'Some entities you are keeping refer to entities you excluded:',
+                text: t('templateApplicationModalSomeEntitiesYouAreKeeping'),
                 cls: 'mod-warning'
             });
             const list = warning.createEl('ul');
@@ -259,13 +260,13 @@ export class TemplateApplicationModal extends ResponsiveModal {
         if (!links || links.length === 0) return;
 
         const section = container.createDiv('template-application-links');
-        section.createEl('h3', { text: 'Linked existing entities' });
+        section.createEl('h3', { text: t('templateApplicationModalLinkedExistingEntities') });
         section.createEl('p', {
-            text: 'Attach existing entities from your vault to the notes this template creates.',
+            text: t('templateApplicationModalAttachExistingEntitiesFromYour'),
             cls: 'template-application-instruction'
         });
 
-        const loading = section.createEl('p', { text: 'Loading vault entities…', cls: 'template-application-message' });
+        const loading = section.createEl('p', { text: t('templateApplicationModalLoadingVaultEntities'), cls: 'template-application-message' });
 
         void (async () => {
             // Cache candidates per target type so each type is loaded only once
@@ -288,14 +289,14 @@ export class TemplateApplicationModal extends ResponsiveModal {
         const targetLabel = getTemplateEntityLabel(link.targetType);
         const setting = new Setting(container)
             .setName(link.label || targetLabel)
-            .setDesc(`Choose existing ${targetLabel.toLowerCase()}${link.multiple ? '(s)' : ''}`);
+            .setDesc(t(link.multiple ? 'templateChooseExistingMultiple' : 'templateChooseExisting', targetLabel.toLowerCase()));
 
         if (link.required) {
             setting.nameEl.createSpan({ text: ' *', cls: 'template-required-indicator' });
         }
 
         if (options.length === 0) {
-            setting.descEl.setText(`No ${targetLabel.toLowerCase()} entities exist in this story yet.`);
+            setting.descEl.setText(t('templateApplicationModalNo0EntitiesExistIn', targetLabel.toLowerCase()));
             return;
         }
 
@@ -303,7 +304,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
             this.renderMultiLinkSelector(setting, container, link, options);
         } else {
             setting.addDropdown(dropdown => {
-                dropdown.addOption('', '-- none --');
+                dropdown.addOption('', t('templateApplicationModalNone'));
                 options.forEach(option => { dropdown.addOption(option.value, option.label); });
                 const current = this.linkSelections[link.id];
                 dropdown.setValue(typeof current === 'string' ? current : '');
@@ -349,7 +350,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
         };
 
         setting.addDropdown(dropdown => {
-            dropdown.addOption('', '-- add --');
+            dropdown.addOption('', t('templateApplicationModalAdd'));
             options.forEach(option => { dropdown.addOption(option.value, option.label); });
             dropdown.onChange(value => {
                 if (!value) return;
@@ -402,7 +403,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
 
     private renderHeader(container: HTMLElement): void {
         const header = container.createDiv('template-application-header');
-        header.createEl('h2', { text: `Apply Template: ${this.template.name}` });
+        header.createEl('h2', { text: t('templateApplicationModalApplyTemplate0', this.template.name) });
         header.createEl('p', {
             text: this.template.description,
             cls: 'template-application-subtitle'
@@ -416,22 +417,22 @@ export class TemplateApplicationModal extends ResponsiveModal {
         const variableCount = this.template.variables?.length || 0;
 
         const stats = infoBox.createDiv('template-application-stats');
-        stats.createEl('span', {
-            text: `${entityCount} entity type${entityCount !== 1 ? 's' : ''}`,
+        stats.createSpan({
+            text: tPlural('entityTypeCountOne', 'entityTypeCountOther', entityCount),
             cls: 'template-stat'
         });
-        stats.createEl('span', {
-            text: `${variableCount} variable${variableCount !== 1 ? 's' : ''}`,
+        stats.createSpan({
+            text: tPlural('variableCountOne', 'variableCountOther', variableCount),
             cls: 'template-stat'
         });
-        stats.createEl('span', {
+        stats.createSpan({
             text: this.template.genre,
             cls: 'template-stat'
         });
 
         if (variableCount > 0) {
             infoBox.createEl('p', {
-                text: 'Please fill in the following variables to customize this template:',
+                text: t('templateApplicationModalPleaseFillInTheFollowing'),
                 cls: 'template-application-instruction'
             });
         }
@@ -451,7 +452,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
         // Create setting for the variable
         const setting = new Setting(variableContainer)
             .setName(variable.label || variable.name)
-            .setDesc(variable.description || `Enter value for {{${variable.name}}}`);
+            .setDesc(variable.description || t('templateApplicationModalEnterValueFor0', variable.name));
 
         // Add required indicator if no default value
         if (variable.defaultValue === undefined || variable.defaultValue === '') {
@@ -463,7 +464,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
         switch (variable.type) {
             case 'text':
                 setting.addText(text => text
-                    .setPlaceholder(variable.defaultValue?.toString() || `Enter ${variable.label || variable.name}`)
+                    .setPlaceholder(variable.defaultValue?.toString() || t('campaignEnterScene', variable.label || variable.name))
                     .setValue(this.variableValues[variable.name]?.toString() || '')
                     .onChange(value => {
                         this.variableValues[variable.name] = value;
@@ -505,7 +506,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
                     setting.addDropdown(dropdown => {
                         // Add empty option if no default
                         if (!variable.defaultValue) {
-                            dropdown.addOption('', '-- select --');
+                            dropdown.addOption('', t('templateApplicationModalSelect'));
                         }
 
                         // Add all options
@@ -523,7 +524,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
                 } else {
                     // Fallback to text if no options defined
                     setting.addText(text => text
-                        .setPlaceholder('No options defined')
+                        .setPlaceholder(t('templateApplicationModalNoOptionsDefined'))
                         .setValue(this.variableValues[variable.name]?.toString() || '')
                     .onChange(value => {
                         this.variableValues[variable.name] = value;
@@ -552,7 +553,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
             const exampleText = variableContainer.createDiv('template-variable-example');
             const firstUsage = variable.usedIn[0];
             exampleText.createEl('small', {
-                text: `Used in: ${this.getEntityTypeLabel(firstUsage.entityType)} → ${firstUsage.field}`,
+                text: t('templateApplicationModalUsedIn01', this.getEntityTypeLabel(firstUsage.entityType), firstUsage.field),
                 cls: 'template-variable-usage-hint'
             });
         }
@@ -561,7 +562,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
     private renderNoVariablesMessage(container: HTMLElement): void {
         const messageBox = container.createDiv('template-application-no-variables');
         messageBox.createEl('p', {
-            text: 'This template has no customizable variables. It will be applied with default values.',
+            text: t('templateApplicationModalThisTemplateHasNoCustomizable'),
             cls: 'template-application-message'
         });
     }
@@ -674,9 +675,9 @@ export class TemplateApplicationModal extends ResponsiveModal {
             return;
         }
 
-        this.entityNamingContainer.createEl('h3', { text: 'Choose file names' });
+        this.entityNamingContainer.createEl('h3', { text: t('templateApplicationModalChooseFileNames') });
         this.entityNamingContainer.createEl('p', {
-            text: 'Enter the file name for each entity note that will be created. This will be the name of the markdown file (without .md extension).',
+            text: t('templateApplicationModalEnterTheFileNameFor'),
             cls: 'template-application-instruction'
         });
 
@@ -696,8 +697,8 @@ export class TemplateApplicationModal extends ResponsiveModal {
 
             // File name input (this becomes the entity name and filename)
             new Setting(entityContainer)
-                .setName(`${entityTypeLabel} File Name`)
-                .setDesc(`File name for the ${entityTypeLabel.toLowerCase()} note (e.g., "${previewName}.md")`)
+                .setName(t('templateApplicationModal0FileName', entityTypeLabel))
+                .setDesc(t('templateApplicationModalFileNameForThe0', entityTypeLabel.toLowerCase(), previewName))
                 .addText(text => text
                     .setPlaceholder(previewName)
                     .setValue(entityInfo.fileName)
@@ -724,7 +725,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
     private getTemplateEntities(entities: TemplateEntities, entityType: TemplateEntityType): NameableTemplateEntity[] {
         const pluralKey = this.getEntityTypePlural(entityType) as keyof TemplateEntities;
         const entityArray = entities[pluralKey];
-        return Array.isArray(entityArray) ? entityArray as NameableTemplateEntity[] : [];
+        return Array.isArray(entityArray) ? entityArray : [];
     }
 
     private extractNameFromYaml(yamlContent: string): string | undefined {
@@ -739,11 +740,11 @@ export class TemplateApplicationModal extends ResponsiveModal {
     private renderFooter(container: HTMLElement): void {
         const footer = container.createDiv('template-application-footer');
 
-        const cancelBtn = footer.createEl('button', { text: 'Cancel' });
+        const cancelBtn = footer.createEl('button', { text: t('cancel') });
         cancelBtn.addEventListener('click', () => this.close());
 
         const applyBtn = footer.createEl('button', {
-            text: 'Apply template',
+            text: t('templateApplicationModalApplyTemplate'),
             cls: 'mod-cta'
         });
         applyBtn.addEventListener('click', () => this.handleApply());
@@ -763,35 +764,35 @@ export class TemplateApplicationModal extends ResponsiveModal {
                 // Check if required (no default value) and empty
                 if ((variable.defaultValue === undefined || variable.defaultValue === '') &&
                     (value === undefined || value === '' || value === null)) {
-                    validationErrors.push(`${variable.label || variable.name} is required`);
+                    validationErrors.push(t('templateIssueRequired', variable.label || variable.name));
                 }
 
                 // Validate date format
                 if (variable.type === 'date' && value && value !== '') {
                     const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
                     if (!dateRegex.test(String(value))) {
-                        validationErrors.push(`${variable.label || variable.name} must be in YYYY-MM-DD format`);
+                        validationErrors.push(t('templateIssueDate', variable.label || variable.name));
                     }
                 }
 
                 // Validate number type
                 if (variable.type === 'number' && value !== undefined && value !== '') {
                     if (isNaN(parseFloat(String(value)))) {
-                        validationErrors.push(`${variable.label || variable.name} must be a valid number`);
+                        validationErrors.push(t('templateIssueNumber', variable.label || variable.name));
                     }
                 }
 
                 // Validate select has valid option
                 if (variable.type === 'select' && variable.options && variable.options.length > 0) {
                     if (value && !variable.options.includes(String(value))) {
-                        validationErrors.push(`${variable.label || variable.name} must be one of the available options`);
+                        validationErrors.push(t('templateIssueOption', variable.label || variable.name));
                     }
                 }
             });
 
             // Show errors if any
             if (validationErrors.length > 0) {
-                new Notice(`Please fix the following errors:\n${validationErrors.join('\n')}`);
+                new Notice(t('templateApplicationModalPleaseFixTheFollowingErrors', validationErrors.join('\n')));
                 return;
             }
         }
@@ -801,17 +802,17 @@ export class TemplateApplicationModal extends ResponsiveModal {
         const includedFileNames = this.entityFileNames.filter(entityInfo => !this.excludedTemplateIds.has(entityInfo.templateId));
         includedFileNames.forEach(entityInfo => {
             if (!entityInfo.fileName || entityInfo.fileName.trim() === '') {
-                nameErrors.push(`${this.getEntityTypeLabel(entityInfo.entityType)} file name is required`);
+                nameErrors.push(t('templateIssueFileNameRequired', this.getEntityTypeLabel(entityInfo.entityType)));
             }
             // Validate filename doesn't contain invalid characters
             const invalidChars = /[\\/:"*?<>|#^[\]]+/g;
             if (invalidChars.test(entityInfo.fileName)) {
-                nameErrors.push(`${this.getEntityTypeLabel(entityInfo.entityType)} file name contains invalid characters`);
+                nameErrors.push(t('templateIssueFileNameInvalid', this.getEntityTypeLabel(entityInfo.entityType)));
             }
         });
 
         if (nameErrors.length > 0) {
-            new Notice(`Please fix the following errors:\n${nameErrors.join('\n')}`);
+            new Notice(t('templateApplicationModalPleaseFixTheFollowingErrors', nameErrors.join('\n')));
             return;
         }
 
@@ -822,12 +823,12 @@ export class TemplateApplicationModal extends ResponsiveModal {
             const selection = this.linkSelections[link.id];
             const hasValue = Array.isArray(selection) ? selection.length > 0 : Boolean(selection);
             if (!hasValue) {
-                linkErrors.push(`${link.label || getTemplateEntityLabel(link.targetType)} is required`);
+                linkErrors.push(t('templateIssueRequired', link.label || getTemplateEntityLabel(link.targetType)));
             }
         });
 
         if (linkErrors.length > 0) {
-            new Notice(`Please fix the following errors:\n${linkErrors.join('\n')}`);
+            new Notice(t('templateApplicationModalPleaseFixTheFollowingErrors', linkErrors.join('\n')));
             return;
         }
 
@@ -836,7 +837,7 @@ export class TemplateApplicationModal extends ResponsiveModal {
             ? buildIncludeSelection(listTemplateEntities(this.template), this.excludedTemplateIds)
             : undefined;
         this.onApply(this.variableValues, includedFileNames, this.linkSelections, includeEntities);
-        new Notice(`Applying template "${this.template.name}"...`);
+        new Notice(t('templateApplicationModalApplyingTemplate0', this.template.name));
         this.close();
     }
 

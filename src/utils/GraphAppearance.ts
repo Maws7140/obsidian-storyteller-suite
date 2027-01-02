@@ -8,6 +8,7 @@
 import type { GraphEntityType, RelationshipDirection, RelationshipType } from '../types';
 import { GROUP_MEMBERSHIP_LABEL, getRelationshipColor } from './GraphUtils';
 import { paletteColorFor } from './TimelineStyle';
+import { t } from '../i18n/strings';
 
 export type GraphColorMode = 'type' | 'group' | 'location' | 'culture' | 'status' | 'connections';
 export type GraphLayoutName = 'cose' | 'circle' | 'grid' | 'concentric';
@@ -47,25 +48,25 @@ export const DEFAULT_GRAPH_DISPLAY: GraphDisplayOptions = {
 };
 
 export const GRAPH_COLOR_MODES: ReadonlyArray<{ value: GraphColorMode; label: string }> = [
-    { value: 'type', label: 'Entity type' },
-    { value: 'group', label: 'Group' },
-    { value: 'location', label: 'Location' },
-    { value: 'culture', label: 'Culture' },
-    { value: 'status', label: 'Status' },
-    { value: 'connections', label: 'Connections' },
+    { value: 'type', get label() { return t('graphAppearanceEntityType'); } },
+    { value: 'group', get label() { return t('graphAppearanceGroup'); } },
+    { value: 'location', get label() { return t('graphAppearanceLocation'); } },
+    { value: 'culture', get label() { return t('graphAppearanceCulture'); } },
+    { value: 'status', get label() { return t('graphAppearanceStatus'); } },
+    { value: 'connections', get label() { return t('graphAppearanceConnections'); } },
 ];
 
 export const GRAPH_LAYOUTS: ReadonlyArray<{ value: GraphLayoutName; label: string }> = [
-    { value: 'cose', label: 'Force directed' },
-    { value: 'circle', label: 'Circle' },
-    { value: 'grid', label: 'Grid' },
-    { value: 'concentric', label: 'Concentric' },
+    { value: 'cose', get label() { return t('graphAppearanceForceDirected'); } },
+    { value: 'circle', get label() { return t('graphAppearanceCircle'); } },
+    { value: 'grid', get label() { return t('graphAppearanceGrid'); } },
+    { value: 'concentric', get label() { return t('graphAppearanceConcentric'); } },
 ];
 
 export const GRAPH_SPACINGS: ReadonlyArray<{ value: GraphSpacing; label: string }> = [
-    { value: 'compact', label: 'Compact' },
-    { value: 'balanced', label: 'Balanced' },
-    { value: 'spacious', label: 'Spacious' },
+    { value: 'compact', get label() { return t('graphAppearanceCompact'); } },
+    { value: 'balanced', get label() { return t('graphAppearanceBalanced'); } },
+    { value: 'spacious', get label() { return t('graphAppearanceSpacious'); } },
 ];
 
 /** Force-layout settings per spacing, and the spread factor the other layouts use. */
@@ -83,7 +84,11 @@ const SPACINGS = new Set(GRAPH_SPACINGS.map(spacing => spacing.value));
 export function sanitizeGraphDisplay(raw: unknown): GraphDisplayOptions {
     const value = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<keyof GraphDisplayOptions, unknown>>;
     const d = DEFAULT_GRAPH_DISPLAY;
-    const flag = (key: keyof GraphDisplayOptions): boolean => typeof value[key] === 'boolean' ? value[key] as boolean : d[key] as boolean;
+    type FlagKey = Exclude<keyof GraphDisplayOptions, 'colorMode' | 'layout' | 'spacing'>;
+    const flag = (key: FlagKey): boolean => {
+        const stored = value[key];
+        return typeof stored === 'boolean' ? stored : d[key];
+    };
     return {
         colorMode: COLOR_MODES.has(value.colorMode as GraphColorMode) ? value.colorMode as GraphColorMode : d.colorMode,
         layout: LAYOUTS.has(value.layout as GraphLayoutName) ? value.layout as GraphLayoutName : d.layout,
@@ -102,25 +107,25 @@ export function sanitizeGraphDisplay(raw: unknown): GraphDisplayOptions {
 /** The layers the "Show" menu badge counts: what is drawn, not how it is arranged. */
 export function activeGraphLayers(options: GraphDisplayOptions): string[] {
     return [
-        options.showImages && 'Images',
-        options.showEdgeLabels && 'Relationship labels',
-        options.showEnded && 'Ended relationships',
-        options.showImplied && 'Implied relationships',
-        options.showMembership && 'Group membership',
-        options.showIsolated && 'Unconnected entities',
+        options.showImages && t('graphMenuImages'),
+        options.showEdgeLabels && t('graphAppearanceRelationshipLabels'),
+        options.showEnded && t('graphAppearanceEndedRelationships'),
+        options.showImplied && t('graphAppearanceImpliedRelationships'),
+        options.showMembership && t('graphAppearanceGroupMembership'),
+        options.showIsolated && t('graphAppearanceUnconnectedEntities'),
     ].filter((name): name is string => !!name);
 }
 
 /** Entity type colours (Paul Tol's muted scheme, readable with colour blindness) and shapes. */
 export const GRAPH_TYPE_STYLES: Record<GraphEntityType, { label: string; color: string; shape: string }> = {
-    character: { label: 'Characters', color: '#CC6677', shape: 'ellipse' },
-    location: { label: 'Locations', color: '#44AA99', shape: 'round-rectangle' },
-    event: { label: 'Events', color: '#DDCC77', shape: 'diamond' },
-    item: { label: 'Items', color: '#88CCEE', shape: 'hexagon' },
-    culture: { label: 'Cultures', color: '#AA4499', shape: 'tag' },
-    economy: { label: 'Economies', color: '#117733', shape: 'pentagon' },
-    magicsystem: { label: 'Magic systems', color: '#332288', shape: 'star' },
-    group: { label: 'Groups', color: '#D55E00', shape: 'round-triangle' },
+    character: { get label() { return t('graphAppearanceCharacters'); }, color: '#CC6677', shape: 'ellipse' },
+    location: { get label() { return t('graphAppearanceLocations'); }, color: '#44AA99', shape: 'round-rectangle' },
+    event: { get label() { return t('graphAppearanceEvents'); }, color: '#DDCC77', shape: 'diamond' },
+    item: { get label() { return t('graphAppearanceItems'); }, color: '#88CCEE', shape: 'hexagon' },
+    culture: { get label() { return t('graphAppearanceCultures'); }, color: '#AA4499', shape: 'tag' },
+    economy: { get label() { return t('graphAppearanceEconomies'); }, color: '#117733', shape: 'pentagon' },
+    magicsystem: { get label() { return t('graphAppearanceMagicSystems'); }, color: '#332288', shape: 'star' },
+    group: { get label() { return t('graphAppearanceGroups'); }, color: '#D55E00', shape: 'round-triangle' },
 };
 
 /** The colour of "nothing to colour by": no group, no location, no status. */
@@ -129,11 +134,11 @@ export const GRAPH_DECEASED_COLOR = '#6b6b6b';
 
 /** Connection tiers, the same cut-offs the node sizing uses. */
 export const CONNECTION_TIERS: ReadonlyArray<{ key: string; label: string; min: number; max: number }> = [
-    { key: 'hub', label: 'Hub (10+ connections)', min: 11, max: Infinity },
-    { key: 'major', label: 'Major (6–10)', min: 6, max: 10 },
-    { key: 'moderate', label: 'Moderate (3–5)', min: 3, max: 5 },
-    { key: 'minor', label: 'Minor (1–2)', min: 1, max: 2 },
-    { key: 'isolated', label: 'Unconnected', min: 0, max: 0 },
+    { key: 'hub', get label() { return t('graphAppearanceHub10Connections'); }, min: 11, max: Infinity },
+    { key: 'major', get label() { return t('graphAppearanceMajor610'); }, min: 6, max: 10 },
+    { key: 'moderate', get label() { return t('graphAppearanceModerate35'); }, min: 3, max: 5 },
+    { key: 'minor', get label() { return t('graphAppearanceMinor12'); }, min: 1, max: 2 },
+    { key: 'isolated', get label() { return t('graphAppearanceUnconnected'); }, min: 0, max: 0 },
 ];
 
 export function connectionTier(degree: number): { key: string; label: string; index: number } {
@@ -209,7 +214,7 @@ export function graphColorKey(node: GraphColorNode, mode: GraphColorMode, contex
     switch (mode) {
         case 'group': {
             const raw = node.type === 'group' ? (data as { id?: string }).id || node.id : firstOf(data.groups);
-            if (!raw) return { key: 'group:none', label: 'No group', color: GRAPH_UNSET_COLOR, order: UNSET_ORDER };
+            if (!raw) return { key: 'group:none', label: t('graphAppearanceNoGroup'), color: GRAPH_UNSET_COLOR, order: UNSET_ORDER };
             const group = context.group(raw);
             const id = group?.id || raw;
             return { key: `group:${id}`, label: group?.name || raw, color: group?.color || paletteColorFor(raw, palette) };
@@ -218,7 +223,7 @@ export function graphColorKey(node: GraphColorNode, mode: GraphColorMode, contex
             const raw = node.type === 'location'
                 ? node.label
                 : firstOf(data.currentLocationId, data.location, data.currentLocation, data.locations, data.linkedLocations);
-            if (!raw) return { key: 'location:none', label: 'No location', color: GRAPH_UNSET_COLOR, order: UNSET_ORDER };
+            if (!raw) return { key: 'location:none', label: t('graphAppearanceNoLocation'), color: GRAPH_UNSET_COLOR, order: UNSET_ORDER };
             const name = node.type === 'location' ? raw : context.locationName(raw);
             return { key: `location:${name}`, label: name, color: paletteColorFor(name, palette) };
         }
@@ -226,13 +231,13 @@ export function graphColorKey(node: GraphColorNode, mode: GraphColorMode, contex
             const raw = node.type === 'culture'
                 ? node.label
                 : firstOf(data.cultures, data.linkedCultures, data.linkedCulture);
-            if (!raw) return { key: 'culture:none', label: 'No culture', color: GRAPH_UNSET_COLOR, order: UNSET_ORDER };
+            if (!raw) return { key: 'culture:none', label: t('graphAppearanceNoCulture'), color: GRAPH_UNSET_COLOR, order: UNSET_ORDER };
             const name = node.type === 'culture' ? raw : context.cultureName(raw);
             return { key: `culture:${name}`, label: name, color: paletteColorFor(name, palette) };
         }
         case 'status': {
             const status = data.status?.trim();
-            if (!status) return { key: 'status:none', label: 'No status', color: GRAPH_UNSET_COLOR, order: UNSET_ORDER };
+            if (!status) return { key: 'status:none', label: t('graphAppearanceNoStatus'), color: GRAPH_UNSET_COLOR, order: UNSET_ORDER };
             const label = status.charAt(0).toUpperCase() + status.slice(1);
             return { key: `status:${status.toLowerCase()}`, label, color: paletteColorFor(status.toLowerCase(), palette) };
         }
@@ -335,15 +340,15 @@ export function buildGraphLegend(
 
     const lines: GraphLegendEntry[] = [];
     const neutral = GRAPH_UNSET_COLOR;
-    if (lineCounts.arrow) lines.push({ key: 'line:arrow', label: 'One way (arrow from the owner)', color: neutral, count: lineCounts.arrow, line: 'arrow' });
-    if (lineCounts.mutual) lines.push({ key: 'line:mutual', label: 'Mutual (plain line)', color: neutral, count: lineCounts.mutual, line: 'solid' });
-    if (lineCounts.ended) lines.push({ key: 'line:ended', label: 'Ended', color: neutral, count: lineCounts.ended, line: 'dashed' });
-    if (lineCounts.implied) lines.push({ key: 'line:implied', label: 'Implied inverse', color: neutral, count: lineCounts.implied, line: 'dotted' });
-    if (lineCounts.membership) lines.push({ key: 'line:membership', label: 'Member of a group', color: neutral, count: lineCounts.membership, line: 'thin' });
+    if (lineCounts.arrow) lines.push({ key: 'line:arrow', label: t('graphAppearanceOneWayArrowFromThe'), color: neutral, count: lineCounts.arrow, line: 'arrow' });
+    if (lineCounts.mutual) lines.push({ key: 'line:mutual', label: t('graphAppearanceMutualPlainLine'), color: neutral, count: lineCounts.mutual, line: 'solid' });
+    if (lineCounts.ended) lines.push({ key: 'line:ended', label: t('relationshipEnded'), color: neutral, count: lineCounts.ended, line: 'dashed' });
+    if (lineCounts.implied) lines.push({ key: 'line:implied', label: t('graphAppearanceImpliedInverse'), color: neutral, count: lineCounts.implied, line: 'dotted' });
+    if (lineCounts.membership) lines.push({ key: 'line:membership', label: t('graphAppearanceMemberOfAGroup'), color: neutral, count: lineCounts.membership, line: 'thin' });
 
-    const title = GRAPH_COLOR_MODES.find(entry => entry.value === mode)?.label || 'Entity type';
+    const title = GRAPH_COLOR_MODES.find(entry => entry.value === mode)?.label || t('settingsEntityType');
     return {
-        colorTitle: `Colour: ${title.toLowerCase()}`,
+        colorTitle: t('graphColourBy', title.toLowerCase()),
         colors: sortEntries(Array.from(colors.values())),
         shapes: mode === 'type' ? [] : sortEntries(Array.from(shapes.values())),
         relationships: Array.from(relationships.values()).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label)),

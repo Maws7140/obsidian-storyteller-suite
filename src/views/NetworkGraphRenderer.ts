@@ -35,6 +35,8 @@ import {
 } from '../utils/GraphAppearance';
 import type { GraphColorContext, GraphDisplayOptions, GraphEntityFields, GraphLayoutName, GraphLegendEntry } from '../utils/GraphAppearance';
 import type { CytoscapeElement } from '../utils/GraphUtils';
+import { t } from '../i18n/strings';
+import { graphEdgeLabel } from '../i18n/storedLabels';
 
 /** Display options whose change means the elements themselves must be rebuilt. */
 const DATA_OPTIONS: Array<keyof GraphDisplayOptions> = ['showImages', 'showEnded', 'showImplied', 'showMembership', 'showIsolated'];
@@ -43,6 +45,17 @@ const DATA_OPTIONS: Array<keyof GraphDisplayOptions> = ['showImages', 'showEnded
 const GRAPH_MIN_ZOOM = 0.2;
 /** Space kept around the nodes when the graph is fitted to the view. */
 const GRAPH_FIT_PADDING = 80;
+
+// Legend silhouettes in a 100 × 100 view box. SVG polygons work on the
+// oldest supported host without CSS clipping or external image assets.
+const LEGEND_POLYGONS = new Map([
+    ['hexagon', '25,0 75,0 100,50 75,100 25,100 0,50'],
+    ['tag', '0,0 70,0 100,50 70,100 0,100'],
+    ['pentagon', '50,0 100,38 82,100 18,100 0,38'],
+    ['star', '50,0 61,35 98,35 68,57 79,91 50,70 21,91 32,57 2,35 39,35'],
+    ['round-triangle', '50,4 96,92 4,92'],
+]);
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export class NetworkGraphRenderer {
     private containerEl: HTMLElement;
@@ -381,7 +394,7 @@ export class NetworkGraphRenderer {
     async initializeCytoscape(): Promise<void> {
         // Show loading state
         const loadingEl = this.containerEl.createDiv('storyteller-network-loading');
-        loadingEl.textContent = 'Loading graph...';
+        loadingEl.textContent = t('networkGraphRendererLoadingGraph');
 
         // Create canvas container
         this.canvasEl = this.containerEl.createDiv('storyteller-network-canvas');
@@ -506,7 +519,7 @@ export class NetworkGraphRenderer {
     private normalizeColor(value: string, fallback: string): { hex: string; alpha: number } {
         const parse = (input: string) => {
             if (!input) return null;
-            if (!this.colorProbe) this.colorProbe = activeDocument.createElement('canvas').getContext('2d');
+            if (!this.colorProbe) this.colorProbe = this.containerEl.win.createEl('canvas').getContext('2d');
             const probe = this.colorProbe;
             if (!probe) return splitColorAlpha(input);
             const sentinel = '#010203';
@@ -752,7 +765,7 @@ export class NetworkGraphRenderer {
                     'target-arrow-shape': 'triangle',
                     'curve-style': 'bezier',
                     'arrow-scale': 1.2,
-                    'label': d.showEdgeLabels ? 'data(label)' : '',
+                    'label': d.showEdgeLabels ? (edge: EdgeSingular) => graphEdgeLabel((edge.data('label') as string | undefined) ?? '') : '',
                     'font-size': '11px',
                     'text-rotation': 'autorotate',
                     'text-margin-y': -10,
@@ -824,7 +837,7 @@ export class NetworkGraphRenderer {
                 style: {
                     'width': edgeWidth + 1,
                     'z-index': 999,
-                    'label': 'data(label)',
+                    'label': (edge: EdgeSingular) => graphEdgeLabel((edge.data('label') as string | undefined) ?? ''),
                     'text-background-opacity': Math.min(1, surfaceOpacity + 0.1)
                 }
             },
@@ -1005,7 +1018,7 @@ export class NetworkGraphRenderer {
         this.setParsedHtml(this.infoPanelEl, `
             <div style="text-align: center; padding: 12px 8px; color: var(--text-muted);">
                 <div style="font-size: 18px; opacity: 0.5;">🎯</div>
-                <div style="font-size: 9px; margin-top: 4px;">Hover node</div>
+                <div style="font-size: 9px; margin-top: 4px;">${t('graphHoverNode')}</div>
             </div>
         `);
 
@@ -1025,20 +1038,20 @@ export class NetworkGraphRenderer {
         const degree = node.degree(false); // false = count each edge once (undirected)
         
         // Determine importance level
-        let importanceLevel = 'Minor';
+        let importanceLevel = t('graphImportanceMinor');
         let importanceColor = 'var(--text-muted)';
         let importanceIcon = '○';
         
         if (degree > 10) {
-            importanceLevel = 'Hub';
+            importanceLevel = t('graphImportanceHub');
             importanceColor = '#FFD700';
             importanceIcon = '★★★';
         } else if (degree > 5) {
-            importanceLevel = 'Major';
+            importanceLevel = t('graphImportanceMajor');
             importanceColor = 'var(--text-success)';
             importanceIcon = '★★';
         } else if (degree > 2) {
-            importanceLevel = 'Moderate';
+            importanceLevel = t('graphImportanceModerate');
             importanceColor = 'var(--text-accent)';
             importanceIcon = '★';
         }
@@ -1066,7 +1079,7 @@ export class NetworkGraphRenderer {
                     <div style="font-size: 9px; font-weight: 600; color: var(--text-normal); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${label}</div>
                     <div style="font-size: 8px; color: ${importanceColor}; margin-bottom: 4px;">${importanceIcon}</div>
                     <div style="font-size: 11px; font-weight: 700; color: ${importanceColor};">${degree}</div>
-                    <button style="position: absolute; top: 4px; right: 4px; background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 12px; padding: 2px; line-height: 1;" title="Expand">⤢</button>
+                    <button style="position: absolute; top: 4px; right: 4px; background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 12px; padding: 2px; line-height: 1;" title="${t('graphExpand')}">⤢</button>
                 </div>
             `;
             
@@ -1095,7 +1108,7 @@ export class NetworkGraphRenderer {
         // Header with gradient background
         content = `
             <div style="background: linear-gradient(135deg, var(--background-secondary-alt) 0%, var(--background-secondary) 100%); padding: 8px 12px; border-radius: 12px 12px 0 0; border-bottom: 2px solid var(--background-modifier-border); position: relative;">
-                <button style="position: absolute; top: 8px; right: 8px; background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 14px; padding: 2px; line-height: 1;" title="Collapse">⤡</button>
+                <button style="position: absolute; top: 8px; right: 8px; background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 14px; padding: 2px; line-height: 1;" title="${t('graphCollapse')}">⤡</button>
                 <div style="display: flex; align-items: flex-start; gap: 8px; padding-right: 24px;">
                     <span style="font-size: 20px; line-height: 1;">${icon}</span>
                     <div style="flex: 1; min-width: 0;">
@@ -1118,7 +1131,7 @@ export class NetworkGraphRenderer {
         content += `
             <div style="margin-bottom: 8px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                    <span style="font-size: 11px; font-weight: 600; color: var(--text-normal);">Connections</span>
+                    <span style="font-size: 11px; font-weight: 600; color: var(--text-normal);">${t('graphConnections')}</span>
                     <span style="font-size: 13px; font-weight: 700; color: ${importanceColor};">${degree}</span>
                 </div>
                 <div style="height: 4px; background: var(--background-modifier-border); border-radius: 2px; overflow: hidden;">
@@ -1148,19 +1161,19 @@ export class NetworkGraphRenderer {
             // Entity type breakdown with visual cards
             content += `
                 <div style="margin-bottom: 8px;">
-                    <div style="font-size: 11px; font-weight: 600; color: var(--text-normal); margin-bottom: 6px;">Connected To</div>
+                    <div style="font-size: 11px; font-weight: 600; color: var(--text-normal); margin-bottom: 6px;">${t('graphConnectedTo')}</div>
                     <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px;">
             `;
             
             const typeInfo = [
-                { key: 'character', icon: '👤', label: 'Characters', color: '#CC6677' },
-                { key: 'location', icon: '📍', label: 'Locations', color: '#44AA99' },
-                { key: 'event', icon: '⚡', label: 'Events', color: '#DDCC77' },
-                { key: 'item', icon: '🎁', label: 'Items', color: '#88CCEE' },
-                { key: 'culture', icon: '🎭', label: 'Cultures', color: '#AA4499' },
-                { key: 'economy', icon: '💰', label: 'Economies', color: '#117733' },
-                { key: 'magicsystem', icon: '✨', label: 'Magic', color: '#332288' },
-                { key: 'group', icon: '⚑', label: 'Groups', color: '#D55E00' }
+                { key: 'character', icon: '👤', label: t('characters'), color: '#CC6677' },
+                { key: 'location', icon: '📍', label: t('locations'), color: '#44AA99' },
+                { key: 'event', icon: '⚡', label: t('events'), color: '#DDCC77' },
+                { key: 'item', icon: '🎁', label: t('items'), color: '#88CCEE' },
+                { key: 'culture', icon: '🎭', label: t('cultures'), color: '#AA4499' },
+                { key: 'economy', icon: '💰', label: t('economies'), color: '#117733' },
+                { key: 'magicsystem', icon: '✨', label: t('mapViewMagic'), color: '#332288' },
+                { key: 'group', icon: '⚑', label: t('groups'), color: '#D55E00' }
             ];
             
             typeInfo.forEach(({ key, icon, label, color }) => {
@@ -1185,7 +1198,7 @@ export class NetworkGraphRenderer {
             if (topRelationships.length > 0) {
                 content += `
                     <div style="margin-bottom: 8px;">
-                        <div style="font-size: 11px; font-weight: 600; color: var(--text-normal); margin-bottom: 4px;">Top Relationships</div>
+                        <div style="font-size: 11px; font-weight: 600; color: var(--text-normal); margin-bottom: 4px;">${t('graphTopRelationships')}</div>
                 `;
                 
                 topRelationships.forEach(([relType, count]) => {
@@ -1225,13 +1238,13 @@ export class NetworkGraphRenderer {
             <div style="background: var(--background-primary); padding: 6px 12px; border-radius: 0 0 12px 12px; border-top: 1px solid var(--background-modifier-border);">
                 <div style="display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 9px; color: var(--text-muted);">
                     <div style="display: flex; align-items: center; gap: 3px;">
-                        <span style="font-weight: 600; color: var(--text-accent);">Click</span>
-                        <span>to open</span>
+                        <span style="font-weight: 600; color: var(--text-accent);">${t('graphClick')}</span>
+                        <span>${t('graphToOpen')}</span>
                     </div>
                     <span style="color: var(--background-modifier-border);">•</span>
                     <div style="display: flex; align-items: center; gap: 3px;">
-                        <span style="font-weight: 600; color: var(--text-accent);">Right-click</span>
-                        <span>to pin</span>
+                        <span style="font-weight: 600; color: var(--text-accent);">${t('graphRightClick')}</span>
+                        <span>${t('graphToPin')}</span>
                     </div>
                 </div>
             </div>
@@ -1293,10 +1306,10 @@ export class NetworkGraphRenderer {
         legendPanel.setCssStyles({ display: 'none', opacity: '0', transform: 'translateX(-100%)', pointerEvents: 'none' });
 
         const header = legendPanel.createDiv('storyteller-network-legend-header');
-        header.createDiv({ cls: 'storyteller-network-legend-title', text: 'Legend' });
+        header.createDiv({ cls: 'storyteller-network-legend-title', text: t('networkGraphRendererLegend') });
         const closeBtn = header.createEl('button', {
             cls: 'clickable-icon storyteller-network-legend-close',
-            attr: { 'aria-label': 'Hide legend', title: 'Hide legend' }
+            attr: { 'aria-label': t('networkGraphRendererHideLegend'), title: t('networkGraphRendererHideLegend') }
         });
         setIcon(closeBtn, 'x');
         closeBtn.addEventListener('click', () => this.toggleLegend());
@@ -1355,7 +1368,7 @@ export class NetworkGraphRenderer {
         this.applyLegendHidden();
 
         if (nodes.length === 0) {
-            body.createDiv({ cls: 'storyteller-network-legend-empty', text: 'Nothing on screen to describe.' });
+            body.createDiv({ cls: 'storyteller-network-legend-empty', text: t('networkGraphRendererNothingOnScreenToDescribe') });
             return;
         }
 
@@ -1363,18 +1376,18 @@ export class NetworkGraphRenderer {
         if (legend.deceased) {
             // Grey when colouring by type; otherwise the dead keep their colour, so the swatch is just the dashed rim
             const color = this.display.colorMode === 'type' ? GRAPH_DECEASED_COLOR : 'transparent';
-            this.renderLegendSection(body, '', [{ key: 'deceased', label: 'Deceased (✝, faded, dashed)', color, count: legend.deceased }], 'swatch');
+            this.renderLegendSection(body, '', [{ key: 'deceased', label: t('networkGraphRendererDeceasedFadedDashed'), color, count: legend.deceased }], 'swatch');
         }
-        if (legend.shapes.length) this.renderLegendSection(body, 'Shape: entity type', legend.shapes, 'shape');
-        if (legend.relationships.length) this.renderLegendSection(body, 'Relationships', legend.relationships, 'line');
-        if (legend.lines.length) this.renderLegendSection(body, 'Lines', legend.lines, 'line');
+        if (legend.shapes.length) this.renderLegendSection(body, t('graphLegendShape'), legend.shapes, 'shape');
+        if (legend.relationships.length) this.renderLegendSection(body, t('graphLegendRelationships'), legend.relationships, 'line');
+        if (legend.lines.length) this.renderLegendSection(body, t('graphLegendLines'), legend.lines, 'line');
         if (this.display.sizeByConnections) {
-            body.createDiv({ cls: 'storyteller-network-legend-note', text: 'Bigger nodes have more connections; a gold rim marks a hub (10+).' });
+            body.createDiv({ cls: 'storyteller-network-legend-note', text: t('networkGraphRendererBiggerNodesHaveMoreConnections') });
         }
 
         const footer = body.createDiv('storyteller-network-legend-footer');
         if (this.hiddenLegendKeys.size) {
-            const showAll = footer.createEl('button', { cls: 'storyteller-network-legend-showall', text: `Show all (${this.hiddenLegendKeys.size} hidden)` });
+            const showAll = footer.createEl('button', { cls: 'storyteller-network-legend-showall', text: t('networkGraphRendererShowAll0Hidden', this.hiddenLegendKeys.size) });
             showAll.addEventListener('click', () => {
                 this.hiddenLegendKeys.clear();
                 this.applyLegendHidden();
@@ -1383,7 +1396,7 @@ export class NetworkGraphRenderer {
         }
         footer.createDiv({
             cls: 'storyteller-network-legend-tip',
-            text: 'Hover an entry to find it, click to hide it. Hover a node for details, click to open, right-click to pin.'
+            text: t('networkGraphRendererHoverAnEntryToFind')
         });
     }
 
@@ -1398,7 +1411,7 @@ export class NetworkGraphRenderer {
                 cls: 'storyteller-network-legend-row',
                 attr: {
                     'aria-pressed': hidden ? 'false' : 'true',
-                    title: hidden ? `Show ${entry.label}` : `Hide ${entry.label}`
+                    title: hidden ? t('networkGraphRendererShow0', entry.label) : t('networkGraphRendererHide0', entry.label)
                 }
             });
             row.toggleClass('is-hidden', hidden);
@@ -1407,8 +1420,22 @@ export class NetworkGraphRenderer {
                 swatch.addClass('is-line', `is-${entry.line || 'solid'}`);
                 if (entry.key.startsWith('rel:')) swatch.setCssStyles({ color: entry.color });
             } else {
-                swatch.addClass(`shape-${entry.shape || 'ellipse'}`);
-                if (kind === 'swatch') swatch.setCssStyles({ backgroundColor: entry.color });
+                const shape = entry.shape || 'ellipse';
+                const points = LEGEND_POLYGONS.get(shape);
+                swatch.addClass(`shape-${shape}`);
+                if (points) {
+                    swatch.addClass('has-polygon');
+                    if (kind === 'swatch') swatch.setCssStyles({ color: entry.color });
+                    const svg = swatch.ownerDocument.createElementNS(SVG_NS, 'svg');
+                    svg.setAttribute('viewBox', '0 0 100 100');
+                    svg.setAttribute('aria-hidden', 'true');
+                    const polygon = swatch.ownerDocument.createElementNS(SVG_NS, 'polygon');
+                    polygon.setAttribute('points', points);
+                    svg.appendChild(polygon);
+                    swatch.appendChild(svg);
+                } else if (kind === 'swatch') {
+                    swatch.setCssStyles({ backgroundColor: entry.color });
+                }
             }
             if (entry.key === 'deceased') swatch.addClass('is-deceased');
             row.createSpan({ cls: 'storyteller-network-legend-label', text: entry.label });
@@ -1481,7 +1508,7 @@ export class NetworkGraphRenderer {
 
         const toggleButton = this.canvasEl.createEl('button', {
             cls: 'storyteller-legend-toggle-btn',
-            attr: { 'aria-label': 'Show legend', title: 'Show legend' }
+            attr: { 'aria-label': t('networkGraphRendererShowLegend'), title: t('networkGraphRendererShowLegend') }
         });
         setIcon(toggleButton, 'list');
         toggleButton.addEventListener('click', () => this.toggleLegend());
@@ -1551,10 +1578,10 @@ export class NetworkGraphRenderer {
         this.setParsedHtml(emptyState, `
             <div style="text-align: center; padding: 3rem;">
                 <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.3;">📊</div>
-                <div style="font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem;">No entities to display</div>
-                <div style="margin-bottom: 1rem;">Create characters, locations, events, or items to see them in the network graph.</div>
+                <div style="font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem;">${t('graphNoEntities')}</div>
+                <div style="margin-bottom: 1rem;">${t('graphNoEntitiesHint')}</div>
                 <div style="font-size: 0.9rem; color: var(--text-faint);">
-                    Add relationships between entities to see connections visualized here.
+                    ${t('graphNoEntitiesLinks')}
                 </div>
             </div>
         `);
@@ -1763,7 +1790,7 @@ export class NetworkGraphRenderer {
 
         // Ensure container is valid and has dimensions
         if (!this.canvasEl || !this.canvasEl.isConnected) {
-            throw new Error('Canvas element is not attached to DOM');
+            throw new Error(t('networkGraphRendererCanvasDetached'));
         }
 
         // Get container dimensions

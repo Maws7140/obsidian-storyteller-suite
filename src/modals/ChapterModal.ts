@@ -94,11 +94,11 @@ export class ChapterModal extends ResponsiveModal {
                                     (variableValues, entityFileNames) => { void (async () => {
                                         try {
                                             await this.applyTemplateToChapterWithVariables(defaultTemplate, variableValues);
-                                            new Notice('Default template applied');
+                                            new Notice(t('sceneDefaultTemplateApplied'));
                                             this.refresh();
                                         } catch {
                                             
-                                            new Notice('Error applying default template');
+                                            new Notice(t('sceneDefaultTemplateError'));
                                         }
                                         safeResolve();
                                     })(); },
@@ -110,10 +110,10 @@ export class ChapterModal extends ResponsiveModal {
                         // No variables, apply directly
                         try {
                             await this.applyTemplateToChapter(defaultTemplate);
-                            new Notice('Default template applied');
+                            new Notice(t('sceneDefaultTemplateApplied'));
                         } catch {
                             
-                            new Notice('Error applying default template');
+                            new Notice(t('sceneDefaultTemplateError'));
                         }
                     }
                 }
@@ -123,11 +123,11 @@ export class ChapterModal extends ResponsiveModal {
         // --- Template Selector (for new chapters) ---
         if (this.isNew) {
             new Setting(contentEl)
-                .setName('Start from template')
-                .setDesc('Optionally start with a pre-configured chapter template')
+                .setName(t('sceneStartFromTemplate'))
+                .setDesc(t('chapterModalOptionallyStartWithAPre'))
                 .addButton(button => button
-                    .setButtonText('Choose template')
-                    .setTooltip('Select a chapter template')
+                    .setButtonText(t('sceneChooseTemplate'))
+                    .setTooltip(t('chapterModalSelectAChapterTemplate'))
                     .onClick(() => {
                         new TemplatePickerModal(
                             this.app,
@@ -146,11 +146,11 @@ export class ChapterModal extends ResponsiveModal {
                                                 (variableValues, entityFileNames) => { void (async () => {
                                                     try {
                                                         await this.applyTemplateToChapterWithVariables(template, variableValues);
-                                                        new Notice(`Template "${template.name}" applied`);
+                                                        new Notice(t('templateApplied', template.name));
                                                         this.refresh();
                                                     } catch {
                                                         
-                                                        new Notice('Error applying template');
+                                                        new Notice(t('sceneTemplateError'));
                                                     }
                                                     resolve();
                                                 })(); }
@@ -161,7 +161,7 @@ export class ChapterModal extends ResponsiveModal {
                                     // No variables, apply directly
                                     await this.applyTemplateToChapter(template);
                                     this.refresh();
-                                    new Notice(`Template "${template.name}" applied`);
+                                    new Notice(t('templateApplied', template.name));
                                 }
                             })(); },
                             'chapter'
@@ -181,8 +181,8 @@ export class ChapterModal extends ResponsiveModal {
 
         if (this.shows('number')) {
             new Setting(contentEl)
-                .setName(t('number') || 'Number')
-                .setDesc(t('orderingNumber') || 'Ordering number (optional)')
+                .setName(t('number'))
+                .setDesc(t('orderingNumber'))
                 .addText(text => text
                     .setPlaceholder(t('numberEg'))
                     .setValue(this.chapter.number != null ? String(this.chapter.number) : '')
@@ -196,10 +196,10 @@ export class ChapterModal extends ResponsiveModal {
         if (this.shows('bookId')) {
             const books = await this.plugin.listBooks();
             new Setting(contentEl)
-                .setName('Assign to book')
-                .setDesc('Which book this chapter belongs to')
+                .setName(t('chapterModalAssignToBook'))
+                .setDesc(t('chapterModalWhichBookThisChapterBelongs'))
                 .addDropdown((dd: DropdownComponent) => {
-                    dd.addOption('', '— none —');
+                    dd.addOption('', t('sceneEmotionNone'));
                     for (const b of books) {
                         dd.addOption(b.id ?? b.name, b.name);
                     }
@@ -219,7 +219,7 @@ export class ChapterModal extends ResponsiveModal {
 
         if (this.shows('summary')) {
             new Setting(contentEl)
-                .setName(t('summary') || 'Summary')
+                .setName(t('summary'))
                 .setClass('storyteller-modal-setting-vertical')
                 .addTextArea((ta: TextAreaComponent) => {
                     ta.setPlaceholder(t('briefChapterSummaryPh'))
@@ -233,8 +233,8 @@ export class ChapterModal extends ResponsiveModal {
         this.customFieldsEditor.setFields((this.chapter as ChapterWithCustomFields).customFields || {});
         const definedSection = this.hasDefinedFields()
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Your fields',
-                description: 'Typed fields defined for chapters in settings',
+                title: t('bookModalYourFields'),
+                description: t('chapterModalTypedFieldsDefinedForChapters'),
                 icon: 'list-checks',
                 open: true,
             })
@@ -246,7 +246,7 @@ export class ChapterModal extends ResponsiveModal {
         const linksSection = showsLinks
             ? createCollapsibleModalSection(contentEl, {
                 title: t('links'),
-                description: 'Characters, places, events, items and groups in this chapter',
+                description: t('chapterModalCharactersPlacesEventsItemsAnd'),
                 icon: 'link',
                 open: Boolean(
                     this.chapter.linkedCharacters?.length || this.chapter.linkedLocations?.length
@@ -331,8 +331,8 @@ export class ChapterModal extends ResponsiveModal {
         // --- Image and tags ---
         const mediaSection = this.shows('profileImage') || this.shows('tags')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Image and tags',
-                description: 'Cover image and tags for filtering',
+                title: t('chapterModalImageAndTags'),
+                description: t('chapterModalCoverImageAndTagsFor'),
                 icon: 'image',
                 open: Boolean(this.chapter.profileImagePath || this.chapter.tags?.length),
             })
@@ -340,7 +340,7 @@ export class ChapterModal extends ResponsiveModal {
 
         if (mediaSection && this.shows('tags')) {
             new Setting(mediaSection)
-                .setName(t('tags') || 'Tags')
+                .setName(t('tags'))
                 .addText(text => text
                     .setPlaceholder(t('tagsPh'))
                     .setValue((this.chapter.tags || []).join(', '))
@@ -378,8 +378,8 @@ export class ChapterModal extends ResponsiveModal {
         // --- Free-form custom fields ---
         if (this.shows('customFields')) {
             const customFieldsSection = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Additional properties specific to this project',
+                title: t('customFields'),
+                description: t('bookModalAdditionalPropertiesSpecificToThis'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys((this.chapter as ChapterWithCustomFields).customFields || {}).length),
             });
@@ -390,9 +390,9 @@ export class ChapterModal extends ResponsiveModal {
         if (!this.isNew && this.onDelete) {
             this.createFooterButton(footerEl, t('delete'), async () => {
                 if (this.chapter.filePath && await confirmWithModal(this.app, {
-                    title: t('confirm') || 'Confirm',
+                    title: t('confirm'),
                     body: t('confirmDeleteChapter', this.chapter.name),
-                    confirmText: t('delete') || 'Delete',
+                    confirmText: t('delete'),
                 })) {
                     await this.onDelete!(this.chapter);
                     this.close();
@@ -421,7 +421,7 @@ export class ChapterModal extends ResponsiveModal {
     renderLinkedEntities(container: HTMLElement, items: string[] | undefined, entityType: string): void {
         container.empty();
         if (!items || items.length === 0) {
-            container.createEl('span', { text: t('none'), cls: 'storyteller-modal-list-empty' });
+            container.createSpan({ text: t('none'), cls: 'storyteller-modal-list-empty' });
             return;
         }
         
@@ -430,7 +430,7 @@ export class ChapterModal extends ResponsiveModal {
             itemEl.createSpan({ text: item });
             new ButtonComponent(itemEl)
                 .setClass('storyteller-modal-list-remove')
-                .setTooltip(`Remove ${item}`)
+                .setTooltip(t('removeX', item))
                 .setIcon('cross')
                 .onClick(() => {
                     // Remove the item from the appropriate array
@@ -483,7 +483,7 @@ export class ChapterModal extends ResponsiveModal {
 
     private async applyTemplateToChapter(template: Template): Promise<void> {
         if (!template.entities.chapters || template.entities.chapters.length === 0) {
-            new Notice('This template does not contain any chapters');
+            new Notice(t('chapterModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -493,7 +493,7 @@ export class ChapterModal extends ResponsiveModal {
 
     private async applyTemplateToChapterWithVariables(template: Template, variableValues: Record<string, TemplateVariableValue>): Promise<void> {
         if (!template.entities.chapters || template.entities.chapters.length === 0) {
-            new Notice('This template does not contain any chapters');
+            new Notice(t('chapterModalThisTemplateDoesNotContain'));
             return;
         }
 

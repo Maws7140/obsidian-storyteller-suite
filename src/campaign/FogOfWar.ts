@@ -103,7 +103,7 @@ export function makeMistField(size = MIST_SIZE, seed = 11): Float32Array {
 
 /** Paints a mist field as a tileable canvas of one colour with the field as its opacity. */
 function mistCanvas(doc: Document, field: Float32Array, size: number, rgb: [number, number, number], maxAlpha: number): HTMLCanvasElement {
-    const canvas = doc.createElement('canvas');
+    const canvas = doc.win.createEl('canvas');
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d');
@@ -198,7 +198,7 @@ export class FogOfWarLayer {
     }
 
     private offscreen(width: number, height: number): HTMLCanvasElement {
-        const c = this.canvas.ownerDocument.createElement('canvas');
+        const c = this.canvas.ownerDocument.win.createEl('canvas');
         c.width = width;
         c.height = height;
         return c;

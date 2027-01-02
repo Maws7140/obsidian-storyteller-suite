@@ -109,14 +109,14 @@ export class TimelineModal extends Modal {
         this.timelineSearchInputEl = searchWrap.createEl('input', {
             type: 'search',
             cls: 'storyteller-timeline-search-input',
-            placeholder: 'Jump to event...'
+            placeholder: t('timelineModalJumpToEvent')
         });
         this.timelineSearchDropdownEl = searchWrap.createDiv('storyteller-timeline-search-dropdown');
         const searchBtn = searchWrap.createEl('button', {
             cls: 'clickable-icon storyteller-toolbar-btn',
-            attr: { 'aria-label': 'Jump to event', 'title': 'Jump to event' }
+            attr: { 'aria-label': t('timelineModalJumpToEvent2'), 'title': t('timelineModalJumpToEvent2') }
         });
-        searchBtn.setText('Go');
+        searchBtn.setText(t('campaignGo'));
         searchBtn.addEventListener('click', () => this.runEventSearch());
 
         const milestonesBtn = searchWrap.createEl('button', {
@@ -144,7 +144,7 @@ export class TimelineModal extends Modal {
         // Filter panel
         const filterPanelContainer = contentEl.createDiv('storyteller-filter-panel-container');
         new ButtonComponent(filterPanelContainer)
-            .setButtonText('Filters')
+            .setButtonText(t('filters'))
             .setIcon('filter')
             .onClick(() => {
                 this.filterPanelVisible = !this.filterPanelVisible;
@@ -196,7 +196,7 @@ export class TimelineModal extends Modal {
                         }).open();
                     });
                 if (!hasActiveStory) {
-                    button.setDisabled(true).setTooltip('Select or create a story first.');
+                    button.setDisabled(true).setTooltip(t('selectOrCreateStoryFirst'));
                 }
             });
     }
@@ -259,9 +259,9 @@ export class TimelineModal extends Modal {
             
             this.timelineContainer.empty();
             const errorEl = this.timelineContainer.createDiv('storyteller-timeline-error');
-            errorEl.createEl('h3', { text: 'Timeline error' });
-            errorEl.createEl('p', { text: 'Failed to initialize timeline data. Check developer console for details.' });
-            new Notice('Timeline failed to load. Check console for details.');
+            errorEl.createEl('h3', { text: t('timelineModalTimelineError') });
+            errorEl.createEl('p', { text: t('timelineModalFailedToInitializeTimelineData') });
+            new Notice(t('timelineModalTimelineFailedToLoadCheck'));
         }
     }
 
@@ -288,7 +288,7 @@ export class TimelineModal extends Modal {
         if (!q || !this.renderer) return;
         const found = this.renderer.focusEventByQuery(q);
         if (!found) {
-            new Notice(`No event found for "${q}"`);
+            new Notice(t('timelineModalNoEventFoundFor0', q));
             return;
         }
         this.hideSearchDropdown();
@@ -308,7 +308,7 @@ export class TimelineModal extends Modal {
 
         if (matches.length === 0) {
             const empty = this.timelineSearchDropdownEl.createDiv('storyteller-timeline-search-empty');
-            empty.setText('No matching events');
+            empty.setText(t('timelineModalNoMatchingEvents'));
             this.timelineSearchDropdownEl.addClass('is-open');
             return;
         }
@@ -318,8 +318,8 @@ export class TimelineModal extends Modal {
                 cls: 'storyteller-timeline-search-row',
                 type: 'button'
             });
-            row.createSpan({ cls: 'storyteller-timeline-search-row-name', text: evt.name || '(Untitled Event)' });
-            row.createSpan({ cls: 'storyteller-timeline-search-row-date', text: evt.dateTime || 'Undated' });
+            row.createSpan({ cls: 'storyteller-timeline-search-row-name', text: evt.name || t('timelineModalUntitledEvent') });
+            row.createSpan({ cls: 'storyteller-timeline-search-row-date', text: evt.dateTime || t('timelineModalUndated') });
             row.addEventListener('mousedown', (e) => e.preventDefault());
             row.addEventListener('click', () => {
                 this.renderer?.focusEvent(evt);

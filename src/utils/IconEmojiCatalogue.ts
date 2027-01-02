@@ -1,3 +1,4 @@
+import { t } from '../i18n/strings';
 /**
  * Curated emoji for the icon picker, grouped by theme. Every entry must parse as an
  * emoji with parseIconValue (see test/utils/IconEmojiCatalogue.test.ts).
@@ -12,7 +13,7 @@ export interface EmojiGroup {
 export const EMOJI_GROUPS: readonly EmojiGroup[] = [
     {
         id: 'fantasy',
-        name: 'Fantasy and creatures',
+        get name() { return t('iconEmojiCatalogueFantasyAndCreatures'); },
         emoji: [
             '🐉', '🐲', '🦄', '🧙', '🧝', '🧚', '🧛', '🧜', '🧞', '🧟', '👻', '👽', '👾', '🤖', '🦇',
             '🕷️', '🕸️', '🦂', '🐍', '🦎', '🐺', '🦅', '🦉', '🐗', '🐴', '🦖', '🦕', '🐙', '🦑', '🦀',
@@ -22,7 +23,7 @@ export const EMOJI_GROUPS: readonly EmojiGroup[] = [
     },
     {
         id: 'people',
-        name: 'People',
+        get name() { return t('iconEmojiCataloguePeople'); },
         emoji: [
             '🧑', '👶', '👧', '👦', '👩', '👨', '🧔', '👵', '👴', '🧓', '👸', '🤴', '🥷', '💂', '🕵️',
             '👮', '🤺', '🧘', '🧎', '🏃', '🤹', '🎅', '🧕', '👳', '👲', '🙋', '🤡', '👤', '👥',
@@ -30,7 +31,7 @@ export const EMOJI_GROUPS: readonly EmojiGroup[] = [
     },
     {
         id: 'places',
-        name: 'Places and buildings',
+        get name() { return t('iconEmojiCataloguePlacesAndBuildings'); },
         emoji: [
             '🏰', '🏯', '🏛️', '⛪', '🕌', '🛕', '🛖', '🏠', '🏡', '🏚️', '🏘️', '🏗️', '🗼', '🗽', '🌉',
             '⛺', '🏕️', '🗻', '🌋', '⛰️', '🏔️', '🏝️', '🏜️', '🌊', '🏞️', '🚪', '🪦', '⛲', '🕳️', '⛩️',
@@ -40,7 +41,7 @@ export const EMOJI_GROUPS: readonly EmojiGroup[] = [
     },
     {
         id: 'nature',
-        name: 'Nature and weather',
+        get name() { return t('iconEmojiCatalogueNatureAndWeather'); },
         emoji: [
             '🌲', '🌳', '🌴', '🌵', '🌿', '🍀', '🍄', '🌾', '🌸', '🌹', '🌻', '🌼', '🌺', '🍁', '🍂',
             '🌕', '🌑', '🌙', '🌟', '✨', '☀️', '🌤️', '⛅', '🌧️', '⛈️', '🌩️', '❄️', '☃️', '🔥', '💧',
@@ -50,7 +51,7 @@ export const EMOJI_GROUPS: readonly EmojiGroup[] = [
     },
     {
         id: 'objects',
-        name: 'Objects and weapons',
+        get name() { return t('iconEmojiCatalogueObjectsAndWeapons'); },
         emoji: [
             '⚔️', '🗡️', '🛡️', '🏹', '🔱', '🪓', '🔨', '🔧', '🔑', '🗝️', '🔒', '🔓', '📜', '📖', '📚',
             '🕯️', '💰', '🪙', '💎', '🏺', '🧪', '⚗️', '💍', '📿', '🔔', '🎺', '🎻', '🥄', '🍷', '🍺',
@@ -61,7 +62,7 @@ export const EMOJI_GROUPS: readonly EmojiGroup[] = [
     },
     {
         id: 'symbols',
-        name: 'Symbols',
+        get name() { return t('iconEmojiCatalogueSymbols'); },
         emoji: [
             '❗', '❓', '⚠️', '✅', '❌', '⛔', '🚫', '♻️', '➕', '➖', '➡️', '⬆️', '⬇️', '⬅️', '↩️',
             '🔁', '🔄', '♾️', '💠', '🔷', '🔶', '🔺', '🔻', '🔸', '🔹', '⚫', '⚪', '🟥', '🟧', '🟨',

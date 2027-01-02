@@ -41,7 +41,12 @@ function createFakePlugin(existingNotes: Array<{ type: string; object: Record<st
     saveLocation: save('location'),
     saveEvent: save('event'),
     savePlotItem: save('item'),
-    saveGroupFull: async () => {},
+    saveGroupFull: async (group: { id: string; name: string; storyId: string }) => {
+      const existing = groups.find(g => g.id === group.id);
+      if (existing) Object.assign(existing, group);
+      else groups.push({ ...group });
+      await save('group')(group);
+    },
     templateManager: { incrementUsageCount: async () => {} },
   };
 
@@ -72,7 +77,7 @@ const options = { storyId: 'story-1', mode: 'merge' as const, mergeRelationships
 
 describe('TemplateApplicator reuses existing notes safely', () => {
   it('applying the same group template twice keeps a single group', async () => {
-    const { plugin, groups } = createFakePlugin([]);
+    const { plugin, groups, notes } = createFakePlugin([]);
     const applicator = new TemplateApplicator(plugin as never);
     const template = createTemplate({ groups: [{ templateId: 'GROUP_1', name: 'Shire Council' }] });
 
@@ -83,6 +88,31 @@ describe('TemplateApplicator reuses existing notes safely', () => {
     expect(second.success).toBe(true);
     expect(groups.filter(g => g.name === 'Shire Council')).toHaveLength(1);
     expect(second.idMap.get('GROUP_1')).toBe(first.idMap.get('GROUP_1'));
+    expect(notes.get('SS/group/Shire Council.md')?.object.storyId).toBe('story-1');
+  });
+
+  it('saves once when several template entries refer to the same group', async () => {
+    const { plugin, saves } = createFakePlugin([]);
+    const template = createTemplate({ groups: [
+      { templateId: 'COUNCIL', name: 'Shire Council' },
+      { templateId: 'ALSO_COUNCIL', name: 'Shire Council' },
+    ] });
+    const result = await new TemplateApplicator(plugin as never).applyTemplate(template, options);
+    expect(result.success).toBe(true);
+    expect(result.idMap.get('COUNCIL')).toBe(result.idMap.get('ALSO_COUNCIL'));
+    expect(saves.filter(saved => saved.type === 'group')).toHaveLength(1);
+  });
+
+  it('persists groups after remapping references between template groups', async () => {
+    const { plugin, notes } = createFakePlugin([]);
+    const template = createTemplate({ groups: [
+      { templateId: 'PARENT', name: 'Shire Council', subgroups: ['CHILD'] },
+      { templateId: 'CHILD', name: 'Night Watch', parentGroup: 'PARENT' },
+    ] });
+    const result = await new TemplateApplicator(plugin as never).applyTemplate(template, options);
+    expect(result.success).toBe(true);
+    expect(notes.get('SS/group/Shire Council.md')?.object.subgroups).toEqual(['Night Watch']);
+    expect(notes.get('SS/group/Night Watch.md')?.object.parentGroup).toBe('Shire Council');
   });
 
   it('a group with the same name in another story is not reused', async () => {

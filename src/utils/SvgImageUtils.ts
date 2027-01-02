@@ -1,3 +1,4 @@
+import { t } from '../i18n/strings';
 export interface SvgSourceInfo {
     width: number;
     height: number;
@@ -125,7 +126,7 @@ export async function rasterizeSvgToBlob(
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-            throw new Error('Failed to create a canvas context for SVG rasterization.');
+            throw new Error(t('svgImageUtilsNoCanvasContext'));
         }
 
         ctx.clearRect(0, 0, width, height);
@@ -166,7 +167,7 @@ function parseSvgElement(svgText: string): SVGSVGElement {
 
     const parserError = doc.querySelector('parsererror');
     if (parserError) {
-        throw new Error(parserError.textContent?.trim() || 'Failed to parse SVG source.');
+        throw new Error(parserError.textContent?.trim() || t('svgImageUtilsParseFailed'));
     }
 
     return root as unknown as SVGSVGElement;
@@ -220,7 +221,7 @@ function loadHtmlImage(url: string): Promise<HTMLImageElement> {
             const width = img.naturalWidth || img.width;
             const height = img.naturalHeight || img.height;
             if (width <= 0 || height <= 0) {
-                reject(new Error('Image loaded but resolved to zero dimensions.'));
+                reject(new Error(t('svgImageUtilsZeroDimensions')));
                 return;
             }
             resolve(img);
@@ -228,12 +229,12 @@ function loadHtmlImage(url: string): Promise<HTMLImageElement> {
 
         img.onerror = () => {
             cleanup();
-            reject(new Error(`Failed to load image: ${url}`));
+            reject(new Error(t('imageLoadFailed', url)));
         };
 
         timeoutId = window.setTimeout(() => {
             cleanup();
-            reject(new Error(`Image load timeout: ${url}`));
+            reject(new Error(t('imageLoadTimeout', url)));
         }, 30000);
 
         img.src = url;
@@ -244,7 +245,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, mimeType: string, quality?: num
     return new Promise((resolve, reject) => {
         canvas.toBlob(blob => {
             if (!blob) {
-                reject(new Error('Failed to rasterize SVG to a blob.'));
+                reject(new Error(t('svgImageUtilsBlobFailed')));
                 return;
             }
             resolve(blob);

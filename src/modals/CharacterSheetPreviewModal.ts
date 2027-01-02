@@ -4,6 +4,8 @@ import StorytellerSuitePlugin from '../main';
 import { CharacterSheetGenerator, SheetData } from '../utils/CharacterSheetGenerator';
 import { BUILT_IN_SHEET_TEMPLATES } from '../utils/CharacterSheetTemplates';
 import { sanitizeNode } from '../utils/HtmlSanitize';
+import { t } from '../i18n/strings';
+import { sheetTemplateText } from '../i18n/storedLabels';
 
 export class CharacterSheetPreviewModal extends Modal {
     private generator: CharacterSheetGenerator;
@@ -23,26 +25,26 @@ export class CharacterSheetPreviewModal extends Modal {
 
     async onOpen() {
         this.modalEl.addClass('sts-character-sheet-modal');
-        this.titleEl.setText(`${this.character.name} — Character Sheet`);
+        this.titleEl.setText(t('characterSheetPreviewModal0CharacterSheet', this.character.name));
 
         // ── Action bar ────────────────────────────────────────────────────────
         const bar = this.contentEl.createDiv('sts-sheet-action-bar');
 
         // Template picker
         const pickerWrap = bar.createDiv('sts-sheet-template-picker');
-        pickerWrap.createEl('label', { text: 'Template:', cls: 'sts-sheet-tpl-label' });
+        pickerWrap.createEl('label', { text: t('characterSheetPreviewModalTemplate'), cls: 'sts-sheet-tpl-label' });
 
         const select = pickerWrap.createEl('select', { cls: 'dropdown' });
 
-        const builtInGroup = select.createEl('optgroup', { attr: { label: 'Built-in' } });
+        const builtInGroup = select.createEl('optgroup', { attr: { label: t('builtIn') } });
         for (const tpl of BUILT_IN_SHEET_TEMPLATES) {
-            const opt = builtInGroup.createEl('option', { text: tpl.name, value: tpl.id });
+            const opt = builtInGroup.createEl('option', { text: sheetTemplateText(tpl).name, value: tpl.id });
             if (tpl.id === this.selectedTemplateId) opt.selected = true;
         }
 
         const customTemplates = this.plugin.settings.characterSheetTemplates ?? [];
         if (customTemplates.length > 0) {
-            const customGroup = select.createEl('optgroup', { attr: { label: 'Custom' } });
+            const customGroup = select.createEl('optgroup', { attr: { label: t('custom') } });
             for (const tpl of customTemplates) {
                 const opt = customGroup.createEl('option', { text: tpl.name, value: tpl.id });
                 if (tpl.id === this.selectedTemplateId) opt.selected = true;
@@ -51,23 +53,23 @@ export class CharacterSheetPreviewModal extends Modal {
 
         const exportBtn = new ButtonComponent(bar)
             .setIcon('download')
-            .setButtonText('Export HTML')
+            .setButtonText(t('characterSheetPreviewModalExportHtml'))
             .setCta();
         exportBtn.onClick(() => this.exportHTML());
 
         const noteBtn = new ButtonComponent(bar)
             .setIcon('file-text')
-            .setButtonText('Save to note');
+            .setButtonText(t('characterSheetPreviewModalSaveToNote'));
         noteBtn.onClick(() => this.saveToNote());
 
         // ── Loading state ─────────────────────────────────────────────────────
         const loading = this.contentEl.createDiv('sts-sheet-loading');
-        loading.setText('Building character sheet…');
+        loading.setText(t('characterSheetPreviewModalBuildingCharacterSheet'));
 
         try {
             this.sheetData = await this.generator.collectData(this.character);
         } catch {
-            loading.setText('Failed to load character data.');
+            loading.setText(t('characterSheetPreviewModalFailedToLoadCharacterData'));
             
             return;
         }
@@ -104,23 +106,23 @@ export class CharacterSheetPreviewModal extends Modal {
         if (!this.sheetData) return;
         try {
             const filePath = await this.generator.saveSheetHTML(this.character, this.selectedTemplateId);
-            new Notice(`HTML exported to ${filePath}`);
+            new Notice(t('characterSheetPreviewModalHtmlExportedTo0', filePath));
         } catch (err) {
-            new Notice(`Export failed: ${err}`);
+            new Notice(t('characterSheetPreviewModalExportFailed0', String(err)));
         }
     }
 
     private async saveToNote() {
         try {
             const filePath = await this.generator.saveSheetToNote(this.character, this.selectedTemplateId);
-            new Notice(`Saved to ${filePath}`);
+            new Notice(t('characterSheetPreviewModalSavedTo0', filePath));
             const file = this.app.vault.getAbstractFileByPath(filePath);
             if (file instanceof TFile) {
                 await this.app.workspace.getLeaf(false).openFile(file);
             }
             this.close();
         } catch (err) {
-            new Notice(`Save failed: ${err}`);
+            new Notice(t('characterSheetPreviewModalSaveFailed0', String(err)));
         }
     }
 

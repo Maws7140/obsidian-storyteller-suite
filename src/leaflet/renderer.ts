@@ -1,3 +1,4 @@
+import { removeFrontmatterEntryById } from '../utils/FrontmatterFields';
 import { detachFromMaps } from '../services/MapMembershipService';
 import { confirmWithModal } from '../modals/ui/ConfirmModal';
 import { constrainImageViewport } from './utils/ImageViewport';
@@ -36,6 +37,7 @@ import {
     isSvgPath,
     type SvgSourceInfo,
 } from '../utils/SvgImageUtils';
+import { t } from '../i18n/strings';
 
 /** Leaflet internal tile-layer APIs not exposed in the public type declarations. */
 interface LeafletInternalLayer {
@@ -131,7 +133,7 @@ export class LeafletRenderer extends Component {
 
     /** Throws if the renderer was unloaded while an async init step was pending. */
     private assertLive(): void {
-        if (this.disposed) throw new Error('Map was unloaded during initialization');
+        if (this.disposed) throw new Error(t('rendererMapWasUnloadedDuringInitialization'));
     }
 
     /**
@@ -617,7 +619,7 @@ export class LeafletRenderer extends Component {
      */
     private async initializeImageMap(): Promise<void> {
         if (!this.params.image) {
-            throw new Error('Image parameter required for image maps');
+            throw new Error(t('rendererImageParameterRequiredForImage'));
         }
 
         
@@ -643,7 +645,7 @@ export class LeafletRenderer extends Component {
             
             
             
-            throw new Error(`Image not found: ${imagePath}. Check that the image file exists and the path is correct.`);
+            throw new Error(t('rendererImageNotFoundCheckThat', imagePath));
         }
 
         
@@ -682,7 +684,7 @@ export class LeafletRenderer extends Component {
             } else {
                 // No tiles found - generate them first (map images require tiles)
                 
-                new Notice('Generating tiles for map image. This may take a moment...');
+                new Notice(t('rendererGeneratingTilesForMapImage'));
                 
                 try {
                     // Force generate tiles and wait for completion
@@ -695,17 +697,17 @@ export class LeafletRenderer extends Component {
                         
                         await this.initializeTiledMap(imagePath, tileInfo);
                     } else {
-                        throw new Error('Tile generation completed but tiles not found');
+                        throw new Error(t('rendererTileGenerationCompletedButTiles'));
                     }
                 } catch (tileError) {
 
-                    throw new Error(`Failed to generate required tiles for map: ${tileError instanceof Error ? tileError.message : String(tileError)}. Map images require tiles to function properly.`);
+                    throw new Error(t('rendererFailedToGenerateRequiredTiles', tileError instanceof Error ? tileError.message : String(tileError)));
                 }
             }
         } catch (error) {
 
             // Don't fallback to standard image overlay - map images must use tiles
-            throw new Error(`Failed to initialize map: ${error instanceof Error ? error.message : String(error)}`);
+            throw new Error(t('rendererFailedToInitializeMap', error instanceof Error ? error.message : String(error)));
         }
     }
 
@@ -725,6 +727,7 @@ export class LeafletRenderer extends Component {
             zoomControl: true,
             crs: L.CRS.Simple
         });
+        this.labelZoomButtons();
 
         const rc = new RasterCoords(this.map, svgInfo.width, svgInfo.height);
         rc.setup();
@@ -740,7 +743,7 @@ export class LeafletRenderer extends Component {
         const lExt = L as unknown as LeafletWithExtras;
         const overlayFactory = lExt.svgOverlay;
         if (typeof overlayFactory !== 'function') {
-            throw new Error('Leaflet SVG overlay support is unavailable.');
+            throw new Error(t('rendererLeafletSvgOverlaySupportIs'));
         }
 
         const svgElement = createNormalizedSvgElement(svgText, svgInfo);
@@ -823,7 +826,6 @@ export class LeafletRenderer extends Component {
         // Calculate the scale factor based on maxZoom
         // At maxZoom, we want 1 tile to cover tileSize pixels of the original image
         // The transformation maps pixel coordinates to the tileSize-based system Leaflet expects
-        const tileSize = tileInfo.tileSize;
         
         // TileGenerator uses 2^(zoom - maxZoom), not 2^zoom / tileSize.
         // Keep map coordinates in source-image pixels so pins and bounds align.
@@ -846,6 +848,7 @@ export class LeafletRenderer extends Component {
             minZoom: tileInfo.minZoom,
             maxZoom: tileInfo.maxZoom + 3
         });
+        this.labelZoomButtons();
 
         // Define bounds in pixel coordinates
         // In our coordinate system: (0,0) is top-left, (width, height) is bottom-right
@@ -981,14 +984,14 @@ export class LeafletRenderer extends Component {
         // Verify file exists before attempting to get resource path
         const imageFile = this.plugin.app.vault.getAbstractFileByPath(imagePath);
         if (!imageFile) {
-            throw new Error(`Image file not found in vault: ${imagePath}`);
+            throw new Error(t('rendererImageFileNotFoundIn', imagePath));
         }
         
         const imageUrl = this.plugin.app.vault.adapter.getResourcePath(imagePath);
         
         
         if (!imageUrl) {
-            throw new Error(`Failed to get resource path for image: ${imagePath}`);
+            throw new Error(t('rendererFailedToGetResourcePath', imagePath));
         }
 
         // Load image dimensions
@@ -998,7 +1001,7 @@ export class LeafletRenderer extends Component {
         
 
         if (width === 0 || height === 0) {
-            throw new Error(`Image has invalid dimensions: ${width}x${height}`);
+            throw new Error(t('rendererImageHasInvalidDimensionsX', width, height));
         }
 
         // Store for later use
@@ -1027,6 +1030,7 @@ export class LeafletRenderer extends Component {
             zoomControl: true,
             crs: L.CRS.Simple
         });
+        this.labelZoomButtons();
 
         // Initialize RasterCoords helper
         const rc = new RasterCoords(this.map, width, height);
@@ -1192,6 +1196,7 @@ export class LeafletRenderer extends Component {
                 });
             }
         });
+        this.labelZoomButtons();
 
         
     }
@@ -1285,20 +1290,20 @@ export class LeafletRenderer extends Component {
 
         if (!this.options.readOnly) marker.on('contextmenu', () => { void (async () => {
             const mapId = this.params.mapId || this.params.id;
-            if (!mapId || !await confirmWithModal(this.plugin.app, { title: 'Remove map node?', body: 'Remove this pin from this map only; keep the underlying note.' })) return;
+            if (!mapId || !await confirmWithModal(this.plugin.app, { title: t('mapEntityRendererRemoveMapNode'), body: t('rendererRemoveThisPinFromThis') })) return;
             try {
                 if (markerDef.entityId && markerDef.entityType) await detachFromMaps(this.plugin, markerDef.entityType, markerDef.entityId, markerDef.entityName, mapId);
                 else {
                     const record = (await this.plugin.listMaps()).find(m => (m.id || m.name) === mapId);
                     const file = record?.filePath ? this.plugin.app.vault.getAbstractFileByPath(record.filePath) : null;
                     if (file instanceof TFile) {
-                        await this.plugin.app.fileManager.processFrontMatter(file, fm => {
-                            if (Array.isArray(fm.markers)) fm.markers = fm.markers.filter((m: { id: string }) => m.id !== markerDef.id);
+                        await this.plugin.app.fileManager.processFrontMatter(file, (fm: Record<string, unknown>) => {
+                            removeFrontmatterEntryById(fm, 'markers', markerDef.id);
                         });
                     }
                 }
                 marker.remove();
-            } catch (error) { new Notice(`Removal failed: ${String(error)}`); }
+            } catch (error) { new Notice(t('gridControllerRemovalFailed0', String(error))); }
         })(); });
         this.markerExportMeta.set(marker, {
             color: markerDef.iconColor ?? '#3b82f6',
@@ -1558,7 +1563,7 @@ export class LeafletRenderer extends Component {
         if (file) {
             void this.plugin.app.workspace.getLeaf(false).openFile(file);
         } else {
-            new Notice(`File not found: ${linkPath}`);
+            new Notice(t('rendererFileNotFound0', linkPath));
         }
     }
 
@@ -1710,9 +1715,9 @@ export class LeafletRenderer extends Component {
             }
 
             // Add metadata
-            if (fm['markerIcon']) marker.icon = String(fm['markerIcon']);
-            if (fm['markerColor']) marker.iconColor = String(fm['markerColor']);
-            if (fm['markerTooltip']) marker.description = String(fm['markerTooltip']);
+            if (typeof fm['markerIcon'] === 'string') marker.icon = fm['markerIcon'];
+            if (typeof fm['markerColor'] === 'string') marker.iconColor = fm['markerColor'];
+            if (typeof fm['markerTooltip'] === 'string') marker.description = fm['markerTooltip'];
 
             markers.push(marker);
         }
@@ -1751,7 +1756,7 @@ export class LeafletRenderer extends Component {
         }
 
         if (failures.length > 0) {
-            new Notice(`Some map overlays failed to load: ${failures.join(', ')}. See the console for details.`);
+            new Notice(t('rendererSomeMapOverlaysFailedTo', failures.join(', ')));
         }
     }
 
@@ -1809,18 +1814,9 @@ export class LeafletRenderer extends Component {
 
     /** Popup content built with textContent, so file-provided text is never parsed as HTML. */
     private buildOverlayPopup(info: OverlayPopupInfo): HTMLElement {
-        const el = activeDocument.createElement('div');
-        el.className = 'storyteller-overlay-popup';
-        if (info.name) {
-            const title = activeDocument.createElement('strong');
-            title.textContent = info.name;
-            el.appendChild(title);
-        }
-        if (info.description) {
-            const body = activeDocument.createElement('div');
-            body.textContent = info.description;
-            el.appendChild(body);
-        }
+        const el = this.containerEl.win.createDiv({ cls: 'storyteller-overlay-popup' });
+        if (info.name) el.createEl('strong', { text: info.name });
+        if (info.description) el.createDiv({ text: info.description });
         return el;
     }
 
@@ -1858,7 +1854,7 @@ export class LeafletRenderer extends Component {
             img.onload = () => {
                 cleanup();
                 if (img.width === 0 || img.height === 0) {
-                    reject(new Error('Image loaded but has zero dimensions'));
+                    reject(new Error(t('imageLoadedZeroDimensions')));
                 } else {
                     
                     resolve({ width: img.naturalWidth || img.width, height: img.naturalHeight || img.height });
@@ -1868,13 +1864,13 @@ export class LeafletRenderer extends Component {
             img.onerror = (error) => {
                 cleanup();
                 
-                reject(new Error(`Failed to load image: ${url}`));
+                reject(new Error(t('imageLoadFailed', url)));
             };
 
             // Set timeout for image loading (30 seconds)
             timeoutId = window.setTimeout(() => {
                 cleanup();
-                reject(new Error(`Image load timeout: ${url}`));
+                reject(new Error(t('imageLoadTimeout', url)));
             }, 30000);
 
             // Start loading
@@ -2116,7 +2112,7 @@ export class LeafletRenderer extends Component {
         return new ObsidianInkHost({
             plugin: this.plugin,
             load: () => this.inkLayer?.getDoc() ?? defaultInkDoc(),
-            save: () => Promise.reject(new Error('This drawing can only be changed from the map view.')),
+            save: () => Promise.reject(new Error(t('rendererThisDrawingCanOnlyBe'))),
         });
     }
 
@@ -2264,7 +2260,7 @@ export class LeafletRenderer extends Component {
         errorDiv.setCssStyles({ textAlign: 'center' });
 
         const title = errorDiv.createEl('strong');
-        title.textContent = 'Map error: ';
+        title.textContent = t('rendererMapError');
 
         const text = errorDiv.createSpan();
         text.textContent = message;
@@ -2370,7 +2366,7 @@ export class LeafletRenderer extends Component {
         });
         if (!plan) return null;
 
-        const canvas = this.containerEl.ownerDocument.createElement('canvas');
+        const canvas = this.containerEl.ownerDocument.win.createEl('canvas');
         canvas.width = plan.width;
         canvas.height = plan.height;
         const ctx = canvas.getContext('2d');
@@ -2455,7 +2451,7 @@ export class LeafletRenderer extends Component {
         });
         const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
         try {
-            const img = this.containerEl.ownerDocument.createElement('img');
+            const img = this.containerEl.ownerDocument.win.createEl('img');
             img.src = url;
             await img.decode();
             ctx.drawImage(img, 0, 0, plan.width, plan.height);
@@ -2473,7 +2469,7 @@ export class LeafletRenderer extends Component {
             return await new Promise<HTMLImageElement>((resolve, reject) => {
                 const img = new Image();
                 img.onload = () => resolve(img);
-                img.onerror = () => reject(new Error(`Could not decode image: ${imagePath}`));
+                img.onerror = () => reject(new Error(t('imageDecodeFailed', imagePath)));
                 img.src = url;
             });
         } finally {
@@ -2483,6 +2479,16 @@ export class LeafletRenderer extends Component {
 
     getMap(): L.Map | null {
         return this.map;
+    }
+
+    /** Leaflet labels its zoom buttons in English, so set the interface language here. */
+    private labelZoomButtons(): void {
+        const labels = { in: t('timelineControlsBuilderZoomIn'), out: t('timelineControlsBuilderZoomOut') };
+        for (const side of ['in', 'out'] as const) {
+            const button = this.containerEl.querySelector(`.leaflet-control-zoom-${side}`);
+            button?.setAttribute('title', labels[side]);
+            button?.setAttribute('aria-label', labels[side]);
+        }
     }
 
     /**

@@ -15,6 +15,10 @@ function hostWith(extra: Partial<InkHost> = {}): InkHost {
 		openLocation: () => undefined,
 		load: () => defaultInkDoc(),
 		save: async () => undefined,
+		schedule(callback: () => void, delayMs: number) {
+			const timer = setTimeout(callback, delayMs);
+			return () => clearTimeout(timer);
+		},
 		presets: () => [],
 		savePreset: () => undefined,
 		...extra,

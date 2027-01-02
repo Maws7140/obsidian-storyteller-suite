@@ -7,6 +7,7 @@ import {
     loadImageFromBlob,
     rasterizeSvgToBlob,
 } from '../utils/SvgImageUtils';
+import { t } from '../i18n/strings';
 
 /**
  * TileGenerator - Generates image tiles for large maps
@@ -64,7 +65,7 @@ export class TileGenerator {
 
             if (existingMetadata instanceof TFile) {
                 
-                new Notice('Map tiles already exist for this image');
+                new Notice(t('tileGeneratorMapTilesAlreadyExistFor'));
                 return hash;
             }
 
@@ -110,7 +111,7 @@ export class TileGenerator {
         } catch (error) {
             
             const message = error instanceof Error ? error.message : String(error);
-            new Notice('Failed to generate map tiles: ' + message);
+            new Notice(t('tileGenerationFailed', message));
             throw error;
         }
     }
@@ -272,7 +273,7 @@ export class TileGenerator {
                 if (blob) {
                     resolve(blob);
                 } else {
-                    reject(new Error('Failed to convert canvas to blob'));
+                    reject(new Error(t('tileGeneratorCanvasBlobFailed')));
                 }
             }, 'image/png');
         });
@@ -327,7 +328,7 @@ export class TileGenerator {
             const imageFile = this.app.vault.getAbstractFileByPath(imagePath);
 
             if (!(imageFile instanceof TFile)) {
-                reject(new Error(`Image not found: ${imagePath}`));
+                reject(new Error(t('imageNotFound', imagePath)));
                 return;
             }
 
@@ -346,7 +347,7 @@ export class TileGenerator {
                 cleanup();
 
                 if (img.width === 0 || img.height === 0) {
-                    reject(new Error('Image has zero dimensions'));
+                    reject(new Error(t('tileGeneratorImageZeroDimensions')));
                 } else {
                     resolve(img);
                 }
@@ -354,13 +355,13 @@ export class TileGenerator {
 
             img.onerror = () => {
                 cleanup();
-                reject(new Error(`Failed to load image: ${imagePath}`));
+                reject(new Error(t('imageLoadFailed', imagePath)));
             };
 
             // Timeout after 30 seconds
             timeoutId = window.setTimeout(() => {
                 cleanup();
-                reject(new Error(`Image load timeout: ${imagePath}`));
+                reject(new Error(t('imageLoadTimeout', imagePath)));
             }, 30000);
 
             img.src = imageUrl;

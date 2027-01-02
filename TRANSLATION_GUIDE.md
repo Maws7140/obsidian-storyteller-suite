@@ -1,205 +1,172 @@
 # Translation Guide for Storyteller Suite
 
-Thank you for your interest in translating Storyteller Suite! This guide will help you add support for your language.
+Thank you for helping translate Storyteller Suite. This guide covers what is safe
+to translate, where the text lives, and how to check your work before opening a
+pull request.
 
-## Quick Start
+## What is translated, and what stays English
+
+Storyteller Suite splits user-facing text into two groups.
+
+**Interface text is translated.** Buttons, tab names, settings labels and
+descriptions, notices, empty states, column headers and tooltips are read from
+`src/i18n/locales/{code}.json` and never written into a note.
+
+A group of older screens still build their labels directly in TypeScript. Those
+show English whatever language you choose, and moving them into `en.json` is an
+open code task, not a translation gap. `docs`-level detail is in the section
+[Reporting an untranslated string](#reporting-an-untranslated-string).
+
+**Stored data stays English.** Notes written to your vault keep English keys and
+headings, no matter which interface language you use:
+
+- Frontmatter property names: `story`, `entityType`, `relationships`, `mapmarkers`
+- Fixed note headings: `## Description`, `## Backstory`, `## History`, `## Beats`
+- Relationship identifiers on disk: `parent`, `loves`, `loyal-to`, `secret`
+- Entity identifiers in filenames, folder placeholders and templates
+
+This is deliberate, not an oversight. Those values are the data contract. Bases
+queries, Dataview queries, templates, custom fields and the relationship graph all
+read them by exact name, and every vault written before this version already has
+them. Translating them would break existing notes and every query built on them.
+
+So the label you read is translated while the value on disk is not: the interface
+shows 父母 and the note stores `parent`. If you find an interface string that
+still shows English, that is a bug in the plugin code rather than a translation
+gap, and it is worth an issue.
+
+## Quick start
 
 1. Copy `src/i18n/locales/en.json` to `src/i18n/locales/{your-language-code}.json`
-2. Translate all the string values (keep the keys unchanged)
-3. Update the code to register your language (see below)
-4. Test your translations
-5. Submit a pull request
+2. Translate the values and leave every key exactly as it is
+3. Register the file in `src/i18n/strings.ts` (see below)
+4. Run `npm test -- test/i18n` to check the file
+5. Run the plugin, switch to your language, and read through the main screens
+6. Open a pull request
 
-## Language Code Format
+## Language codes
 
-Use ISO 639-1 two-letter language codes:
-- `es` for Spanish
-- `fr` for French
-- `de` for German
-- `pt` for Portuguese
-- `ja` for Japanese
-- `ko` for Korean
-- etc.
+Use ISO 639-1 two-letter codes, or a script suffix when two variants differ:
+`es`, `fr`, `de`, `pt`, `ja`, `ko`, `zh` for Simplified Chinese, `zh-Hant` for
+Traditional Chinese.
 
-## File Structure
+## Where the files live
 
-All translation files are located in `src/i18n/locales/`:
 ```
 src/i18n/locales/
-├── en.json (English - base/reference)
-├── zh.json (Chinese - existing)
-├── es.json (Spanish - add your language here)
-└── ...
+├── en.json   English, the reference. Every key starts here.
+├── de.json   German
+├── es.json   Spanish
+├── fr.json   French
+└── zh.json   Chinese (Simplified)
 ```
 
-## Translation Rules
+## Rules
 
-### 1. Keep All Keys Identical
-- **DO**: Copy the exact keys from `en.json`
-- **DON'T**: Change, add, or remove any keys
-- All language files must have the same structure
+### Keep the keys
 
-### 2. Translate String Values Only
-- Translate the values (right side of the colon)
-- Keep the keys (left side) exactly as in English
+Copy keys from `en.json` verbatim. Do not add, rename or reorder them, and do not
+translate a key. A key that English does not define fails the test suite, and a
+duplicated key is silently dropped by the JSON parser, so the suite checks that
+too.
 
-Example:
+### Order matches English
+
+Write the file in the same order as `en.json`. It makes review and future updates
+much easier, and `scripts/i18n-report.mjs` prints missing keys in that order.
+
+### Keep placeholders
+
+`{0}`, `{1}` and `{2}` are filled in at runtime in the order the code passes its
+arguments. Keep the exact tokens. You may move them to fit your grammar.
+
 ```json
-{
-  "dashboardTitle": "Storyteller suite",  // English
-  "dashboardTitle": "Suite de narrador"   // Spanish - translate value only
-}
+"storyCreated": "Story \"{0}\" created and activated."
 ```
 
-### 3. Template Placeholders
-- Keep placeholders `{0}`, `{1}`, `{2}`, etc. exactly as they appear
-- These are replaced with dynamic values at runtime
-- You may reorder them if needed for your language's grammar
-
-Example:
 ```json
-{
-  "storyCreated": "Story \"{0}\" created and activated.",
-  "storyCreated": "Historia \"{0}\" creada y activada."  // Spanish
-}
+"storyCreated": "故事 \"{0}\" 已创建并启用。"
 ```
 
-### 4. Escape Special Characters
-- Use `\"` for quotes inside strings
-- Use `\\n` for newlines
-- Use `\\` for backslashes
+Some strings describe folder templates and contain `{storyName}`, `{storySlug}`,
+`{storyId}`, `{bookName}` or `{story*}`. Those are literal text the reader types
+into a settings field, so copy them unchanged.
 
-Example:
-```json
-{
-  "beatSheetExample": "- Meet the mentor\\n- The refusal"
-}
-```
+Never invent a placeholder that English does not use. The test suite compares
+placeholder sets and fails on invented tokens.
 
-### 5. Pluralization
-- Currently, pluralization is handled automatically for English
-- For other languages, translators should provide the appropriate plural form
-- The system will use the template as-is for non-English languages
+### Escape what JSON needs
 
-## Adding Your Language to the Code
+`\"` for a double quote inside a string, `\\n` for a newline, `\\` for a
+backslash. Save as UTF-8. Two-space indentation, as in `en.json`.
 
-After creating your JSON file, you need to register it in the codebase. The system is now dynamic and will automatically detect your language once registered!
+### Missing keys are allowed, wrong keys are not
 
-### Step 1: Update `src/i18n/strings.ts`
+A language may leave keys out; the interface falls back to English for those. A
+partly translated language is welcome and safe to ship. What it must not do is
+define keys that English no longer has, because those are dead weight from a
+renamed feature.
 
-Add your language import and register it in the language registry:
+Chinese is the one language kept complete: `zh.json` must contain every English
+key, so the suite fails if a new English string arrives without its Chinese text.
+
+### Plurals
+
+Three count strings handle plurals in code: `showingXNodes`, `showingXEdges` and
+`foundXTemplates`. English appends an `s` when the count is not 1; every other
+language gets its translated string exactly as written. Write those three so they
+read correctly for any number, which Chinese does naturally (共 3 个节点).
+
+## Registering the language
+
+Add an import and one registry line in `src/i18n/strings.ts`:
 
 ```typescript
 import enJson from './locales/en.json';
 import zhJson from './locales/zh.json';
-import esJson from './locales/es.json';  // Add your language import
+import ptJson from './locales/pt.json';
 
-// Language registry - add your language here
 const languageRegistry: Record<string, Record<string, string>> = {
-  en: enJson as Record<string, string>,
-  zh: zhJson as Record<string, string>,
-  es: esJson as Record<string, string>,  // Add your language to the registry
+  en: enJson,
+  zh: zhJson,
+  pt: ptJson,
 };
 ```
 
-**That's it!** The language will automatically appear in the settings dropdown. The system is designed to:
-- Automatically detect available languages
-- Show them in the language selector
-- Handle fallbacks if a translation is missing
-- Support any language code you add to the `Lang` type
-
-### Optional: Add Language Display Name
-
-If your language code isn't already in the `languageNames` object, add it:
+The dropdown reads from the registry and from `languageNames`, so add a display
+name if your code is not there yet:
 
 ```typescript
-const languageNames: Record<string, string> = {
-  // ... existing languages
-  es: 'Spanish (Español)',  // Add your language display name
-};
+pt: 'Portuguese (Português)',
 ```
 
-The display name will appear in the language selector dropdown.
+The test suite fails if the registry and the files in `src/i18n/locales/`
+disagree, so you cannot register a file that is missing or forget to register one
+you added.
 
-## Priority Languages
+## Checking your work
 
-We're particularly interested in translations for:
+| Command | What it does |
+| --- | --- |
+| `npm run i18n:report` | Coverage of every language |
+| `node scripts/i18n-report.mjs pt` | Lists the keys `pt` is still missing |
+| `npm test -- test/i18n` | Runs the locale checks: stale keys, placeholders, duplicates, registry, README table |
+| `npm run lint:obsidian` | Style rules the plugin must satisfy |
 
-### Tier 1 (High Priority)
-- **Spanish (es)** - 500M+ speakers
-- **French (fr)** - 280M+ speakers
-- **German (de)** - 130M+ speakers
-- **Portuguese (pt)** - 260M+ speakers
-- **Japanese (ja)** - 125M+ speakers
-- **Korean (ko)** - 80M+ speakers
+Then load the plugin in a test vault, set the language, and walk the screens:
+dashboard tabs, settings tab, an entity modal, the relationship editor, writing
+and compile, maps, and the calendar.
 
-### Tier 2 (Medium Priority)
-- Italian (it), Russian (ru), Dutch (nl), Polish (pl), Turkish (tr), Arabic (ar)
+## Reporting an untranslated string
 
-### Tier 3 (Lower Priority)
-- Swedish (sv), Norwegian (no), Danish (da), Finnish (fi), Czech (cs), Hungarian (hu), Greek (el), Hebrew (he)
+If a screen shows English while the interface is set to your language, note the
+screen and the text. Either the string is missing from the JSON file, or the
+plugin still hardcodes it in a `.ts` file. Both are worth an issue, and the second
+one is a code change rather than a translation change.
 
-## Special Considerations
+## Getting help
 
-### Right-to-Left (RTL) Languages
-Languages like Arabic and Hebrew read right-to-left. The current implementation handles text content, but UI layout may need additional CSS adjustments. If you're translating an RTL language, please note this in your pull request.
-
-### Character Sets
-- Most languages use Latin script (straightforward)
-- Japanese/Korean use their own scripts
-- Chinese is already supported
-- Ensure your JSON file is saved with UTF-8 encoding
-
-### Pluralization
-- English uses simple pluralization (add 's')
-- Many languages have complex plural rules
-- Current implementation handles English pluralization automatically
-- For other languages, provide the appropriate form in your translation
-
-## Testing Your Translation
-
-1. Build the plugin: `npm run build`
-2. Load the plugin in Obsidian
-3. Go to Settings → Storyteller Suite → Language
-4. Select your language
-5. Navigate through the plugin and verify translations appear correctly
-6. Check the browser console for any missing translation warnings
-
-## Common Issues
-
-### Missing Translations
-If a translation key is missing, the system will:
-1. Fall back to English
-2. Log a warning to the console
-3. Display the key name as a last resort
-
-### Template Placeholder Errors
-- Ensure all `{0}`, `{1}`, etc. placeholders are preserved
-- Don't add extra placeholders
-- Don't remove placeholders even if they seem unused
-
-### JSON Syntax Errors
-- Validate your JSON file before submitting
-- Use a JSON validator or linter
-- Ensure all strings are properly quoted
-- Check for trailing commas
-
-## Getting Help
-
-- Check existing translations (`en.json`, `zh.json`) for reference
-- Open an issue on GitHub if you need help
-- Join the community discussions
-
-## Contributing
-
-1. Fork the repository
-2. Create your translation file
-3. Update the code to register your language
-4. Test thoroughly
-5. Submit a pull request with:
-   - Your translation file
-   - Code changes to register the language
-   - A brief description of your translation
-
-Thank you for helping make Storyteller Suite accessible to more users!
-
+- Read `en.json` next to your file; it is the reference for meaning and context
+- Ask in an issue if a string is ambiguous; some are short and depend on context
+- Include the file and the code change in your pull request, plus a short note on
+  anything you were unsure about

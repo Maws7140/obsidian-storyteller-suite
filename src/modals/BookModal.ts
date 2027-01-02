@@ -8,6 +8,7 @@ import { confirmWithModal } from './ui/ConfirmModal';
 import { isModalFieldVisible } from './entity/ModalFieldVisibility';
 import { createCollapsibleModalSection } from './entity/CollapsibleModalSection';
 import { sanitizeCustomFieldDefinitions } from './entity/CustomFieldDefinitions';
+import { t } from '../i18n/strings';
 
 export type BookModalSubmitCallback = (book: Book) => Promise<void>;
 export type BookModalDeleteCallback = (book: Book) => Promise<void>;
@@ -61,14 +62,14 @@ export class BookModal extends ResponsiveModal {
     onOpen(): void { void (async () => {
         super.onOpen();
         const { contentEl, footerEl } = this.createStructuredModalLayout();
-        contentEl.createEl('h2', { text: this.isNew ? 'New Book' : `Edit: ${this.book.name}` });
+        contentEl.createEl('h2', { text: this.isNew ? t('newBook') : t('bookModalEdit0', this.book.name) });
 
         // --- Core fields: flat at the top, always shown unless hidden in settings ---
         // Name
         new Setting(contentEl)
-            .setName('Title')
-            .addText(t => t
-                .setPlaceholder('Book title')
+            .setName(t('title'))
+            .addText(input => input
+                .setPlaceholder(t('bookTitlePlaceholder'))
                 .setValue(this.book.name || '')
                 .onChange(v => { this.book.name = v; })
             );
@@ -76,10 +77,10 @@ export class BookModal extends ResponsiveModal {
         // Series
         if (this.shows('series')) {
             new Setting(contentEl)
-                .setName('Series')
-                .setDesc('Series or saga this book belongs to')
-                .addText(t => t
-                    .setPlaceholder('E.g. The ironveil chronicles')
+                .setName(t('bookModalSeries'))
+                .setDesc(t('bookModalSeriesOrSagaThisBook'))
+                .addText(input => input
+                    .setPlaceholder(t('bookSeriesPlaceholder'))
                     .setValue(this.book.series || '')
                     .onChange(v => { this.book.series = v || undefined; })
                 );
@@ -88,8 +89,8 @@ export class BookModal extends ResponsiveModal {
         // Book number
         if (this.shows('bookNumber')) {
             new Setting(contentEl)
-                .setName('Book number')
-                .setDesc('Position in the series (1, 2, 3…)')
+                .setName(t('bookModalBookNumber'))
+                .setDesc(t('bookModalPositionInTheSeries1'))
                 .addText(t => {
                     t.setPlaceholder('1')
                      .setValue(this.book.bookNumber != null ? String(this.book.bookNumber) : '')
@@ -104,12 +105,12 @@ export class BookModal extends ResponsiveModal {
         // Status
         if (this.shows('status')) {
             new Setting(contentEl)
-                .setName('Status')
+                .setName(t('status'))
                 .addDropdown((dd: DropdownComponent) => {
-                    dd.addOption('Planning', 'Planning');
-                    dd.addOption('Writing', 'Writing');
-                    dd.addOption('Revising', 'Revising');
-                    dd.addOption('Complete', 'Complete');
+                    dd.addOption('Planning', t('bookModalPlanning'));
+                    dd.addOption('Writing', t('writing'));
+                    dd.addOption('Revising', t('bookModalRevising'));
+                    dd.addOption('Complete', t('bookModalComplete'));
                     dd.setValue(this.book.status ?? 'Planning');
                     dd.onChange(v => { this.book.status = v as Book['status']; });
                 });
@@ -119,10 +120,10 @@ export class BookModal extends ResponsiveModal {
         if (this.shows('coverImagePath')) {
             let imageDescEl: HTMLElement | null = null;
             const coverSetting = new Setting(contentEl)
-                .setName('Cover image')
+                .setName(t('bookModalCoverImage'))
                 .then(s => {
                     imageDescEl = s.descEl.createEl('small', {
-                        text: this.book.coverImagePath ? `Current: ${this.book.coverImagePath}` : 'None set'
+                        text: this.book.coverImagePath ? t('currentValue', this.book.coverImagePath) : t('bookModalNoneSet')
                     });
                     s.descEl.addClass('storyteller-modal-setting-vertical');
                 });
@@ -136,10 +137,10 @@ export class BookModal extends ResponsiveModal {
         // Description
         if (this.shows('description')) {
             new Setting(contentEl)
-                .setName('Description')
+                .setName(t('description'))
                 .setClass('storyteller-modal-setting-vertical')
                 .addTextArea((ta: TextAreaComponent) => {
-                    ta.setPlaceholder('Overview of the book…')
+                    ta.setPlaceholder(t('bookModalOverviewOfTheBook'))
                       .setValue(this.book.description || '')
                       .onChange(v => { this.book.description = v || undefined; });
                     ta.inputEl.rows = 4;
@@ -150,8 +151,8 @@ export class BookModal extends ResponsiveModal {
         this.customFieldsEditor.setFields(this.book.customFields);
         const definedSection = this.hasDefinedFields()
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Your fields',
-                description: 'Typed fields defined for books in settings',
+                title: t('bookModalYourFields'),
+                description: t('bookModalTypedFieldsDefinedForBooks'),
                 icon: 'list-checks',
                 open: true,
             })
@@ -161,8 +162,8 @@ export class BookModal extends ResponsiveModal {
         // --- Genre and synopsis ---
         const storySection = this.shows('genre') || this.shows('synopsis')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Genre and synopsis',
-                description: 'Category, and the back-cover synopsis',
+                title: t('bookModalGenreAndSynopsis'),
+                description: t('bookModalCategoryAndTheBackCover'),
                 icon: 'book-open',
                 open: Boolean(this.book.genre || this.book.synopsis),
             })
@@ -171,9 +172,9 @@ export class BookModal extends ResponsiveModal {
         // Genre
         if (storySection && this.shows('genre')) {
             new Setting(storySection)
-                .setName('Genre')
-                .addText(t => t
-                    .setPlaceholder('E.g. Dark fantasy')
+                .setName(t('genre'))
+                .addText(input => input
+                    .setPlaceholder(t('bookGenrePlaceholder'))
                     .setValue(this.book.genre || '')
                     .onChange(v => { this.book.genre = v || undefined; })
                 );
@@ -182,10 +183,10 @@ export class BookModal extends ResponsiveModal {
         // Synopsis
         if (storySection && this.shows('synopsis')) {
             new Setting(storySection)
-                .setName('Synopsis')
+                .setName(t('sceneSynopsis'))
                 .setClass('storyteller-modal-setting-vertical')
                 .addTextArea((ta: TextAreaComponent) => {
-                    ta.setPlaceholder('Short back-cover synopsis…')
+                    ta.setPlaceholder(t('bookModalShortBackCoverSynopsis'))
                       .setValue(this.book.synopsis || '')
                       .onChange(v => { this.book.synopsis = v || undefined; });
                     ta.inputEl.rows = 3;
@@ -195,8 +196,8 @@ export class BookModal extends ResponsiveModal {
         // --- Chapters ---
         const chaptersSection = this.shows('linkedChapters')
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Chapters',
-                description: 'Chapters that belong to this book',
+                title: t('chapters'),
+                description: t('bookModalChaptersThatBelongToThis'),
                 icon: 'list-ordered',
                 open: Boolean(this.book.linkedChapters?.length),
             })
@@ -214,7 +215,7 @@ export class BookModal extends ResponsiveModal {
                 chaptersListEl.empty();
                 const linked = this.book.linkedChapters ?? [];
                 if (linked.length === 0) {
-                    chaptersListEl.createEl('span', { text: 'None', cls: 'storyteller-modal-list-empty' });
+                    chaptersListEl.createSpan({ text: t('noneOption'), cls: 'storyteller-modal-list-empty' });
                     return;
                 }
                 linked.forEach((name, idx) => {
@@ -222,7 +223,7 @@ export class BookModal extends ResponsiveModal {
                     chip.createSpan({ text: name });
                     new ButtonComponent(chip)
                         .setClass('storyteller-modal-list-remove')
-                        .setTooltip(`Remove ${name}`)
+                        .setTooltip(t('removeX', name))
                         .setIcon('cross')
                         .onClick(() => {
                             (this.book.linkedChapters ?? []).splice(idx, 1);
@@ -233,12 +234,12 @@ export class BookModal extends ResponsiveModal {
             renderChapterChips();
 
             new Setting(chaptersSection)
-                .setName('Add chapter')
+                .setName(t('bookModalAddChapter'))
                 .addDropdown((dd: DropdownComponent) => {
-                    dd.addOption('', '— select chapter —');
+                    dd.addOption('', t('bookModalSelectChapter'));
                     for (const ch of availableChapters) {
                         const alreadyLinked = (this.book.linkedChapters ?? []).includes(ch.name);
-                        if (!alreadyLinked) dd.addOption(ch.name, ch.number ? `Ch.${ch.number} — ${ch.name}` : ch.name);
+                        if (!alreadyLinked) dd.addOption(ch.name, ch.number ? t('bookModalCh01', ch.number, ch.name) : ch.name);
                     }
                     dd.onChange(v => {
                         if (!v) return;
@@ -256,8 +257,8 @@ export class BookModal extends ResponsiveModal {
         // --- Free-form custom fields ---
         if (this.shows('customFields')) {
             const customFieldsSection = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Additional properties specific to this project',
+                title: t('customFields'),
+                description: t('bookModalAdditionalPropertiesSpecificToThis'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys(this.book.customFields || {}).length),
             });
@@ -265,11 +266,11 @@ export class BookModal extends ResponsiveModal {
         }
 
         if (!this.isNew && this.onDelete) {
-            this.createFooterButton(footerEl, 'Delete', async () => {
+            this.createFooterButton(footerEl, t('uiDelete'), async () => {
                 if (await confirmWithModal(this.app, {
-                    title: 'Confirm',
-                    body: `Delete book "${this.book.name}"? This will unlink all its chapters.`,
-                    confirmText: 'Delete',
+                    title: t('confirm'),
+                    body: t('bookModalDeleteBook0ThisWill', this.book.name),
+                    confirmText: t('delete'),
                 })) {
                     await this.onDelete!(this.book);
                     this.close();
@@ -277,10 +278,10 @@ export class BookModal extends ResponsiveModal {
             }, { warning: true });
         }
         footerEl.createDiv({ cls: 'storyteller-modal-button-spacer', attr: { 'aria-hidden': 'true' } });
-        this.createFooterButton(footerEl, 'Cancel', () => this.close());
-        this.createFooterButton(footerEl, this.isNew ? 'Create Book' : 'Save Changes', async () => {
+        this.createFooterButton(footerEl, t('uiCancel'), () => this.close());
+        this.createFooterButton(footerEl, this.isNew ? t('bookModalCreateBook') : t('templateVariableEditorModalSaveChanges'), async () => {
             if (!this.book.name?.trim()) {
-                new Notice('Book title is required.');
+                new Notice(t('bookModalBookTitleIsRequired'));
                 return;
             }
             this.book.description = this.book.description || '';

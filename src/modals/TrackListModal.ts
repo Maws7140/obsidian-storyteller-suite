@@ -1,9 +1,11 @@
+import { enumLabel } from '../i18n/enumLabels';
 import { App, Modal } from 'obsidian';
 import { TimelineTrack } from '../types';
 import StorytellerSuitePlugin from '../main';
 import { TimelineTrackModal } from './TimelineTrackModal';
 import { TimelineTrackManager } from '../utils/TimelineTrackManager';
 import { ResponsiveModal } from './ResponsiveModal';
+import { t, tPlural } from '../i18n/strings';
 
 export class TrackListModal extends ResponsiveModal {
     plugin: StorytellerSuitePlugin;
@@ -21,17 +23,17 @@ export class TrackListModal extends ResponsiveModal {
         super.onOpen();
         const { contentEl, footerEl } = this.createStructuredModalLayout();
 
-        contentEl.createEl('h2', { text: 'Timeline tracks' });
+        contentEl.createEl('h2', { text: t('trackListModalTimelineTracks') });
 
         contentEl.createEl('p', {
-            text: 'Create custom timeline views filtered to specific characters, locations, or criteria. Switch between tracks using the track selector in the timeline toolbar.',
+            text: t('trackListModalCreateCustomTimelineViewsFiltered'),
             cls: 'storyteller-modal-description'
         });
 
         // Create New Track Button
         const headerContainer = contentEl.createDiv('storyteller-list-header');
         headerContainer.createEl('button', {
-            text: '+ create new track',
+            text: t('trackListModalCreateNewTrack'),
             cls: 'mod-cta'
         }, btn => {
             btn.addEventListener('click', () => {
@@ -40,8 +42,8 @@ export class TrackListModal extends ResponsiveModal {
         });
 
         // Track count
-        headerContainer.createEl('span', {
-            text: `${this.tracks.length} track${this.tracks.length !== 1 ? 's' : ''}`,
+        headerContainer.createSpan({
+            text: tPlural('trackCountOne', 'trackCountOther', this.tracks.length),
             cls: 'storyteller-list-count'
         });
 
@@ -51,7 +53,7 @@ export class TrackListModal extends ResponsiveModal {
 
         // Close button
         footerEl.createDiv({ cls: 'storyteller-modal-button-spacer', attr: { 'aria-hidden': 'true' } });
-        this.createFooterButton(footerEl, 'Close', () => {
+        this.createFooterButton(footerEl, t('uiClose'), () => {
             this.close();
         });
     }
@@ -61,7 +63,7 @@ export class TrackListModal extends ResponsiveModal {
 
         if (this.tracks.length === 0) {
             this.listContainer.createEl('p', {
-                text: 'No tracks created yet. Click "create new track" to get started.',
+                text: t('trackListModalNoTracksCreatedYetClick'),
                 cls: 'storyteller-empty-state'
             });
             return;
@@ -92,15 +94,15 @@ export class TrackListModal extends ResponsiveModal {
             headerRow.createEl('h3', { text: track.name });
 
             if (track.visible === false) {
-                headerRow.createEl('span', {
-                    text: '(Hidden)',
+                headerRow.createSpan({
+                    text: t('eraListModalHidden'),
                     cls: 'storyteller-track-hidden-badge'
                 });
             }
 
             if (track.type && track.type !== 'custom') {
-                headerRow.createEl('span', {
-                    text: track.type.charAt(0).toUpperCase() + track.type.slice(1),
+                headerRow.createSpan({
+                    text: enumLabel('trackType', track.type),
                     cls: 'storyteller-track-type-badge'
                 });
             }
@@ -118,29 +120,29 @@ export class TrackListModal extends ResponsiveModal {
             // Filter criteria summary
             if (track.filterCriteria) {
                 const criteriaDiv = trackContent.createDiv('storyteller-track-criteria');
-                criteriaDiv.createEl('strong', { text: 'Filters: ' });
+                criteriaDiv.createEl('strong', { text: t('trackListModalFilters') });
 
                 const criteria: string[] = [];
                 if (track.filterCriteria.characters && track.filterCriteria.characters.length > 0) {
-                    criteria.push(`Characters: ${track.filterCriteria.characters.join(', ')}`);
+                    criteria.push(t('trackFilterCharacters', track.filterCriteria.characters.join(', ')));
                 }
                 if (track.filterCriteria.locations && track.filterCriteria.locations.length > 0) {
-                    criteria.push(`Locations: ${track.filterCriteria.locations.join(', ')}`);
+                    criteria.push(t('trackFilterLocations', track.filterCriteria.locations.join(', ')));
                 }
                 if (track.filterCriteria.groups && track.filterCriteria.groups.length > 0) {
-                    criteria.push(`Groups: ${track.filterCriteria.groups.join(', ')}`);
+                    criteria.push(t('trackFilterGroups', track.filterCriteria.groups.join(', ')));
                 }
                 if (track.filterCriteria.tags && track.filterCriteria.tags.length > 0) {
-                    criteria.push(`Tags: ${track.filterCriteria.tags.join(', ')}`);
+                    criteria.push(t('trackFilterTags', track.filterCriteria.tags.join(', ')));
                 }
                 if (track.filterCriteria.milestonesOnly) {
-                    criteria.push('Milestones only');
+                    criteria.push(t('milestonesOnly'));
                 }
 
                 if (criteria.length > 0) {
                     criteriaDiv.createSpan({ text: criteria.join(' • ') });
                 } else {
-                    criteriaDiv.createSpan({ text: 'No filters (shows all events)', cls: 'storyteller-track-no-filters' });
+                    criteriaDiv.createSpan({ text: t('trackListModalNoFiltersShowsAllEvents'), cls: 'storyteller-track-no-filters' });
                 }
             }
 
@@ -154,13 +156,13 @@ export class TrackListModal extends ResponsiveModal {
 
                 void events.then(eventsInTrack => {
                     trackContent.createDiv('storyteller-track-events', div => {
-                        div.createEl('strong', { text: 'Events: ' });
+                        div.createEl('strong', { text: t('conflictListModalEvents') });
                         div.createSpan({ text: eventsInTrack.length.toString() });
                     });
                 });
             } else {
                 trackContent.createDiv('storyteller-track-error', div => {
-                    div.createEl('strong', { text: '⚠️ invalid: ' });
+                    div.createEl('strong', { text: t('eraListModalInvalid') });
                     div.createSpan({ text: validation.errors.join(', ') });
                 });
             }
@@ -169,7 +171,7 @@ export class TrackListModal extends ResponsiveModal {
             const actionRow = trackContent.createDiv('storyteller-track-actions');
 
             actionRow.createEl('button', {
-                text: 'Edit',
+                text: t('edit'),
                 cls: 'storyteller-track-action-btn'
             }, btn => {
                 btn.addEventListener('click', () => {
@@ -178,7 +180,7 @@ export class TrackListModal extends ResponsiveModal {
             });
 
             actionRow.createEl('button', {
-                text: track.visible === false ? 'Show' : 'Hide',
+                text: track.visible === false ? t('campaignShow') : t('eraListModalHide'),
                 cls: 'storyteller-track-action-btn'
             }, btn => {
                 btn.addEventListener('click', () => { void (async () => {
@@ -189,7 +191,7 @@ export class TrackListModal extends ResponsiveModal {
             });
 
             actionRow.createEl('button', {
-                text: 'Delete',
+                text: t('delete'),
                 cls: 'storyteller-track-action-btn mod-warning'
             }, btn => {
                 btn.addEventListener('click', () => { void (async () => {
@@ -233,20 +235,20 @@ export class TrackListModal extends ResponsiveModal {
     private async confirmDelete(trackName: string): Promise<boolean> {
         return new Promise<boolean>(resolve => {
             const confirmModal = new Modal(this.app);
-            confirmModal.contentEl.createEl('h3', { text: 'Delete track?' });
+            confirmModal.contentEl.createEl('h3', { text: t('timelineTrackModalDeleteTrack') });
             confirmModal.contentEl.createEl('p', {
-                text: `Are you sure you want to delete "${trackName}"? This action cannot be undone.`
+                text: t('eraListModalAreYouSureYouWant', trackName)
             });
 
             const btnContainer = confirmModal.contentEl.createDiv('modal-button-container');
-            btnContainer.createEl('button', { text: 'Cancel' }, cancelBtn => {
+            btnContainer.createEl('button', { text: t('cancel') }, cancelBtn => {
                 cancelBtn.addEventListener('click', () => {
                     resolve(false);
                     confirmModal.close();
                 });
             });
             btnContainer.createEl('button', {
-                text: 'Delete',
+                text: t('delete'),
                 cls: 'mod-warning'
             }, deleteBtn => {
                 deleteBtn.addEventListener('click', () => {

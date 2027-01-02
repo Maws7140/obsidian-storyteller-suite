@@ -6,6 +6,7 @@ import { LocationService } from '../services/LocationService';
 import { parseSectionsFromMarkdown } from '../yaml/EntitySections';
 import StorytellerSuitePlugin from '../main';
 import { t } from '../i18n/strings';
+import { dndTermLabel } from '../i18n/storedLabels';
 import { addImageSelectionButtons } from '../utils/ImageSelectionHelper';
 import { ResponsiveModal } from './ResponsiveModal';
 import { TemplatePickerModal } from './TemplatePickerModal';
@@ -67,8 +68,8 @@ export class CharacterModal extends ResponsiveModal {
      */
     private renderDefinedFieldsSection(contentEl: HTMLElement): void {
         const body = createCollapsibleModalSection(contentEl, {
-            title: 'Your fields',
-            description: 'Typed fields you defined in settings for characters',
+            title: t('bookModalYourFields'),
+            description: t('characterModalTypedFieldsYouDefinedIn'),
             icon: 'list-checks',
             open: true,
         });
@@ -182,11 +183,11 @@ export class CharacterModal extends ResponsiveModal {
                                     (variableValues, entityFileNames) => { void (async () => {
                                         try {
                                             await this.applyTemplateToCharacterWithVariables(defaultTemplate, variableValues);
-                                            new Notice('Default template applied');
+                                            new Notice(t('sceneDefaultTemplateApplied'));
                                             this.refresh();
                                         } catch {
                                             
-                                            new Notice('Error applying default template');
+                                            new Notice(t('sceneDefaultTemplateError'));
                                         }
                                         resolve();
                                     })(); },
@@ -201,10 +202,10 @@ export class CharacterModal extends ResponsiveModal {
                         // No variables, apply directly
                         try {
                             await this.applyTemplateToCharacter(defaultTemplate);
-                            new Notice('Default template applied');
+                            new Notice(t('sceneDefaultTemplateApplied'));
                         } catch {
                             
-                            new Notice('Error applying default template');
+                            new Notice(t('sceneDefaultTemplateError'));
                         }
                     }
                 }
@@ -216,11 +217,11 @@ export class CharacterModal extends ResponsiveModal {
         // --- Template Selector (for new characters) ---
         if (this.isNew) {
             new Setting(contentEl)
-                .setName('Start from template')
-                .setDesc('Optionally start with a pre-configured character template')
+                .setName(t('sceneStartFromTemplate'))
+                .setDesc(t('characterModalOptionallyStartWithAPre'))
                 .addButton(button => button
-                    .setButtonText('Choose template')
-                    .setTooltip('Select a character template')
+                    .setButtonText(t('sceneChooseTemplate'))
+                    .setTooltip(t('characterModalSelectACharacterTemplate'))
                     .onClick(() => {
                         new TemplatePickerModal(
                             this.app,
@@ -239,11 +240,11 @@ export class CharacterModal extends ResponsiveModal {
                                                 (variableValues, entityFileNames) => { void (async () => {
                                                     try {
                                                         await this.applyTemplateToCharacterWithVariables(template, variableValues);
-                                                        new Notice(`Template "${template.name}" applied`);
+                                                        new Notice(t('templateApplied', template.name));
                                                         this.refresh();
                                                     } catch {
                                                         
-                                                        new Notice('Error applying template');
+                                                        new Notice(t('sceneTemplateError'));
                                                     }
                                                     resolve();
                                                 })(); },
@@ -255,7 +256,7 @@ export class CharacterModal extends ResponsiveModal {
                                     // No variables, apply directly
                                     await this.applyTemplateToCharacter(template);
                                     this.refresh();
-                                    new Notice(`Template "${template.name}" applied`);
+                                    new Notice(t('templateApplied', template.name));
                                 }
                             })(); },
                             'character' // Filter to character templates only
@@ -350,8 +351,8 @@ export class CharacterModal extends ResponsiveModal {
         const appearanceVisible = this.shows('traits') || this.shows('physicalAttributes') || this.shows('quirks');
         const appearance = appearanceVisible
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Appearance and traits',
-                description: 'Personality traits, physical attributes, and quirks',
+                title: t('characterModalAppearanceAndTraits'),
+                description: t('characterModalPersonalityTraitsPhysicalAttributesAnd'),
                 icon: 'user',
                 open: Boolean(
                     this.character.traits?.length || this.character.gender || this.character.race
@@ -382,7 +383,7 @@ export class CharacterModal extends ResponsiveModal {
         new Setting(genderCol)
             .setName(t('gender'))
             .addText(text => text
-                .setPlaceholder('E.g., female, male, non-binary')
+                .setPlaceholder(t('characterModalEGFemaleMaleNon'))
                 .setValue(this.character.gender || '')
                 .onChange(value => { this.character.gender = value || undefined; }));
 
@@ -390,7 +391,7 @@ export class CharacterModal extends ResponsiveModal {
         new Setting(raceCol)
             .setName(t('race'))
             .addText(text => text
-                .setPlaceholder('E.g., human, elf, dwarf')
+                .setPlaceholder(t('characterModalEGHumanElfDwarf'))
                 .setValue(this.character.race || '')
                 .onChange(value => { this.character.race = value || undefined; }));
 
@@ -398,7 +399,7 @@ export class CharacterModal extends ResponsiveModal {
         new Setting(ageCol)
             .setName(t('age'))
             .addText(text => text
-                .setPlaceholder('E.g., 34, ancient, unknown')
+                .setPlaceholder(t('characterModalEG34AncientUnknown'))
                 .setValue(this.character.age || '')
                 .onChange(value => { this.character.age = value || undefined; }));
 
@@ -406,7 +407,7 @@ export class CharacterModal extends ResponsiveModal {
         new Setting(heightCol)
             .setName(t('height'))
             .addText(text => text
-                .setPlaceholder("E.g., 5'10\", tall")
+                .setPlaceholder(t('characterModalEG510Tall'))
                 .setValue(this.character.height || '')
                 .onChange(value => { this.character.height = value || undefined; }));
         }
@@ -428,8 +429,8 @@ export class CharacterModal extends ResponsiveModal {
         // --- Backstory ---
         if (this.shows('backstory')) {
         const backstorySection = createCollapsibleModalSection(contentEl, {
-            title: 'Backstory',
-            description: 'Where this character came from',
+            title: t('backstory'),
+            description: t('characterModalWhereThisCharacterCameFrom'),
             icon: 'book-open',
             open: Boolean(this.character.backstory),
         });
@@ -451,8 +452,8 @@ export class CharacterModal extends ResponsiveModal {
         // --- Whereabouts (current location and history) ---
         if (this.shows('location')) {
         const whereaboutsBody = createCollapsibleModalSection(contentEl, {
-            title: 'Whereabouts',
-            description: 'Where this character is now and where they have been',
+            title: t('characterModalWhereabouts'),
+            description: t('characterModalWhereThisCharacterIsNow'),
             icon: 'map-pin',
             open: Boolean(this.character.currentLocationId || this.character.locationHistory?.length),
         });
@@ -486,7 +487,7 @@ export class CharacterModal extends ResponsiveModal {
         // --- Location History ---
         if (this.character.locationHistory && this.character.locationHistory.length > 0) {
             const historyContainer = whereaboutsBody.createDiv('storyteller-location-history');
-            historyContainer.createEl('h4', { text: 'Location history' });
+            historyContainer.createEl('h4', { text: t('characterModalLocationHistory') });
             const historyList = historyContainer.createEl('ul', { cls: 'storyteller-location-history-list' });
             
             // Load all locations in parallel
@@ -514,8 +515,8 @@ export class CharacterModal extends ResponsiveModal {
         const worldVisible = this.shows('cultures') || this.shows('inventory') || this.shows('economies');
         const worldBody = worldVisible
             ? createCollapsibleModalSection(contentEl, {
-                title: 'World-building',
-                description: 'Cultures, wealth and items, and economies this character belongs to',
+                title: t('characterModalWorldBuilding'),
+                description: t('characterModalCulturesWealthAndItemsAnd'),
                 icon: 'globe',
                 open: Boolean(
                     this.character.cultures?.length || this.character.balance || this.character.ledger?.length
@@ -526,7 +527,7 @@ export class CharacterModal extends ResponsiveModal {
 
         // --- Cultures ---
         if (worldBody && this.shows('cultures')) {
-        worldBody.createEl('h4', { text: 'Cultures' });
+        worldBody.createEl('h4', { text: t('cultures') });
         if (!Array.isArray(this.character.cultures)) this.character.cultures = [];
         const cultureChips = worldBody.createDiv('storyteller-linked-chips');
         const renderCultureChips = () => {
@@ -534,7 +535,7 @@ export class CharacterModal extends ResponsiveModal {
             for (const name of this.character.cultures!) {
                 const chip = cultureChips.createSpan({ cls: 'storyteller-linked-chip' });
                 chip.createSpan({ text: name });
-                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                 setIcon(rm, 'x');
                 rm.addEventListener('click', () => {
                     this.character.cultures = this.character.cultures!.filter(n => n !== name);
@@ -546,9 +547,9 @@ export class CharacterModal extends ResponsiveModal {
         const allCulturesForChar = await this.plugin.listCultures();
         if (!isCurrent()) return;
         new Setting(worldBody)
-            .setName('Add culture')
+            .setName(t('characterModalAddCulture'))
             .addDropdown(dd => {
-                dd.addOption('', '— select culture —');
+                dd.addOption('', t('characterModalSelectCulture'));
                 allCulturesForChar.forEach(c => { dd.addOption(c.name, c.name); });
                 dd.onChange(val => {
                     if (val && !this.character.cultures!.includes(val)) {
@@ -562,21 +563,21 @@ export class CharacterModal extends ResponsiveModal {
 
         // --- Finances ---
         if (worldBody && this.shows('inventory')) {
-        worldBody.createEl('h4', { text: 'Finances' });
+        worldBody.createEl('h4', { text: t('characterModalFinances') });
         new Setting(worldBody)
-            .setName('Balance')
-            .setDesc('Current wealth (e.g. "50gp 25sp"). Auto-computed from ledger blocks if present in the note.')
+            .setName(t('characterModalBalance'))
+            .setDesc(t('characterModalCurrentWealthEG50gp'))
             .addText(text => text
                 .setValue(this.character.balance || '')
                 .onChange(val => { this.character.balance = val.trim() || undefined; this.character.balanceAuto = false; })
             );
         if (this.character.ledger && this.character.ledger.length > 0) {
             const ledgerEl = worldBody.createDiv('storyteller-ledger-preview');
-            ledgerEl.createEl('p', { cls: 'storyteller-ledger-note', text: `${this.character.ledger.length} transaction(s) in note` });
+            ledgerEl.createEl('p', { cls: 'storyteller-ledger-note', text: t('characterModal0TransactionSInNote', this.character.ledger.length) });
         }
 
         // --- Inventory ---
-        worldBody.createEl('h4', { text: 'Inventory' });
+        worldBody.createEl('h4', { text: t('characterModalInventory') });
         if (!Array.isArray(this.character.ownedItems)) this.character.ownedItems = [];
         const normalizeInventoryName = (value: string): string => value.trim().toLowerCase();
 
@@ -593,7 +594,7 @@ export class CharacterModal extends ResponsiveModal {
             for (const ownedName of (this.character.ownedItems ?? [])) {
                 const chip = inventoryChips.createSpan({ cls: 'storyteller-linked-chip' });
                 chip.createSpan({ text: ownedName });
-                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                 setIcon(rm, 'x');
                 rm.addEventListener('click', () => {
                     this.character.ownedItems = (this.character.ownedItems ?? []).filter(n => !isSameName(n, ownedName));
@@ -604,9 +605,9 @@ export class CharacterModal extends ResponsiveModal {
         renderInventoryChips();
 
         new Setting(worldBody)
-            .setName('Add item to inventory')
+            .setName(t('characterModalAddItemToInventory'))
             .addDropdown(dd => {
-                dd.addOption('', '-- select item --');
+                dd.addOption('', t('characterModalSelectItem'));
                 for (const item of sortedPlotItems) {
                     const alreadyOwned = (this.character.ownedItems ?? []).some(owned => isSameName(owned, item.name));
                     if (!alreadyOwned) dd.addOption(item.name, item.name);
@@ -624,8 +625,7 @@ export class CharacterModal extends ResponsiveModal {
                     const trackedOwner = selectedItem ? getTrackedItemOwner(selectedItem, allCharactersForInventory) : undefined;
                     if (trackedOwner && !isSameName(trackedOwner, this.character.name)) {
                         new Notice(
-                            `${itemName} is currently in ${trackedOwner}'s inventory. ` +
-                            `Saving will reassign ownership to ${this.character.name || 'this character'}.`,
+                            t('characterItemReassignNotice', itemName, trackedOwner, this.character.name || t('thisCharacter')),
                             7000
                         );
                     }
@@ -636,13 +636,13 @@ export class CharacterModal extends ResponsiveModal {
             });
         worldBody.createEl('p', {
             cls: 'storyteller-modal-hint',
-            text: 'Inventory is stored as character owned items and syncs with item ownership on save.'
+            text: t('characterModalInventoryIsStoredAsCharacter')
         });
         }
 
         // --- Linked Economies ---
         if (worldBody && this.shows('economies')) {
-        worldBody.createEl('h4', { text: 'Economies' });
+        worldBody.createEl('h4', { text: t('economies') });
         if (!Array.isArray(this.character.linkedEconomies)) this.character.linkedEconomies = [];
         const charEconChips = worldBody.createDiv('storyteller-linked-chips');
         const renderCharEconChips = () => {
@@ -650,7 +650,7 @@ export class CharacterModal extends ResponsiveModal {
             for (const name of (this.character.linkedEconomies ?? [])) {
                 const chip = charEconChips.createSpan({ cls: 'storyteller-linked-chip' });
                 chip.createSpan({ text: name });
-                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': 'Remove' } });
+                const rm = chip.createEl('button', { cls: 'storyteller-chip-remove', attr: { 'aria-label': t('campaignRemove') } });
                 setIcon(rm, 'x');
                 rm.addEventListener('click', () => {
                     this.character.linkedEconomies = this.character.linkedEconomies!.filter(n => n !== name);
@@ -662,9 +662,9 @@ export class CharacterModal extends ResponsiveModal {
         const allEconomies = await this.plugin.listEconomies();
         if (!isCurrent()) return;
         new Setting(worldBody)
-            .setName('Add economy')
+            .setName(t('characterModalAddEconomy'))
             .addDropdown(dd => {
-                dd.addOption('', '— select economy —');
+                dd.addOption('', t('characterModalSelectEconomy'));
                 allEconomies.forEach(e => { dd.addOption(e.name, e.name); });
                 dd.onChange(val => {
                     if (val && !(this.character.linkedEconomies ?? []).includes(val)) {
@@ -681,8 +681,8 @@ export class CharacterModal extends ResponsiveModal {
         const relationshipsVisible = this.shows('groups') || this.shows('connections');
         const relationshipsBody = relationshipsVisible
             ? createCollapsibleModalSection(contentEl, {
-                title: 'Relationships',
-                description: 'Groups and typed connections to other characters',
+                title: t('characterModalRelationships'),
+                description: t('characterModalGroupsAndTypedConnectionsTo'),
                 icon: 'users',
                 open: Boolean(this.character.groups?.length || this.character.connections?.length),
             })
@@ -741,8 +741,8 @@ export class CharacterModal extends ResponsiveModal {
         // existing custom fields.
         if (this.shows('customFields')) {
             const customFieldsBody = createCollapsibleModalSection(contentEl, {
-                title: 'Custom fields',
-                description: 'Additional properties specific to this project',
+                title: t('customFields'),
+                description: t('bookModalAdditionalPropertiesSpecificToThis'),
                 icon: 'list-plus',
                 open: Boolean(Object.keys(this.character.customFields || {}).length),
             });
@@ -752,8 +752,8 @@ export class CharacterModal extends ResponsiveModal {
         // --- D&D Stats ---
         if (this.shows('dndStats')) {
             const dndBody = createCollapsibleModalSection(contentEl, {
-                title: 'D&D stats',
-                description: 'Class, ability scores, hit points, and conditions',
+                title: t('characterModalDDStats'),
+                description: t('characterModalClassAbilityScoresHitPoints'),
                 icon: 'swords',
                 open: Boolean(this.character.dndClass || this.character.dndStr || this.character.dndMaxHp),
             });
@@ -772,9 +772,9 @@ export class CharacterModal extends ResponsiveModal {
             });
             deleteBtn.addEventListener('click', () => { void (async () => {
                 if (await confirmWithModal(this.app, {
-                    title: t('confirm') || 'Confirm',
+                    title: t('confirm'),
                     body: t('confirmDeleteCharacter', this.character.name),
-                    confirmText: t('delete') || 'Delete',
+                    confirmText: t('delete'),
                 })) {
                     if (this.onDelete) {
                         try {
@@ -795,13 +795,13 @@ export class CharacterModal extends ResponsiveModal {
 
         if (!this.isNew) {
             const sheetBtn = footer.createEl('button', {
-                text: 'Character sheet',
+                text: t('characterModalCharacterSheet'),
                 cls: 'storyteller-modal-btn',
-                attr: { type: 'button', title: 'Preview and export a styled character sheet' }
+                attr: { type: 'button', title: t('characterModalPreviewAndExportAStyled') }
             });
             sheetBtn.addEventListener('click', () => {
                 if (!this.character.name?.trim()) {
-                    new Notice('Please enter a character name before generating a sheet.');
+                    new Notice(t('characterModalPleaseEnterACharacterName'));
                     return;
                 }
                 new CharacterSheetPreviewModal(this.app, this.plugin, this.character).open();
@@ -852,7 +852,7 @@ export class CharacterModal extends ResponsiveModal {
         const connections = this.character.connections || [];
 
         if (connections.length === 0) {
-            container.createEl('p', { text: t('noConnectionsYet') || 'No connections yet.', cls: 'storyteller-modal-list-empty' });
+            container.createEl('p', { text: t('noConnectionsYet'), cls: 'storyteller-modal-list-empty' });
             return;
         }
 
@@ -905,7 +905,7 @@ export class CharacterModal extends ResponsiveModal {
     renderList(container: HTMLElement, items: string[], type: 'relationship' | 'location' | 'event' | 'character' | 'image' | 'sublocation') {
         container.empty();
         if (!items || items.length === 0) {
-            container.createEl('span', { text: t('none'), cls: 'storyteller-modal-list-empty' });
+            container.createSpan({ text: t('none'), cls: 'storyteller-modal-list-empty' });
             return;
         }
         items.forEach((item, index) => {
@@ -936,7 +936,7 @@ export class CharacterModal extends ResponsiveModal {
 
     private async applyTemplateToCharacter(template: Template): Promise<void> {
         if (!template.entities.characters || template.entities.characters.length === 0) {
-            new Notice('This template does not contain any characters');
+            new Notice(t('characterModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -946,7 +946,7 @@ export class CharacterModal extends ResponsiveModal {
 
     private async applyTemplateToCharacterWithVariables(template: Template, variableValues: Record<string, TemplateVariableValue>): Promise<void> {
         if (!template.entities.characters || template.entities.characters.length === 0) {
-            new Notice('This template does not contain any characters');
+            new Notice(t('characterModalThisTemplateDoesNotContain'));
             return;
         }
 
@@ -1085,14 +1085,14 @@ export class CharacterModal extends ResponsiveModal {
             return inp;
         };
 
-        mkText(row1, 'Class', () => ch.dndClass, v => { ch.dndClass = v || undefined; });
-        mkText(row1, 'Subclass', () => ch.dndSubclass, v => { ch.dndSubclass = v || undefined; });
-        mkText(row1, 'Race', () => ch.dndRace, v => { ch.dndRace = v || undefined; });
-        mkNum(row1, 'Level', () => ch.dndLevel, v => { ch.dndLevel = v; });
-        mkText(row1, 'Hit Dice', () => ch.dndHitDice, v => { ch.dndHitDice = v || undefined; });
+        mkText(row1, t('dndClass'), () => ch.dndClass, v => { ch.dndClass = v || undefined; });
+        mkText(row1, t('dndSubclass'), () => ch.dndSubclass, v => { ch.dndSubclass = v || undefined; });
+        mkText(row1, t('dndRace'), () => ch.dndRace, v => { ch.dndRace = v || undefined; });
+        mkNum(row1, t('dndLevel'), () => ch.dndLevel, v => { ch.dndLevel = v; });
+        mkText(row1, t('dndHitDice'), () => ch.dndHitDice, v => { ch.dndHitDice = v || undefined; });
 
         // Ability score grid (STR DEX CON INT WIS CHA)
-        body.createEl('label', { text: 'Ability scores', cls: 'storyteller-dnd-label' });
+        body.createEl('label', { text: t('characterModalAbilityScores'), cls: 'storyteller-dnd-label' });
         const statGrid = body.createDiv('storyteller-dnd-stat-grid');
 
         const STATS: Array<[string, keyof typeof ch & `dnd${'Str'|'Dex'|'Con'|'Int'|'Wis'|'Cha'}`]> = [
@@ -1102,12 +1102,12 @@ export class CharacterModal extends ResponsiveModal {
 
         for (const [label, field] of STATS) {
             const cell = statGrid.createDiv('storyteller-dnd-stat-cell');
-            cell.createEl('div', { cls: 'storyteller-dnd-stat-name', text: label });
+            cell.createDiv({ cls: 'storyteller-dnd-stat-name', text: dndTermLabel(label) });
             const inp = cell.createEl('input', { attr: { type: 'number', min: '1', max: '30', placeholder: '10' } });
             const score = ch[field];
             inp.value = score != null ? String(score) : '';
 
-            const modEl = cell.createEl('div', { cls: 'storyteller-dnd-stat-modifier' });
+            const modEl = cell.createDiv({ cls: 'storyteller-dnd-stat-modifier' });
             const updateMod = (val: number | undefined) => {
                 if (val != null) {
                     const mod = Math.floor((val - 10) / 2);
@@ -1128,12 +1128,12 @@ export class CharacterModal extends ResponsiveModal {
 
         // HP / AC / Speed / Prof Bonus row
         const row2 = body.createDiv('storyteller-dnd-row');
-        mkNum(row2, 'Max HP', () => ch.dndMaxHp, v => { ch.dndMaxHp = v; });
-        mkNum(row2, 'Current HP', () => ch.dndCurrentHp, v => { ch.dndCurrentHp = v; });
-        mkNum(row2, 'Temp HP', () => ch.dndTempHp, v => { ch.dndTempHp = v; });
-        mkNum(row2, 'AC', () => ch.dndAc, v => { ch.dndAc = v; });
-        mkNum(row2, 'Speed', () => ch.dndSpeed, v => { ch.dndSpeed = v; });
-        mkNum(row2, 'Prof. Bonus', () => ch.dndProficiencyBonus, v => { ch.dndProficiencyBonus = v; });
+        mkNum(row2, t('dndMaxHp'), () => ch.dndMaxHp, v => { ch.dndMaxHp = v; });
+        mkNum(row2, t('characterModalCurrentHp'), () => ch.dndCurrentHp, v => { ch.dndCurrentHp = v; });
+        mkNum(row2, t('dndTempHp'), () => ch.dndTempHp, v => { ch.dndTempHp = v; });
+        mkNum(row2, t('dndAc'), () => ch.dndAc, v => { ch.dndAc = v; });
+        mkNum(row2, t('dndSpeed'), () => ch.dndSpeed, v => { ch.dndSpeed = v; });
+        mkNum(row2, t('dndProfBonus'), () => ch.dndProficiencyBonus, v => { ch.dndProficiencyBonus = v; });
 
         // Conditions chip input
         const mkChips = (parent: HTMLElement, label: string, get: () => string[] | undefined, set: (v: string[]) => void, suggestions: string[]) => {
@@ -1143,15 +1143,15 @@ export class CharacterModal extends ResponsiveModal {
             const render = () => {
                 chipWrap.empty();
                 for (const val of current) {
-                    const chip = chipWrap.createSpan({ cls: 'storyteller-dnd-condition', text: val });
+                    const chip = chipWrap.createSpan({ cls: 'storyteller-dnd-condition', text: dndTermLabel(val) });
                     chip.setCssStyles({ cursor: 'pointer' });
-                    chip.setAttribute('title', 'Click to remove');
+                    chip.setAttribute('title', t('campaignClickToRemove'));
                     chip.addEventListener('click', () => { current = current.filter(v => v !== val); set(current); render(); });
                 }
                 // Quick-add select
                 const sel = chipWrap.createEl('select', { cls: 'storyteller-dnd-chip-add' });
-                sel.createEl('option', { value: '', text: '+ add…' });
-                for (const s of suggestions) if (!current.includes(s)) sel.createEl('option', { value: s, text: s });
+                sel.createEl('option', { value: '', text: t('characterModalAdd') });
+                for (const s of suggestions) if (!current.includes(s)) sel.createEl('option', { value: s, text: dndTermLabel(s) });
                 sel.addEventListener('change', () => { if (sel.value) { current = [...current, sel.value]; set(current); render(); } });
             };
             render();
@@ -1165,9 +1165,9 @@ export class CharacterModal extends ResponsiveModal {
             'Performance', 'Persuasion', 'Religion', 'Sleight of Hand', 'Stealth', 'Survival'];
         const SAVES = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'];
 
-        mkChips(body, 'Conditions', () => ch.dndConditions, v => { ch.dndConditions = v.length ? v : undefined; }, CONDITIONS);
-        mkChips(body, 'Skill Proficiencies', () => ch.dndSkillProficiencies, v => { ch.dndSkillProficiencies = v.length ? v : undefined; }, SKILLS);
-        mkChips(body, 'Saving Throw Proficiencies', () => ch.dndSavingThrowProficiencies, v => { ch.dndSavingThrowProficiencies = v.length ? v : undefined; }, SAVES);
+        mkChips(body, t('dndConditions'), () => ch.dndConditions, v => { ch.dndConditions = v.length ? v : undefined; }, CONDITIONS);
+        mkChips(body, t('characterModalSkillProficiencies'), () => ch.dndSkillProficiencies, v => { ch.dndSkillProficiencies = v.length ? v : undefined; }, SKILLS);
+        mkChips(body, t('characterModalSavingThrowProficiencies'), () => ch.dndSavingThrowProficiencies, v => { ch.dndSavingThrowProficiencies = v.length ? v : undefined; }, SAVES);
     }
 
     /**

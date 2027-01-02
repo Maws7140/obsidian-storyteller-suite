@@ -38,8 +38,10 @@ describe('vault sync clears typed group fields the note no longer has', () => {
     const group: any = { id: 'g1', storyId: 's1', name: 'Ash Court', members: [], tags: [], strength_note: 'x' };
     const plugin: any = Object.create((StorytellerSuitePlugin as any).prototype);
     Object.assign(plugin, {
-      settings: { groups: [group] },
-      getEntityFolder: () => 'Stories/S/Groups',
+      settings: { groups: [group], stories: [{ id: 's1', name: 'S' }] },
+      groupNotesRevision: 0,
+      groupNotePaths: new Map(),
+      getFolderResolverForStory: () => ({ tryGetEntityFolder: () => ({ path: 'Stories/S/Groups' }) }),
       getActiveStory: () => ({ id: 's1' }),
       getCustomFieldDefinitions: (type: string) => (type === 'faction' ? [{ key: 'strength_note', type: 'text' }] : []),
       invalidateFrontmatterReferenceIndexes: () => {},
@@ -48,6 +50,8 @@ describe('vault sync clears typed group fields the note no longer has', () => {
       stripWikiLinkValue: (v: unknown) => (typeof v === 'string' ? v : undefined),
       app: {
         vault: {
+        adapter: { exists: async () => false },
+        getAbstractFileByPath: () => null,
           getMarkdownFiles: () => [file],
           cachedRead: async () => content,
         },

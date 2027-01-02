@@ -33,7 +33,7 @@ const SEPARATOR = ' - ';
 const REF_PATTERN = /^\s*([^:[\]]+?)\s*:\s*(?:\[\[([^\]]+)\]\]|([^-]+?))\s*(?:-\s*(.*))?$/;
 
 function normalizeStrength(value: unknown): CausalityStrength | undefined {
-    const raw = String(value ?? '').trim().toLowerCase();
+    const raw = typeof value === 'string' ? value.trim().toLowerCase() : '';
     return STRENGTHS.find(strength => strength === raw);
 }
 

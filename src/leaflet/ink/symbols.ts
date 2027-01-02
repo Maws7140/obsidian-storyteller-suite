@@ -7,8 +7,10 @@
  * markup that uses only currentColor and none, so the same glyph can be drawn in
  * any colour. The wrapper from symbolSvg() sets the stroke and fill defaults.
  *
- * Pure TypeScript: no Obsidian or DOM imports, and no imports from outside this folder.
+ * Pure TypeScript: no Obsidian or DOM imports. The only import from outside this
+ * folder is the translation lookup, used for symbol display names.
  */
+import { t, type TranslationKey } from './i18n';
 
 export type SymbolCategory = 'dungeon' | 'overland' | 'settlements' | 'sites' | 'nature' | 'markers';
 
@@ -22,22 +24,125 @@ export interface InkSymbol {
 }
 
 export const SYMBOL_CATEGORIES: readonly { id: SymbolCategory; name: string }[] = [
-    { id: 'dungeon', name: 'Dungeon' },
-    { id: 'overland', name: 'Overland' },
-    { id: 'settlements', name: 'Settlements' },
-    { id: 'sites', name: 'Sites' },
-    { id: 'nature', name: 'Nature' },
-    { id: 'markers', name: 'Markers' },
+    { id: 'dungeon', get name() { return t('symbolsDungeon'); } },
+    { id: 'overland', get name() { return t('symbolsOverland'); } },
+    { id: 'settlements', get name() { return t('symbolsSettlements'); } },
+    { id: 'sites', get name() { return t('symbolsSites'); } },
+    { id: 'nature', get name() { return t('symbolsNature'); } },
+    { id: 'markers', get name() { return t('symbolsMarkers'); } },
 ];
 
 const DEFAULT_SIZE = 24;
 const DEFAULT_STROKE_WIDTH = 1.75;
 const COLOUR_PATTERN = /^[#a-zA-Z0-9(),.%\s/-]+$/;
 
+const SYMBOL_NAME_KEYS: Readonly<Record<string, TranslationKey>> = {
+    'door': 'inkSymbolDoor',
+    'double': 'inkSymbolDouble',
+    'window': 'inkSymbolWindow',
+    'passage': 'inkSymbolPassage',
+    'collapsed': 'inkSymbolCollapsed',
+    'door-locked': 'inkSymbolDoorLocked',
+    'door-secret': 'inkSymbolDoorSecret',
+    'door-barred': 'inkSymbolDoorBarred',
+    'door-trapped': 'inkSymbolDoorTrapped',
+    'door-oneway': 'inkSymbolDoorOneway',
+    'stairs-up': 'inkSymbolStairsUp',
+    'stairs-down': 'inkSymbolStairsDown',
+    'spiral': 'inkSymbolSpiral',
+    'slope-1': 'inkSymbolSlope1',
+    'slope-2': 'inkSymbolSlope2',
+    'slope-3': 'inkSymbolSlope3',
+    'door-illusory': 'inkSymbolDoorIllusory',
+    'passage-secret': 'inkSymbolPassageSecret',
+    'shaft': 'inkSymbolShaft',
+    'shaft-up': 'inkSymbolShaftUp',
+    'trap': 'inkSymbolTrap',
+    'pit': 'inkSymbolPit',
+    'pit-covered': 'inkSymbolPitCovered',
+    'trapdoor': 'inkSymbolTrapdoor',
+    'trapdoor-secret': 'inkSymbolTrapdoorSecret',
+    'trapdoor-ceiling': 'inkSymbolTrapdoorCeiling',
+    'column': 'inkSymbolColumn',
+    'statue': 'inkSymbolStatue',
+    'well': 'inkSymbolWell',
+    'altar': 'inkSymbolAltar',
+    'light': 'inkSymbolLight',
+    'peak': 'inkSymbolPeak',
+    'pass': 'inkSymbolPass',
+    'bridge': 'inkSymbolBridge',
+    'ford': 'inkSymbolFord',
+    'ferry': 'inkSymbolFerry',
+    'homestead': 'inkSymbolHomestead',
+    'hamlet': 'inkSymbolHamlet',
+    'village': 'inkSymbolVillage',
+    'town': 'inkSymbolTown',
+    'city': 'inkSymbolCity',
+    'castle': 'inkSymbolCastle',
+    'tower': 'inkSymbolTower',
+    'inn': 'inkSymbolInn',
+    'village-port': 'inkSymbolVillagePort',
+    'town-port': 'inkSymbolTownPort',
+    'city-port': 'inkSymbolCityPort',
+    'entrance': 'inkSymbolEntrance',
+    'ruin': 'inkSymbolRuin',
+    'tomb': 'inkSymbolTomb',
+    'stones': 'inkSymbolStones',
+    'shrine': 'inkSymbolShrine',
+    'lair': 'inkSymbolLair',
+    'water': 'inkSymbolWater',
+    'plains': 'inkSymbolPlains',
+    'forest': 'inkSymbolForest',
+    'jungle': 'inkSymbolJungle',
+    'hills': 'inkSymbolHills',
+    'mountains': 'inkSymbolMountains',
+    'desert': 'inkSymbolDesert',
+    'swamp': 'inkSymbolSwamp',
+    'ice': 'inkSymbolIce',
+    'wave': 'inkSymbolWave',
+    'tree': 'inkSymbolTree',
+    'pine': 'inkSymbolPine',
+    'palm': 'inkSymbolPalm',
+    'hill': 'inkSymbolHill',
+    'mountain': 'inkSymbolMountain',
+    'reeds': 'inkSymbolReeds',
+    'rock': 'inkSymbolRock',
+    'dune': 'inkSymbolDune',
+    'grass': 'inkSymbolGrass',
+    'snowflake': 'inkSymbolSnowflake',
+    'pin': 'inkSymbolPin',
+    'star': 'inkSymbolStar',
+    'flag': 'inkSymbolFlag',
+    'skull': 'inkSymbolSkull',
+    'x-mark': 'inkSymbolXMark',
+    'compass-rose': 'inkSymbolCompassRose',
+    'scale-bar': 'inkSymbolScaleBar',
+    'campfire': 'inkSymbolCampfire',
+    'treasure': 'inkSymbolTreasure',
+    'question': 'inkSymbolQuestion',
+    'exclamation': 'inkSymbolExclamation',
+    'crossed-swords': 'inkSymbolCrossedSwords',
+    'eye': 'inkSymbolEye',
+    'key': 'inkSymbolKey',
+    'north': 'inkSymbolNorth',
+    'text': 'inkSymbolText',
+    'place-id': 'inkSymbolPlaceId',
+};
+
+/** English names, kept for search in every language. Display uses the translated `name`. */
+const ENGLISH_NAMES = new Map<string, string>();
+
+/** The English name of a symbol, or an empty string for an unknown id. */
+export function symbolEnglishName(id: string): string {
+    return ENGLISH_NAMES.get(id) ?? '';
+}
+
 function sym(id: string, name: string, category: SymbolCategory, keywords: string, body: string): InkSymbol {
+    ENGLISH_NAMES.set(id, name);
     return {
         id,
-        name,
+        // `name` shows the active language; search reads the English name from ENGLISH_NAMES.
+        get name() { return t(SYMBOL_NAME_KEYS[id] ?? 'inkSymbolText'); },
         category,
         keywords: keywords.split(',').map(word => word.trim()).filter(word => word.length > 0),
         body,
@@ -242,10 +347,6 @@ const SYMBOLS_BY_ID: ReadonlyMap<string, InkSymbol> = new Map(
     SYMBOLS.map((symbol): [string, InkSymbol] => [symbol.id, symbol]),
 );
 
-const CATEGORY_NAMES: ReadonlyMap<SymbolCategory, string> = new Map(
-    SYMBOL_CATEGORIES.map((category): [SymbolCategory, string] => [category.id, category.name]),
-);
-
 /**
  * Ids that older data still uses. They resolve to the symbol they now name, but are
  * not listed or searched on their own. 'slope' was the three-chevron slope, which is slope-3.
@@ -261,9 +362,9 @@ export function getSymbol(id: string): InkSymbol | undefined {
 }
 
 function searchTokens(symbol: InkSymbol): string[] {
-    const categoryName = CATEGORY_NAMES.get(symbol.category) ?? '';
-    const haystack = `${symbol.id} ${symbol.name} ${symbol.keywords.join(' ')} ${categoryName}`.toLowerCase();
-    return haystack.split(/[^a-z0-9]+/).filter(token => token.length > 0);
+    // The category id is its English name, so search stays the same in every language.
+    const haystack = `${symbol.id} ${symbolEnglishName(symbol.id)} ${symbol.name} ${symbol.keywords.join(' ')} ${symbol.category}`.toLowerCase();
+    return haystack.split(/[^\p{L}\p{N}]+/u).filter(token => token.length > 0);
 }
 
 /**
@@ -272,11 +373,13 @@ function searchTokens(symbol: InkSymbol): string[] {
  * "door" inside "trapdoor". An empty query returns every symbol in library order.
  */
 export function searchSymbols(query: string): InkSymbol[] {
-    const words = query.toLowerCase().split(/[^a-z0-9]+/).filter(word => word.length > 0);
+    const words = query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(word => word.length > 0);
     if (words.length === 0) return [...SYMBOLS];
     return SYMBOLS.filter(symbol => {
         const tokens = searchTokens(symbol);
-        return words.every(word => tokens.some(token => token.indexOf(word) === 0));
+        const shown = symbol.name.toLowerCase();
+        // Scripts without spaces (Chinese) match anywhere in the shown name.
+        return words.every(word => tokens.some(token => token.indexOf(word) === 0) || ([...word].some(char => char.charCodeAt(0) > 127) && shown.includes(word)));
     });
 }
 

@@ -3,6 +3,7 @@
  * Browse and select story templates (Fantasy Kingdom, Cyberpunk Metropolis, etc.)
  */
 
+import { enumLabel } from '../../i18n/enumLabels';
 import { App, Modal, ButtonComponent, setIcon, Notice } from 'obsidian';
 import type StorytellerSuitePlugin from '../../main';
 import { Template, TemplateFilter, TemplateGenre, TemplateCategory } from '../TemplateTypes';
@@ -10,6 +11,7 @@ import { TemplateStorageManager } from '../TemplateStorageManager';
 import { StoryTemplateDetailModal } from './StoryTemplateDetailModal';
 import { TemplateEditorModal } from '../../modals/TemplateEditorModal';
 import { parseTemplateImportContent } from '../TemplateImportParser';
+import { t, tPlural } from '../../i18n/strings';
 
 export class StoryTemplateGalleryModal extends Modal {
     plugin: StorytellerSuitePlugin;
@@ -44,9 +46,9 @@ export class StoryTemplateGalleryModal extends Modal {
 
     private renderHeader(container: HTMLElement): void {
         const header = container.createDiv('storyteller-template-header');
-        header.createEl('h2', { text: 'Story template gallery' });
+        header.createEl('h2', { text: t('storyTemplateGalleryModalStoryTemplateGallery') });
         header.createEl('p', {
-            text: 'Choose a pre-built template to jumpstart your story with characters, locations, and relationships',
+            text: t('storyTemplateGalleryModalChooseAPreBuiltTemplate'),
             cls: 'storyteller-template-subtitle'
         });
     }
@@ -56,18 +58,18 @@ export class StoryTemplateGalleryModal extends Modal {
 
         // Genre filter
         const genreFilter = filterSection.createDiv('storyteller-filter-row');
-        genreFilter.createEl('label', { text: 'Genre:' });
+        genreFilter.createEl('label', { text: t('storyTemplateGalleryModalGenre') });
         const genreButtons = genreFilter.createDiv('storyteller-filter-buttons');
 
         const genres: Array<{ id: TemplateGenre | 'all', label: string, icon: string }> = [
-            { id: 'all', label: 'All', icon: 'layout-grid' },
-            { id: 'fantasy', label: 'Fantasy', icon: 'wand' },
-            { id: 'scifi', label: 'Sci-Fi', icon: 'rocket' },
-            { id: 'mystery', label: 'Mystery', icon: 'search' },
-            { id: 'horror', label: 'Horror', icon: 'skull' },
-            { id: 'romance', label: 'Romance', icon: 'heart' },
-            { id: 'historical', label: 'Historical', icon: 'landmark' },
-            { id: 'custom', label: 'Custom', icon: 'star' }
+            { id: 'all', label: t('all'), icon: 'layout-grid' },
+            { id: 'fantasy', label: t('createTemplateFromEntityModalFantasy'), icon: 'wand' },
+            { id: 'scifi', label: t('storyTemplateGalleryModalSciFi'), icon: 'rocket' },
+            { id: 'mystery', label: t('createTemplateFromEntityModalMystery'), icon: 'search' },
+            { id: 'horror', label: t('createTemplateFromEntityModalHorror'), icon: 'skull' },
+            { id: 'romance', label: t('createTemplateFromEntityModalRomance'), icon: 'heart' },
+            { id: 'historical', label: t('createTemplateFromEntityModalHistorical'), icon: 'landmark' },
+            { id: 'custom', label: t('custom'), icon: 'star' }
         ];
 
         genres.forEach(genre => {
@@ -91,14 +93,14 @@ export class StoryTemplateGalleryModal extends Modal {
 
         // Category filter
         const categoryFilter = filterSection.createDiv('storyteller-filter-row');
-        categoryFilter.createEl('label', { text: 'Category:' });
+        categoryFilter.createEl('label', { text: t('storyTemplateGalleryModalCategory') });
         const categoryButtons = categoryFilter.createDiv('storyteller-filter-buttons');
 
         const categories: Array<{ id: TemplateCategory | 'all', label: string }> = [
-            { id: 'all', label: 'All' },
-            { id: 'full-world', label: 'Full World' },
-            { id: 'entity-set', label: 'Entity Set' },
-            { id: 'single-entity', label: 'Single Entity' }
+            { id: 'all', label: t('all') },
+            { id: 'full-world', label: t('fullWorld') },
+            { id: 'entity-set', label: t('entitySet') },
+            { id: 'single-entity', label: t('singleEntity') }
         ];
 
         categories.forEach(category => {
@@ -119,10 +121,10 @@ export class StoryTemplateGalleryModal extends Modal {
 
         // Search box
         const searchRow = filterSection.createDiv('storyteller-filter-row');
-        searchRow.createEl('label', { text: 'Search:' });
+        searchRow.createEl('label', { text: t('storyTemplateGalleryModalSearch') });
         const searchInput = searchRow.createEl('input', {
             type: 'text',
-            placeholder: 'Search templates...',
+            placeholder: t('templatePickerModalSearchTemplates'),
             value: this.searchText
         });
         searchInput.addClass('storyteller-search-input');
@@ -155,9 +157,9 @@ export class StoryTemplateGalleryModal extends Modal {
 
         if (templates.length === 0) {
             const emptyState = gridContainer.createDiv('storyteller-empty-state');
-            const emptyIcon = emptyState.createEl('div', { cls: 'storyteller-empty-icon' });
+            const emptyIcon = emptyState.createDiv({ cls: 'storyteller-empty-icon' });
             setIcon(emptyIcon, 'inbox');
-            emptyState.createEl('p', { text: 'No templates match your filters' });
+            emptyState.createEl('p', { text: t('storyTemplateGalleryModalNoTemplatesMatchYourFilters') });
             return;
         }
 
@@ -178,16 +180,16 @@ export class StoryTemplateGalleryModal extends Modal {
         const badges = preview.createDiv('storyteller-template-badges');
 
         // Genre badge
-        const genreBadge = badges.createEl('span', {
-            text: template.genre.charAt(0).toUpperCase() + template.genre.slice(1),
+        const genreBadge = badges.createSpan({
+            text: enumLabel('genre', template.genre),
             cls: 'storyteller-template-badge'
         });
         genreBadge.setAttribute('data-genre', template.genre);
 
         // Built-in badge
         if (template.isBuiltIn) {
-            badges.createEl('span', {
-                text: 'Built-in',
+            badges.createSpan({
+                text: t('builtIn'),
                 cls: 'storyteller-template-badge storyteller-badge-builtin'
             });
         }
@@ -204,13 +206,13 @@ export class StoryTemplateGalleryModal extends Modal {
         const stats = this.templateManager.getTemplateStats(template);
         const details = content.createDiv('storyteller-template-details');
 
-        const entityInfo = details.createEl('span', { cls: 'storyteller-template-stat' });
-        entityInfo.createEl('span', { text: '📦 ' });
-        entityInfo.createEl('span', { text: `${stats.totalEntities} entities` });
+        const entityInfo = details.createSpan({ cls: 'storyteller-template-stat' });
+        entityInfo.createSpan({ text: '📦 ' });
+        entityInfo.createSpan({ text: t('storyTemplateGalleryModal0Entities', stats.totalEntities) });
 
-        const relationshipInfo = details.createEl('span', { cls: 'storyteller-template-stat' });
-        relationshipInfo.createEl('span', { text: '🔗 ' });
-        relationshipInfo.createEl('span', { text: `${stats.totalRelationships} connections` });
+        const relationshipInfo = details.createSpan({ cls: 'storyteller-template-stat' });
+        relationshipInfo.createSpan({ text: '🔗 ' });
+        relationshipInfo.createSpan({ text: t('storyTemplateGalleryModal0Connections', stats.totalRelationships) });
 
         // Entity breakdown (top types)
         const topEntities = Object.entries(stats.entityCounts)
@@ -222,7 +224,7 @@ export class StoryTemplateGalleryModal extends Modal {
             const breakdownText = topEntities
                 .map(([type, count]) => `${count} ${this.pluralizeEntityType(type)}`)
                 .join(', ');
-            details.createEl('div', {
+            details.createDiv({
                 text: breakdownText,
                 cls: 'storyteller-template-breakdown'
             });
@@ -232,13 +234,13 @@ export class StoryTemplateGalleryModal extends Modal {
         const actions = card.createDiv('storyteller-template-actions');
 
         new ButtonComponent(actions)
-            .setButtonText('Preview')
+            .setButtonText(t('previewBtn'))
             .onClick(() => {
                 this.previewTemplate(template);
             });
 
         new ButtonComponent(actions)
-            .setButtonText('Use template')
+            .setButtonText(t('templateGalleryModalUseTemplate'))
             .setCta()
             .onClick(() => {
                 this.previewTemplate(template);
@@ -267,19 +269,19 @@ export class StoryTemplateGalleryModal extends Modal {
         const footer = container.createDiv('storyteller-template-footer');
 
         new ButtonComponent(footer)
-            .setButtonText('Cancel')
+            .setButtonText(t('cancel'))
             .onClick(() => {
                 this.close();
             });
 
         new ButtonComponent(footer)
-            .setButtonText('Import template')
+            .setButtonText(t('storyTemplateGalleryModalImportTemplate'))
             .onClick(() => {
                 this.handleImportTemplate();
             });
 
         new ButtonComponent(footer)
-            .setButtonText('Create custom template')
+            .setButtonText(t('storyTemplateGalleryModalCreateCustomTemplate'))
             .setCta()
             .onClick(() => {
                 this.close();
@@ -288,7 +290,7 @@ export class StoryTemplateGalleryModal extends Modal {
                     this.plugin,
                     null, // null = create new template
                     (template) => { void (async () => {
-                        new Notice(`Template "${template.name}" created! You can now use it.`);
+                        new Notice(t('storyTemplateGalleryModalTemplate0CreatedYouCan', template.name));
                         // Reopen gallery to show new template
                         new StoryTemplateGalleryModal(this.app, this.plugin, this.templateManager).open();
                     })(); }
@@ -297,7 +299,7 @@ export class StoryTemplateGalleryModal extends Modal {
     }
 
     private handleImportTemplate(): void {
-        const input = activeDocument.createElement('input');
+        const input = this.contentEl.win.createEl('input');
         input.type = 'file';
         input.accept = '.json,.storyteller-template.json,application/json';
         input.addEventListener('change', () => {
@@ -312,7 +314,7 @@ export class StoryTemplateGalleryModal extends Modal {
                 void this.importTemplateContent(typeof result === 'string' ? result : '');
             };
             reader.onerror = () => {
-                new Notice('Failed to read template file');
+                new Notice(t('storyTemplateGalleryModalFailedToReadTemplateFile'));
             };
             reader.readAsText(file);
         });
@@ -322,22 +324,22 @@ export class StoryTemplateGalleryModal extends Modal {
     private async importTemplateContent(content: string): Promise<void> {
         const parsed = parseTemplateImportContent(content);
         if (!parsed.ok) {
-            new Notice(`Could not import template: ${parsed.error}`, 8000);
+            new Notice(t('storyTemplateGalleryModalCouldNotImportTemplate0', parsed.error), 8000);
             return;
         }
 
         try {
             if (parsed.kind === 'package') {
                 const imported = await this.templateManager.importSharedTemplatePackage(parsed.sharedPackage);
-                new Notice(`Imported ${imported.length} template${imported.length !== 1 ? 's' : ''}`);
+                new Notice(tPlural('templatesImportedOne', 'templatesImportedOther', imported.length));
             } else {
                 const imported = await this.templateManager.importTemplate(parsed.data, true);
-                new Notice(`Template "${imported.name}" imported`);
+                new Notice(t('storyTemplateGalleryModalTemplate0Imported', imported.name));
             }
             this.onOpen();
         } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
-            new Notice(`Failed to import template: ${message}`, 8000);
+            new Notice(t('storyTemplateGalleryModalFailedToImportTemplate0', message), 8000);
         }
     }
 

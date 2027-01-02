@@ -16,11 +16,19 @@ import type { ImportApplyResult, ImportExistingData, ImportPlan, ImportPlanItem,
 import type { CampaignSession } from '../types';
 import { ResponsiveModal } from './ResponsiveModal';
 import { PARTYLOG_NAME } from '../campaign/PartylogExport';
+import { t } from '../i18n/strings';
+
+const ITEM_NOUNS = {
+	character: 'partylogNounCharacter',
+	location: 'partylogNounLocation',
+	group: 'partylogNounFaction',
+	item: 'partylogNounItem',
+} as const;
 
 function itemLabel(item: ImportPlanItem): string {
-	const noun = item.kind === 'group' ? 'faction' : item.kind;
-	if (item.kind === 'session') return 'Create session';
-	return `${item.action === 'create' ? 'Create' : 'Update'} ${noun}`;
+	if (item.kind === 'session') return t('importPartylogModalCreateSession');
+	const noun = t(ITEM_NOUNS[item.kind]);
+	return item.action === 'create' ? t('partylogCreateItem', noun) : t('partylogUpdateItem', noun);
 }
 
 class VaultNotePicker extends FuzzySuggestModal<TFile> {
@@ -29,7 +37,7 @@ class VaultNotePicker extends FuzzySuggestModal<TFile> {
 	constructor(app: App, onPick: (file: TFile) => void) {
 		super(app);
 		this.onPick = onPick;
-		this.setPlaceholder('Choose a note to import');
+		this.setPlaceholder(t('importPartylogModalChooseANoteToImport'));
 	}
 
 	getItems(): TFile[] {
@@ -64,21 +72,21 @@ export class ImportPartylogModal extends ResponsiveModal {
 		void super.onOpen();
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h2', { text: `Import ${PARTYLOG_NAME} or ${LONELOG_NAME} log` });
+		contentEl.createEl('h2', { text: t('cmdImportPartylog', PARTYLOG_NAME, LONELOG_NAME) });
 		contentEl.createEl('p', {
-			text: `Paste a log, or choose a note. Lines in ${PARTYLOG_NAME} or ${LONELOG_NAME} notation are kept, and entities are proposed from tags. Preview before importing.`,
+			text: t('importPartylogModalPasteALogOrChoose', PARTYLOG_NAME, LONELOG_NAME),
 		});
 
 		this.textArea = contentEl.createEl('textarea', { cls: 'storyteller-partylog-import-text' });
 		this.textArea.rows = 12;
 		this.textArea.setCssProps({ width: '100%' });
-		this.textArea.placeholder = 'Paste log text here';
+		this.textArea.placeholder = t('importPartylogModalPasteLogTextHere');
 
 		new Setting(contentEl)
-			.addButton((button) => button.setButtonText('Choose vault note').onClick(() => {
+			.addButton((button) => button.setButtonText(t('importPartylogModalChooseVaultNote')).onClick(() => {
 				new VaultNotePicker(this.app, (file) => { void this.loadNote(file); }).open();
 			}))
-			.addButton((button) => button.setButtonText('Preview').setCta().onClick(() => { void this.preview(); }));
+			.addButton((button) => button.setButtonText(t('previewBtn')).setCta().onClick(() => { void this.preview(); }));
 
 		this.previewEl = contentEl.createDiv('storyteller-partylog-import-preview');
 	}
@@ -117,7 +125,7 @@ export class ImportPartylogModal extends ResponsiveModal {
 	private async preview(): Promise<void> {
 		const text = this.textArea?.value ?? '';
 		if (!text.trim()) {
-			new Notice('Paste a log or choose a note first.');
+			new Notice(t('importPartylogModalPasteALogOrChoose2'));
 			return;
 		}
 		const existing = await this.loadExisting();
@@ -131,11 +139,11 @@ export class ImportPartylogModal extends ResponsiveModal {
 		const plan = this.plan;
 		if (!container || !plan) return;
 		container.empty();
-		container.createEl('h3', { text: 'Planned changes' });
-		if (plan.title) container.createEl('p', { text: `Campaign: ${plan.title}` });
+		container.createEl('h3', { text: t('importPartylogModalPlannedChanges') });
+		if (plan.title) container.createEl('p', { text: t('importPartylogModalCampaign0', plan.title) });
 		for (const warning of plan.warnings) container.createEl('p', { text: warning, cls: 'mod-warning' });
 		if (plan.items.length === 0) {
-			container.createEl('p', { text: 'Nothing new to import.' });
+			container.createEl('p', { text: t('importPartylogModalNothingNewToImport') });
 			return;
 		}
 		for (const item of plan.items) {
@@ -152,7 +160,7 @@ export class ImportPartylogModal extends ResponsiveModal {
 		new Setting(container).addButton((button) => {
 			this.importButton = button;
 			button
-				.setButtonText('Import selected')
+				.setButtonText(t('importPartylogModalImportSelected'))
 				.setCta()
 				.setDisabled(this.applying)
 				.onClick(() => { void this.apply(); });
@@ -192,7 +200,9 @@ export class ImportPartylogModal extends ResponsiveModal {
 		} finally {
 			this.applying = false;
 		}
-		new Notice(`Imported: ${result.created} created, ${result.updated} updated, ${result.sessions} session(s).${result.errors.length ? ` ${result.errors.length} failed.` : ''}`);
+		new Notice(result.errors.length
+			? t('importPartylogDoneFailed', result.created, result.updated, result.sessions, result.errors.length)
+			: t('importPartylogDone', result.created, result.updated, result.sessions));
 		for (const error of result.errors) console.error(`Partylog import: ${error}`);
 		if (result.errors.length === 0) {
 			this.close();
@@ -202,7 +212,7 @@ export class ImportPartylogModal extends ResponsiveModal {
 		for (const id of result.succeeded) this.selected.delete(id);
 		this.renderPlan();
 		const errorList = this.previewEl?.createDiv('storyteller-partylog-import-errors');
-		errorList?.createEl('h4', { text: 'Some items failed' });
+		errorList?.createEl('h4', { text: t('importPartylogModalSomeItemsFailed') });
 		for (const error of result.errors) errorList?.createEl('p', { text: error });
 	}
 }

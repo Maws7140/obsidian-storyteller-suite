@@ -18,6 +18,7 @@ import {
 	summarizeLorelog,
 } from './lorelog';
 import type { LorelogCycle, LorelogLog, LorelogSummary, LorelogSyncEntity, LorelogSyncKind } from './lorelog';
+import { t } from '../i18n/strings';
 
 export const LORELOG_NAME = 'Lorelog';
 export const WORLD_LOG_FILE_NAME = 'World Log.md';
@@ -59,7 +60,7 @@ export function findWorldLogFile(plugin: StorytellerSuitePlugin): TFile | undefi
 export async function createWorldLog(plugin: StorytellerSuitePlugin): Promise<TFile> {
 	const story = plugin.getActiveStory();
 	const path = worldLogPath(plugin);
-	if (!story || !path) throw new Error('No active story selected.');
+	if (!story || !path) throw new Error(t('sceneGraphViewNoActiveStorySelected'));
 	const existing = findWorldLogFile(plugin);
 	if (existing) return existing;
 
@@ -207,7 +208,7 @@ export async function createLoreEntity(
 			return;
 		case 'group': {
 			const story = plugin.getActiveStory();
-			if (!story) throw new Error('No active story selected.');
+			if (!story) throw new Error(t('sceneGraphViewNoActiveStorySelected'));
 			await plugin.saveGroupFull({
 				id: newEntityId(),
 				storyId: story.id,

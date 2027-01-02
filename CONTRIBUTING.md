@@ -8,30 +8,22 @@ We welcome translations for Storyteller Suite! This is one of the easiest ways t
 
 ### Quick Start
 
-1. Read the [Translation Guide](TRANSLATION_GUIDE.md) for detailed instructions
-2. Check [Priority Languages](src/i18n/locales/PRIORITY_LANGUAGES.md) to see which languages are most needed
-3. Copy a template file from `src/i18n/locales/` (if available) or start from `en.json`
-4. Translate all string values
-5. Update the code to register your language (see Translation Guide)
-6. Test your translation
+1. Read the [Translation Guide](TRANSLATION_GUIDE.md) for the rules and the checking commands
+2. Copy `src/i18n/locales/en.json` to `src/i18n/locales/{your-language-code}.json`
+3. Translate the values and leave the keys as they are
+4. Register the file in `src/i18n/strings.ts` (see the guide)
+5. Run `npm test -- test/i18n` to check the file
+6. Load the plugin, switch language, and read through the main screens
 7. Submit a pull request
 
-### Available Templates
+Run `node scripts/i18n-report.mjs` to see how complete each language currently is, or
+`node scripts/i18n-report.mjs <code>` to list the keys one language is missing.
+There is no template file to keep in step: `en.json` is the reference, and the test
+suite keeps every translation aligned with it.
 
-Template files are available for these priority languages:
-- Spanish (`es.json.template`)
-- French (`fr.json.template`)
-- German (`de.json.template`)
-- Portuguese (`pt.json.template`)
-- Japanese (`ja.json.template`)
-- Korean (`ko.json.template`)
-
-To use a template:
-```bash
-cp src/i18n/locales/es.json.template src/i18n/locales/es.json
-```
-
-Then translate all the values in `es.json`.
+Interface text is translated; frontmatter property names, fixed note headings and
+relationship identifiers stay in English on disk because existing notes and queries
+depend on them. The guide explains this in full.
 
 ## Code Contributions
 

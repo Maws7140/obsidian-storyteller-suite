@@ -3,6 +3,7 @@
  * Shows detailed preview of a template and allows applying it to current story
  */
 
+import { enumLabel } from '../../i18n/enumLabels';
 import { App, Modal, ButtonComponent, Notice } from 'obsidian';
 import type StorytellerSuitePlugin from '../../main';
 import {
@@ -20,6 +21,7 @@ import {
 } from '../TemplateCustomization';
 import { TemplateEditorModal } from '../../modals/TemplateEditorModal';
 import { EntityFileName, TemplateApplicationModal } from '../../modals/TemplateApplicationModal';
+import { t } from '../../i18n/strings';
 
 export class StoryTemplateDetailModal extends Modal {
     plugin: StorytellerSuitePlugin;
@@ -66,7 +68,7 @@ export class StoryTemplateDetailModal extends Modal {
         const backBtn = header.createEl('button', {
             cls: 'storyteller-back-btn'
         });
-        backBtn.setText('← back to gallery');
+        backBtn.setText(t('storyTemplateDetailModalBackToGallery'));
         backBtn.onclick = () => {
             this.close();
             // Optionally reopen gallery
@@ -82,31 +84,31 @@ export class StoryTemplateDetailModal extends Modal {
         // Metadata row
         const metaRow = infoSection.createDiv('storyteller-template-meta');
 
-        const genreBadge = metaRow.createEl('span', {
-            text: this.template.genre.charAt(0).toUpperCase() + this.template.genre.slice(1),
+        const genreBadge = metaRow.createSpan({
+            text: enumLabel('genre', this.template.genre),
             cls: 'storyteller-badge'
         });
         genreBadge.setAttribute('data-genre', this.template.genre);
 
-        metaRow.createEl('span', {
+        metaRow.createSpan({
             text: this.template.category.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()),
             cls: 'storyteller-badge'
         });
 
         if (this.template.isBuiltIn) {
-            metaRow.createEl('span', {
-                text: '⭐ Built-in',
+            metaRow.createSpan({
+                text: t('storyTemplateDetailModalBuiltIn'),
                 cls: 'storyteller-badge storyteller-badge-builtin'
             });
         }
 
-        metaRow.createEl('span', {
+        metaRow.createSpan({
             text: `v${this.template.version}`,
             cls: 'storyteller-version'
         });
 
-        metaRow.createEl('span', {
-            text: `by ${this.template.author}`,
+        metaRow.createSpan({
+            text: t('storyTemplateDetailModalBy0', this.template.author),
             cls: 'storyteller-author'
         });
 
@@ -120,7 +122,7 @@ export class StoryTemplateDetailModal extends Modal {
         if (this.template.tags && this.template.tags.length > 0) {
             const tagsContainer = infoSection.createDiv('storyteller-template-tags');
             this.template.tags.forEach(tag => {
-                tagsContainer.createEl('span', {
+                tagsContainer.createSpan({
                     text: `#${tag}`,
                     cls: 'storyteller-tag'
                 });
@@ -130,14 +132,14 @@ export class StoryTemplateDetailModal extends Modal {
         // Setup instructions (if any)
         if (this.template.metadata?.setupInstructions) {
             const instructions = infoSection.createDiv('storyteller-template-instructions');
-            instructions.createEl('h4', { text: 'Setup instructions' });
+            instructions.createEl('h4', { text: t('storyTemplateDetailModalSetupInstructions') });
             instructions.createEl('p', { text: this.template.metadata.setupInstructions });
         }
     }
 
     private renderEntityBreakdown(container: HTMLElement): void {
         const breakdownSection = container.createDiv('storyteller-entity-breakdown');
-        breakdownSection.createEl('h3', { text: 'Included entities' });
+        breakdownSection.createEl('h3', { text: t('storyTemplateDetailModalIncludedEntities') });
 
         const stats = this.templateManager.getTemplateStats(this.template);
         const grid = breakdownSection.createDiv('storyteller-entity-grid');
@@ -148,38 +150,38 @@ export class StoryTemplateDetailModal extends Modal {
             label: string;
             icon: string;
         }> = [
-            { key: 'character', label: 'Characters', icon: '👤' },
-            { key: 'location', label: 'Locations', icon: '📍' },
-            { key: 'event', label: 'Events', icon: '📅' },
-            { key: 'item', label: 'Items', icon: '📦' },
-            { key: 'group', label: 'Groups', icon: '👥' },
-            { key: 'culture', label: 'Cultures', icon: '🏛️' },
-            { key: 'economy', label: 'Economies', icon: '💰' },
-            { key: 'magicSystem', label: 'Magic Systems', icon: '✨' },
-            { key: 'chapter', label: 'Chapters', icon: '📖' },
-            { key: 'scene', label: 'Scenes', icon: '🎬' },
-            { key: 'reference', label: 'References', icon: '📝' }
+            { key: 'character', label: t('characters'), icon: '👤' },
+            { key: 'location', label: t('locations'), icon: '📍' },
+            { key: 'event', label: t('events'), icon: '📅' },
+            { key: 'item', label: t('items'), icon: '📦' },
+            { key: 'group', label: t('groups'), icon: '👥' },
+            { key: 'culture', label: t('cultures'), icon: '🏛️' },
+            { key: 'economy', label: t('economies'), icon: '💰' },
+            { key: 'magicSystem', label: t('magicSystems'), icon: '✨' },
+            { key: 'chapter', label: t('chapters'), icon: '📖' },
+            { key: 'scene', label: t('scenes'), icon: '🎬' },
+            { key: 'reference', label: t('references'), icon: '📝' }
         ];
 
         entityTypes.forEach(({ key, label, icon }) => {
             const count = stats.entityCounts[key];
             if (count > 0) {
                 const card = grid.createDiv('storyteller-entity-count-card');
-                card.createEl('div', { text: icon, cls: 'entity-icon' });
-                card.createEl('div', { text: count.toString(), cls: 'entity-count' });
-                card.createEl('div', { text: label, cls: 'entity-label' });
+                card.createDiv({ text: icon, cls: 'entity-icon' });
+                card.createDiv({ text: count.toString(), cls: 'entity-count' });
+                card.createDiv({ text: label, cls: 'entity-label' });
             }
         });
 
         // Total stats
         const totals = breakdownSection.createDiv('storyteller-entity-totals');
-        totals.createEl('strong', { text: `Total: ${stats.totalEntities} entities` });
-        totals.createEl('span', { text: ` • ${stats.totalRelationships} relationships` });
+        totals.createEl('strong', { text: t('storyTemplateDetailModalTotal0Entities', stats.totalEntities) });
+        totals.createSpan({ text: t('storyTemplateDetailModal0Relationships', stats.totalRelationships) });
     }
 
     private renderPreview(container: HTMLElement): void {
         const previewSection = container.createDiv('storyteller-template-preview-section');
-        previewSection.createEl('h3', { text: 'Preview' });
+        previewSection.createEl('h3', { text: t('previewBtn') });
 
         // Entity lists (collapsed by default)
         this.renderEntityList(previewSection, 'Characters', this.template.entities.characters || [], '👤');
@@ -189,7 +191,7 @@ export class StoryTemplateDetailModal extends Modal {
         this.renderEntityList(previewSection, 'Items', this.template.entities.items || [], '📦');
         this.renderEntityList(previewSection, 'Cultures', this.template.entities.cultures || [], '🏛️');
         this.renderEntityList(previewSection, 'Economies', this.template.entities.economies || [], '💰');
-        this.renderEntityList(previewSection, 'Magic Systems', this.template.entities.magicSystems || [], '✨');
+        this.renderEntityList(previewSection, t('magicSystems'), this.template.entities.magicSystems || [], '✨');
     }
 
     private renderEntityList(container: HTMLElement, title: string, entities: Array<{ name?: string; description?: string }>, icon: string): void {
@@ -197,7 +199,7 @@ export class StoryTemplateDetailModal extends Modal {
 
         const section = container.createDiv('storyteller-entity-list-section');
         const header = section.createDiv('storyteller-entity-list-header');
-        header.createEl('span', { text: `${icon} ${title} (${entities.length})` });
+        header.createSpan({ text: `${icon} ${title} (${entities.length})` });
 
         const toggleBtn = header.createEl('button', {
             text: '▼',
@@ -209,7 +211,7 @@ export class StoryTemplateDetailModal extends Modal {
 
         entities.slice(0, 10).forEach(entity => {
             const item = list.createDiv('storyteller-entity-list-item');
-            item.createEl('strong', { text: entity.name ?? 'Unnamed entity' });
+            item.createEl('strong', { text: entity.name ?? t('storyTemplateDetailModalUnnamedEntity') });
             if (entity.description) {
                 item.createEl('p', { text: entity.description });
             }
@@ -217,7 +219,7 @@ export class StoryTemplateDetailModal extends Modal {
 
         if (entities.length > 10) {
             list.createEl('p', {
-                text: `... and ${entities.length - 10} more`,
+                text: t('mapEntityRendererAnd0More', entities.length - 10),
                 cls: 'storyteller-more-items'
             });
         }
@@ -239,14 +241,14 @@ export class StoryTemplateDetailModal extends Modal {
         const actions = footer.createDiv('storyteller-template-actions');
 
         new ButtonComponent(actions)
-            .setButtonText('Cancel')
+            .setButtonText(t('cancel'))
             .onClick(() => {
                 this.close();
             });
 
         if (!this.template.isBuiltIn && this.template.isEditable) {
             new ButtonComponent(actions)
-                .setButtonText('Edit template')
+                .setButtonText(t('storyTemplateDetailModalEditTemplate'))
                 .onClick(() => {
                     this.openEditor();
                 });
@@ -254,29 +256,29 @@ export class StoryTemplateDetailModal extends Modal {
 
         if (this.template.isBuiltIn) {
             new ButtonComponent(actions)
-                .setButtonText('Copy & customize')
+                .setButtonText(t('storyTemplateDetailModalCopyCustomize'))
                 .onClick(async () => {
                     try {
                         const copy = await this.templateManager.copyTemplate(
                             this.template.id,
                             `${this.template.name} (Custom)`
                         );
-                        new Notice(`Created custom copy: ${copy.name}`);
+                        new Notice(t('storyTemplateDetailModalCreatedCustomCopy0', copy.name));
                     } catch (error) {
                         const message = error instanceof Error ? error.message : String(error);
-                        new Notice(`Failed to copy template: ${message}`);
+                        new Notice(t('storyTemplateDetailModalFailedToCopyTemplate0', message));
                     }
                 });
         }
 
         new ButtonComponent(actions)
-            .setButtonText('Customize before applying')
+            .setButtonText(t('storyTemplateDetailModalCustomizeBeforeApplying'))
             .onClick(() => {
                 this.openCustomizeModal();
             });
 
         new ButtonComponent(actions)
-            .setButtonText('Apply template')
+            .setButtonText(t('templateApplicationModalApplyTemplate'))
             .setCta()
             .onClick(async () => {
                 await this.applyTemplate();
@@ -317,7 +319,7 @@ export class StoryTemplateDetailModal extends Modal {
      */
     private openCustomizeModal(): void {
         if (!this.plugin.settings.activeStoryId) {
-            new Notice('Please select or create a story first');
+            new Notice(t('storyTemplateDetailModalPleaseSelectOrCreateA'));
             return;
         }
 
@@ -368,14 +370,14 @@ export class StoryTemplateDetailModal extends Modal {
         // Get active story
         const activeStoryId = this.plugin.settings.activeStoryId;
         if (!activeStoryId) {
-            new Notice('Please select or create a story first');
+            new Notice(t('storyTemplateDetailModalPleaseSelectOrCreateA'));
             return;
         }
 
         this.close();
 
         // Show progress notice
-        const notice = new Notice('Applying template... This may take a moment.', 0);
+        const notice = new Notice(t('storyTemplateDetailModalApplyingTemplateThisMayTake'), 0);
 
         try {
             // Create applicator and apply template
@@ -393,21 +395,19 @@ export class StoryTemplateDetailModal extends Modal {
 
             if (result.success) {
                 new Notice(
-                    `Template "${template.name}" applied successfully! ` +
-                    `Created ${result.created.characters.length} characters, ` +
-                    `${result.created.locations.length} locations, and more.`,
+                    t('storyTemplateApplied', template.name, result.created.characters.length, result.created.locations.length),
                     8000
                 );
 
                 // Refresh dashboard if open
                 // The plugin's vault event listeners will handle the refresh
             } else {
-                new Notice(`Failed to apply template: ${result.error}`, 8000);
+                new Notice(t('templateApplyFailedReason', result.error ?? ''), 8000);
             }
         } catch (error) {
             notice.hide();
             const message = error instanceof Error ? error.message : String(error);
-            new Notice(`Error applying template: ${message}`, 8000);
+            new Notice(t('templateApplyError', message), 8000);
         }
     }
 

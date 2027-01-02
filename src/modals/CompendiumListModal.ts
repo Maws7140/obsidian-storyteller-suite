@@ -66,7 +66,7 @@ export class CompendiumListModal extends Modal {
         );
 
         if (filtered.length === 0) {
-            container.createEl('p', { text: t('noCompendiumEntriesFound') + (filter ? t('matchingFilter') : '') });
+            container.createEl('p', { text: filter ? t('noCompendiumEntriesFoundFiltered') : t('noCompendiumEntriesFound') });
             return;
         }
 
@@ -107,9 +107,9 @@ export class CompendiumListModal extends Modal {
                 .setClass('mod-warning')
                 .onClick(async () => {
                     if (await confirmWithModal(this.app, {
-                        title: t('confirm') || 'Confirm',
+                        title: t('confirm'),
                         body: t('confirmDeleteCompendiumEntry', entry.name),
-                        confirmText: t('delete') || 'Delete',
+                        confirmText: t('delete'),
                     })) {
                         if (entry.filePath) {
                             await this.plugin.deleteCompendiumEntry(entry.filePath);

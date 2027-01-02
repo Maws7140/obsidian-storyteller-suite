@@ -9,8 +9,9 @@
  * its pixel width); this module converts between days and pixels and produces
  * {@link AxisTick}s whose labels are drawn from the active calendar.
  */
+import { t } from '../i18n/strings';
 import type { CalendarSystem } from './types';
-import { formatCalendarYear } from './CalendarDateText';
+import { displayDay, displayMonth, displayMonthDay, displayMonthYear, displayYear } from './CalendarDisplay';
 import {
   toAbsolute,
   fromAbsolute,
@@ -273,7 +274,7 @@ export function snapSlots(cal: CalendarSystem, view: AxisView): number[] {
 }
 
 function yearLabel(cal: CalendarSystem, year: number): string {
-  return formatCalendarYear(cal, year);
+  return displayYear(cal, year);
 }
 
 /**
@@ -316,7 +317,7 @@ export function generateTicks(
       const months = monthsInYear(cal, y);
       for (let m = 0; m < months.length; m++) {
         const day = toAbsolute(cal, { year: y, month: m, day: 1 }).absoluteDay;
-        push(day, months[m].name, 'month');
+        push(day, displayMonth(cal, y, m), 'month');
       }
     }
     return ticks;
@@ -337,7 +338,7 @@ export function generateTicks(
       const unitOfDay = Math.round(date.unitOfDay ?? 0);
       const label = cal.unitsPerDay === 1440
         ? `${String(Math.floor(unitOfDay / 60)).padStart(2, '0')}:${String(unitOfDay % 60).padStart(2, '0')}`
-        : `Unit ${unitOfDay}`;
+        : t('calendarUnitNumber', unitOfDay);
       push(absoluteDay, label, level);
     }
     return ticks;
@@ -353,8 +354,7 @@ export function generateTicks(
         if (day > view.endDay) break;
         const firstVisibleTick = ticks.length === 0 && day >= view.startDay;
         const monthContext = d === 1 || firstVisibleTick;
-        const monthLabel = months[m].abbr || months[m].name;
-        push(day, monthContext ? `${monthLabel} ${d}` : String(d), 'day');
+        push(day, monthContext ? displayMonthDay(cal, { year: y, month: m, day: d }, true) : String(d), 'day');
       }
     }
   }
@@ -426,13 +426,9 @@ export function contextualTickLabel(cal: CalendarSystem, tick: AxisTick, index: 
   if (tick.level === 'year') return tick.label;
   const date = fromAbsolute(cal, { absoluteDay: tick.absoluteDay });
   const year = yearLabel(cal, date.year);
-  const monthDef = monthsInYear(cal, date.year)[date.month];
-  const month = monthDef?.abbr || monthDef?.name || '';
-  if (tick.level === 'month') return tick.label.includes(year) ? tick.label : `${tick.label} ${year}`;
+  if (tick.level === 'month') return tick.label.includes(year) ? tick.label : displayMonthYear(cal, date.year, date.month);
   if (tick.level === 'day') {
-    if (index !== 0) return tick.label;
-    const withMonth = /^\d+$/.test(tick.label) ? `${month} ${tick.label}` : tick.label;
-    return withMonth.includes(year) ? withMonth : `${withMonth}, ${year}`;
+    return index === 0 ? displayDay(cal, date, true) : tick.label;
   }
-  return index === 0 ? `${month} ${date.day}, ${year} ${tick.label}`.trim() : tick.label;
+  return index === 0 ? `${displayDay(cal, date, true)} ${tick.label}`.trim() : tick.label;
 }

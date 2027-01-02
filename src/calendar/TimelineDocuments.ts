@@ -1,5 +1,6 @@
 import type { CalendarSystem } from './types';
 import { CALENDAR_SCHEMA_VERSION } from './types';
+import { t } from '../i18n/strings';
 
 export const TIMELINE_THEME_SCHEMA_VERSION = 1;
 
@@ -124,10 +125,10 @@ export function makeThemeDocument(theme: TimelineTheme, metadata?: PortableDocum
 
 export function parsePortableDocument(input: unknown): PortableTimelineDocument {
   const value = typeof input === 'string' ? JSON.parse(input) as unknown : input;
-  if (!isRecord(value)) throw new Error('The imported file must contain a JSON object.');
+  if (!isRecord(value)) throw new Error(t('timelineDocumentsTheImportedFileMustContain'));
   if (value.kind === 'storyteller-calendar') return validateCalendarDocument(value);
   if (value.kind === 'storyteller-timeline-theme') return validateThemeDocument(value);
-  throw new Error('Unsupported Storyteller document kind.');
+  throw new Error(t('timelineDocumentsUnsupportedStorytellerDocumentKind'));
 }
 
 export function encodeShareCode(document: PortableTimelineDocument): string {
@@ -140,32 +141,32 @@ export function encodeShareCode(document: PortableTimelineDocument): string {
 
 export function decodeShareCode(code: string): PortableTimelineDocument {
   const match = code.trim().match(/^storyteller:(cal|theme):1:([A-Za-z0-9+/=]+)$/);
-  if (!match) throw new Error('Invalid Storyteller share code.');
+  if (!match) throw new Error(t('timelineDocumentsInvalidStorytellerShareCode'));
   const binary = atob(match[2]);
   const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
   return parsePortableDocument(new TextDecoder().decode(bytes));
 }
 
 function validateCalendarDocument(value: Record<string, unknown>): CalendarDocument {
-  if (value.schemaVersion !== CALENDAR_SCHEMA_VERSION) throw new Error(`Unsupported calendar schema version: ${String(value.schemaVersion)}.`);
-  if (!isRecord(value.calendar)) throw new Error('Calendar payload is missing.');
+  if (value.schemaVersion !== CALENDAR_SCHEMA_VERSION) throw new Error(t('timelineDocumentsUnsupportedCalendarSchemaVersion', String(value.schemaVersion)));
+  if (!isRecord(value.calendar)) throw new Error(t('timelineDocumentsCalendarPayloadIsMissing'));
   const calendar = value.calendar as unknown as CalendarSystem;
-  if (!calendar.id?.trim() || !calendar.name?.trim()) throw new Error('Calendar id and name are required.');
-  if (calendar.baseUnit !== 'day' && calendar.baseUnit !== 'minute') throw new Error('Calendar baseUnit must be day or minute.');
-  if (!Number.isFinite(calendar.unitsPerDay) || calendar.unitsPerDay <= 0) throw new Error('Calendar unitsPerDay must be positive.');
-  if (!Array.isArray(calendar.months) || calendar.months.length === 0) throw new Error('Calendar must define at least one month.');
+  if (!calendar.id?.trim() || !calendar.name?.trim()) throw new Error(t('timelineDocumentsCalendarIdAndNameAre'));
+  if (calendar.baseUnit !== 'day' && calendar.baseUnit !== 'minute') throw new Error(t('timelineDocumentsCalendarBaseunitMustBeDay'));
+  if (!Number.isFinite(calendar.unitsPerDay) || calendar.unitsPerDay <= 0) throw new Error(t('timelineDocumentsCalendarUnitsperdayMustBePositive'));
+  if (!Array.isArray(calendar.months) || calendar.months.length === 0) throw new Error(t('timelineDocumentsCalendarMustDefineAtLeast'));
   calendar.months.forEach((month, index) => {
-    if (!month?.name?.trim() || !Number.isInteger(month.days) || month.days <= 0) throw new Error(`Month ${index + 1} requires a name and positive whole-day length.`);
+    if (!month?.name?.trim() || !Number.isInteger(month.days) || month.days <= 0) throw new Error(t('timelineDocumentsMonthNeedsNameAndDays', index + 1));
   });
   return value as unknown as CalendarDocument;
 }
 
 function validateThemeDocument(value: Record<string, unknown>): TimelineThemeDocument {
-  if (value.schemaVersion !== TIMELINE_THEME_SCHEMA_VERSION) throw new Error(`Unsupported timeline theme schema version: ${String(value.schemaVersion)}.`);
-  if (!isRecord(value.theme)) throw new Error('Timeline theme payload is missing.');
+  if (value.schemaVersion !== TIMELINE_THEME_SCHEMA_VERSION) throw new Error(t('timelineDocumentsUnsupportedTimelineThemeSchemaVersion', String(value.schemaVersion)));
+  if (!isRecord(value.theme)) throw new Error(t('timelineDocumentsTimelineThemePayloadIsMissing'));
   const theme = value.theme as unknown as TimelineTheme;
   if (typeof theme.id !== 'string' || !theme.id.trim() || typeof theme.name !== 'string' || !theme.name.trim()) {
-    throw new Error('Timeline theme id and name are required.');
+    throw new Error(t('timelineDocumentsTimelineThemeIdAndName'));
   }
   return { ...(value as unknown as TimelineThemeDocument), theme: sanitizeTheme(theme) };
 }

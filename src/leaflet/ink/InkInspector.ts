@@ -28,6 +28,7 @@ import { SYMBOLS, SYMBOL_CATEGORIES } from './symbols';
 import { brushesByCategory, getBrush } from './brushes';
 import { ColorPicker, makeEl, setValueIfIdle } from './ui/ColorPicker';
 import { StrokeStylePicker, WIDTH_RANGE } from './ui/StrokeStylePicker';
+import { t } from './i18n';
 
 const ALL_KINDS: InkKind[] = ['stamp', 'text', 'path', 'freehand', 'area', 'rect', 'ellipse'];
 const STYLE_KINDS: InkKind[] = ['path', 'freehand', 'area', 'rect', 'ellipse'];
@@ -36,25 +37,19 @@ const SMOOTH_KINDS: InkKind[] = ['path', 'freehand', 'area'];
 const ARROW_KINDS: InkKind[] = ['path', 'freehand'];
 
 const FONT_OPTIONS: ReadonlyArray<{ value: string; name: string }> = [
-	{ value: 'serif', name: 'Serif' },
-	{ value: 'sans', name: 'Sans serif' },
-	{ value: 'hand', name: 'Handwritten' },
-	{ value: 'mono', name: 'Monospace' },
-];
-
-const ALIGN_OPTIONS: ReadonlyArray<{ value: string; name: string }> = [
-	{ value: 'start', name: 'Left' },
-	{ value: 'middle', name: 'Centre' },
-	{ value: 'end', name: 'Right' },
+	{ value: 'serif', get name() { return t('inkInspectorSerif'); } },
+	{ value: 'sans', get name() { return t('inkInspectorSansSerif'); } },
+	{ value: 'hand', get name() { return t('inkInspectorHandwritten'); } },
+	{ value: 'mono', get name() { return t('inkInspectorMonospace'); } },
 ];
 
 /** Fill patterns: the basic set, then one symbol pattern per nature symbol. */
 const FILL_PATTERN_OPTIONS: ReadonlyArray<{ value: string; name: string }> = [
-	{ value: 'none', name: 'None' },
-	{ value: 'solid', name: 'Solid' },
-	{ value: 'hatch', name: 'Hatching' },
-	{ value: 'crosshatch', name: 'Cross hatching' },
-	{ value: 'dots', name: 'Dots' },
+	{ value: 'none', get name() { return t('inkInspectorNone'); } },
+	{ value: 'solid', get name() { return t('inkInspectorSolid'); } },
+	{ value: 'hatch', get name() { return t('inkInspectorHatching'); } },
+	{ value: 'crosshatch', get name() { return t('inkInspectorCrossHatching'); } },
+	{ value: 'dots', get name() { return t('inkInspectorDots'); } },
 	...SYMBOLS.filter(symbol => symbol.category === 'nature').map(symbol => ({
 		value: `symbol:${symbol.id}`,
 		name: `${symbol.name} pattern`,
@@ -159,7 +154,7 @@ export class InkInspector {
 		this.host = host;
 		this.el = makeEl(this.doc, 'aside', 'ink-inspector', {
 			role: 'complementary',
-			'aria-label': 'Map Ink inspector',
+			'aria-label': t('inkInspectorMapInkInspector'),
 		});
 		this.body = makeEl(this.doc, 'div', 'ink-inspector-body');
 		this.el.appendChild(this.body);
@@ -215,12 +210,12 @@ export class InkInspector {
 		this.body.appendChild(summary);
 		this.fields.push(() => {
 			const n = this.selectedItems().length;
-			summary.textContent = n === 0 ? 'Settings for new items' : n === 1 ? '1 item selected' : `${n} items selected`;
+			summary.textContent = n === 0 ? t('inkInspectorSettingsForNewItems') : n === 1 ? t('inkInspector1ItemSelected') : t('inkInspector0ItemsSelected', n);
 		});
 
 		if (kinds.length === 0) {
 			const hint = makeEl(doc, 'p', 'ink-hint');
-			hint.textContent = 'Select an item on the map to see its settings. Shift-click to add more.';
+			hint.textContent = t('inkInspectorSelectAnItemOnThe');
 			this.body.appendChild(hint);
 			return;
 		}
@@ -236,18 +231,18 @@ export class InkInspector {
 		}
 	}
 
-	/** A section: a header that folds its body. Returns the body the controls go in. */
-	private section(title: string): HTMLElement {
+	/** A section: a header that folds its body. `key` names it for the fold memory in every language. Returns the body the controls go in. */
+	private section(key: string, title: string): HTMLElement {
 		const root = makeEl(this.doc, 'section', 'ink-section', { 'aria-label': title });
 		this.body.appendChild(root);
-		return this.fold(root, title, title, 'ink-section-head', 'h3', 'ink-section-title');
+		return this.fold(root, key, title, 'ink-section-head', 'h3', 'ink-section-title');
 	}
 
 	/** A small folding group inside a section, for the less used controls. */
-	private group(parent: HTMLElement, sectionTitle: string, title: string): HTMLElement {
+	private group(parent: HTMLElement, key: string, title: string): HTMLElement {
 		const root = makeEl(this.doc, 'div', 'ink-group');
 		parent.appendChild(root);
-		return this.fold(root, `${sectionTitle} / ${title}`, title, 'ink-group-head', 'h4', 'ink-group-title');
+		return this.fold(root, key, title, 'ink-group-head', 'h4', 'ink-group-title');
 	}
 
 	/**
@@ -274,7 +269,7 @@ export class InkInspector {
 			root.classList.toggle('ink-folded', collapsed);
 			body.hidden = collapsed;
 			toggle.setAttribute('aria-expanded', String(!collapsed));
-			toggle.setAttribute('aria-label', `${collapsed ? 'Expand' : 'Collapse'} ${title}`);
+			toggle.setAttribute('aria-label', t(collapsed ? 'inkExpandSection' : 'inkCollapseSection', title));
 		};
 		apply();
 		// The fold button sits inside the head, so one listener on the head covers mouse and keyboard.
@@ -395,7 +390,7 @@ export class InkInspector {
 		this.fields.push(() => {
 			const value = read();
 			input.value = String(value ?? range.min);
-			out.textContent = value === undefined ? 'Mixed' : String(value);
+			out.textContent = value === undefined ? t('inkInspectorMixed') : String(value);
 		});
 	}
 
@@ -409,7 +404,7 @@ export class InkInspector {
 		const doc = this.doc;
 		const select = makeEl(doc, 'select', 'ink-input ink-select', { 'aria-label': label });
 		const mixed = makeEl(doc, 'option', undefined, { value: '', disabled: 'true' });
-		mixed.textContent = 'Mixed';
+		mixed.textContent = t('inkInspectorMixed');
 		select.appendChild(mixed);
 		for (const option of options) {
 			const el = makeEl(doc, 'option', undefined, { value: option.value });
@@ -474,75 +469,75 @@ export class InkInspector {
 	// ---- sections ------------------------------------------------------------
 
 	private strokeSection(): void {
-		const sec = this.section('Stroke');
+		const sec = this.section('Stroke', t('inkInspectorStroke'));
 		const styled = () => this.activeKinds().some(k => STYLE_KINDS.includes(k));
 
 		// Colour and width share one row. The colour popover keeps the opacity slider.
-		const strokeRow = this.row(sec, 'Stroke', styled);
-		this.colour(strokeRow, 'Stroke colour', { showOpacity: true }, () => ({
+		const strokeRow = this.row(sec, t('inkInspectorStroke'), styled);
+		this.colour(strokeRow, t('inkInspectorStrokeColour'), { showOpacity: true }, () => ({
 			color: this.styleShared('stroke') ?? null,
 			opacity: this.styleShared('strokeOpacity') ?? null,
 		}), (colour, opacity) => {
 			if (colour !== null) this.writeStyle({ stroke: colour }, 'stroke-colour');
 			if (opacity !== null) this.writeStyle({ strokeOpacity: opacity }, 'stroke-opacity');
 		});
-		this.slider(strokeRow, 'Stroke width', WIDTH_RANGE,
+		this.slider(strokeRow, t('inkInspectorStrokeWidth'), WIDTH_RANGE,
 			() => this.styleShared('strokeWidth'),
 			value => this.writeStyle({ strokeWidth: value }, 'stroke-width'));
 
-		const lineRow = this.row(sec, 'Dash', styled);
+		const lineRow = this.row(sec, t('inkDash'), styled);
 		const line = new StrokeStylePicker(lineRow, {
 			dash: this.styleShared('dash') ?? null,
 			width: null,
-			label: 'Stroke',
+			label: t('inkInspectorStroke'),
 			showWidth: false,
 			onDashChange: dash => this.writeStyle({ dash }),
 		});
 		this.disposers.push(() => line.destroy());
 		this.fields.push(() => line.update(this.styleShared('dash') ?? null, null));
 		this.fields.push(() => line.setDisabled(this.anyBrush()));
-		this.hint(sec, 'Brush replaces the dash style', () => this.anyBrush());
+		this.hint(sec, t('inkInspectorBrushReplacesTheDashStyle'), () => this.anyBrush());
 
-		this.brushSelect(this.row(sec, 'Brush', styled), 'Brush');
-		this.check(sec, 'Flip side',
+		this.brushSelect(this.row(sec, t('inkBrush'), styled), t('inkBrush'));
+		this.check(sec, t('inkFlipSide'),
 			() => this.styleFlag('brushFlip', STYLE_KINDS),
 			on => this.writeStyle({ brushFlip: on }, undefined, STYLE_KINDS),
 			() => this.allOneSidedBrush());
-		this.slider(this.row(sec, 'Brush scale', () => this.anyBrush()), 'Brush scale', BRUSH_SCALE,
+		this.slider(this.row(sec, t('inkInspectorBrushScale'), () => this.anyBrush()), t('inkInspectorBrushScale'), BRUSH_SCALE,
 			() => shared(this.styleEntries().map(e => e.style.brushScale ?? 1)),
 			value => this.writeStyle({ brushScale: value }, 'brush-scale', STYLE_KINDS));
 
-		this.check(sec, 'Smooth curves',
+		this.check(sec, t('inkInspectorSmoothCurves'),
 			() => this.styleFlag('smooth', SMOOTH_KINDS),
 			on => this.writeStyle({ smooth: on }, undefined, SMOOTH_KINDS),
 			() => this.activeKinds().some(k => SMOOTH_KINDS.includes(k)));
 
 		// Both arrow ends share one row, shown only for lines.
-		const arrowRow = this.row(sec, 'Arrows', () => this.activeKinds().some(k => ARROW_KINDS.includes(k)));
+		const arrowRow = this.row(sec, t('inkArrows'), () => this.activeKinds().some(k => ARROW_KINDS.includes(k)));
 		const arrowsShown = () => this.activeKinds().some(k => ARROW_KINDS.includes(k));
-		this.check(arrowRow, 'Arrow at start',
+		this.check(arrowRow, t('inkInspectorArrowAtStart'),
 			() => this.styleFlag('arrowStart', ARROW_KINDS),
 			on => this.writeStyle({ arrowStart: on }, undefined, ARROW_KINDS),
-			arrowsShown, 'Start');
-		this.check(arrowRow, 'Arrow at end',
+			arrowsShown, t('inkStart'));
+		this.check(arrowRow, t('inkInspectorArrowAtEnd'),
 			() => this.styleFlag('arrowEnd', ARROW_KINDS),
 			on => this.writeStyle({ arrowEnd: on }, undefined, ARROW_KINDS),
-			arrowsShown, 'End');
+			arrowsShown, t('inkEnd'));
 	}
 
 	private fillSection(): void {
-		const sec = this.section('Fill');
+		const sec = this.section('Fill', t('inkFill'));
 		const filled = () => this.activeKinds().some(k => FILL_KINDS.includes(k));
 
 		// Fill colour and its opacity share one row.
-		const fillRow = this.row(sec, 'Fill', filled);
-		this.colour(fillRow, 'Fill colour', { allowNone: true, showOpacity: false }, () => ({
+		const fillRow = this.row(sec, t('inkFill'), filled);
+		this.colour(fillRow, t('inkInspectorFillColour'), { allowNone: true, showOpacity: false }, () => ({
 			color: this.styleShared('fill', FILL_KINDS) ?? null,
 			opacity: null,
 		}), colour => {
 			if (colour !== null) this.writeStyle({ fill: colour }, 'fill-colour', FILL_KINDS);
 		});
-		this.slider(fillRow, 'Fill opacity', { min: 0, max: 100, step: 1 },
+		this.slider(fillRow, t('inkInspectorFillOpacity'), { min: 0, max: 100, step: 1 },
 			() => {
 				const opacity = shared(this.styleEntries()
 					.filter(e => FILL_KINDS.includes(e.kind))
@@ -551,77 +546,77 @@ export class InkInspector {
 			},
 			value => this.writeStyle({ fillOpacity: value / 100 }, 'fill-opacity', FILL_KINDS));
 
-		this.select(this.row(sec, 'Pattern', filled), 'Fill pattern', FILL_PATTERN_OPTIONS,
+		this.select(this.row(sec, t('inkPattern'), filled), t('inkInspectorFillPattern'), FILL_PATTERN_OPTIONS,
 			() => this.styleShared('fillPattern', FILL_KINDS),
 			value => this.writeStyle({ fillPattern: value as FillPattern }, undefined, FILL_KINDS));
 	}
 
 	private textSection(): void {
-		const sec = this.section('Text');
+		const sec = this.section('Text', t('inkText'));
 		const hasText = () => this.selectedItems().some(item => item.kind === 'text');
 
-		const content = makeEl(this.doc, 'textarea', 'ink-textarea', { 'aria-label': 'Text content', rows: '2' });
+		const content = makeEl(this.doc, 'textarea', 'ink-textarea', { 'aria-label': t('inkInspectorTextContent'), rows: '2' });
 		content.addEventListener('input', () => {
 			const value = content.value;
 			if (value.trim() === '') return;
 			this.writeItems(['text'], item => (item.kind === 'text' ? { ...item, text: value } : item), 'text-content');
 		});
-		this.row(sec, 'Words', hasText).appendChild(content);
+		this.row(sec, t('inkWords'), hasText).appendChild(content);
 		this.fields.push(() => {
 			const texts = this.selectedItems()
 				.filter((item): item is InkText => item.kind === 'text')
 				.map(item => item.text);
 			const value = shared(texts);
 			setValueIfIdle(content, value ?? '');
-			content.setAttribute('placeholder', value === undefined && texts.length > 1 ? 'Several texts' : '');
+			content.setAttribute('placeholder', value === undefined && texts.length > 1 ? t('inkInspectorSeveralTexts') : '');
 		});
 
 		// Font and size share a row.
-		const fontRow = this.row(sec, 'Font');
-		this.select(fontRow, 'Font', FONT_OPTIONS,
+		const fontRow = this.row(sec, t('inkFont'));
+		this.select(fontRow, t('inkFont'), FONT_OPTIONS,
 			() => this.textShared('font'),
 			value => this.writeTextStyle({ font: value as InkTextStyle['font'] }));
-		this.number(fontRow, 'Text size', STAMP_SIZE,
+		this.number(fontRow, t('inkTextSize'), STAMP_SIZE,
 			() => this.textShared('size'),
 			value => this.writeTextStyle({ size: value }, 'text-size'));
 
 		// Text colour, halo colour and halo width share a row.
-		const colourRow = this.row(sec, 'Colour');
-		this.colour(colourRow, 'Text colour', { showOpacity: false }, () => ({
+		const colourRow = this.row(sec, t('inkColour'));
+		this.colour(colourRow, t('inkInspectorTextColour'), { showOpacity: false }, () => ({
 			color: this.textShared('color') ?? null,
 			opacity: null,
 		}), colour => {
 			if (colour !== null) this.writeTextStyle({ color: colour }, 'text-colour');
 		});
-		this.colour(colourRow, 'Halo colour', { allowNone: true, showOpacity: false }, () => {
+		this.colour(colourRow, t('inkInspectorHaloColour'), { allowNone: true, showOpacity: false }, () => {
 			const halo = this.textShared('halo');
 			return { color: halo === undefined ? null : halo === '' ? 'none' : halo, opacity: null };
 		}, colour => {
 			if (colour !== null) this.writeTextStyle({ halo: colour === 'none' ? '' : colour }, 'halo-colour');
 		});
 		const haloCaption = makeEl(this.doc, 'span', 'ink-unit');
-		haloCaption.textContent = 'halo';
+		haloCaption.textContent = t('inkInspectorHalo');
 		colourRow.appendChild(haloCaption);
-		this.number(colourRow, 'Halo width', WIDTH,
+		this.number(colourRow, t('inkInspectorHaloWidth'), WIDTH,
 			() => this.textShared('haloWidth'),
 			value => this.writeTextStyle({ haloWidth: value }, 'halo-width'));
 
 		// Bold and italic, then the three alignments, as icon toggles.
-		const styleRow = this.row(sec, 'Style');
-		const styleGroup = makeEl(this.doc, 'div', 'ink-toggle-group', { role: 'group', 'aria-label': 'Text style' });
+		const styleRow = this.row(sec, t('inkStyle'));
+		const styleGroup = makeEl(this.doc, 'div', 'ink-toggle-group', { role: 'group', 'aria-label': t('inkInspectorTextStyle') });
 		styleRow.appendChild(styleGroup);
-		this.toggle(styleGroup, 'Bold', 'bold',
+		this.toggle(styleGroup, t('inkBold'), 'bold',
 			() => shared(this.textEntries().map(style => style.bold === true)),
 			on => this.writeTextStyle({ bold: on }));
-		this.toggle(styleGroup, 'Italic', 'italic',
+		this.toggle(styleGroup, t('inkItalic'), 'italic',
 			() => shared(this.textEntries().map(style => style.italic === true)),
 			on => this.writeTextStyle({ italic: on }));
-		const alignGroup = makeEl(this.doc, 'div', 'ink-toggle-group', { role: 'group', 'aria-label': 'Text alignment' });
+		const alignGroup = makeEl(this.doc, 'div', 'ink-toggle-group', { role: 'group', 'aria-label': t('inkInspectorTextAlignment') });
 		styleRow.appendChild(alignGroup);
 		const aligns: ReadonlyArray<{ value: InkTextStyle['align']; label: string; icon: string }> = [
-			{ value: 'start', label: 'Align left', icon: 'align-left' },
-			{ value: 'middle', label: 'Align centre', icon: 'align-center' },
-			{ value: 'end', label: 'Align right', icon: 'align-right' },
+			{ value: 'start', label: t('inkInspectorAlignLeft'), icon: 'align-left' },
+			{ value: 'middle', label: t('inkInspectorAlignCentre'), icon: 'align-center' },
+			{ value: 'end', label: t('inkInspectorAlignRight'), icon: 'align-right' },
 		];
 		for (const align of aligns) {
 			this.toggle(alignGroup, align.label, align.icon,
@@ -630,23 +625,23 @@ export class InkInspector {
 		}
 
 		// Less used: letter spacing and rotation, folded by default.
-		const spacing = this.group(sec, 'Text', 'Spacing');
-		this.number(this.row(spacing, 'Letter spacing'), 'Letter spacing', { min: -0.2, max: 1, step: 0.01 },
+		const spacing = this.group(sec, 'Text / Spacing', t('inkSpacing'));
+		this.number(this.row(spacing, t('inkInspectorLetterSpacing')), t('inkInspectorLetterSpacing'), { min: -0.2, max: 1, step: 0.01 },
 			() => this.textShared('letterSpacing'),
 			value => this.writeTextStyle({ letterSpacing: value }, 'letter-spacing'));
-		this.number(this.row(spacing, 'Rotation', hasText), 'Text rotation', ANGLE,
+		this.number(this.row(spacing, t('inkRotation'), hasText), t('inkInspectorTextRotation'), ANGLE,
 			() => shared(this.selectedItems().filter((item): item is InkText => item.kind === 'text').map(item => item.rotation)),
 			value => this.writeItems(['text'], item => (item.kind === 'text' ? { ...item, rotation: value } : item), 'text-rotation'));
 	}
 
 	private stampSection(): void {
-		const sec = this.section('Stamp');
+		const sec = this.section('Stamp', t('inkStamp'));
 		const placed = () => this.selectedItems().some(item => item.kind === 'stamp');
 
-		const symbolRow = this.row(sec, 'Symbol');
-		const select = makeEl(this.doc, 'select', 'ink-input ink-select', { 'aria-label': 'Stamp symbol' });
+		const symbolRow = this.row(sec, t('inkSymbol'));
+		const select = makeEl(this.doc, 'select', 'ink-input ink-select', { 'aria-label': t('inkInspectorStampSymbol') });
 		const mixed = makeEl(this.doc, 'option', undefined, { value: '', disabled: 'true' });
-		mixed.textContent = 'Mixed';
+		mixed.textContent = t('inkInspectorMixed');
 		select.appendChild(mixed);
 		for (const category of SYMBOL_CATEGORIES) {
 			const group = makeEl(this.doc, 'optgroup', undefined, { label: category.name });
@@ -669,58 +664,58 @@ export class InkInspector {
 		});
 
 		// Colour and opacity share a row.
-		const colourRow = this.row(sec, 'Colour', placed);
-		this.colour(colourRow, 'Stamp colour', { showOpacity: false }, () => ({
+		const colourRow = this.row(sec, t('inkColour'), placed);
+		this.colour(colourRow, t('inkInspectorStampColour'), { showOpacity: false }, () => ({
 			color: this.stampShared('color') ?? null,
 			opacity: null,
 		}), colour => {
 			if (colour !== null) this.writeStamp({ color: colour }, 'stamp-colour');
 		});
-		this.slider(colourRow, 'Stamp opacity', { min: 0, max: 100, step: 1 },
+		this.slider(colourRow, t('inkInspectorStampOpacity'), { min: 0, max: 100, step: 1 },
 			() => {
 				const opacity = this.stampShared('opacity');
 				return opacity === undefined ? undefined : Math.round(opacity * 100);
 			},
 			value => this.writeStamp({ opacity: value / 100 }, 'stamp-opacity'));
-		this.number(this.row(sec, 'Size', placed), 'Stamp size', STAMP_SIZE,
+		this.number(this.row(sec, t('inkSize'), placed), t('inkInspectorStampSize'), STAMP_SIZE,
 			() => this.stampShared('size'),
 			value => this.writeStamp({ size: value }, 'stamp-size'));
-		this.number(this.row(sec, 'Rotation', placed), 'Stamp rotation', ANGLE,
+		this.number(this.row(sec, t('inkRotation'), placed), t('inkInspectorStampRotation'), ANGLE,
 			() => this.stampShared('rotation'),
 			value => this.writeStamp({ rotation: value }, 'stamp-rotation'));
 	}
 
 	private arrangeSection(): void {
-		const sec = this.section('Arrange');
+		const sec = this.section('Arrange', t('inkArrange'));
 		const actions = makeEl(this.doc, 'div', 'ink-actions');
-		actions.appendChild(this.button('Bring forward', 'arrow-up', () => this.store.bringForward()));
-		actions.appendChild(this.button('Send backward', 'arrow-down', () => this.store.sendBackward()));
+		actions.appendChild(this.button(t('selectBringForward'), 'arrow-up', () => this.store.bringForward()));
+		actions.appendChild(this.button(t('selectSendBackward'), 'arrow-down', () => this.store.sendBackward()));
 		sec.appendChild(actions);
 
 		const layers = this.store.doc.layers.map(layer => ({ value: layer.id, name: layer.name }));
-		this.select(this.row(sec, 'Layer'), 'Layer', layers,
+		this.select(this.row(sec, t('inkLayer')), t('inkLayer'), layers,
 			() => shared(this.selectedItems().map(item => item.layer)),
 			value => this.store.setSelectedLayer(value));
 
-		this.check(sec, 'Lock item',
+		this.check(sec, t('inkLockItem'),
 			() => shared(this.selectedItems().map(item => item.locked === true)),
 			on => this.writeItems(ALL_KINDS, item => withFlag(item, 'locked', on)));
-		this.check(sec, 'Scale with map',
+		this.check(sec, t('inkInspectorScaleWithMap'),
 			() => shared(this.selectedItems().map(item => item.scaleWithMap !== false)),
 			on => this.writeItems(ALL_KINDS, item => ({ ...item, scaleWithMap: on })));
-		this.hint(sec, 'Turn off to keep the same size on screen when the map zooms.');
+		this.hint(sec, t('inkInspectorTurnOffToKeepThe'));
 	}
 
 	private linkSection(): void {
-		const sec = this.section('Link');
+		const sec = this.section('Link', t('inkLink'));
 		const status = this.hint(sec, '');
 		const actions = makeEl(this.doc, 'div', 'ink-actions');
-		const pick = this.button('Link to location', 'link', () => this.linkLocation());
-		const open = this.button('Open location', 'external-link', () => {
+		const pick = this.button(t('inkInspectorLinkToLocation'), 'link', () => this.linkLocation());
+		const open = this.button(t('inkInspectorOpenLocation'), 'external-link', () => {
 			const id = this.selectedItems().find(item => item.locationId)?.locationId;
 			if (id) this.host.openLocation(id);
 		});
-		const unlink = this.button('Unlink', 'unlink', () => this.writeItems(ALL_KINDS, item => {
+		const unlink = this.button(t('inkUnlink'), 'unlink', () => this.writeItems(ALL_KINDS, item => {
 			const copy = { ...item };
 			delete copy.locationId;
 			return copy;
@@ -734,10 +729,10 @@ export class InkInspector {
 			const items = this.selectedItems();
 			const linked = items.filter(item => item.locationId).length;
 			status.textContent = linked === 0
-				? 'Not linked to a location.'
+				? t('inkInspectorNotLinkedToALocation')
 				: linked === items.length
-					? 'Linked to a location. Click it on the map to open it in view mode.'
-					: 'Some of the selected items are linked.';
+					? t('inkInspectorLinkedToALocationClick')
+					: t('inkInspectorSomeOfTheSelectedItems');
 			open.hidden = linked === 0;
 			unlink.hidden = linked === 0;
 		});
@@ -757,7 +752,7 @@ export class InkInspector {
 		blank.textContent = '';
 		select.appendChild(blank);
 		const none = makeEl(doc, 'option', undefined, { value: 'none' });
-		none.textContent = 'None';
+		none.textContent = t('noneOption');
 		select.appendChild(none);
 		for (const group of brushesByCategory()) {
 			if (group.brushes.length === 0) continue;
@@ -806,7 +801,7 @@ export class InkInspector {
 	}
 
 	private presetSection(items: InkItem[]): void {
-		const sec = this.section('Presets');
+		const sec = this.section('Presets', t('inkPresets'));
 		const doc = this.doc;
 		const fits = new Set<InkPresetFit>();
 		for (const item of items) {
@@ -815,7 +810,7 @@ export class InkInspector {
 		}
 		const available: InkPreset[] = [...PRESETS, ...this.host.presets()].filter(p => fits.has(p.fits));
 		if (available.length === 0) {
-			this.hint(sec, 'No presets fit the selected items.');
+			this.hint(sec, t('inkInspectorNoPresetsFitTheSelected'));
 		} else {
 			// Presets without a group come first, then each group under its name.
 			const ungrouped = available.filter(p => !p.group);
@@ -835,15 +830,15 @@ export class InkInspector {
 		const saveRow = makeEl(doc, 'div', 'ink-save-row');
 		const name = makeEl(doc, 'input', 'ink-input', {
 			type: 'text',
-			'aria-label': 'Preset name',
-			placeholder: 'Name this style',
+			'aria-label': t('inkInspectorPresetName'),
+			placeholder: t('inkInspectorNameThisStyle'),
 			maxlength: '60',
 		});
-		const save = this.button('Save as preset', undefined, () => this.savePreset(name));
+		const save = this.button(t('inkInspectorSaveAsPreset'), undefined, () => this.savePreset(name));
 		saveRow.appendChild(name);
 		saveRow.appendChild(save);
 		sec.appendChild(saveRow);
-		this.hint(sec, 'Saves the style of the first selected item.');
+		this.hint(sec, t('inkInspectorSavesTheStyleOfThe'));
 	}
 
 	private presetList(presets: readonly InkPreset[]): HTMLElement {
@@ -852,7 +847,7 @@ export class InkInspector {
 			const label = preset.group ? `${preset.group}: ${preset.name}` : preset.name;
 			const btn = makeEl(this.doc, 'button', 'ink-preset', {
 				type: 'button',
-				'aria-label': `Apply preset ${label}`,
+				'aria-label': t('inkInspectorApplyPreset0', label),
 			});
 			btn.textContent = preset.name;
 			btn.addEventListener('click', () => this.store.applyPresetToSelection(preset.id));
@@ -864,14 +859,14 @@ export class InkInspector {
 	private savePreset(nameInput: HTMLInputElement): void {
 		const name = nameInput.value.trim();
 		if (name === '') {
-			this.host.notify('Type a name for the preset first.');
+			this.host.notify(t('inkInspectorTypeANameForThe'));
 			return;
 		}
 		const items = this.selectedItems();
 		const fit = singleFit(items);
 		const first = items[0];
 		if (!fit || fit === 'stamp' || !first) {
-			this.host.notify('Select items of one kind to save a preset.');
+			this.host.notify(t('inkInspectorSelectItemsOfOneKind'));
 			return;
 		}
 		const id = `custom-${Date.now().toString(36)}`;
@@ -884,7 +879,7 @@ export class InkInspector {
 			return;
 		}
 		this.host.savePreset(preset);
-		this.host.notify(`Saved "${name}" as a preset.`);
+		this.host.notify(t('inkPresetSaved', name));
 		this.refresh(true);
 	}
 

@@ -24,6 +24,7 @@ import {
 } from 'obsidian';
 import StorytellerSuitePlugin from '../main';
 import { stripWikiLinkToString } from '../utils/WikiLinks';
+import { readVaultLocalState, writeVaultLocalState } from '../utils/VaultLocalState';
 import {
     CampaignClock,
     CampaignSession,
@@ -147,6 +148,8 @@ import {
 } from '../campaign/PartylogSessionBridge';
 import { AddProgressModal, InterludeModal, SessionEndModal, SessionHeaderModal } from '../modals/PartylogSessionModals';
 import type { InterludeValues, ProgressAddKind, ProgressAddValues, SessionEndValues, SessionHeaderValues } from '../modals/PartylogSessionModals';
+import { t } from '../i18n/strings';
+import type { TranslationKey } from '../i18n/strings';
 import {
     entryTags,
     extractTags,
@@ -174,12 +177,12 @@ interface PanelLayout {
 }
 const PANEL_LAYOUT_KEY = 'storyteller-campaign-rail-layout';
 
-const RAIL_TABS: ReadonlyArray<{ id: RailTab; label: string; icon: string }> = [
-    { id: 'read', label: 'Scene', icon: 'book-open' },
-    { id: 'party', label: 'Party', icon: 'users' },
-    { id: 'progress', label: 'Progress', icon: 'gauge' },
-    { id: 'world', label: 'World', icon: 'globe' },
-    { id: 'log', label: 'Log', icon: 'scroll' },
+const RAIL_TABS: ReadonlyArray<{ id: RailTab; labelKey: TranslationKey; icon: string }> = [
+    { id: 'read', labelKey: 'campaignRailScene', icon: 'book-open' },
+    { id: 'party', labelKey: 'campaignRailParty', icon: 'users' },
+    { id: 'progress', labelKey: 'campaignRailProgress', icon: 'gauge' },
+    { id: 'world', labelKey: 'campaignRailWorld', icon: 'globe' },
+    { id: 'log', labelKey: 'campaignRailLog', icon: 'scroll' },
 ];
 
 /** Which rail tab shows each sidebar part. The log is not in the rail: it is docked under the board. */
@@ -222,38 +225,72 @@ interface TagNameCache {
 
 const TAG_DATALIST_ID = 'storyteller-campaign-tag-names';
 
-const QUICK_MODES: ReadonlyArray<{ mode: QuickMode; label: string; hint: string }> = [
-    { mode: 'action', label: 'Action', hint: 'Action by the selected actor. Leave none selected for an unattributed action.' },
-    { mode: 'assist', label: 'Assist', hint: 'Assist: select two actors, the leader first.' },
-    { mode: 'group', label: 'Group', hint: 'Group action: select two or more actors.' },
-    { mode: 'world', label: 'World event', hint: 'World event: the game world acts.' },
-    { mode: 'roll', label: 'Roll', hint: 'Roll and outcome, attributed to the selected actors.' },
-    { mode: 'consequence', label: 'Result', hint: 'Consequence of the last action or roll.' },
-    { mode: 'note', label: 'Note', hint: 'Note, rule, out-of-character or safety entry.' },
+const QUICK_MODES: ReadonlyArray<{ mode: QuickMode; labelKey: TranslationKey; hintKey: TranslationKey }> = [
+    { mode: 'action', labelKey: 'campaignModeAction', hintKey: 'campaignModeActionHint' },
+    { mode: 'assist', labelKey: 'campaignModeAssist', hintKey: 'campaignModeAssistHint' },
+    { mode: 'group', labelKey: 'campaignModeGroup', hintKey: 'campaignModeGroupHint' },
+    { mode: 'world', labelKey: 'campaignModeWorld', hintKey: 'campaignModeWorldHint' },
+    { mode: 'roll', labelKey: 'campaignModeRoll', hintKey: 'campaignModeRollHint' },
+    { mode: 'consequence', labelKey: 'campaignModeResult', hintKey: 'campaignModeResultHint' },
+    { mode: 'note', labelKey: 'campaignModeNote', hintKey: 'campaignModeNoteHint' },
 ];
 
-const NOTE_KINDS: ReadonlyArray<{ value: QuickNoteKind; label: string }> = [
-    { value: 'note', label: 'Note' },
-    { value: 'rule', label: 'Rule' },
-    { value: 'ooc', label: 'OOC' },
-    { value: 'safety', label: 'Safety' },
+const NOTE_KINDS: ReadonlyArray<{ value: QuickNoteKind; labelKey: TranslationKey }> = [
+    { value: 'note', labelKey: 'campaignNoteKindNote' },
+    { value: 'rule', labelKey: 'campaignNoteKindRule' },
+    { value: 'ooc', labelKey: 'campaignNoteKindOoc' },
+    { value: 'safety', labelKey: 'campaignNoteKindSafety' },
 ];
 
-const TAG_KINDS: ReadonlyArray<{ kind: string; label: string }> = [
-    { kind: 'N', label: 'N (NPC)' },
-    { kind: 'PC', label: 'PC' },
-    { kind: 'F', label: 'F (foe)' },
-    { kind: 'L', label: 'L (location)' },
-    { kind: 'Faction', label: 'Faction' },
-    { kind: 'Loot', label: 'Loot' },
-    { kind: 'Party', label: 'Party' },
-    { kind: 'Clock', label: 'Clock' },
-    { kind: 'Track', label: 'Track' },
-    { kind: 'Timer', label: 'Timer' },
-    { kind: 'Thread', label: 'Thread' },
-    { kind: 'Goal', label: 'Goal' },
-    { kind: 'Quest', label: 'Quest' },
+const TAG_KINDS: ReadonlyArray<{ kind: string; labelKey: TranslationKey }> = [
+    { kind: 'N', labelKey: 'campaignTagKindNpc' },
+    { kind: 'PC', labelKey: 'campaignTagKindPc' },
+    { kind: 'F', labelKey: 'campaignTagKindFoe' },
+    { kind: 'L', labelKey: 'campaignTagKindLocation' },
+    { kind: 'Faction', labelKey: 'campaignTagKindFaction' },
+    { kind: 'Loot', labelKey: 'campaignTagKindLoot' },
+    { kind: 'Party', labelKey: 'campaignTagKindParty' },
+    { kind: 'Clock', labelKey: 'campaignTagKindClock' },
+    { kind: 'Track', labelKey: 'campaignTagKindTrack' },
+    { kind: 'Timer', labelKey: 'campaignTagKindTimer' },
+    { kind: 'Thread', labelKey: 'campaignTagKindThread' },
+    { kind: 'Goal', labelKey: 'campaignTagKindGoal' },
+    { kind: 'Quest', labelKey: 'campaignTagKindQuest' },
 ];
+
+/** Display label for a tracker kind; the stored kind itself is never translated. */
+function trackerKindLabel(kind: CampaignTrackerKind): string {
+    switch (kind) {
+        case 'clock': return t('campaignTagKindClock');
+        case 'track': return t('campaignTagKindTrack');
+        case 'timer': return t('campaignTagKindTimer');
+    }
+}
+
+/** Display label for a stored thread state; an unknown state is shown as it was stored. */
+function threadStateLabel(state: string): string {
+    switch (state) {
+        case 'Open': return t('campaignThreadStateOpen');
+        case 'Closed': return t('campaignThreadStateClosed');
+        case 'Active': return t('campaignThreadStateActive');
+        case 'Done': return t('campaignThreadStateDone');
+        case 'Failed': return t('campaignThreadStateFailed');
+        case 'Main': return t('campaignThreadStateMain');
+        case 'Side': return t('campaignThreadStateSide');
+        case 'Abandoned': return t('campaignThreadStateAbandoned');
+        default: return state;
+    }
+}
+
+/** Display label for a stored session status; an unknown value is shown as it was stored. */
+function sessionStatusLabel(status: CampaignSession['status']): string {
+    switch (status) {
+        case 'active': return t('campaignStatusActive');
+        case 'paused': return t('campaignStatusPaused');
+        case 'completed': return t('campaignStatusCompleted');
+        default: return status ?? t('campaignStatusActive');
+    }
+}
 
 function createQuickEntryState(): QuickEntryState {
     return {
@@ -272,26 +309,26 @@ function createQuickEntryState(): QuickEntryState {
 
 function quickPlaceholder(mode: QuickMode): string {
     switch (mode) {
-        case 'action': return 'What does the character do?';
-        case 'assist': return 'What does the helper do?';
-        case 'group': return 'What do they do together?';
-        case 'world': return 'What does the world do?';
-        case 'roll': return 'Optional tags, for example [Clock:Alarm +1]';
-        case 'consequence': return 'What follows?';
-        case 'note': return 'Note text';
+        case 'action': return t('campaignPlaceholderAction');
+        case 'assist': return t('campaignPlaceholderAssist');
+        case 'group': return t('campaignPlaceholderGroup');
+        case 'world': return t('campaignPlaceholderWorld');
+        case 'roll': return t('campaignPlaceholderRoll');
+        case 'consequence': return t('campaignPlaceholderConsequence');
+        case 'note': return t('campaignPlaceholderNote');
     }
 }
 
-const TRACKER_GROUPS: ReadonlyArray<{ kind: CampaignTrackerKind; label: string }> = [
-    { kind: 'clock', label: 'Clocks' },
-    { kind: 'track', label: 'Tracks' },
-    { kind: 'timer', label: 'Timers' },
+const TRACKER_GROUPS: ReadonlyArray<{ kind: CampaignTrackerKind; labelKey: TranslationKey }> = [
+    { kind: 'clock', labelKey: 'campaignTrackerClocks' },
+    { kind: 'track', labelKey: 'campaignTrackerTracks' },
+    { kind: 'timer', labelKey: 'campaignTrackerTimers' },
 ];
 
-const THREAD_GROUPS: ReadonlyArray<{ kind: CampaignThreadKind; label: string }> = [
-    { kind: 'thread', label: 'Threads' },
-    { kind: 'goal', label: 'Goals' },
-    { kind: 'quest', label: 'Quests' },
+const THREAD_GROUPS: ReadonlyArray<{ kind: CampaignThreadKind; labelKey: TranslationKey }> = [
+    { kind: 'thread', labelKey: 'campaignThreadThreads' },
+    { kind: 'goal', labelKey: 'campaignThreadGoals' },
+    { kind: 'quest', labelKey: 'campaignThreadQuests' },
 ];
 
 /**
@@ -475,7 +512,7 @@ export class CampaignView extends ItemView {
     }
 
     getViewType():    string { return VIEW_TYPE_CAMPAIGN; }
-    getDisplayText(): string { return this.session ? `Campaign - ${this.session.name}` : 'Campaign'; }
+    getDisplayText(): string { return this.session ? t('campaignViewTitleWithName', this.session.name) : t('campaignViewTitle'); }
 
     getIcon():        string { return 'swords'; }
 
@@ -594,7 +631,7 @@ export class CampaignView extends ItemView {
 
         // First draw: nothing to keep on screen while the hidden copy loads, so say it is loading.
         if (!this.viewRoot && !host.querySelector(':scope > .storyteller-campaign-loading')) {
-            host.createDiv({ cls: 'storyteller-campaign-loading', text: 'Loading campaign…' });
+            host.createDiv({ cls: 'storyteller-campaign-loading', text: t('campaignLoading') });
         }
         const next = host.createDiv('storyteller-campaign-view is-building');
         this.buildingRoot = next;
@@ -607,7 +644,7 @@ export class CampaignView extends ItemView {
         } catch (error) {
             console.error('Storyteller Suite: campaign view failed to draw', error);
             next.empty();
-            next.createDiv({ cls: 'storyteller-campaign-empty', text: 'The campaign view could not draw. See the developer console for details.' });
+            next.createDiv({ cls: 'storyteller-campaign-empty', text: t('campaignDrawFailed') });
         }
 
         if (generation !== this.renderGeneration) {
@@ -646,22 +683,22 @@ export class CampaignView extends ItemView {
 
         const hdr = wrap.createDiv('storyteller-campaign-select-header');
         setIcon(hdr.createSpan(), 'swords');
-        hdr.createSpan({ text: ' Campaign Mode' });
+        hdr.createSpan({ text: t('campaignModeTitle') });
 
         // Existing sessions
         let sessions: CampaignSession[] = [];
         try { sessions = await this.plugin.listSessions(); } catch { /* no active story */ }
 
         if (sessions.length > 0) {
-            wrap.createDiv({ cls: 'storyteller-campaign-section-label', text: 'Sessions' });
+            wrap.createDiv({ cls: 'storyteller-campaign-section-label', text: t('campaignSessions') });
             const list = wrap.createDiv('storyteller-campaign-session-list');
             for (const s of sessions) this.renderSessionCard(list, s);
         } else {
-            wrap.createDiv({ cls: 'storyteller-campaign-empty', text: 'No sessions yet.' });
+            wrap.createDiv({ cls: 'storyteller-campaign-empty', text: t('campaignNoSessions') });
         }
 
         // New session form
-        wrap.createDiv({ cls: 'storyteller-campaign-section-label', text: 'New Session' });
+        wrap.createDiv({ cls: 'storyteller-campaign-section-label', text: t('campaignNewSession') });
         await this.renderNewSessionForm(wrap, sessions);
     }
 
@@ -671,19 +708,19 @@ export class CampaignView extends ItemView {
         const info = card.createDiv('storyteller-campaign-session-info');
         info.createDiv({ cls: 'storyteller-campaign-session-name', text: session.name });
         const meta = info.createDiv('storyteller-campaign-session-meta');
-        if (session.currentSceneName) meta.createSpan({ text: `Scene: ${session.currentSceneName}` });
+        if (session.currentSceneName) meta.createSpan({ text: t('campaignScenePrefix', session.currentSceneName) });
         if (session.partyCharacterNames?.length) {
             meta.createSpan({ text: ` | ${session.partyCharacterNames.join(', ')}` });
         }
 
         card.createSpan({
             cls: `storyteller-campaign-status-badge is-${session.status ?? 'active'}`,
-            text: session.status ?? 'active',
+            text: sessionStatusLabel(session.status),
         });
 
         const actions = card.createDiv('storyteller-campaign-session-actions');
 
-        const resumeBtn = actions.createEl('button', { cls: 'storyteller-campaign-btn is-primary', text: 'Resume' });
+        const resumeBtn = actions.createEl('button', { cls: 'storyteller-campaign-btn is-primary', text: t('campaignResume') });
         resumeBtn.addEventListener('click', () => { void (async () => {
             await this.loadSession(session);
             await this.render();
@@ -707,21 +744,21 @@ export class CampaignView extends ItemView {
 
         // Session name
         const nameWrap = form.createDiv('storyteller-campaign-field');
-        nameWrap.createEl('label', { text: 'Session name' });
+        nameWrap.createEl('label', { text: t('campaignSessionName') });
         const nameInput = nameWrap.createEl('input', {
             cls: 'storyteller-campaign-input',
-            attr: { type: 'text', placeholder: 'The silver crown - session 1' },
+            attr: { type: 'text', placeholder: t('campaignSessionNamePlaceholder') },
         });
 
         // Starting scene
         const sceneWrap = form.createDiv('storyteller-campaign-field');
-        sceneWrap.createEl('label', { text: 'Starting scene' });
+        sceneWrap.createEl('label', { text: t('campaignStartingScene') });
         const sceneSelect = sceneWrap.createEl('select', { cls: 'storyteller-campaign-input' });
-        sceneSelect.createEl('option', { value: '', text: '- none -' });
+        sceneSelect.createEl('option', { value: '', text: t('campaignNoneOption') });
 
         // Party
         const partyWrap = form.createDiv('storyteller-campaign-field');
-        partyWrap.createEl('label', { text: 'Party members' });
+        partyWrap.createEl('label', { text: t('campaignPartyMembers') });
         const picker = partyWrap.createDiv('storyteller-campaign-party-picker');
         const selected = new Set<string>();
 
@@ -751,10 +788,10 @@ export class CampaignView extends ItemView {
         const setup = defaultCampaignSetup(campaigns, this.plugin.getActiveStory()?.name);
         renderCampaignSetupFields(form, setup, campaigns, calendar);
 
-        const startBtn = form.createEl('button', { cls: 'storyteller-campaign-btn is-primary', text: 'Start session' });
+        const startBtn = form.createEl('button', { cls: 'storyteller-campaign-btn is-primary', text: t('campaignStartSession') });
         startBtn.addEventListener('click', () => { void (async () => {
             const name = nameInput.value.trim();
-            if (!name) { new Notice('Session name is required.'); return; }
+            if (!name) { new Notice(t('campaignSessionNameRequired')); return; }
             const setupProblem = campaignSetupProblem(setup, calendar);
             if (setupProblem) { new Notice(setupProblem); return; }
             const story = this.plugin.getActiveStory();
@@ -832,7 +869,7 @@ export class CampaignView extends ItemView {
         const left = stage.createDiv('storyteller-campaign-hud is-left');
         left.setAttribute('data-sts-part', 'hud');
         const titleRow = left.createDiv('storyteller-campaign-hud-row');
-        const backBtn = titleRow.createEl('button', { cls: 'storyteller-campaign-hud-btn', attr: { 'aria-label': 'Go back' } });
+        const backBtn = titleRow.createEl('button', { cls: 'storyteller-campaign-hud-btn', attr: { 'aria-label': t('campaignGoBack') } });
         setIcon(backBtn, 'arrow-left');
         backBtn.disabled = this.sceneHistory.length === 0;
         backBtn.addEventListener('click', () => { void this.navigateBack(); });
@@ -843,11 +880,11 @@ export class CampaignView extends ItemView {
             step.addEventListener('click', () => { void this.doNavigate(name, true); });
             trail.createSpan({ cls: 'storyteller-campaign-trail-sep', text: '›' });
         }
-        trail.createSpan({ cls: 'storyteller-campaign-scene-name', text: this.currentScene?.name ?? 'No scene' });
+        trail.createSpan({ cls: 'storyteller-campaign-scene-name', text: this.currentScene?.name ?? t('campaignNoScene') });
         if (this.currentScene?.filePath) {
             const noteBtn = titleRow.createEl('button', {
                 cls: 'storyteller-campaign-hud-btn is-quiet',
-                attr: { type: 'button', 'aria-label': 'Open scene note' },
+                attr: { type: 'button', 'aria-label': t('campaignOpenSceneNote') },
             });
             setIcon(noteBtn, 'file-text');
             noteBtn.addEventListener('click', () => this.openSceneNote());
@@ -863,35 +900,35 @@ export class CampaignView extends ItemView {
         const right = stage.createDiv('storyteller-campaign-hud is-right');
         const playersBtn = right.createEl('button', {
             cls: 'storyteller-campaign-hud-btn storyteller-campaign-players-btn',
-            attr: { 'aria-label': 'Player screen' },
+            attr: { 'aria-label': t('campaignPlayerScreen') },
         });
         setIcon(playersBtn.createSpan(), 'monitor');
-        playersBtn.createSpan({ text: 'Players' });
+        playersBtn.createSpan({ text: t('campaignPlayers') });
         playersBtn.addEventListener('click', event => this.openPlayersMenu(event));
         this.decoratePlayersButton(playersBtn);
 
-        const moreBtn = right.createEl('button', { cls: 'storyteller-campaign-hud-btn', attr: { 'aria-label': 'More' } });
+        const moreBtn = right.createEl('button', { cls: 'storyteller-campaign-hud-btn', attr: { 'aria-label': t('campaignMore') } });
         setIcon(moreBtn, 'more-horizontal');
         moreBtn.addEventListener('click', event => {
             const menu = new Menu();
             if (this.currentScene?.filePath) {
-                menu.addItem(item => item.setTitle('Open scene note').setIcon('file-text').onClick(() => this.openSceneNote()));
+                menu.addItem(item => item.setTitle(t('campaignOpenSceneNote')).setIcon('file-text').onClick(() => this.openSceneNote()));
             }
-            menu.addItem(item => item.setTitle('Scene graph').setIcon('git-fork').onClick(() => {
+            menu.addItem(item => item.setTitle(t('campaignSceneGraph')).setIcon('git-fork').onClick(() => {
                 void this.plugin.activateSceneGraphView();
             }));
-            menu.addItem(item => item.setTitle('Record a timeline event').setIcon('calendar-plus').onClick(() => {
+            menu.addItem(item => item.setTitle(t('campaignRecordTimelineEvent')).setIcon('calendar-plus').onClick(() => {
                 this.openSessionTimelineEventModal(session);
             }));
             if (session.filePath) {
-                menu.addItem(item => item.setTitle('Open session note').setIcon('scroll').onClick(() => {
+                menu.addItem(item => item.setTitle(t('campaignOpenSessionNote')).setIcon('scroll').onClick(() => {
                     void this.plugin.app.workspace.openLinkText(session.filePath!, '', 'tab');
                 }));
             }
             menu.showAtMouseEvent(event);
         });
 
-        const endBtn = right.createEl('button', { cls: 'storyteller-campaign-hud-btn mod-warning', text: 'End' });
+        const endBtn = right.createEl('button', { cls: 'storyteller-campaign-hud-btn mod-warning', text: t('campaignEnd') });
         endBtn.addEventListener('click', () => { void (async () => {
             session.status = 'paused';
             await this.autosave('Session paused.');
@@ -1065,14 +1102,14 @@ export class CampaignView extends ItemView {
     private openPlayersMenu(event: MouseEvent): void {
         const { controls } = this.plugin.playerScreen.getState();
         const menu = new Menu();
-        menu.addItem(item => item.setTitle('Open player screen').setIcon('monitor').onClick(() => {
+        menu.addItem(item => item.setTitle(t('campaignOpenPlayerScreen')).setIcon('monitor').onClick(() => {
             void this.plugin.openPlayerScreen();
         }));
         menu.addSeparator();
         const modes: Array<[PlayerScreenMode, string, string]> = [
-            ['board', 'Show the board', 'map'],
-            ['scene', 'Show the scene only', 'image'],
-            ['blank', 'Blank the screen', 'eye-off'],
+            ['board', t('campaignShowBoard'), 'map'],
+            ['scene', t('campaignShowSceneOnly'), 'image'],
+            ['blank', t('campaignBlankScreen'), 'eye-off'],
         ];
         for (const [mode, title, icon] of modes) {
             menu.addItem(item => item.setTitle(title).setIcon(icon).setChecked(controls.mode === mode).onClick(() => {
@@ -1081,25 +1118,25 @@ export class CampaignView extends ItemView {
         }
         menu.addSeparator();
         menu.addItem(item => item
-            .setTitle(controls.voteOpen ? 'Close the vote' : 'Open a vote on the choices')
+            .setTitle(controls.voteOpen ? t('campaignCloseVote') : t('campaignOpenVote'))
             .setIcon('vote')
             .onClick(() => {
                 this.setPlayerControls({ voteOpen: !controls.voteOpen });
                 void this.autosave(controls.voteOpen ? 'Vote closed.' : 'Vote opened on the choices.');
             }));
-        menu.addItem(item => item.setTitle('Show rolls to players').setIcon('dices').setChecked(controls.showRolls).onClick(() => {
+        menu.addItem(item => item.setTitle(t('campaignShowRolls')).setIcon('dices').setChecked(controls.showRolls).onClick(() => {
             this.setPlayerControls({ showRolls: !controls.showRolls });
         }));
         const first = this.readSections.find(section => READ_ALOUD_HEADING.test(section.heading)) ?? this.readSections[0];
         if (first) {
-            menu.addItem(item => item.setTitle(`Show "${first.heading}"`).setIcon('send').onClick(() => {
+            menu.addItem(item => item.setTitle(t('campaignShowSection', first.heading)).setIcon('send').onClick(() => {
                 this.pushReadSection(first, 'popup');
             }));
         }
         menu.addSeparator();
-        menu.addItem(item => item.setTitle('Clear pushed text').setIcon('eraser').onClick(() => {
+        menu.addItem(item => item.setTitle(t('campaignClearPushed')).setIcon('eraser').onClick(() => {
             this.plugin.playerScreen.clear();
-            new Notice('Pushed text cleared');
+            new Notice(t('campaignPushedCleared'));
             this.refreshPlayersButton();
             void this.refreshSidebarPart('read');
         }));
@@ -1110,8 +1147,15 @@ export class CampaignView extends ItemView {
 
     private loadPanelLayout(): void {
         try {
-            const saved = this.app.loadLocalStorage(PANEL_LAYOUT_KEY) as PanelLayout | null;
-            this.panelLayout = saved && typeof saved === 'object' ? saved : {};
+            const saved = readVaultLocalState(this.app, PANEL_LAYOUT_KEY);
+            this.panelLayout = {};
+            if (saved && typeof saved === 'object') {
+                if ('railCollapsed' in saved && typeof saved.railCollapsed === 'boolean') {
+                    this.panelLayout.railCollapsed = saved.railCollapsed;
+                }
+                const tab = 'railTab' in saved ? RAIL_TABS.find(tab => tab.id === saved.railTab) : undefined;
+                this.panelLayout.railTab = tab?.id;
+            }
         } catch {
             this.panelLayout = {};
         }
@@ -1130,7 +1174,7 @@ export class CampaignView extends ItemView {
 
     private savePanelLayout(): void {
         this.panelLayout = { ...this.panelLayout, railCollapsed: this.railCollapsed, railTab: this.railTab };
-        try { this.app.saveLocalStorage(PANEL_LAYOUT_KEY, this.panelLayout); } catch { /* not saved: positions reset next time */ }
+        try { writeVaultLocalState(this.app, PANEL_LAYOUT_KEY, this.panelLayout); } catch { /* not saved: positions reset next time */ }
     }
 
     // ── Map tools ─────────────────────────────────────────────────────────
@@ -1140,10 +1184,10 @@ export class CampaignView extends ItemView {
         const strip = stage.createDiv('storyteller-campaign-tools');
         strip.setAttribute('data-sts-part', 'tools');
         const tools: Array<[BoardTool, string, string]> = [
-            ['inspect', 'mouse-pointer-2', 'Inspect places'],
-            ['move', 'footprints', 'Move the party: click a place'],
-            ['reveal', 'eye', 'Reveal or hide places for the players'],
-            ['ping', 'locate', 'Ping the map for everyone'],
+            ['inspect', 'mouse-pointer-2', t('campaignToolInspect')],
+            ['move', 'footprints', t('campaignToolMove')],
+            ['reveal', 'eye', t('campaignToolReveal')],
+            ['ping', 'locate', t('campaignToolPing')],
         ];
         for (const [tool, icon, label] of tools) {
             const button = strip.createEl('button', {
@@ -1155,13 +1199,13 @@ export class CampaignView extends ItemView {
         }
         strip.createDiv('storyteller-campaign-tools-sep');
         if (this.rollableEncounterTable()) {
-            const rollBtn = strip.createEl('button', { cls: 'storyteller-campaign-tool', attr: { type: 'button', 'aria-label': 'Roll the encounter' } });
+            const rollBtn = strip.createEl('button', { cls: 'storyteller-campaign-tool', attr: { type: 'button', 'aria-label': t('campaignRollEncounter') } });
             setIcon(rollBtn, 'dices');
             rollBtn.addEventListener('click', () => { void this.rollManualEncounter(); });
         }
         const combatBtn = strip.createEl('button', {
             cls: 'storyteller-campaign-tool' + (this.session?.combat ? ' is-active' : ''),
-            attr: { type: 'button', 'aria-label': this.session?.combat ? 'Combat is on' : 'Start combat' },
+            attr: { type: 'button', 'aria-label': this.session?.combat ? t('campaignCombatOn') : t('campaignStartCombat') },
         });
         setIcon(combatBtn, 'swords');
         combatBtn.addEventListener('click', () => {
@@ -1187,11 +1231,12 @@ export class CampaignView extends ItemView {
             .forEach(el => el.toggleClass('is-ping-tool', tool === 'ping'));
         const hints: Record<BoardTool, string | null> = {
             inspect: null,
-            move: 'Click a place to move the party there.',
-            reveal: 'Click places to reveal or hide them for the players.',
-            ping: 'Click the map to ping it on every screen.',
+            move: t('campaignHintMove'),
+            reveal: t('campaignHintReveal'),
+            ping: t('campaignHintPing'),
         };
-        if (hints[tool]) new Notice(hints[tool]!);
+        const hint = hints[tool];
+        if (hint) new Notice(hint);
     }
 
     /** A pin click while a map tool is active. Returns true when the tool used the click. */
@@ -1202,7 +1247,7 @@ export class CampaignView extends ItemView {
                 return true;
             case 'reveal':
                 this.toggleRevealedPlace(location);
-                new Notice(this.seenPlaceKeys(this.session!).has(this.getLocationKey(location)) ? `Revealed: ${location.name}` : `Hidden: ${location.name}`);
+                new Notice(this.seenPlaceKeys(this.session!).has(this.getLocationKey(location)) ? t('campaignRevealedName', location.name) : t('campaignHiddenName', location.name));
                 return true;
             case 'ping': {
                 const entry = this.boardLocations.find(candidate => this.getLocationKey(candidate.location) === this.getLocationKey(location));
@@ -1242,10 +1287,10 @@ export class CampaignView extends ItemView {
         if (scenes.length > 1) {
             const menu = new Menu();
             for (const scene of scenes) {
-                menu.addItem(item => item.setTitle(`Enter ${scene.name}`).setIcon('log-in').onClick(() => { void this.doNavigate(scene.name, true); }));
+                menu.addItem(item => item.setTitle(t('campaignEnterScene', scene.name)).setIcon('log-in').onClick(() => { void this.doNavigate(scene.name, true); }));
             }
             menu.addSeparator();
-            menu.addItem(item => item.setTitle('Just move the party here').setIcon('footprints').onClick(justMove));
+            menu.addItem(item => item.setTitle(t('campaignJustMoveParty')).setIcon('footprints').onClick(justMove));
             const anchor = this.currentRoot()?.querySelector<HTMLElement>('.storyteller-campaign-tools');
             const rect = anchor?.getBoundingClientRect();
             menu.showAtPosition({ x: (rect?.right ?? 200) + 8, y: rect?.top ?? 200 });
@@ -1293,19 +1338,19 @@ export class CampaignView extends ItemView {
         for (const name of session.partyCharacterNames ?? []) {
             const state = (session.partyState ?? []).find(member => this.normalizeName(member.characterName) === this.normalizeName(name));
             const hp = state ? ` ${state.currentHp}/${state.maxHp}` : '';
-            menu.addItem(item => item.setTitle(`${name}${hp}: damage or heal…`).setIcon('heart').onClick(() => {
+            menu.addItem(item => item.setTitle(t('campaignHpMenu', `${name}${hp}`)).setIcon('heart').onClick(() => {
                 new PromptModal(this.app, {
-                    title: `${name}: damage or heal`,
-                    label: 'Damage (use a minus sign to heal, like -5)',
+                    title: t('campaignDamageTitle', name),
+                    label: t('campaignDamageLabel'),
                     defaultValue: '',
-                    validator: value => (/^-?\d+$/.test(value.trim()) ? null : 'Type a number, like 7 or -5.'),
+                    validator: value => (/^-?\d+$/.test(value.trim()) ? null : t('campaignDamageInvalid')),
                     onSubmit: value => { void this.changePartyHp(name, -parseInt(value.trim(), 10)); },
                 }).open();
             }));
         }
         menu.addSeparator();
-        menu.addItem(item => item.setTitle('Move the party…').setIcon('footprints').onClick(() => this.setBoardTool('move')));
-        menu.addItem(item => item.setTitle('Show party details').setIcon('users').onClick(() => {
+        menu.addItem(item => item.setTitle(t('campaignMoveParty')).setIcon('footprints').onClick(() => this.setBoardTool('move')));
+        menu.addItem(item => item.setTitle(t('campaignShowPartyDetails')).setIcon('users').onClick(() => {
             this.showRailTab('party');
             if (this.railEl) void this.renderRail(this.railEl, session);
         }));
@@ -1385,7 +1430,7 @@ export class CampaignView extends ItemView {
     private fillCombatSection(sec: HTMLElement, session: CampaignSession): void {
         const hdr = sec.createDiv('storyteller-campaign-sidebar-hdr');
         setIcon(hdr.createSpan(), 'swords');
-        hdr.createSpan({ text: ` Combat · round ${session.combat!.round}` });
+        hdr.createSpan({ text: t('campaignCombatRound', String(session.combat!.round)) });
         this.fillCombatPanel(sec.createDiv('storyteller-campaign-sidebar-body storyteller-campaign-combat-body'), session);
     }
 
@@ -1394,13 +1439,13 @@ export class CampaignView extends ItemView {
         const combat = session.combat!;
         const order = initiativeOrder(combat);
         const turnBar = body.createDiv('storyteller-campaign-combat-turns');
-        const prev = turnBar.createEl('button', { attr: { type: 'button', 'aria-label': 'Previous turn' } });
+        const prev = turnBar.createEl('button', { attr: { type: 'button', 'aria-label': t('campaignPreviousTurn') } });
         setIcon(prev, 'chevron-left');
         prev.addEventListener('click', () => { void this.updateCombat(previousTurn(combat)); });
         const acting = order[combat.turn];
-        turnBar.createSpan({ cls: 'storyteller-campaign-combat-acting', text: acting ? `${acting.name}'s turn` : 'No one' });
-        const next = turnBar.createEl('button', { cls: 'mod-cta', attr: { type: 'button', 'aria-label': 'Next turn' } });
-        next.createSpan({ text: 'Next' });
+        turnBar.createSpan({ cls: 'storyteller-campaign-combat-acting', text: acting ? t('campaignTurnOf', acting.name) : t('campaignNoOne') });
+        const next = turnBar.createEl('button', { cls: 'mod-cta', attr: { type: 'button', 'aria-label': t('campaignNextTurn') } });
+        next.createSpan({ text: t('campaignNext') });
         setIcon(next.createSpan(), 'chevron-right');
         next.addEventListener('click', () => {
             const after = nextTurn(combat);
@@ -1416,7 +1461,7 @@ export class CampaignView extends ItemView {
                 + (c.hidden ? ' is-hidden' : ''));
             const init = row.createEl('input', {
                 cls: 'storyteller-campaign-combat-init',
-                attr: { type: 'number', value: String(c.initiative), 'aria-label': `${c.name} initiative` },
+                attr: { type: 'number', value: String(c.initiative), 'aria-label': t('campaignInitiative', c.name) },
             });
             init.addEventListener('change', () => {
                 const value = parseInt(init.value, 10);
@@ -1436,13 +1481,13 @@ export class CampaignView extends ItemView {
             if (hp !== undefined && maxHp) {
                 hpBox.createSpan({ cls: 'storyteller-campaign-combat-hp-text', text: `${hp}/${maxHp}` });
             } else if (!c.isPlayer) {
-                const setHp = hpBox.createEl('button', { cls: 'storyteller-campaign-combat-mini', text: 'HP', attr: { type: 'button', 'aria-label': `Set ${c.name} HP` } });
+                const setHp = hpBox.createEl('button', { cls: 'storyteller-campaign-combat-mini', text: t('campaignHpShort'), attr: { type: 'button', 'aria-label': t('campaignSetHp', c.name) } });
                 setHp.addEventListener('click', () => {
                     new PromptModal(this.app, {
-                        title: `${c.name}: hit points`,
-                        label: 'Hit points',
+                        title: t('campaignHitPointsTitle', c.name),
+                        label: t('campaignHitPoints'),
                         defaultValue: '',
-                        validator: value => (/^\d+$/.test(value.trim()) ? null : 'Type a number.'),
+                        validator: value => (/^\d+$/.test(value.trim()) ? null : t('campaignTypeNumber')),
                         onSubmit: value => {
                             const n = parseInt(value.trim(), 10);
                             void this.updateCombat(updateCombatant(combat, c.id, { hp: n, maxHp: n }));
@@ -1453,34 +1498,34 @@ export class CampaignView extends ItemView {
             if (hp !== undefined) {
                 const amount = hpBox.createEl('input', {
                     cls: 'storyteller-campaign-combat-amount',
-                    attr: { type: 'number', min: '1', placeholder: '5', 'aria-label': `Amount for ${c.name}` },
+                    attr: { type: 'number', min: '1', placeholder: '5', 'aria-label': t('campaignAmountFor', c.name) },
                 });
                 const apply = (sign: number) => {
                     const n = parseInt(amount.value, 10) || 1;
                     if (c.isPlayer) void this.changePartyHp(c.name, -sign * n);
                     else void this.updateCombat(damageCombatant(combat, c.id, sign * n), `${c.name} ${sign > 0 ? 'takes' : 'heals'} ${n}`);
                 };
-                const hit = hpBox.createEl('button', { cls: 'storyteller-campaign-combat-mini is-damage', text: '−', attr: { type: 'button', 'aria-label': `Damage ${c.name}` } });
+                const hit = hpBox.createEl('button', { cls: 'storyteller-campaign-combat-mini is-damage', text: '−', attr: { type: 'button', 'aria-label': t('campaignDamageFor', c.name) } });
                 hit.addEventListener('click', () => apply(1));
-                const heal = hpBox.createEl('button', { cls: 'storyteller-campaign-combat-mini is-heal', text: '+', attr: { type: 'button', 'aria-label': `Heal ${c.name}` } });
+                const heal = hpBox.createEl('button', { cls: 'storyteller-campaign-combat-mini is-heal', text: '+', attr: { type: 'button', 'aria-label': t('campaignHealFor', c.name) } });
                 heal.addEventListener('click', () => apply(-1));
             }
 
-            const more = row.createEl('button', { cls: 'storyteller-campaign-combat-mini', attr: { type: 'button', 'aria-label': `More for ${c.name}` } });
+            const more = row.createEl('button', { cls: 'storyteller-campaign-combat-mini', attr: { type: 'button', 'aria-label': t('campaignMoreFor', c.name) } });
             setIcon(more, 'more-vertical');
             more.addEventListener('click', event => {
                 const menu = new Menu();
-                menu.addItem(item => item.setTitle(c.out ? 'Back in the fight' : 'Out of the fight').setIcon(c.out ? 'heart-pulse' : 'skull').onClick(() => {
+                menu.addItem(item => item.setTitle(c.out ? t('campaignBackInFight') : t('campaignOutOfFight')).setIcon(c.out ? 'heart-pulse' : 'skull').onClick(() => {
                     void this.updateCombat(updateCombatant(combat, c.id, { out: c.out ? undefined : true }), `${c.name} ${c.out ? 'is back in the fight' : 'is out of the fight'}`);
                 }));
                 if (!c.isPlayer) {
-                    menu.addItem(item => item.setTitle(c.hidden ? 'Show to players' : 'Hide from players').setIcon(c.hidden ? 'eye' : 'eye-off').onClick(() => {
+                    menu.addItem(item => item.setTitle(c.hidden ? t('campaignShowToPlayers') : t('campaignHideFromPlayers')).setIcon(c.hidden ? 'eye' : 'eye-off').onClick(() => {
                         void this.updateCombat(updateCombatant(combat, c.id, { hidden: c.hidden ? undefined : true }));
                     }));
-                    menu.addItem(item => item.setTitle('Add a condition…').setIcon('sparkles').onClick(() => {
+                    menu.addItem(item => item.setTitle(t('campaignAddCondition')).setIcon('sparkles').onClick(() => {
                         new PromptModal(this.app, {
-                            title: `${c.name}: condition`,
-                            label: 'Condition',
+                            title: t('campaignConditionTitle', c.name),
+                            label: t('campaignCondition'),
                             defaultValue: '',
                             onSubmit: value => {
                                 const condition = value.trim();
@@ -1489,13 +1534,13 @@ export class CampaignView extends ItemView {
                         }).open();
                     }));
                     if ((c.conditions ?? []).length) {
-                        menu.addItem(item => item.setTitle('Clear conditions').setIcon('eraser').onClick(() => {
+                        menu.addItem(item => item.setTitle(t('campaignClearConditions')).setIcon('eraser').onClick(() => {
                             void this.updateCombat(updateCombatant(combat, c.id, { conditions: [] }));
                         }));
                     }
                 }
                 menu.addSeparator();
-                menu.addItem(item => item.setTitle('Remove from the fight').setIcon('x').onClick(() => {
+                menu.addItem(item => item.setTitle(t('campaignRemoveFromFight')).setIcon('x').onClick(() => {
                     void this.updateCombat(removeCombatant(combat, c.id), `${c.name} leaves the fight`);
                 }));
                 menu.showAtMouseEvent(event);
@@ -1505,9 +1550,9 @@ export class CampaignView extends ItemView {
         const add = body.createDiv('storyteller-campaign-combat-add');
         const input = add.createEl('input', {
             cls: 'storyteller-campaign-input is-small',
-            attr: { type: 'text', placeholder: 'Goblin x3 hp 7', 'aria-label': 'Add to the fight, like goblin x3 hp 7' },
+            attr: { type: 'text', placeholder: t('campaignCombatantPlaceholder'), 'aria-label': t('campaignAddToFight') },
         });
-        const addBtn = add.createEl('button', { text: 'Add', attr: { type: 'button' } });
+        const addBtn = add.createEl('button', { text: t('campaignAdd'), attr: { type: 'button' } });
         const submit = () => {
             const parsed = parseCombatantInput(input.value);
             if (!parsed) return;
@@ -1521,7 +1566,7 @@ export class CampaignView extends ItemView {
         };
         addBtn.addEventListener('click', submit);
         input.addEventListener('keydown', event => { if (event.key === 'Enter') submit(); });
-        const end = add.createEl('button', { cls: 'mod-warning', text: 'End', attr: { type: 'button', 'aria-label': 'End combat' } });
+        const end = add.createEl('button', { cls: 'mod-warning', text: t('campaignEnd'), attr: { type: 'button', 'aria-label': t('campaignEndCombat') } });
         end.addEventListener('click', () => { void this.endCombat(); });
     }
 
@@ -1536,10 +1581,10 @@ export class CampaignView extends ItemView {
             const active = tab.id === this.railTab && !this.railCollapsed;
             const button = tabs.createEl('button', {
                 cls: 'storyteller-campaign-rail-tab' + (active ? ' is-active' : ''),
-                attr: { type: 'button', role: 'tab', 'aria-selected': String(active), 'aria-label': tab.label },
+                attr: { type: 'button', role: 'tab', 'aria-selected': String(active), 'aria-label': t(tab.labelKey) },
             });
             setIcon(button.createSpan(), tab.icon);
-            button.createSpan({ cls: 'storyteller-campaign-rail-tab-label', text: tab.label });
+            button.createSpan({ cls: 'storyteller-campaign-rail-tab-label', text: t(tab.labelKey) });
             button.addEventListener('click', () => {
                 if (this.railTab === tab.id && !this.railCollapsed) return;
                 this.railTab = tab.id;
@@ -1550,7 +1595,7 @@ export class CampaignView extends ItemView {
         }
         const fold = tabs.createEl('button', {
             cls: 'storyteller-campaign-rail-fold',
-            attr: { type: 'button', 'aria-label': this.railCollapsed ? 'Open the side panel' : 'Fold the side panel' },
+            attr: { type: 'button', 'aria-label': this.railCollapsed ? t('campaignRailOpen') : t('campaignRailFold') },
         });
         setIcon(fold, this.railCollapsed ? 'panel-right-open' : 'panel-right-close');
         fold.addEventListener('click', () => {
@@ -1586,8 +1631,8 @@ export class CampaignView extends ItemView {
             body.createDiv({
                 cls: 'storyteller-campaign-empty-text storyteller-campaign-rail-empty',
                 text: this.railTab === 'world'
-                    ? 'No faction standings or lore yet. They appear here once a choice or item changes them.'
-                    : 'Nothing here yet.',
+                    ? t('campaignNoWorldContent')
+                    : t('campaignNothingYet'),
             });
         }
     }
@@ -1600,7 +1645,7 @@ export class CampaignView extends ItemView {
 
         if (!this.currentScene) {
             this.readSections = [];
-            panel.createEl('p', { cls: 'storyteller-campaign-empty', text: 'No scene loaded.' });
+            panel.createEl('p', { cls: 'storyteller-campaign-empty', text: t('campaignNoSceneLoaded') });
             await this.renderScenePicker(panel);
             return;
         }
@@ -1630,12 +1675,12 @@ export class CampaignView extends ItemView {
         box.setAttribute('data-sts-part', 'choices');
         const header = box.createDiv('storyteller-campaign-branch-header');
         setIcon(header.createSpan(), 'git-branch');
-        header.createSpan({ text: 'Choices' });
+        header.createSpan({ text: t('campaignChoices') });
         const branches = this.visibleBranches();
         if (branches.length === 0) {
             const dead = box.createDiv('storyteller-campaign-dead-end');
             setIcon(dead.createSpan(), 'flag');
-            dead.createSpan({ text: 'End of scene.' });
+            dead.createSpan({ text: t('campaignEndOfScene') });
             return;
         }
         const list = box.createDiv('storyteller-campaign-branch-list');
@@ -1655,9 +1700,9 @@ export class CampaignView extends ItemView {
         bar.empty();
         bar.toggleClass('is-open', this.quickOpen);
         this.renderQuickEntry(bar, session);
-        const last = bar.createDiv({ cls: 'storyteller-campaign-quickbar-last', attr: { title: 'Last log entry. Click to open the log.' } });
+        const last = bar.createDiv({ cls: 'storyteller-campaign-quickbar-last', attr: { title: t('campaignLastEntryHint') } });
         const lines = await this.recentLogLines(session, 1);
-        last.setText(lines[0] ?? (session.filePath ? 'No entries yet.' : 'Not yet saved. The first entry creates the session note.'));
+        last.setText(lines[0] ?? (session.filePath ? t('campaignNoEntries') : t('campaignNotYetSaved')));
         last.addEventListener('click', () => {
             this.railTab = 'log';
             this.railCollapsed = false;
@@ -1681,18 +1726,18 @@ export class CampaignView extends ItemView {
         const sec = body.createDiv('storyteller-campaign-sidebar-section storyteller-campaign-log-tab');
         const hdr = sec.createDiv('storyteller-campaign-sidebar-hdr');
         setIcon(hdr.createSpan(), 'scroll');
-        hdr.createSpan({ text: ' Session log' });
+        hdr.createSpan({ text: t('campaignSessionLog') });
         const actions = hdr.createDiv('storyteller-campaign-progress-actions');
-        this.addLogHeaderButton(actions, 'file-text', 'Session header', () => { void this.openSessionHeaderModal(); });
-        this.addLogHeaderButton(actions, 'flag', 'End of session', () => { this.openSessionEndModal(); });
-        this.addLogHeaderButton(actions, 'hourglass', 'Interlude', () => { this.openInterludeModal(); });
+        this.addLogHeaderButton(actions, 'file-text', t('campaignSessionHeader'), () => { void this.openSessionHeaderModal(); });
+        this.addLogHeaderButton(actions, 'flag', t('campaignEndOfSession'), () => { this.openSessionEndModal(); });
+        this.addLogHeaderButton(actions, 'hourglass', t('campaignInterlude'), () => { this.openInterludeModal(); });
         const kind = sec.createDiv('storyteller-campaign-log-kind');
-        kind.createSpan({ text: 'Next scene header' });
+        kind.createSpan({ text: t('campaignNextSceneHeader') });
         this.renderSceneKindControl(kind);
         const list = sec.createDiv('storyteller-campaign-log-list is-expanded');
         const lines = await this.recentLogLines(session, 60);
         if (lines.length === 0) {
-            list.createDiv({ cls: 'storyteller-campaign-empty-text', text: session.filePath ? 'No entries yet.' : 'Not yet saved. The first entry creates the session note.' });
+            list.createDiv({ cls: 'storyteller-campaign-empty-text', text: session.filePath ? t('campaignNoEntries') : t('campaignNotYetSaved') });
             return;
         }
         for (const line of lines) list.createDiv({ cls: 'storyteller-campaign-log-entry', text: line });
@@ -1721,13 +1766,13 @@ export class CampaignView extends ItemView {
                 const bonus = this.locationData.dndEncounterBonus;
                 locBadge.createSpan({
                     cls: `storyteller-campaign-loc-bonus ${bonus > 0 ? 'is-positive' : 'is-negative'}`,
-                    text: ` (${bonus > 0 ? '+' : ''}${bonus} to rolls)`,
+                    text: t('campaignRollBonus', `${bonus > 0 ? '+' : ''}${bonus}`),
                 });
             }
         }
 
         if (npcs.length) {
-            ctx.createDiv({ cls: 'storyteller-campaign-context-label', text: 'NPCs present' });
+            ctx.createDiv({ cls: 'storyteller-campaign-context-label', text: t('campaignNpcsPresent') });
             const row = ctx.createDiv('storyteller-campaign-context-chips');
             for (const name of npcs) {
                 const chip = row.createSpan({ cls: 'storyteller-campaign-context-chip' });
@@ -1737,12 +1782,12 @@ export class CampaignView extends ItemView {
         }
 
         if (items.length) {
-            ctx.createDiv({ cls: 'storyteller-campaign-context-label', text: 'Items at scene' });
+            ctx.createDiv({ cls: 'storyteller-campaign-context-label', text: t('campaignItemsAtScene') });
             const row = ctx.createDiv('storyteller-campaign-context-chips');
             for (const name of items) {
                 const chip = row.createSpan({ cls: 'storyteller-campaign-context-chip is-item' });
                 chip.createSpan({ text: name });
-                const takeBtn = chip.createEl('button', { cls: 'storyteller-campaign-take-btn', text: 'Take' });
+                const takeBtn = chip.createEl('button', { cls: 'storyteller-campaign-take-btn', text: t('campaignTake') });
                 takeBtn.addEventListener('click', () => { void (async () => {
                     await this.takePartyItem(name, `Took *${name}*`);
                 })(); });
@@ -1750,12 +1795,12 @@ export class CampaignView extends ItemView {
         }
 
         if (sceneGroups.length) {
-            ctx.createDiv({ cls: 'storyteller-campaign-context-label', text: 'Factions in scene' });
+            ctx.createDiv({ cls: 'storyteller-campaign-context-label', text: t('campaignFactionsInScene') });
             this.renderCampaignGroupChips(ctx, sceneGroups);
         }
 
         if (locationGroups.length) {
-            ctx.createDiv({ cls: 'storyteller-campaign-context-label', text: 'Local powers' });
+            ctx.createDiv({ cls: 'storyteller-campaign-context-label', text: t('campaignLocalPowers') });
             this.renderCampaignGroupChips(ctx, locationGroups);
         }
     }
@@ -1780,7 +1825,7 @@ export class CampaignView extends ItemView {
         const sceneOverride = this.mapReferenceMatches(this.currentScene.campaignBoardMapId, boardMap);
         header.createSpan({
             cls: 'storyteller-campaign-board-meta',
-            text: sceneOverride ? 'Scene board' : this.locationData ? `At ${this.locationData.name}` : 'Session board',
+            text: sceneOverride ? t('campaignSceneBoard') : this.locationData ? t('campaignAtLocation', this.locationData.name) : t('campaignSessionBoard'),
         });
 
         const relatedMaps = [
@@ -1799,9 +1844,9 @@ export class CampaignView extends ItemView {
                     attr: { type: 'button' },
                 });
                 if (relatedMap.parentMapId === boardMap.id || relatedMap.parentMapId === boardMap.name) {
-                    button.title = 'Child board';
+                    button.title = t('campaignChildBoard');
                 } else if (boardMap.parentMapId === targetId) {
-                    button.title = 'Parent board';
+                    button.title = t('campaignParentBoard');
                 }
                 button.addEventListener('click', () => { void (async () => {
                     await this.switchCampaignBoardMap(targetId);
@@ -1812,7 +1857,7 @@ export class CampaignView extends ItemView {
         if (boardMap.filePath) {
             const mapBtn = header.createEl('button', {
                 cls: 'clickable-icon storyteller-campaign-board-open',
-                attr: { type: 'button', 'aria-label': 'Open map note' },
+                attr: { type: 'button', 'aria-label': t('campaignOpenMapNote') },
             });
             setIcon(mapBtn, 'external-link');
             mapBtn.addEventListener('click', () => {
@@ -1826,7 +1871,7 @@ export class CampaignView extends ItemView {
         if (!imageUrl) {
             boardEl.createDiv({
                 cls: 'storyteller-campaign-board-empty',
-                text: 'This board has no image yet. Add a background image to the map note to use it in Campaign mode.',
+                text: t('campaignBoardNoImage'),
             });
             return false;
         }
@@ -1844,7 +1889,7 @@ export class CampaignView extends ItemView {
         if (locations.length === 0) {
             boardEl.createDiv({
                 cls: 'storyteller-campaign-board-caption',
-                text: 'No locations are placed on this board yet. Place them in the map view to move the party on it.',
+                text: t('campaignBoardNoLocations'),
             });
         }
         return true;
@@ -1978,7 +2023,7 @@ export class CampaignView extends ItemView {
         try {
             await renderer.initialize();
             if (!renderer.getMap() || !renderer.getImageBounds()) {
-                throw new Error('Board map has no image bounds.');
+                throw new Error(t('campaignViewBoardMapHasNoImage'));
             }
         } catch {
             // Leaflet could not start (missing or unreadable image): the caller shows the static board.
@@ -2071,7 +2116,7 @@ export class CampaignView extends ItemView {
         if (!dimensions) {
             boardEl.createDiv({
                 cls: 'storyteller-campaign-board-empty',
-                text: 'The board image could not be sized, so markers cannot be rendered yet.',
+                text: t('campaignBoardUnsizable'),
             });
             return;
         }
@@ -2167,7 +2212,7 @@ export class CampaignView extends ItemView {
         const header = inspector.createDiv('storyteller-campaign-board-inspector-header');
         header.createDiv({
             cls: 'storyteller-campaign-board-inspector-kicker',
-            text: this.isCurrentSceneLocation(entry.location) ? 'Party is here' : 'Location',
+            text: this.isCurrentSceneLocation(entry.location) ? t('campaignPartyIsHere') : t('campaignLocation'),
         });
         header.createEl('h4', { text: entry.location.name });
 
@@ -2175,7 +2220,7 @@ export class CampaignView extends ItemView {
         if (entry.location.filePath) {
             const noteBtn = actions.createEl('button', {
                 cls: 'clickable-icon',
-                attr: { type: 'button', 'aria-label': 'Open location note' },
+                attr: { type: 'button', 'aria-label': t('campaignOpenLocationNote') },
             });
             setIcon(noteBtn, 'file-text');
             noteBtn.addEventListener('click', () => {
@@ -2188,20 +2233,20 @@ export class CampaignView extends ItemView {
             const seen = this.seenPlaceKeys(this.session).has(this.getLocationKey(entry.location));
             const revealBtn = actions.createEl('button', {
                 cls: 'clickable-icon' + (seen ? ' is-active' : ''),
-                attr: { type: 'button', 'aria-label': seen ? 'Hide from players' : 'Reveal to players' },
+                attr: { type: 'button', 'aria-label': seen ? t('campaignHideFromPlayers') : t('campaignRevealToPlayers') },
             });
             setIcon(revealBtn, seen ? 'eye' : 'eye-off');
             revealBtn.addEventListener('click', () => {
                 this.toggleRevealedPlace(entry.location);
                 const nowSeen = this.seenPlaceKeys(this.session!).has(this.getLocationKey(entry.location));
                 setIcon(revealBtn, nowSeen ? 'eye' : 'eye-off');
-                revealBtn.setAttribute('aria-label', nowSeen ? 'Hide from players' : 'Reveal to players');
+                revealBtn.setAttribute('aria-label', nowSeen ? t('campaignHideFromPlayers') : t('campaignRevealToPlayers'));
                 revealBtn.toggleClass('is-active', nowSeen);
             });
         }
         const closeBtn = actions.createEl('button', {
             cls: 'clickable-icon',
-            attr: { type: 'button', 'aria-label': 'Close' },
+            attr: { type: 'button', 'aria-label': t('campaignClose') },
         });
         setIcon(closeBtn, 'x');
         closeBtn.addEventListener('click', () => {
@@ -2218,13 +2263,13 @@ export class CampaignView extends ItemView {
 
         const scenes = entry.scenes;
         if (scenes.length > 0) {
-            inspector.createDiv({ cls: 'storyteller-campaign-context-label', text: 'Scenes here' });
+            inspector.createDiv({ cls: 'storyteller-campaign-context-label', text: t('campaignScenesHere') });
             const sceneRow = inspector.createDiv('storyteller-campaign-board-pill-row');
             for (const scene of scenes) {
                 const isCurrent = this.currentScene?.name === scene.name;
                 const button = sceneRow.createEl('button', {
                     cls: 'storyteller-campaign-board-pill' + (isCurrent ? ' is-active' : ''),
-                    text: isCurrent ? `${scene.name} (current)` : scene.name,
+                    text: isCurrent ? t('campaignSceneCurrent', scene.name) : scene.name,
                     attr: { type: 'button' },
                 });
                 button.disabled = isCurrent;
@@ -2240,7 +2285,7 @@ export class CampaignView extends ItemView {
         ]);
 
         if (characters.length > 0) {
-            inspector.createDiv({ cls: 'storyteller-campaign-context-label', text: 'Characters here' });
+            inspector.createDiv({ cls: 'storyteller-campaign-context-label', text: t('campaignCharactersHere') });
             const row = inspector.createDiv('storyteller-campaign-board-pill-row');
             for (const name of characters) {
                 row.createSpan({ cls: 'storyteller-campaign-board-pill', text: name });
@@ -2248,7 +2293,7 @@ export class CampaignView extends ItemView {
         }
 
         if (items.length > 0) {
-            inspector.createDiv({ cls: 'storyteller-campaign-context-label', text: 'Items here' });
+            inspector.createDiv({ cls: 'storyteller-campaign-context-label', text: t('campaignItemsHere') });
             const row = inspector.createDiv('storyteller-campaign-board-pill-row');
             const inventory = this.session?.partyItems ?? [];
             for (const name of items) {
@@ -2258,7 +2303,7 @@ export class CampaignView extends ItemView {
                 itemWrap.createSpan({ cls: 'storyteller-campaign-board-pill', text: name });
                 const takeBtn = itemWrap.createEl('button', {
                     cls: 'storyteller-campaign-take-btn',
-                    text: hasItem ? 'Owned' : wasTakenFromBoard ? 'Taken' : 'Take',
+                    text: hasItem ? t('campaignOwned') : wasTakenFromBoard ? t('campaignTaken') : t('campaignTake'),
                     attr: { type: 'button' },
                 });
                 takeBtn.disabled = hasItem || wasTakenFromBoard;
@@ -2522,7 +2567,7 @@ export class CampaignView extends ItemView {
         const inventory = this.session.partyItems ?? [];
         const hasItem = inventory.some(item => this.normalizeName(item) === this.normalizeName(name));
         if (hasItem) {
-            new Notice(`${name} is already in your inventory.`);
+            new Notice(t('campaignItemAlreadyOwned', name));
             return;
         }
 
@@ -2533,7 +2578,7 @@ export class CampaignView extends ItemView {
         }
         await this.syncPartyInventoryOwnership(this.session, previousItems);
         await this.autosave(logEntry);
-        new Notice(`${name} added to inventory.`);
+        new Notice(t('campaignItemAdded', name));
         await this.render();
     }
 
@@ -2578,48 +2623,48 @@ export class CampaignView extends ItemView {
         if (resolvedBranch.dice) {
             const stat = resolvedBranch.stat ? ` ${resolvedBranch.stat.toUpperCase()}` : '';
             const thr  = resolvedBranch.threshold != null ? ` >=${resolvedBranch.threshold}` : '';
-            tags.createSpan({ cls: 'storyteller-branch-tag is-dice', text: `Dice ${resolvedBranch.dice}${stat}${thr}` });
+            tags.createSpan({ cls: 'storyteller-branch-tag is-dice', text: t('campaignTagDice', `${resolvedBranch.dice}${stat}${thr}`) });
         }
         if (resolvedBranch.stat && this.activeActorName) {
-            tags.createSpan({ cls: 'storyteller-branch-tag is-character', text: `Actor: ${this.activeActorName}` });
+            tags.createSpan({ cls: 'storyteller-branch-tag is-character', text: t('campaignTagActor', this.activeActorName) });
         }
         if (resolvedBranch.requiresStatMin != null && resolvedBranch.stat && !resolvedBranch.dice) {
             tags.createSpan({ cls: 'storyteller-branch-tag is-stat', text: `${resolvedBranch.stat.toUpperCase()} >= ${resolvedBranch.requiresStatMin}` });
         }
         if (resolvedBranch.requiresItem) {
             const has = this.session?.partyItems?.some(i => i.toLowerCase() === resolvedBranch.requiresItem!.toLowerCase());
-            tags.createSpan({ cls: `storyteller-branch-tag is-item${has ? '' : ' is-unmet'}`, text: `Item: ${resolvedBranch.requiresItem}` });
+            tags.createSpan({ cls: `storyteller-branch-tag is-item${has ? '' : ' is-unmet'}`, text: t('campaignTagItem', resolvedBranch.requiresItem) });
         }
         if (resolvedBranch.requiresCharacter) {
             const has = this.session?.partyCharacterNames?.some(n => n.toLowerCase() === resolvedBranch.requiresCharacter!.toLowerCase());
-            tags.createSpan({ cls: `storyteller-branch-tag is-character${has ? '' : ' is-unmet'}`, text: `Character: ${resolvedBranch.requiresCharacter}` });
+            tags.createSpan({ cls: `storyteller-branch-tag is-character${has ? '' : ' is-unmet'}`, text: t('campaignTagCharacter', resolvedBranch.requiresCharacter) });
         }
         if (resolvedBranch.requiresFlag) {
             const has = this.session?.flags?.includes(resolvedBranch.requiresFlag);
-            tags.createSpan({ cls: `storyteller-branch-tag is-flag${has ? '' : ' is-unmet'}`, text: `Flag: ${resolvedBranch.requiresFlag}` });
+            tags.createSpan({ cls: `storyteller-branch-tag is-flag${has ? '' : ' is-unmet'}`, text: t('campaignTagFlag', resolvedBranch.requiresFlag) });
         }
         if (resolvedBranch.requiresGroupStanding || resolvedBranch.requiresGroupStandingId) {
-            const groupName = this.resolveGroupName(resolvedBranch.requiresGroupStandingId, resolvedBranch.requiresGroupStanding) ?? 'Faction';
+            const groupName = this.resolveGroupName(resolvedBranch.requiresGroupStandingId, resolvedBranch.requiresGroupStanding) ?? t('campaignTagFactionGeneric');
             const minStanding = resolvedBranch.requiresGroupStandingMin ?? 1;
             const currentStanding = this.getSessionGroupStandingValue(this.session, resolvedBranch.requiresGroupStandingId, resolvedBranch.requiresGroupStanding);
             const has = currentStanding >= minStanding;
             tags.createSpan({
                 cls: `storyteller-branch-tag is-group${has ? '' : ' is-unmet'}`,
-                text: `Faction ${groupName} ${currentStanding}/${minStanding}`,
+                text: t('campaignTagFaction', groupName, String(currentStanding), String(minStanding)),
             });
         }
         if (resolvedBranch.requiresCompendiumEntry || resolvedBranch.requiresCompendiumEntryId) {
-            const loreName = resolvedBranch.requiresCompendiumEntry ?? resolvedBranch.requiresCompendiumEntryId ?? 'Lore';
+            const loreName = resolvedBranch.requiresCompendiumEntry ?? resolvedBranch.requiresCompendiumEntryId ?? t('campaignTagLoreGeneric');
             const has = this.isCompendiumEntryRevealed(this.session, resolvedBranch.requiresCompendiumEntryId, resolvedBranch.requiresCompendiumEntry);
             tags.createSpan({
                 cls: `storyteller-branch-tag is-note${has ? '' : ' is-unmet'}`,
-                text: `Lore ${loreName}`,
+                text: t('campaignTagLore', loreName),
             });
         }
 
         if (resolvedBranch.requiresNoFlag) {
             const isSet = this.session?.flags?.includes(resolvedBranch.requiresNoFlag);
-            tags.createSpan({ cls: `storyteller-branch-tag is-flag${isSet ? ' is-unmet' : ''}`, text: `Not: ${resolvedBranch.requiresNoFlag}` });
+            tags.createSpan({ cls: `storyteller-branch-tag is-flag${isSet ? ' is-unmet' : ''}`, text: t('campaignTagNot', resolvedBranch.requiresNoFlag) });
         }
 
         renderOutcomeChips(card, outcomeChips(resolvedBranch));
@@ -2658,19 +2703,19 @@ export class CampaignView extends ItemView {
 
         const locBonus = this.locationData?.dndEncounterBonus ?? 0;
         const actorState = this.getBranchActorState(branch);
-        const actorName = actorState?.characterName ?? this.activeActorName ?? 'party';
+        const actorName = actorState?.characterName ?? this.activeActorName ?? t('campaignPartyGeneric');
         const statScore = branch.stat && actorState
             ? Number(actorState[this.getStatKey(branch.stat)] ?? 10)
             : undefined;
         const statBonus = branch.stat ? statModifier(statScore ?? 10) : 0;
 
         const infoEl = box.createDiv('storyteller-dice-info');
-        const statLabel = branch.stat ? ` + ${branch.stat.toUpperCase()} mod (${actorName})` : '';
-        infoEl.createSpan({ text: `Roll ${branch.dice}${statLabel}` });
+        const statLabel = branch.stat ? t('campaignStatMod', branch.stat.toUpperCase(), actorName) : '';
+        infoEl.createSpan({ text: t('campaignRollLabel', `${branch.dice}${statLabel}`) });
         if (locBonus !== 0) {
             infoEl.createSpan({
                 cls: `storyteller-dice-loc-bonus ${locBonus > 0 ? 'is-positive' : 'is-negative'}`,
-                text: ` ${locBonus > 0 ? '+' : ''}${locBonus} (location)`,
+                text: t('campaignLocationBonus', `${locBonus > 0 ? '+' : ''}${locBonus}`),
             });
         }
         if (branch.stat) {
@@ -2680,27 +2725,27 @@ export class CampaignView extends ItemView {
             });
         }
         if (branch.threshold != null) {
-            infoEl.createSpan({ cls: 'storyteller-dice-threshold', text: ` - need >= ${branch.threshold}` });
+            infoEl.createSpan({ cls: 'storyteller-dice-threshold', text: t('campaignNeedAtLeast', String(branch.threshold)) });
         }
 
         const face   = box.createDiv({ cls: 'storyteller-dice-face', text: '?' });
         const result = box.createDiv('storyteller-dice-result');
 
         const overWrap = box.createDiv('storyteller-dice-override-wrap');
-        overWrap.createSpan({ cls: 'storyteller-dice-override-label', text: 'Override: ' });
+        overWrap.createSpan({ cls: 'storyteller-dice-override-label', text: t('campaignOverride') });
         const overInput = overWrap.createEl('input', {
             cls: 'storyteller-campaign-input is-small',
-            attr: { type: 'number', placeholder: 'Enter total' },
+            attr: { type: 'number', placeholder: t('campaignEnterTotal') },
         });
 
         const btnRow = box.createDiv('storyteller-dice-btn-row');
 
         let lastTotal: number | null = null;
 
-        const confirmBtn = btnRow.createEl('button', { cls: 'storyteller-campaign-btn is-confirm', text: 'Confirm' });
+        const confirmBtn = btnRow.createEl('button', { cls: 'storyteller-campaign-btn is-confirm', text: t('campaignConfirm') });
         confirmBtn.disabled = true;
 
-        const rollBtn = btnRow.createEl('button', { cls: 'storyteller-campaign-btn is-primary', text: 'Roll!' });
+        const rollBtn = btnRow.createEl('button', { cls: 'storyteller-campaign-btn is-primary', text: t('campaignRollGo') });
         rollBtn.addEventListener('click', () => {
             const override = overInput.value.trim();
             const rawRoll = override ? null : roll(branch.dice!);
@@ -2715,14 +2760,14 @@ export class CampaignView extends ItemView {
 
                 const outcome = resolveBranch(branch, total);
                 if (outcome === 'success') {
-                    result.textContent = 'Success!';
+                    result.textContent = t('campaignSuccessExclaim');
                     result.className = 'storyteller-dice-result is-success';
-                    confirmBtn.textContent = `Go -> ${branch.target ?? 'next'}`;
+                    confirmBtn.textContent = t('campaignGoTo', branch.target ?? t('campaignNextGeneric'));
                 } else {
-                    const dest = branch.failMode === 'loop' ? 'retry' : (branch.fail ?? 'fail');
-                    result.textContent = `Fail -> ${dest}`;
+                    const dest = branch.failMode === 'loop' ? t('campaignRetryGeneric') : (branch.fail ?? t('campaignFail'));
+                    result.textContent = t('campaignFailTo', dest);
                     result.className = 'storyteller-dice-result is-fail';
-                    confirmBtn.textContent = branch.failMode === 'loop' ? 'Retry' : `Go -> ${dest}`;
+                    confirmBtn.textContent = branch.failMode === 'loop' ? t('campaignRetry') : t('campaignGoTo', dest);
                 }
                 confirmBtn.disabled = false;
 
@@ -2732,7 +2777,7 @@ export class CampaignView extends ItemView {
                 const locStr = locBonus !== 0 ? ` ${locBonus > 0 ? '+' : ''}${locBonus} loc` : '';
                 const logLine = `Rolled ${branch.dice}${stat}${statStr}${locStr} = **${total}**${thr} -> ${outcome === 'success' ? '[success]' : '[fail]'} *${branch.label}*`;
                 void this.autosave(logLine);
-                this.showRollToPlayers(branch.label, total, outcome === 'success' ? 'Success' : 'Fail');
+                this.showRollToPlayers(branch.label, total, outcome === 'success' ? t('campaignSuccess') : t('campaignFail'));
             }, 600);
         });
 
@@ -2742,12 +2787,13 @@ export class CampaignView extends ItemView {
             const outcome = resolveBranch(branch, lastTotal);
             this.lastDiceResult = {
                 expression: `${branch.dice ?? 'roll'}=${lastTotal}`,
+                // Stored and reused in the quick-entry roll line: keep the protocol words English.
                 outcome: outcome === 'success' ? 'Success' : 'Fail',
             };
             void this.executeChoice(branch, outcome, lastTotal);
         });
 
-        const cancelBtn = btnRow.createEl('button', { cls: 'storyteller-campaign-btn', text: 'Cancel' });
+        const cancelBtn = btnRow.createEl('button', { cls: 'storyteller-campaign-btn', text: t('campaignCancel') });
         cancelBtn.addEventListener('click', () => overlay.remove());
         overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.remove(); });
         rollBtn.focus();
@@ -2763,10 +2809,10 @@ export class CampaignView extends ItemView {
         const box = panel.createDiv('storyteller-campaign-encounter');
         const header = box.createDiv('storyteller-campaign-encounter-header');
         setIcon(header.createSpan(), 'dices');
-        header.createSpan({ cls: 'storyteller-campaign-encounter-title', text: `Encounter (${table.dice})` });
+        header.createSpan({ cls: 'storyteller-campaign-encounter-title', text: t('campaignEncounterTitle', table.dice) });
         header.createSpan({
             cls: 'storyteller-encounter-trigger',
-            text: table.trigger === 'on-enter' ? 'rolls on enter' : 'roll when it fits',
+            text: table.trigger === 'on-enter' ? t('campaignRollsOnEnter') : t('campaignRollWhenFits'),
         });
 
         const latest = this.lastEncounter && this.lastEncounter.sceneName === this.currentScene?.name
@@ -2798,14 +2844,14 @@ export class CampaignView extends ItemView {
             if (encounterLeadsToScene(latest.row) && this.resolveSceneReference(latest.row.target)) {
                 const goBtn = result.createEl('button', {
                     cls: 'storyteller-campaign-btn is-primary',
-                    text: `Go -> ${latest.row.target}`,
+                    text: t('campaignGoTo', latest.row.target),
                 });
                 goBtn.addEventListener('click', () => { void this.doNavigate(latest.row.target, true); });
             }
             if (!this.session?.combat) {
                 const fightBtn = result.createEl('button', { cls: 'storyteller-campaign-btn' });
                 setIcon(fightBtn.createSpan(), 'swords');
-                fightBtn.createSpan({ text: ' Start combat' });
+                fightBtn.createSpan({ text: ` ${t('campaignStartCombat')}` });
                 fightBtn.addEventListener('click', () => { void this.beginCombat(); });
             }
         }
@@ -2813,11 +2859,11 @@ export class CampaignView extends ItemView {
         const actions = box.createDiv('storyteller-campaign-encounter-actions');
         const overrideInput = actions.createEl('input', {
             cls: 'storyteller-campaign-input is-small',
-            attr: { type: 'number', placeholder: 'Rolled', 'aria-label': 'Typed die result' },
+            attr: { type: 'number', placeholder: t('campaignRolled'), 'aria-label': t('campaignTypedDieResult') },
         });
         const rollBtn = actions.createEl('button', { cls: 'storyteller-campaign-btn is-primary' });
         setIcon(rollBtn.createSpan(), 'dices');
-        rollBtn.createSpan({ text: latest ? ' Roll again' : ' Roll' });
+        rollBtn.createSpan({ text: latest ? t('campaignRollAgain') : t('campaignRoll') });
         rollBtn.addEventListener('click', () => {
             const typed = overrideInput.value.trim();
             const override = typed ? parseInt(typed, 10) : undefined;
@@ -2832,7 +2878,7 @@ export class CampaignView extends ItemView {
         try {
             const encounter = await this.rollSceneEncounter('manual', override);
             if (!encounter) return;
-            new Notice(`Encounter: ${encounter.row.label}`);
+            new Notice(t('campaignEncounterNotice', encounter.row.label));
             await this.autosave(encounter.logLines);
             await this.render();
         } finally {
@@ -2857,7 +2903,7 @@ export class CampaignView extends ItemView {
         if (!this.session) return;
 
         if (outcome === 'fail' && branch.failMode === 'loop') {
-            new Notice('Failed - try again!');
+            new Notice(t('campaignFailedTryAgain'));
             await this.autosave(`*${branch.label}* - failed (loop retry)`);
             await this.render();
             return;
@@ -2897,7 +2943,7 @@ export class CampaignView extends ItemView {
 
         if (target && target !== 'continue' && !this.resolveSceneReference(target)) {
             // Nothing is logged or navigated for a missing target; the outcomes already applied are still saved.
-            new Notice(`Scene "${target}" not found.`);
+            new Notice(t('campaignSceneNotFound', target));
             await this.autosave();
             await this.render();
             return;
@@ -2981,7 +3027,7 @@ export class CampaignView extends ItemView {
             session.sceneEventId = event.id;
             session.sceneEventStart = session.inWorldDate;
         } catch (error) {
-            this.notifySaveFailure(error, 'The scene was not recorded on the timeline');
+            this.notifySaveFailure(error, t('campaignSceneNotRecorded'));
         }
     }
 
@@ -2990,7 +3036,7 @@ export class CampaignView extends ItemView {
         if (!session.inWorldDate) return;
         const clock = toolbar.createEl('button', {
             cls: 'storyteller-campaign-toolbar-btn storyteller-campaign-clock',
-            attr: { 'aria-label': 'In-world date. Click to pass time or change it.' },
+            attr: { 'aria-label': t('campaignInWorldDateHint') },
         });
         setIcon(clock.createSpan(), session.timeMoves ? 'calendar-clock' : 'calendar');
         clock.createSpan({ text: ` ${session.inWorldDate}` });
@@ -3002,26 +3048,27 @@ export class CampaignView extends ItemView {
                 void (async () => { await this.autosave(line); await this.render(); })();
             };
             if (calendarKeepsTime(this.campaignCalendar())) {
-                menu.addItem(item => item.setTitle('Pass 1 hour').setIcon('clock').onClick(() => pass('1 hour')));
+                menu.addItem(item => item.setTitle(t('campaignPassHour')).setIcon('clock').onClick(() => pass('1 hour')));
             }
-            menu.addItem(item => item.setTitle('Pass 1 day').setIcon('sun').onClick(() => pass('1 day')));
-            menu.addItem(item => item.setTitle('Pass 1 week').setIcon('calendar-range').onClick(() => pass('1 week')));
-            menu.addItem(item => item.setTitle('Pass time...').setIcon('hourglass').onClick(() => {
+            menu.addItem(item => item.setTitle(t('campaignPassDay')).setIcon('sun').onClick(() => pass('1 day')));
+            menu.addItem(item => item.setTitle(t('campaignPassWeek')).setIcon('calendar-range').onClick(() => pass('1 week')));
+            menu.addItem(item => item.setTitle(t('campaignPassTime')).setIcon('hourglass').onClick(() => {
                 new PromptModal(this.app, {
-                    title: 'Pass time',
-                    label: 'How long',
+                    title: t('campaignPassTimeTitle'),
+                    label: t('campaignHowLong'),
+                    // Parsed by the duration parser: the default stays in its stored English form.
                     defaultValue: '8 hours',
-                    validator: value => durationProblem(value, this.campaignCalendar()) ?? (value.trim() ? null : 'Type how long, like 3 days.'),
+                    validator: value => durationProblem(value, this.campaignCalendar()) ?? (value.trim() ? null : t('campaignHowLongInvalid')),
                     onSubmit: value => pass(value),
                 }).open();
             }));
             menu.addSeparator();
-            menu.addItem(item => item.setTitle('Set the date...').setIcon('pencil').onClick(() => {
+            menu.addItem(item => item.setTitle(t('campaignSetDate')).setIcon('pencil').onClick(() => {
                 new PromptModal(this.app, {
-                    title: 'Set the in-world date',
-                    label: 'Date',
+                    title: t('campaignSetDateTitle'),
+                    label: t('campaignDate'),
                     defaultValue: session.inWorldDate ?? '',
-                    validator: value => parseInCalendar(value, this.campaignCalendar()) ? null : 'That is not a date in this story\'s calendar.',
+                    validator: value => parseInCalendar(value, this.campaignCalendar()) ? null : t('campaignDateInvalid'),
                     onSubmit: value => {
                         session.inWorldDate = value.trim();
                         void (async () => {
@@ -3032,7 +3079,7 @@ export class CampaignView extends ItemView {
                 }).open();
             }));
             menu.addItem(item => item
-                .setTitle(session.timeMoves ? 'Stop choices moving time' : 'Let choices move time')
+                .setTitle(session.timeMoves ? t('campaignStopTimeMoves') : t('campaignLetTimeMoves'))
                 .setIcon(session.timeMoves ? 'pause' : 'play')
                 .onClick(() => {
                     session.timeMoves = !session.timeMoves || undefined;
@@ -3101,7 +3148,7 @@ export class CampaignView extends ItemView {
             tags,
         });
         this.lastEncounter = { sceneName: this.currentScene?.name ?? '', total, row };
-        this.showRollToPlayers(`Encounter (${table.dice})`, total, row.label);
+        this.showRollToPlayers(t('playerEncounterRoll', table.dice), total, row.label);
         const timeLine = this.passCampaignTime(row.advances);
         return { total, row, logLines: [line, ...effectLines, ...(timeLine ? [timeLine] : [])] };
     }
@@ -3140,7 +3187,7 @@ export class CampaignView extends ItemView {
             try { this.allScenes = await this.plugin.listScenes(); } catch { return; }
         }
         const scene = this.resolveSceneReference(sceneName);
-        if (!scene) { new Notice(`Scene "${sceneName}" not found.`); return; }
+        if (!scene) { new Notice(t('campaignSceneNotFound', sceneName)); return; }
 
         this.boardInspectorOpen = false;
         this.session.partyLocation = undefined;
@@ -3179,7 +3226,7 @@ export class CampaignView extends ItemView {
         try {
             const prev = this.sceneHistory[this.sceneHistory.length - 1];
             const scene = this.allScenes.find(s => s.name === prev);
-            if (!scene) { new Notice(`Scene "${prev}" not found.`); return; }
+            if (!scene) { new Notice(t('campaignSceneNotFound', prev)); return; }
             this.sceneHistory.pop();
             this.currentScene = scene;
             await this.loadCurrentScene();
@@ -3239,9 +3286,9 @@ export class CampaignView extends ItemView {
 
     private async renderScenePicker(panel: HTMLElement): Promise<void> {
         const wrap = panel.createDiv('storyteller-campaign-scene-picker');
-        wrap.createEl('label', { text: 'Jump to scene:' });
+        wrap.createEl('label', { text: t('campaignJumpToScene') });
         const sel = wrap.createEl('select', { cls: 'storyteller-campaign-input' });
-        sel.createEl('option', { value: '', text: 'Select a scene' });
+        sel.createEl('option', { value: '', text: t('campaignSelectScene') });
         if (!this.allScenes.length) {
             try { this.allScenes = await this.plugin.listScenes(); } catch { /* no story */ }
         }
@@ -3251,7 +3298,7 @@ export class CampaignView extends ItemView {
         if (this.currentScene) {
             sel.value = this.currentScene.name;
         }
-        const goBtn = wrap.createEl('button', { cls: 'storyteller-campaign-btn is-primary', text: 'Go' });
+        const goBtn = wrap.createEl('button', { cls: 'storyteller-campaign-btn is-primary', text: t('campaignGo') });
         goBtn.disabled = !this.allScenes.length;
         goBtn.addEventListener('click', () => { if (sel.value) void this.doNavigate(sel.value, false); });
     }
@@ -3288,7 +3335,7 @@ export class CampaignView extends ItemView {
 
         const scene = this.currentScene;
         if (!scene) {
-            sec.createDiv({ cls: 'storyteller-campaign-empty-text', text: 'No scene loaded.' });
+            sec.createDiv({ cls: 'storyteller-campaign-empty-text', text: t('campaignNoSceneLoaded') });
             return;
         }
         // Read first (it is read out as the scene opens), then what can be chosen and rolled,
@@ -3308,7 +3355,7 @@ export class CampaignView extends ItemView {
         if (sections.length === 0) {
             sec.createDiv({
                 cls: 'storyteller-campaign-empty-text',
-                text: 'Nothing to read yet. Add headers like "Read aloud" to the scene note.',
+                text: t('campaignNothingToRead'),
             });
             return;
         }
@@ -3344,15 +3391,15 @@ export class CampaignView extends ItemView {
                 void this.refreshSidebarPart('read');
             });
             if (onScreen.has(section.heading)) {
-                row.createSpan({ cls: 'storyteller-campaign-read-on-screen', text: 'Pinned' });
+                row.createSpan({ cls: 'storyteller-campaign-read-on-screen', text: t('campaignPinned') });
             }
 
             const push = row.createEl('button', {
                 cls: 'storyteller-campaign-read-push',
-                attr: { type: 'button', 'aria-label': `Show "${section.heading}" to players` },
+                attr: { type: 'button', 'aria-label': t('campaignShowHeadingToPlayers', section.heading) },
             });
             setIcon(push.createSpan(), 'send');
-            push.createSpan({ text: 'Show' });
+            push.createSpan({ text: t('campaignShow') });
             push.addEventListener('click', event => {
                 this.openReadPushMenu(event, section, session);
             });
@@ -3363,16 +3410,16 @@ export class CampaignView extends ItemView {
             const bar = detail.createDiv('storyteller-campaign-read-push-bar');
             const show = bar.createEl('button', { cls: 'mod-cta', attr: { type: 'button' } });
             setIcon(show.createSpan(), 'send');
-            show.createSpan({ text: 'Show players' });
+            show.createSpan({ text: t('campaignShowPlayers') });
             show.addEventListener('click', () => this.pushReadSection(section, 'popup'));
             const pin = bar.createEl('button', { attr: { type: 'button' } });
             setIcon(pin.createSpan(), 'pin');
-            pin.createSpan({ text: 'Pin' });
+            pin.createSpan({ text: t('campaignPin') });
             pin.addEventListener('click', () => this.pushReadSection(section, 'pinned'));
             if ((session.partyCharacterNames ?? []).length > 0) {
-                const one = bar.createEl('button', { attr: { type: 'button', 'aria-label': 'Send to one player' } });
+                const one = bar.createEl('button', { attr: { type: 'button', 'aria-label': t('campaignSendToOnePlayer') } });
                 setIcon(one.createSpan(), 'user');
-                one.createSpan({ text: 'One player' });
+                one.createSpan({ text: t('campaignOnePlayer') });
                 one.addEventListener('click', event => this.openOnePlayerMenu(event, section, session));
             }
         });
@@ -3381,11 +3428,11 @@ export class CampaignView extends ItemView {
     private openReadPushMenu(event: MouseEvent, section: NoteSection, session: CampaignSession): void {
         const menu = new Menu();
         menu.addItem(item => item
-            .setTitle('Show as popup')
+            .setTitle(t('campaignShowAsPopup'))
             .setIcon('message-square')
             .onClick(() => { this.pushReadSection(section, 'popup'); }));
         menu.addItem(item => item
-            .setTitle('Pin for players')
+            .setTitle(t('campaignPinForPlayers'))
             .setIcon('pin')
             .onClick(() => { this.pushReadSection(section, 'pinned'); }));
         this.addOnePlayerItems(menu, section, session);
@@ -3404,7 +3451,7 @@ export class CampaignView extends ItemView {
         menu.addSeparator();
         for (const name of names) {
             menu.addItem(item => item
-                .setTitle(`Send to ${name}`)
+                .setTitle(t('campaignSendTo', name))
                 .setIcon('user')
                 .onClick(() => { this.pushReadSection(section, 'popup', name); }));
         }
@@ -3422,8 +3469,8 @@ export class CampaignView extends ItemView {
         });
         const opened = this.app.workspace.getLeavesOfType(VIEW_TYPE_PLAYER_SCREEN).length > 0;
         new Notice(
-            (target ? `Sent to ${target}` : mode === 'pinned' ? 'Pinned for players' : 'Shown to players') +
-            (opened ? '' : '. Open the player screen from the Players button to see it.'),
+            (target ? t('campaignSentToTarget', target) : mode === 'pinned' ? t('campaignPinnedForPlayers') : t('campaignShownToPlayers')) +
+            (opened ? '' : t('campaignOpenPlayerScreenHint')),
         );
         void this.autosave(`${target ? `Shown to ${target}` : 'Shown to players'}: ${section.heading}`);
         void this.refreshSidebarPart('read');
@@ -3440,9 +3487,12 @@ export class CampaignView extends ItemView {
     private decoratePlayersButton(button: HTMLElement): void {
         const state = this.plugin.playerScreen.getState();
         button.querySelectorAll('.storyteller-campaign-players-count, .storyteller-campaign-players-flag').forEach(el => el.remove());
-        if (state.controls.voteOpen) button.createSpan({ cls: 'storyteller-campaign-players-flag is-vote', text: 'Vote' });
+        if (state.controls.voteOpen) button.createSpan({ cls: 'storyteller-campaign-players-flag is-vote', text: t('campaignPlayerFlagVote') });
         if (state.controls.mode !== 'board') {
-            button.createSpan({ cls: 'storyteller-campaign-players-flag', text: state.controls.mode === 'blank' ? 'Blank' : 'Scene' });
+            button.createSpan({
+                cls: 'storyteller-campaign-players-flag',
+                text: state.controls.mode === 'blank' ? t('campaignPlayerFlagBlank') : t('campaignPlayerFlagScene'),
+            });
         }
         const showing = state.pinned.length + state.popups.length;
         if (showing > 0) button.createSpan({ cls: 'storyteller-campaign-players-count', text: String(showing) });
@@ -3453,12 +3503,12 @@ export class CampaignView extends ItemView {
         this.sidebarPartEls.set('party', sec);
         const hdr = sec.createDiv('storyteller-campaign-sidebar-hdr');
         setIcon(hdr.createSpan(), 'users');
-        hdr.createSpan({ text: ' Party' });
+        hdr.createSpan({ text: t('campaignPartyHeader') });
         const body = sec.createDiv('storyteller-campaign-sidebar-body');
 
         const names = session.partyCharacterNames ?? [];
         if (names.length === 0) {
-            body.createDiv({ cls: 'storyteller-campaign-empty-text', text: 'No party members.' });
+            body.createDiv({ cls: 'storyteller-campaign-empty-text', text: t('campaignNoPartyMembers') });
         }
 
         for (const name of names) {
@@ -3524,9 +3574,9 @@ export class CampaignView extends ItemView {
         const ctrl = row.createDiv('storyteller-campaign-hp-controls');
         const input = ctrl.createEl('input', {
             cls: 'storyteller-campaign-input is-small',
-            attr: { type: 'number', placeholder: 'Max hp' },
+            attr: { type: 'number', placeholder: t('campaignMaxHp') },
         });
-        const setBtn = ctrl.createEl('button', { cls: 'storyteller-campaign-hp-btn', text: 'Set hp' });
+        const setBtn = ctrl.createEl('button', { cls: 'storyteller-campaign-hp-btn', text: t('campaignSetHpButton') });
         setBtn.addEventListener('click', () => { void (async () => {
             const maxHp = parseInt(input.value);
             if (!maxHp) return;
@@ -3544,7 +3594,7 @@ export class CampaignView extends ItemView {
         const sec = sidebar.createDiv('storyteller-campaign-sidebar-section');
         const hdr = sec.createDiv('storyteller-campaign-sidebar-hdr');
         setIcon(hdr.createSpan(), 'backpack');
-        hdr.createSpan({ text: ' Inventory' });
+        hdr.createSpan({ text: t('campaignInventoryHeader') });
         const body = sec.createDiv('storyteller-campaign-sidebar-body');
 
         let plotItems: PlotItem[] = [];
@@ -3564,16 +3614,16 @@ export class CampaignView extends ItemView {
         const rebuild = () => {
             list.empty();
             const items = session.partyItems ?? [];
-            if (!items.length) list.createDiv({ cls: 'storyteller-campaign-empty-text', text: 'Empty.' });
+            if (!items.length) list.createDiv({ cls: 'storyteller-campaign-empty-text', text: t('campaignEmpty') });
             for (const item of items) {
                 const itemRow = list.createDiv('storyteller-campaign-item-row');
                 itemRow.createSpan({ cls: 'storyteller-campaign-item-name', text: item });
 
                 const ownerSelect = itemRow.createEl('select', {
                     cls: 'storyteller-campaign-input is-small storyteller-campaign-item-owner',
-                    attr: { 'aria-label': `Owner for ${item}` },
+                    attr: { 'aria-label': t('campaignOwnerFor', item) },
                 });
-                ownerSelect.createEl('option', { value: '', text: 'Shared' });
+                ownerSelect.createEl('option', { value: '', text: t('campaignShared') });
                 for (const partyName of session.partyCharacterNames ?? []) {
                     ownerSelect.createEl('option', { value: partyName, text: partyName });
                 }
@@ -3587,7 +3637,7 @@ export class CampaignView extends ItemView {
                     : '';
                 if (!plotItem) {
                     ownerSelect.disabled = true;
-                    ownerSelect.title = 'Create a matching plot item to track ownership.';
+                    ownerSelect.title = t('campaignCreateMatchingItem');
                 }
                 ownerSelect.addEventListener('change', () => { void (async () => {
                     const entry = getPlotItem(item);
@@ -3603,12 +3653,12 @@ export class CampaignView extends ItemView {
                     );
                 })(); });
 
-                const useBtn = itemRow.createEl('button', { cls: 'storyteller-campaign-hp-btn', attr: { 'aria-label': 'Use' } });
+                const useBtn = itemRow.createEl('button', { cls: 'storyteller-campaign-hp-btn', attr: { 'aria-label': t('campaignUse') } });
                 setIcon(useBtn, 'zap');
                 useBtn.addEventListener('click', () => { void (async () => {
                     await this.useItem(item, session, rebuild);
                 })(); });
-                const del = itemRow.createEl('button', { cls: 'storyteller-campaign-hp-btn', attr: { 'aria-label': 'Remove' } });
+                const del = itemRow.createEl('button', { cls: 'storyteller-campaign-hp-btn', attr: { 'aria-label': t('campaignRemove') } });
                 setIcon(del, 'cross');
                 del.addEventListener('click', () => { void (async () => {
                     const previousItems = [...(session.partyItems ?? [])];
@@ -3625,9 +3675,9 @@ export class CampaignView extends ItemView {
         const addRow = body.createDiv('storyteller-campaign-item-add-row');
         const addSelect = addRow.createEl('select', {
             cls: 'storyteller-campaign-input storyteller-campaign-item-add-select',
-            attr: { 'aria-label': 'Add available item to inventory' },
+            attr: { 'aria-label': t('campaignAddItemAria') },
         });
-        const addBtn = addRow.createEl('button', { cls: 'storyteller-campaign-btn', text: 'Add' });
+        const addBtn = addRow.createEl('button', { cls: 'storyteller-campaign-btn', text: t('campaignAdd') });
 
         syncAddOptions = () => {
             addSelect.empty();
@@ -3638,13 +3688,13 @@ export class CampaignView extends ItemView {
                 .filter(name => !owned.has(this.normalizeName(name)));
 
             if (!available.length) {
-                addSelect.createEl('option', { value: '', text: 'No available items' });
+                addSelect.createEl('option', { value: '', text: t('campaignNoAvailableItems') });
                 addSelect.disabled = true;
                 addBtn.disabled = true;
                 return;
             }
 
-            addSelect.createEl('option', { value: '', text: 'Select item...' });
+            addSelect.createEl('option', { value: '', text: t('campaignSelectItem') });
             for (const name of available.sort((a, b) => a.localeCompare(b))) {
                 addSelect.createEl('option', { value: name, text: name });
             }
@@ -3658,7 +3708,7 @@ export class CampaignView extends ItemView {
             if (!name) return;
             const alreadyHas = (session.partyItems ?? []).some(item => this.normalizeName(item) === this.normalizeName(name));
             if (alreadyHas) {
-                new Notice(`${name} is already in your inventory.`);
+                new Notice(t('campaignItemAlreadyOwned', name));
                 return;
             }
             const previousItems = [...(session.partyItems ?? [])];
@@ -3673,10 +3723,10 @@ export class CampaignView extends ItemView {
 
         // Active flags display
         if (session.flags?.length) {
-            body.createDiv({ cls: 'storyteller-campaign-sidebar-sub-hdr', text: 'Flags' });
+            body.createDiv({ cls: 'storyteller-campaign-sidebar-sub-hdr', text: t('campaignFlagsHeader') });
             const flagList = body.createDiv('storyteller-campaign-flag-list');
             for (const flag of session.flags) {
-                flagList.createSpan({ cls: 'storyteller-branch-tag is-flag', text: `Flag: ${flag}` });
+                flagList.createSpan({ cls: 'storyteller-branch-tag is-flag', text: t('campaignTagFlag', flag) });
             }
         }
     }
@@ -3704,21 +3754,21 @@ export class CampaignView extends ItemView {
 
         const plotItem = allItems.find(i => this.normalizeName(i.name) === this.normalizeName(itemName));
         if (!plotItem) {
-            new Notice(`${itemName}: No campaign use effect defined.`);
+            new Notice(t('campaignNoUseEffect', itemName));
             return;
         }
 
         if (plotItem.useRequiresLocation) {
             const locName = this.currentScene?.linkedLocations?.[0] ?? '';
             if (this.normalizeName(locName) !== this.normalizeName(plotItem.useRequiresLocation)) {
-                new Notice(`${itemName} can only be used at: ${plotItem.useRequiresLocation}`);
+                new Notice(t('campaignUsableOnlyAt', itemName, plotItem.useRequiresLocation));
                 return;
             }
         }
 
         if (plotItem.useRequiresFlag) {
             if (!(session.flags ?? []).includes(plotItem.useRequiresFlag)) {
-                new Notice(`${itemName} requires flag: ${plotItem.useRequiresFlag}`);
+                new Notice(t('campaignRequiresFlag', itemName, plotItem.useRequiresFlag));
                 return;
             }
         }
@@ -3731,7 +3781,7 @@ export class CampaignView extends ItemView {
             plotItem.consumedOnUse
         );
         if (!hasLegacyEffect && advancedEffects.length === 0) {
-            new Notice(`${itemName}: No campaign use effect defined.`);
+            new Notice(t('campaignNoUseEffect', itemName));
             return;
         }
 
@@ -4133,7 +4183,7 @@ export class CampaignView extends ItemView {
         const sec = sidebar.createDiv('storyteller-campaign-sidebar-section');
         const hdr = sec.createDiv('storyteller-campaign-sidebar-hdr');
         setIcon(hdr.createSpan(), 'book-open');
-        hdr.createSpan({ text: ' Lore' });
+        hdr.createSpan({ text: t('campaignLoreHeader') });
         const body = sec.createDiv('storyteller-campaign-sidebar-body');
 
         for (const entry of entries) {
@@ -4141,7 +4191,7 @@ export class CampaignView extends ItemView {
             const nameRow = entryDiv.createDiv('storyteller-campaign-lore-name-row');
             nameRow.createSpan({ cls: 'storyteller-campaign-lore-name', text: entry.name });
             if (revealed.has(this.normalizeName(entry.id ?? entry.name))) {
-                nameRow.createSpan({ cls: 'storyteller-campaign-lore-state', text: 'Revealed' });
+                nameRow.createSpan({ cls: 'storyteller-campaign-lore-state', text: t('campaignRevealed') });
             }
             if (entry.entryType) {
                 nameRow.createSpan({ cls: 'storyteller-campaign-lore-type', text: entry.entryType });
@@ -4156,7 +4206,7 @@ export class CampaignView extends ItemView {
                 entryDiv.createDiv({ cls: 'storyteller-campaign-lore-desc', text: preview });
             }
             if (entry.dangerRating && entry.dangerRating !== 'none') {
-                entryDiv.createDiv({ cls: `storyteller-campaign-lore-danger is-${entry.dangerRating}`, text: `Danger: ${entry.dangerRating}` });
+                entryDiv.createDiv({ cls: `storyteller-campaign-lore-danger is-${entry.dangerRating}`, text: t('campaignDangerLabel', entry.dangerRating) });
             }
         }
     }
@@ -4176,7 +4226,7 @@ export class CampaignView extends ItemView {
         this.sidebarPartEls.set('standings', sec);
         const hdr = sec.createDiv('storyteller-campaign-sidebar-hdr');
         setIcon(hdr.createSpan(), 'shield');
-        hdr.createSpan({ text: ' Factions' });
+        hdr.createSpan({ text: t('campaignFactionsHeader') });
         const body = sec.createDiv('storyteller-campaign-sidebar-body');
 
         for (const standing of standings) {
@@ -4198,7 +4248,7 @@ export class CampaignView extends ItemView {
                 text: this.describeGroupStanding(standing.value),
             });
             if (standing.tier !== undefined) {
-                row.createSpan({ cls: 'storyteller-campaign-standing-tier', text: `Tier ${standing.tier}` });
+                row.createSpan({ cls: 'storyteller-campaign-standing-tier', text: t('campaignTier', String(standing.tier)) });
             }
             if (standing.standing) {
                 row.createSpan({ cls: 'storyteller-campaign-standing-text', text: standing.standing });
@@ -4210,11 +4260,11 @@ export class CampaignView extends ItemView {
     }
 
     private describeGroupStanding(value: number): string {
-        if (value >= 4) return 'Allied';
-        if (value >= 2) return 'Friendly';
-        if (value <= -4) return 'Hostile';
-        if (value <= -2) return 'Wary';
-        return 'Neutral';
+        if (value >= 4) return t('campaignStandingAllied');
+        if (value >= 2) return t('campaignStandingFriendly');
+        if (value <= -4) return t('campaignStandingHostile');
+        if (value <= -2) return t('campaignStandingWary');
+        return t('campaignStandingNeutral');
     }
     private renderActorSelector(toolbar: HTMLElement, session: CampaignSession): void {
         const names = session.partyCharacterNames ?? [];
@@ -4222,10 +4272,10 @@ export class CampaignView extends ItemView {
         this.ensureActiveActor(session);
 
         const wrap = toolbar.createDiv('storyteller-campaign-actor-control');
-        wrap.createSpan({ cls: 'storyteller-campaign-actor-label', text: 'Actor' });
+        wrap.createSpan({ cls: 'storyteller-campaign-actor-label', text: t('campaignActor') });
         const select = wrap.createEl('select', {
             cls: 'storyteller-campaign-actor-select',
-            attr: { 'aria-label': 'Active actor for checks' },
+            attr: { 'aria-label': t('campaignActiveActorAria') },
         });
 
         for (const name of names) {
@@ -4452,10 +4502,10 @@ export class CampaignView extends ItemView {
         this.sidebarPartEls.set('progress', sec);
         const hdr = sec.createDiv('storyteller-campaign-sidebar-hdr');
         setIcon(hdr.createSpan(), 'gauge');
-        hdr.createSpan({ text: ' Clocks and threads' });
+        hdr.createSpan({ text: t('campaignTrackerHeader') });
 
         const actions = hdr.createDiv('storyteller-campaign-progress-actions');
-        const addBtn = actions.createEl('button', { attr: { 'aria-label': 'Add clock, track, timer, thread, goal or quest' } });
+        const addBtn = actions.createEl('button', { attr: { 'aria-label': t('campaignAddProgressAria') } });
         setIcon(addBtn, 'plus-circle');
         addBtn.addEventListener('click', () => { this.openAddProgressModal('clock'); });
 
@@ -4463,50 +4513,55 @@ export class CampaignView extends ItemView {
         const clocks = session.clocks ?? [];
         const threads = session.threads ?? [];
         if (!clocks.length && !threads.length) {
-            body.createDiv({ cls: 'storyteller-campaign-empty-text', text: 'No clocks or threads yet.' });
+            body.createDiv({ cls: 'storyteller-campaign-empty-text', text: t('campaignProgressEmpty') });
         }
 
         for (const group of TRACKER_GROUPS) {
             const members = clocks.filter(clock => trackerKindOf(clock) === group.kind);
             if (!members.length) continue;
-            body.createDiv({ cls: 'storyteller-campaign-sidebar-sub-hdr', text: group.label });
+            body.createDiv({ cls: 'storyteller-campaign-sidebar-sub-hdr', text: t(group.labelKey) });
             for (const clock of members) this.renderTrackerRow(body, session, clock);
         }
 
         for (const group of THREAD_GROUPS) {
             const members = threads.filter(thread => threadKindOf(thread) === group.kind);
             if (!members.length) continue;
-            body.createDiv({ cls: 'storyteller-campaign-sidebar-sub-hdr', text: group.label });
+            body.createDiv({ cls: 'storyteller-campaign-sidebar-sub-hdr', text: t(group.labelKey) });
             for (const thread of members) this.renderThreadRow(body, session, thread);
         }
     }
 
     private renderTrackerRow(body: HTMLElement, session: CampaignSession, clock: CampaignClock): void {
         const kind = trackerKindOf(clock);
-        const valueText = kind === 'timer' ? `${clock.current} left` : `${clock.current}/${clock.segments}`;
+        const valueText = kind === 'timer' ? t('campaignTimerLeft', String(clock.current)) : `${clock.current}/${clock.segments}`;
         const row = body.createDiv(`storyteller-campaign-clock-row is-${kind}`);
         const info = row.createDiv('storyteller-campaign-clock-info');
         info.createSpan({ cls: 'storyteller-campaign-clock-name', text: clock.name });
-        info.createSpan({ cls: 'storyteller-campaign-clock-kind', text: kind });
+        info.createSpan({ cls: 'storyteller-campaign-clock-kind', text: trackerKindLabel(kind) });
         info.createSpan({ cls: 'storyteller-campaign-clock-value', text: valueText });
 
         const segments = row.createDiv('storyteller-campaign-clock-segments');
         for (let index = 0; index < clock.segments; index += 1) {
             const segment = segments.createEl('button', {
                 cls: index < clock.current ? 'is-filled' : '',
-                attr: { 'aria-label': `Set ${clock.name} to ${index + 1} of ${clock.segments}` },
+                attr: { 'aria-label': t('campaignSetTrackerSegment', clock.name, String(index + 1), String(clock.segments)) },
             });
             segment.addEventListener('click', () => {
                 const nextValue = index + 1 === clock.current ? index : index + 1;
                 setTrackerValue(clock, nextValue);
-                const text = kind === 'timer' ? `${clock.current} left` : `${clock.current}/${clock.segments}`;
-                void this.autosave(`${kind} ${clock.name}: ${text}`).then(() => this.refreshSidebarPart('progress'));
+                // The log line keeps the stored, untranslated wording, read after the new value is set.
+                const logValue = kind === 'timer' ? `${clock.current} left` : `${clock.current}/${clock.segments}`;
+                void this.autosave(`${kind} ${clock.name}: ${logValue}`).then(() => this.refreshSidebarPart('progress'));
             });
         }
 
         const share = row.createEl('button', {
             cls: 'storyteller-campaign-progress-remove storyteller-campaign-clock-share' + (clock.shown ? ' is-shown' : ''),
-            attr: { 'aria-label': clock.shown ? `Hide ${clock.name} from players` : `Show ${clock.name} to players` },
+            attr: {
+                'aria-label': clock.shown
+                    ? t('campaignHideTrackerFromPlayers', clock.name)
+                    : t('campaignShowTrackerToPlayers', clock.name),
+            },
         });
         setIcon(share, clock.shown ? 'eye' : 'eye-off');
         share.addEventListener('click', () => {
@@ -4519,7 +4574,7 @@ export class CampaignView extends ItemView {
 
         const remove = row.createEl('button', {
             cls: 'storyteller-campaign-progress-remove',
-            attr: { 'aria-label': `Remove ${kind} ${clock.name}` },
+            attr: { 'aria-label': t('campaignRemoveTracker', trackerKindLabel(kind), clock.name) },
         });
         setIcon(remove, 'x');
         remove.addEventListener('click', () => {
@@ -4535,11 +4590,11 @@ export class CampaignView extends ItemView {
         const row = body.createDiv(`storyteller-campaign-thread-row is-${legacyStatus}`);
         const toggle = row.createEl('button', {
             cls: 'storyteller-campaign-thread-toggle',
-            attr: { title: 'Click to cycle the state. Right-click to choose any state.' },
+            attr: { title: t('campaignThreadCycleHint') },
         });
         setIcon(toggle.createSpan(), legacyStatus === 'resolved' ? 'circle-check' : legacyStatus === 'abandoned' ? 'circle-x' : 'circle');
         toggle.createSpan({ text: thread.name });
-        toggle.createSpan({ cls: 'storyteller-campaign-thread-state', text: threadStateOf(thread) });
+        toggle.createSpan({ cls: 'storyteller-campaign-thread-state', text: threadStateLabel(threadStateOf(thread)) });
         toggle.addEventListener('click', () => {
             const state = cycleCampaignThread(thread);
             void this.autosave(`${kind} ${thread.name}: ${state}`).then(() => this.refreshSidebarPart('progress'));
@@ -4552,13 +4607,13 @@ export class CampaignView extends ItemView {
         const stateMenu = row.createEl('button', {
             cls: 'storyteller-campaign-thread-more',
             text: '...',
-            attr: { 'aria-label': `Set state of ${thread.name}`, title: 'Set any state' },
+            attr: { 'aria-label': t('campaignSetThreadState', thread.name), title: t('campaignSetAnyState') },
         });
         stateMenu.addEventListener('click', (event) => this.openThreadStateMenu(event, thread));
 
         const remove = row.createEl('button', {
             cls: 'storyteller-campaign-progress-remove',
-            attr: { 'aria-label': `Remove thread ${thread.name}` },
+            attr: { 'aria-label': t('campaignRemoveThread', thread.name) },
         });
         setIcon(remove, 'x');
         remove.addEventListener('click', () => {
@@ -4609,15 +4664,15 @@ export class CampaignView extends ItemView {
     private renderPartyResources(body: HTMLElement, session: CampaignSession): void {
         const group = body.createDiv('storyteller-campaign-party-group');
         const head = group.createDiv('storyteller-campaign-party-group-hdr');
-        head.createSpan({ text: 'Resources' });
-        const addBtn = head.createDiv('storyteller-campaign-progress-actions').createEl('button', { attr: { 'aria-label': 'Add party resource' } });
+        head.createSpan({ text: t('campaignResources') });
+        const addBtn = head.createDiv('storyteller-campaign-progress-actions').createEl('button', { attr: { 'aria-label': t('campaignAddPartyResource') } });
         setIcon(addBtn, 'plus');
         addBtn.addEventListener('click', () => {
             new PromptModal(this.app, {
-                title: 'Add party resource',
-                label: 'Resource and value',
+                title: t('campaignAddPartyResource'),
+                label: t('campaignResourceAndValue'),
                 defaultValue: '',
-                validator: value => value.trim() ? null : 'Enter a resource and its value.',
+                validator: value => value.trim() ? null : t('campaignResourceRequired'),
                 onSubmit: value => {
                     if (!applyCampaignPartyResources(session, [value]).length) return;
                     void this.autosave(`Party: ${value.trim()}`).then(() => this.refreshSidebarPart('party'));
@@ -4626,7 +4681,7 @@ export class CampaignView extends ItemView {
         });
 
         const entries = Object.entries(session.partyResources ?? {});
-        if (!entries.length) group.createDiv({ cls: 'storyteller-campaign-empty-text', text: 'No resources yet.' });
+        if (!entries.length) group.createDiv({ cls: 'storyteller-campaign-empty-text', text: t('campaignNoResources') });
         for (const [name, value] of entries) {
             const row = group.createDiv('storyteller-campaign-resource-row');
             row.createSpan({ cls: 'storyteller-campaign-resource-name', text: name });
@@ -4634,7 +4689,7 @@ export class CampaignView extends ItemView {
                 row.createSpan({ cls: 'storyteller-campaign-resource-value', text: String(value) });
                 const amount = row.createEl('input', {
                     cls: 'storyteller-campaign-input is-small',
-                    attr: { type: 'number', min: '1', 'aria-label': `Amount for ${name}` },
+                    attr: { type: 'number', min: '1', 'aria-label': t('campaignAmountFor', name) },
                 });
                 amount.value = this.partyAmountDrafts.get(name) ?? '1';
                 amount.addEventListener('input', () => { this.partyAmountDrafts.set(name, amount.value); });
@@ -4650,7 +4705,7 @@ export class CampaignView extends ItemView {
             }
             const remove = row.createEl('button', {
                 cls: 'storyteller-campaign-progress-remove',
-                attr: { 'aria-label': `Remove ${name}` },
+                attr: { 'aria-label': t('campaignRemoveNamed', name) },
             });
             setIcon(remove, 'x');
             remove.addEventListener('click', () => {
@@ -4664,15 +4719,15 @@ export class CampaignView extends ItemView {
     private renderLootStash(body: HTMLElement, session: CampaignSession): void {
         const group = body.createDiv('storyteller-campaign-party-group');
         const head = group.createDiv('storyteller-campaign-party-group-hdr');
-        head.createSpan({ text: 'Loot stash' });
-        const addBtn = head.createDiv('storyteller-campaign-progress-actions').createEl('button', { attr: { 'aria-label': 'Add loot to the stash' } });
+        head.createSpan({ text: t('campaignLootStash') });
+        const addBtn = head.createDiv('storyteller-campaign-progress-actions').createEl('button', { attr: { 'aria-label': t('campaignAddLootAria') } });
         setIcon(addBtn, 'plus');
         addBtn.addEventListener('click', () => {
             new PromptModal(this.app, {
-                title: 'Add loot to the stash',
-                label: 'Item, optionally with xN',
+                title: t('campaignAddLootAria'),
+                label: t('campaignItemWithQuantity'),
                 defaultValue: '',
-                validator: value => value.trim() ? null : 'Enter an item name.',
+                validator: value => value.trim() ? null : t('campaignEnterItemName'),
                 onSubmit: value => {
                     const match = /^(.*?)\s+x(\d+)$/i.exec(value.trim());
                     const name = (match ? match[1] : value).trim();
@@ -4685,7 +4740,7 @@ export class CampaignView extends ItemView {
 
         const owners = session.partyCharacterNames ?? [];
         const stash = (session.loot ?? []).filter(item => !item.assignedTo?.trim());
-        if (!stash.length) group.createDiv({ cls: 'storyteller-campaign-empty-text', text: 'Nothing in the stash.' });
+        if (!stash.length) group.createDiv({ cls: 'storyteller-campaign-empty-text', text: t('campaignNothingInStash') });
         for (const item of stash) {
             const row = group.createDiv('storyteller-campaign-loot-row');
             const qty = item.qty ?? 1;
@@ -4693,17 +4748,17 @@ export class CampaignView extends ItemView {
             if (owners.length) {
                 const select = row.createEl('select', {
                     cls: 'storyteller-campaign-input is-small',
-                    attr: { 'aria-label': `Give ${item.name} to` },
+                    attr: { 'aria-label': t('campaignGiveItemTo', item.name) },
                 });
                 for (const owner of owners) select.createEl('option', { value: owner, text: owner });
-                row.createEl('button', { cls: 'storyteller-campaign-hp-btn', text: 'Give' }).addEventListener('click', () => {
+                row.createEl('button', { cls: 'storyteller-campaign-hp-btn', text: t('campaignGive') }).addEventListener('click', () => {
                     if (!assignCampaignLoot(session, item.name, select.value, 1)) return;
                     void this.autosave(`Loot: ${item.name} to ${select.value}`).then(() => this.refreshSidebarPart('party'));
                 });
             }
             const remove = row.createEl('button', {
                 cls: 'storyteller-campaign-progress-remove',
-                attr: { 'aria-label': `Remove ${item.name} from the stash` },
+                attr: { 'aria-label': t('campaignRemoveFromStash', item.name) },
             });
             setIcon(remove, 'x');
             remove.addEventListener('click', () => {
@@ -4714,7 +4769,7 @@ export class CampaignView extends ItemView {
 
         const gear = (session.loot ?? []).filter(item => item.assignedTo?.trim());
         if (gear.length) {
-            group.createDiv({ cls: 'storyteller-campaign-sidebar-sub-hdr', text: 'Gear' });
+            group.createDiv({ cls: 'storyteller-campaign-sidebar-sub-hdr', text: t('campaignGear') });
             for (const item of gear) {
                 const owner = item.assignedTo ?? '';
                 const qty = item.qty ?? 1;
@@ -4725,7 +4780,7 @@ export class CampaignView extends ItemView {
                 });
                 const remove = row.createEl('button', {
                     cls: 'storyteller-campaign-progress-remove',
-                    attr: { 'aria-label': `Remove ${item.name} from ${owner}` },
+                    attr: { 'aria-label': t('campaignRemoveFromOwner', item.name, owner) },
                 });
                 setIcon(remove, 'x');
                 remove.addEventListener('click', () => {
@@ -4802,18 +4857,18 @@ export class CampaignView extends ItemView {
             try {
                 await this.plugin.saveSession(session);
             } catch (error) {
-                this.notifySaveFailure(error, 'Could not create the session note');
+                this.notifySaveFailure(error, t('campaignCouldNotCreateSessionNote'));
                 throw error;
             }
         }
         const filePath = session.filePath;
-        if (!filePath) throw new Error('The session has no note to write to.');
+        if (!filePath) throw new Error(t('campaignNoSessionNote'));
         // A failed link must not poison the chain for later writes, so each one starts after the last settles.
         this.flushChain = this.flushChain.catch(() => undefined).then(() => this.plugin.updateSessionLog(filePath, update));
         try {
             await this.flushChain;
         } catch (error) {
-            this.notifySaveFailure(error, 'Could not write to the session log');
+            this.notifySaveFailure(error, t('campaignCouldNotWriteLog'));
             throw error;
         }
     }
@@ -4853,7 +4908,7 @@ export class CampaignView extends ItemView {
             if (this.railTab === 'log' && this.railEl && !this.railCollapsed) await this.renderRail(this.railEl, session);
             return;
         }
-        const holder = activeDocument.createElement('div');
+        const holder = old.win.createDiv();
         switch (part) {
             case 'read':
                 await this.renderReadSidebar(holder, session);
@@ -4869,7 +4924,7 @@ export class CampaignView extends ItemView {
                 break;
         }
         const fresh = holder.firstElementChild;
-        if (!(fresh instanceof HTMLElement)) return;
+        if (!fresh?.instanceOf(HTMLElement)) return;
         old.replaceWith(fresh);
         this.sidebarPartEls.set(part, fresh);
         if (part === 'party' || part === 'progress') this.publishPlayerView();
@@ -4905,14 +4960,14 @@ export class CampaignView extends ItemView {
     private renderSceneKindControl(toolbar: HTMLElement): void {
         const select = toolbar.createEl('select', {
             cls: 'storyteller-campaign-input is-small storyteller-campaign-scene-kind',
-            attr: { 'aria-label': 'Kind of the next scene header', title: 'Kind of the next scene header in the log' },
+            attr: { 'aria-label': t('campaignSceneKindAria'), title: t('campaignSceneKindTitle') },
         });
         const options: ReadonlyArray<[string, string]> = [
-            ['next', 'Next scene'],
-            ['flashback', 'Flashback'],
-            ['split-1', 'Split thread 1'],
-            ['split-2', 'Split thread 2'],
-            ['montage', 'Montage'],
+            ['next', t('campaignSceneKindNext')],
+            ['flashback', t('campaignSceneKindFlashback')],
+            ['split-1', t('campaignSceneKindSplit1')],
+            ['split-2', t('campaignSceneKindSplit2')],
+            ['montage', t('campaignSceneKindMontage')],
         ];
         for (const [value, label] of options) select.createEl('option', { value, text: label });
         select.value = this.sceneKindChoice === 'split' ? `split-${this.sceneKindThread}` : this.sceneKindChoice;
@@ -5095,10 +5150,10 @@ export class CampaignView extends ItemView {
         // Folded: one chip says who acts and what kind of line it is. Clicking it opens the bar.
         const summary = wrap.createEl('button', {
             cls: 'storyteller-campaign-quick-summary',
-            attr: { type: 'button', 'aria-label': 'Choose who acts and the entry type' },
+            attr: { type: 'button', 'aria-label': t('campaignQuickChoose') },
         });
-        summary.createSpan({ cls: 'storyteller-campaign-quick-summary-who', text: q.actors.length ? q.actors.join(', ') : 'Nobody' });
-        summary.createSpan({ cls: 'storyteller-campaign-quick-summary-mode', text: modeDef.label });
+        summary.createSpan({ cls: 'storyteller-campaign-quick-summary-who', text: q.actors.length ? q.actors.join(', ') : t('campaignQuickNobody') });
+        summary.createSpan({ cls: 'storyteller-campaign-quick-summary-mode', text: t(modeDef.labelKey) });
         summary.addEventListener('click', () => {
             this.setQuickOpen(true);
             this.quickInputEl?.focus({ preventScroll: true });
@@ -5106,11 +5161,11 @@ export class CampaignView extends ItemView {
 
         // Who acts: nobody (the GM or the world), party members and NPCs, in the order picked.
         const actorRow = wrap.createDiv('storyteller-campaign-quick-actors');
-        actorRow.createSpan({ cls: 'storyteller-campaign-quick-label', text: 'Who' });
+        actorRow.createSpan({ cls: 'storyteller-campaign-quick-label', text: t('campaignQuickWho') });
         const nobodyChip = actorRow.createEl('button', {
             cls: 'storyteller-campaign-quick-chip',
-            text: 'Nobody',
-            attr: { type: 'button', title: 'No one in particular: the world or the narrator' },
+            text: t('campaignQuickNobody'),
+            attr: { type: 'button', title: t('campaignQuickNobodyHint') },
         });
         if (q.actors.length === 0) nobodyChip.addClass('is-active');
         nobodyChip.addEventListener('click', () => { q.actors = []; rerender(); });
@@ -5130,7 +5185,7 @@ export class CampaignView extends ItemView {
 
         const npcInput = actorRow.createEl('input', {
             cls: 'storyteller-campaign-input is-small storyteller-campaign-quick-npc-input',
-            attr: { type: 'text', placeholder: 'Someone else', 'aria-label': 'Add an actor not in the party' },
+            attr: { type: 'text', placeholder: t('campaignQuickSomeoneElse'), 'aria-label': t('campaignQuickAddActorAria') },
         });
         npcInput.value = q.npcDraft;
         npcInput.addEventListener('input', () => { q.npcDraft = npcInput.value; });
@@ -5149,12 +5204,12 @@ export class CampaignView extends ItemView {
 
         // Entry type
         const modes = wrap.createDiv('storyteller-campaign-quick-modes');
-        modes.createSpan({ cls: 'storyteller-campaign-quick-label', text: 'Type' });
+        modes.createSpan({ cls: 'storyteller-campaign-quick-label', text: t('campaignQuickType') });
         for (const def of QUICK_MODES) {
             const button = modes.createEl('button', {
                 cls: 'storyteller-campaign-quick-mode',
-                text: def.label,
-                attr: { type: 'button', title: def.hint, 'aria-pressed': String(q.mode === def.mode) },
+                text: t(def.labelKey),
+                attr: { type: 'button', title: t(def.hintKey), 'aria-pressed': String(q.mode === def.mode) },
             });
             if (q.mode === def.mode) button.addClass('is-active');
             button.addEventListener('click', () => {
@@ -5174,9 +5229,9 @@ export class CampaignView extends ItemView {
             if (q.mode === 'note') {
                 const select = extra.createEl('select', {
                     cls: 'dropdown storyteller-campaign-quick-select',
-                    attr: { 'aria-label': 'Note type' },
+                    attr: { 'aria-label': t('campaignQuickNoteType') },
                 });
-                for (const option of NOTE_KINDS) select.createEl('option', { value: option.value, text: option.label });
+                for (const option of NOTE_KINDS) select.createEl('option', { value: option.value, text: t(option.labelKey) });
                 select.value = q.noteKind;
                 select.addEventListener('change', () => {
                     q.noteKind = select.value as QuickNoteKind;
@@ -5199,9 +5254,9 @@ export class CampaignView extends ItemView {
                         }
                     });
                 };
-                bindRollField('Roll', 'd20+3=17', q.rollExpression, next => { q.rollExpression = next; });
-                bindRollField('Against', 'DC 15', q.rollVs, next => { q.rollVs = next; });
-                bindRollField('Outcome', 'Success', q.rollOutcome, next => { q.rollOutcome = next; });
+                bindRollField(t('campaignRollFieldLabel'), 'd20+3=17', q.rollExpression, next => { q.rollExpression = next; });
+                bindRollField(t('campaignRollAgainst'), 'DC 15', q.rollVs, next => { q.rollVs = next; });
+                bindRollField(t('campaignRollOutcome'), t('campaignSuccess'), q.rollOutcome, next => { q.rollOutcome = next; });
             }
         }
 
@@ -5209,7 +5264,7 @@ export class CampaignView extends ItemView {
         const line = wrap.createDiv('storyteller-campaign-quick-line');
         const input = line.createEl('input', {
             cls: 'storyteller-campaign-input storyteller-campaign-quick-input',
-            attr: { type: 'text', placeholder: quickPlaceholder(q.mode), 'aria-label': 'Partylog entry' },
+            attr: { type: 'text', placeholder: quickPlaceholder(q.mode), 'aria-label': t('campaignQuickEntryAria') },
         });
         input.value = q.draft;
         this.quickInputEl = input;
@@ -5230,12 +5285,12 @@ export class CampaignView extends ItemView {
                 }
             }
         });
-        const submit = line.createEl('button', { cls: 'storyteller-campaign-btn is-primary', text: 'Add', attr: { type: 'button' } });
+        const submit = line.createEl('button', { cls: 'storyteller-campaign-btn is-primary', text: t('campaignAdd'), attr: { type: 'button' } });
         submit.addEventListener('click', () => { void this.submitQuickEntry().catch(() => undefined); });
 
         // Live preview of the exact line that will be written.
         const preview = wrap.createDiv('storyteller-campaign-quick-preview');
-        preview.createSpan({ cls: 'storyteller-campaign-quick-label', text: 'Writes' });
+        preview.createSpan({ cls: 'storyteller-campaign-quick-label', text: t('campaignQuickWrites') });
         const previewText = preview.createSpan({ cls: 'storyteller-campaign-quick-preview-text' });
         updatePreview = () => {
             const built = this.buildQuickLine();
@@ -5246,16 +5301,16 @@ export class CampaignView extends ItemView {
 
         // Tag helper: inserts [Kind:Name] at the caret. Tags are what update HP, clocks, items and factions.
         const tagRow = wrap.createDiv('storyteller-campaign-quick-tags');
-        tagRow.createSpan({ cls: 'storyteller-campaign-quick-label', text: 'Tag' });
+        tagRow.createSpan({ cls: 'storyteller-campaign-quick-label', text: t('campaignQuickTag') });
         const kindSelect = tagRow.createEl('select', {
             cls: 'dropdown storyteller-campaign-quick-select',
-            attr: { 'aria-label': 'Tag type' },
+            attr: { 'aria-label': t('campaignQuickTagType') },
         });
-        for (const option of TAG_KINDS) kindSelect.createEl('option', { value: option.kind, text: option.label });
+        for (const option of TAG_KINDS) kindSelect.createEl('option', { value: option.kind, text: t(option.labelKey) });
         kindSelect.value = q.tagKind;
         const nameInput = tagRow.createEl('input', {
             cls: 'storyteller-campaign-input is-small storyteller-campaign-quick-tag-name',
-            attr: { type: 'text', placeholder: 'Name', list: TAG_DATALIST_ID, 'aria-label': 'Tag name' },
+            attr: { type: 'text', placeholder: t('campaignQuickTagNamePlaceholder'), list: TAG_DATALIST_ID, 'aria-label': t('campaignQuickTagName') },
         });
         nameInput.value = q.tagName;
         const datalist = tagRow.createEl('datalist', { attr: { id: TAG_DATALIST_ID } });
@@ -5277,9 +5332,9 @@ export class CampaignView extends ItemView {
         nameInput.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') { event.preventDefault(); insertTag(); }
         });
-        tagRow.createEl('button', { cls: 'storyteller-campaign-quick-chip', text: 'Insert', attr: { type: 'button' } })
+        tagRow.createEl('button', { cls: 'storyteller-campaign-quick-chip', text: t('campaignQuickInsert'), attr: { type: 'button' } })
             .addEventListener('click', insertTag);
-        tagRow.createSpan({ cls: 'storyteller-campaign-quick-hint', text: 'Tags update HP, clocks, items and factions.' });
+        tagRow.createSpan({ cls: 'storyteller-campaign-quick-hint', text: t('campaignQuickTagHint') });
         fillSuggestions();
     }
 
@@ -5290,7 +5345,7 @@ export class CampaignView extends ItemView {
         const actors = [...q.actors];
         switch (q.mode) {
             case 'action':
-                if (!text) return { error: 'Write what the character does.' };
+                if (!text) return { error: t('campaignErrorAction') };
                 return {
                     line: formatAction({
                         mode: actors.length > 1 ? 'group' : actors.length === 1 ? 'solo' : 'implicit',
@@ -5299,26 +5354,26 @@ export class CampaignView extends ItemView {
                     }),
                 };
             case 'assist':
-                if (actors.length !== 2) return { error: 'Assist needs two actors: pick the leader first, then the helper.' };
-                if (!text) return { error: 'Write what the assist does.' };
+                if (actors.length !== 2) return { error: t('campaignErrorAssistActors') };
+                if (!text) return { error: t('campaignErrorAssistText') };
                 return { line: formatAction({ mode: 'assist', actors, text }) };
             case 'group':
-                if (actors.length < 2) return { error: 'A group action needs at least two actors.' };
-                if (!text) return { error: 'Write what the group does.' };
+                if (actors.length < 2) return { error: t('campaignErrorGroupActors') };
+                if (!text) return { error: t('campaignErrorGroupText') };
                 return { line: formatAction({ mode: 'group', actors, text }) };
             case 'world':
-                if (!text) return { error: 'Write the world event.' };
+                if (!text) return { error: t('campaignErrorWorldText') };
                 return { line: formatEvent({ text }) };
             case 'consequence':
-                if (!text) return { error: 'Write the consequence.' };
+                if (!text) return { error: t('campaignErrorConsequenceText') };
                 return { line: formatConsequence({ text }) };
             case 'note':
-                if (!text) return { error: 'Write the note.' };
+                if (!text) return { error: t('campaignErrorNoteText') };
                 if (q.noteKind === 'ooc') return { line: formatEntry(parsePartylogLine(`[OOC: ${text}]`)) };
                 return { line: formatMeta({ type: q.noteKind, text }) };
             case 'roll': {
                 const expression = q.rollExpression.trim();
-                if (!expression) return { error: 'Enter the roll, for example d20+3=17.' };
+                if (!expression) return { error: t('campaignErrorRollExpression') };
                 const target = q.rollVs.trim();
                 const outcome = q.rollOutcome.trim();
                 const mode = actors.length === 0 ? 'none' : actors.length === 1 ? 'solo' : 'group';
@@ -5342,7 +5397,7 @@ export class CampaignView extends ItemView {
         if (!session) return;
         const built = this.buildQuickLine();
         if (!built.line) {
-            new Notice(built.error ?? 'Nothing to add yet.');
+            new Notice(built.error ?? t('campaignNothingToAddYet'));
             return;
         }
         const line = built.line;
@@ -5380,7 +5435,7 @@ export class CampaignView extends ItemView {
             this.flushChain = this.flushChain.catch(() => undefined).then(() => this.plugin.saveSession(session));
             await this.flushChain;
         } catch (error) {
-            this.notifySaveFailure(error, 'Session not saved');
+            this.notifySaveFailure(error, t('campaignSessionNotSaved'));
         }
         if (changed) new Notice(summary.join('\n'));
         await this.refreshSidebarParts(partsAffectedBy(summary));
@@ -5519,7 +5574,7 @@ export class CampaignView extends ItemView {
             // Keep the entries with their own session so the next flush of that session retries them.
             this.pendingSessionSave = this.pendingSessionSave || shouldSaveSession;
             if (filePath && entries.length) this.retainedLogEntries.set(filePath, entries);
-            this.notifySaveFailure(error, 'Session not saved; the pending entries will retry on the next save');
+            this.notifySaveFailure(error, t('campaignSessionNotSavedRetry'));
             reject?.(error);
         }
     }

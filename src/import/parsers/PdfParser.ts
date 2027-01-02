@@ -14,6 +14,7 @@ import {
     ParsedChapter,
     ParsedScene
 } from '../ImportTypes';
+import { t } from '../../i18n/strings';
 
 /**
  * Count words in text
@@ -218,7 +219,7 @@ export class PdfParser implements DocumentParser {
                         totalWords: wordCount,
                         chapterCount: 1,
                         confidence: 50,
-                        detectionMethod: 'No chapters detected'
+                        detectionMethod: t('pdfParserNoChaptersDetected')
                     },
                     chapters: [{
                         title: fileName.replace(/\.pdf$/i, ''),
@@ -226,7 +227,7 @@ export class PdfParser implements DocumentParser {
                         content: combinedText,
                         wordCount
                     }],
-                    warnings: ['No chapter structure detected. Document imported as single chapter.'],
+                    warnings: [t('pdfParserNoChapterStructureDetectedDocument')],
                     format: this.format
                 };
             }
@@ -239,7 +240,7 @@ export class PdfParser implements DocumentParser {
             if (numbers.length > 1) {
                 const sequential = numbers.every((n, i) => i === 0 || n === numbers[i - 1] + 1);
                 if (!sequential) {
-                    warnings.push('Chapter numbering is not sequential. Please review chapter numbers.');
+                    warnings.push(t('docxParserChapterNumberingIsNotSequential'));
                 }
             }
 
@@ -250,7 +251,7 @@ export class PdfParser implements DocumentParser {
                     totalWords,
                     chapterCount: chapters.length,
                     confidence: 75,
-                    detectionMethod: 'Pattern-based chapter detection'
+                    detectionMethod: t('pdfParserPatternBasedChapterDetection')
                 },
                 chapters,
                 warnings,
@@ -268,7 +269,7 @@ export class PdfParser implements DocumentParser {
                     detectionMethod: 'PDF parse failed'
                 },
                 chapters: [],
-                warnings: [`Failed to parse PDF: ${error}. The PDF may be encrypted, corrupted, or password-protected.`],
+                warnings: [t('pdfParserFailedToParsePdfThe', String(error))],
                 format: this.format
             };
         }

@@ -7,6 +7,7 @@ import type {
     CompileStepKind,
     CompileStepOption
 } from '../types';
+import { t } from '../i18n/strings';
 
 interface CompileWorkflowModalOptions {
     workflow: CompileWorkflow;
@@ -47,21 +48,18 @@ export class CompileWorkflowModal extends Modal {
         contentEl.addClass('storyteller-custom-step-modal', 'storyteller-compile-workflow-modal');
 
         contentEl.createEl('h2', {
-            text: this.mode === 'create' ? 'New Compile Workflow' : 'Edit Compile Workflow'
+            text: this.mode === 'create' ? t('compileWorkflowModalNewCompileWorkflow') : t('compileWorkflowModalEditCompileWorkflow')
         });
 
         const descriptionEl = contentEl.createDiv('storyteller-compile-workflow-description');
-        descriptionEl.setText(
-            'Build a compile pipeline by ordering scene, join, and manuscript steps. ' +
-            'Custom steps appear alongside built-in ones.'
-        );
+        descriptionEl.setText(t('compileWorkflowIntro'));
 
         const nameRow = contentEl.createDiv('storyteller-step-form-row');
-        nameRow.createEl('label', { text: 'Workflow name', cls: 'storyteller-step-label' });
+        nameRow.createEl('label', { text: t('compileWorkflowModalWorkflowName'), cls: 'storyteller-step-label' });
         const nameInput = nameRow.createEl('input', {
             type: 'text',
             cls: 'storyteller-step-input',
-            placeholder: 'My compile workflow'
+            placeholder: t('compileWorkflowModalMyCompileWorkflow')
         });
         nameInput.value = this.workflow.name ?? '';
         nameInput.addEventListener('input', () => {
@@ -70,7 +68,7 @@ export class CompileWorkflowModal extends Modal {
         });
 
         const descRow = contentEl.createDiv('storyteller-step-form-row');
-        descRow.createEl('label', { text: 'Description', cls: 'storyteller-step-label' });
+        descRow.createEl('label', { text: t('description'), cls: 'storyteller-step-label' });
         const descInput = descRow.createEl('textarea', { cls: 'storyteller-step-code-area' });
         descInput.rows = 3;
         descInput.value = this.workflow.description ?? '';
@@ -79,7 +77,7 @@ export class CompileWorkflowModal extends Modal {
         });
 
         const addRow = contentEl.createDiv('storyteller-step-form-row');
-        addRow.createEl('label', { text: 'Add compile step', cls: 'storyteller-step-label' });
+        addRow.createEl('label', { text: t('compileWorkflowModalAddCompileStep'), cls: 'storyteller-step-label' });
         const addControls = addRow.createDiv('storyteller-compile-workflow-add-row');
         const stepSelect = addControls.createEl('select', { cls: 'storyteller-step-select' });
         this.availableSteps.forEach(step => {
@@ -96,7 +94,7 @@ export class CompileWorkflowModal extends Modal {
         });
 
         const addBtn = addControls.createEl('button', {
-            text: 'Add step',
+            text: t('compileWorkflowModalAddStep'),
             cls: 'mod-cta storyteller-compile-workflow-add-btn'
         });
         addBtn.addEventListener('click', () => {
@@ -107,7 +105,7 @@ export class CompileWorkflowModal extends Modal {
         const stepsContainer = contentEl.createDiv('storyteller-compile-workflow-steps');
         if (this.workflow.steps.length === 0) {
             stepsContainer.createDiv({
-                text: 'No steps yet. Add at least one join or export step if you want a formatted manuscript output.',
+                text: t('compileWorkflowModalNoStepsYetAddAt'),
                 cls: 'storyteller-compile-custom-empty'
             });
         } else {
@@ -118,17 +116,17 @@ export class CompileWorkflowModal extends Modal {
 
         const hint = contentEl.createDiv('storyteller-step-warning');
         hint.createSpan({
-            text: 'Scene-stage steps should stay before a join step. Manuscript-stage steps should stay after one.'
+            text: t('compileWorkflowModalSceneStageStepsShouldStay')
         });
 
         this.errorEl = contentEl.createDiv('storyteller-modal-error');
         this.clearError();
 
         const buttons = contentEl.createDiv('storyteller-step-btn-row');
-        const cancelBtn = buttons.createEl('button', { text: 'Cancel' });
+        const cancelBtn = buttons.createEl('button', { text: t('cancel') });
         cancelBtn.addEventListener('click', () => this.close());
 
-        const saveBtn = buttons.createEl('button', { text: 'Save workflow', cls: 'mod-cta' });
+        const saveBtn = buttons.createEl('button', { text: t('compileWorkflowModalSaveWorkflow'), cls: 'mod-cta' });
         saveBtn.addEventListener('click', () => void this.saveWorkflow(nameInput));
     }
 
@@ -154,7 +152,7 @@ export class CompileWorkflowModal extends Modal {
             });
         } else {
             meta.createSpan({
-                text: 'missing',
+                text: t('compileWorkflowModalMissing'),
                 cls: 'storyteller-compile-stage storyteller-compile-stage--join'
             });
         }
@@ -169,26 +167,26 @@ export class CompileWorkflowModal extends Modal {
         const actions = header.createDiv('storyteller-compile-workflow-step-actions');
         const enabledToggle = actions.createEl('input', { type: 'checkbox' });
         enabledToggle.checked = step.enabled !== false;
-        enabledToggle.title = 'Enable step';
+        enabledToggle.title = t('compileWorkflowModalEnableStep');
         enabledToggle.addEventListener('change', () => {
             step.enabled = enabledToggle.checked;
         });
 
-        const upBtn = actions.createEl('button', { text: 'Up' });
+        const upBtn = actions.createEl('button', { text: t('compileWorkflowModalUp') });
         upBtn.disabled = index === 0;
         upBtn.addEventListener('click', () => {
             this.moveStep(index, -1);
             this.render();
         });
 
-        const downBtn = actions.createEl('button', { text: 'Down' });
+        const downBtn = actions.createEl('button', { text: t('compileWorkflowModalDown') });
         downBtn.disabled = index >= this.workflow.steps.length - 1;
         downBtn.addEventListener('click', () => {
             this.moveStep(index, 1);
             this.render();
         });
 
-        const deleteBtn = actions.createEl('button', { text: 'Remove' });
+        const deleteBtn = actions.createEl('button', { text: t('campaignRemove') });
         deleteBtn.addEventListener('click', () => {
             this.workflow.steps.splice(index, 1);
             this.render();
@@ -197,7 +195,7 @@ export class CompileWorkflowModal extends Modal {
         const optionsContainer = card.createDiv('storyteller-compile-workflow-options');
         if (!stepDef) {
             optionsContainer.createDiv({
-                text: `This step type is no longer registered: ${step.stepType}`,
+                text: t('compileWorkflowModalThisStepTypeIsNo', step.stepType),
                 cls: 'storyteller-step-warning'
             });
             return;
@@ -205,7 +203,7 @@ export class CompileWorkflowModal extends Modal {
 
         if (stepDef.options.length === 0) {
             optionsContainer.createDiv({
-                text: 'This step has no configurable options.',
+                text: t('compileWorkflowModalThisStepHasNoConfigurable'),
                 cls: 'storyteller-compile-custom-empty'
             });
             return;
@@ -299,7 +297,7 @@ export class CompileWorkflowModal extends Modal {
     private async saveWorkflow(nameInput: HTMLInputElement): Promise<void> {
         const trimmedName = (this.workflow.name || '').trim();
         if (!trimmedName) {
-            this.showError('Workflow name is required.');
+            this.showError(t('compileWorkflowModalNameRequired'));
             nameInput.focus();
             return;
         }
