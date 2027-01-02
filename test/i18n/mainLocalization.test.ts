@@ -94,8 +94,8 @@ describe('main plugin class localization', () => {
 			.not.toBe(tPlural('linksUpdatedOne', 'linksUpdatedOther', 4));
 	});
 
-	it('falls back to English for a locale without these keys', () => {
-		setLocale('de');
+	it('falls back to English for a language it does not ship', () => {
+		setLocale('pt');
 		expect(t('cmdOpenDashboard')).toBe('Open dashboard');
 		expect(t('fileMovedToTrash', 'Character', 'Aria.md')).toBe('Character file "Aria.md" moved to trash.');
 	});

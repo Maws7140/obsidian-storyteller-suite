@@ -238,10 +238,10 @@ Suite ships these interface languages:
 
 | Code | Language | Interface strings |
 | --- | --- | --- |
-| `de` | German (Deutsch) | 652 / 5688 (11%) |
+| `de` | German (Deutsch) | 5688 / 5688 (100%) |
 | `en` | English | 5688 / 5688 (100%) |
-| `es` | Spanish (Español) | 605 / 5688 (11%) |
-| `fr` | French (Français) | 608 / 5688 (11%) |
+| `es` | Spanish (Español) | 5688 / 5688 (100%) |
+| `fr` | French (Français) | 5688 / 5688 (100%) |
 | `zh` | Chinese (中文) | 5688 / 5688 (100%) |
 
 An incomplete language falls back to English for the strings it does not have

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import es from '../../src/i18n/locales/es.json';
 import {
     getAvailableLanguages,
     getLanguageName,
@@ -10,10 +11,17 @@ import {
 
 describe('translation runtime', () => {
     it('falls back to English for a key a language has not translated yet', () => {
+        const strings = es as Record<string, string>;
+        const original = strings.defaultTemplateFor;
         setLocale('es');
-        expect(isLanguageAvailable('es')).toBe(true);
-        expect(t('defaultTemplateFor', 'characters')).toBe('Default template for characters');
-        setLocale('en');
+        try {
+            expect(isLanguageAvailable('es')).toBe(true);
+            delete strings.defaultTemplateFor;
+            expect(t('defaultTemplateFor', 'characters')).toBe('Default template for characters');
+        } finally {
+            strings.defaultTemplateFor = original;
+            setLocale('en');
+        }
     });
 
     it('replaces numbered placeholders in order', () => {
